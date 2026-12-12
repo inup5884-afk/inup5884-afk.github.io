@@ -33,6 +33,18 @@
     frame.allow = 'fullscreen; autoplay';
     frame.src = link.href;
     function close() {
+      if (!wrap.isConnected) return;
+      // Drop large 3D render targets before another game is opened on a phone.
+      try {
+        if (['run', 'walk', 'dash'].includes(link.dataset.app)) {
+          for (const canvas of frame.contentDocument.querySelectorAll('canvas')) {
+            const gl = canvas.getContext('webgl2');
+            gl?.getExtension('WEBGL_lose_context')?.loseContext();
+          }
+        }
+      } catch { /* The frame can already have navigated away. */ }
+      frame.onload = null;
+      frame.src = 'about:blank';
       wrap.remove();
       page.hidden = false;
       link.focus({preventScroll:true});
