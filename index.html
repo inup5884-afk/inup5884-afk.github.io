@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf0">
+  <meta name="description" content="ひだまり学園とクイズ対決で学んだり、放課後の物語を読んだり、猫と遊んだり。ブラウザで楽しめる8つのアプリが集まる広場です。">
+  <title>ひだまりアプリ広場</title>
+  <link rel="icon" href="media/icon.png">
+  <link rel="apple-touch-icon" href="media/icon.png">
+  <link rel="preload" href="media/maru.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/apps.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="launcher.js"></script>
+  <script defer src="versions.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="game" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 10 .6 4-1.5 5.5-4 3L16 16H8l-2 2c-2.5 2.5-4.6 1-4-3C3 9 4 5 7 5Z"/><path d="M6 10.5h4M8 8.5v4M15.3 11.8h.1M18 9.3h.1"/></symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12c2-2 6 2 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 16v-5M12 7.5v.1"/></symbol>
+    <symbol id="paw" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="5" cy="13" rx="3.3" ry="4.5" transform="rotate(-24 5 13)"/><ellipse cx="12" cy="7" rx="3.4" ry="4.6"/><ellipse cx="20" cy="7" rx="3.4" ry="4.6"/><ellipse cx="27" cy="13" rx="3.3" ry="4.5" transform="rotate(24 27 13)"/><path d="M6 24c0-4 6-11 10-11s10 7 10 11c0 7-7 4-10 4S6 31 6 24"/></g></symbol>
+  </svg>
+  <div class="page">
+    <header>
+      <h1><span class="appicon brand" aria-hidden="true"></span><span><em>ひだまり</em>アプリ広場</span></h1>
+      <button id="change" aria-haspopup="dialog" hidden>
+        <svg class="person" aria-hidden="true"><use href="#user"/></svg>
+        <span><small>プレイヤーを変更</small><strong id="player">名前を設定</strong></span>
+        <svg class="pencil" aria-hidden="true"><use href="#pen"/></svg>
+      </button>
+    </header>
+    <main>
+      <details id="updates" hidden>
+        <summary>
+          <b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 19q3 5 6 0M12 2v2M5 11a7 7 0 0 1 14 0q0 4 2 6H3q2-2 2-6Z"/></svg>更新情報</b>
+          <span id="latest"></span>
+          <span id="expand"><span>すべて見る</span><svg aria-hidden="true"><use href="#go"/></svg></span>
+        </summary>
+        <ul id="history"></ul>
+      </details>
+      <section class="study" aria-labelledby="study">
+        <h2 id="study"><svg aria-hidden="true"><use href="#book"/></svg>勉強用</h2>
+        <div class="grid">
+          <a data-app="study" href="/hidamari-study-lab/">
+            <span class="appicon school" aria-hidden="true"></span>
+            <div><h3>ひだまり学園</h3><p>リズムに合わせて問題に挑戦！ 英語や数学、国語などを楽しく学ぼう。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="quiz" href="quiz/">
+            <span class="appicon quiz" aria-hidden="true"></span>
+            <div><h3>クイズ対決</h3><p>教科や雑学の早押しクイズ。ひとりで挑戦したり、家族と対決したり。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+        </div>
+      </section>
+      <section class="play" aria-labelledby="play">
+        <h2 id="play"><svg aria-hidden="true"><use href="#game"/></svg>その他</h2>
+        <div class="grid">
+          <a data-app="books" href="/houkago-bunko/">
+            <span class="appicon books" aria-hidden="true"></span>
+            <div><h3>放課後文庫</h3><p>選ぶたびに物語が変わる、音と挿絵つきの学園小説。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="mystery" href="/after-school-mystery-club/">
+            <span class="appicon mystery" aria-hidden="true"></span>
+            <div><h3><span>放課後</span><span>ミステリークラブ</span></h3><p>証言と証拠を集めて、仲間と学園の謎を解こう。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="run" href="cat-run/">
+            <span class="appicon run" aria-hidden="true"></span>
+            <div><h3>CAT RUN 3D</h3><p>猫を選んでレースへ。魚を集めて虹ダッシュ！</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="walk" href="neko-walk/">
+            <span class="appicon walk" aria-hidden="true"></span>
+            <div><h3>港町のねこ散歩</h3><p>子猫になって海辺を散歩。釣りや猫たちとの出会いも。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="dash" href="/hidamari-study-lab/neko-dash/">
+            <span class="appicon dash" aria-hidden="true"></span>
+            <div><h3><span>ひだまり</span> <span>ねこダッシュ</span></h3><p>音楽に合わせて猫とジャンプ。お庭でミニゲームも楽しめるよ。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="types" href="/4type-shindan/">
+            <span class="appicon types" aria-hidden="true"></span>
+            <div><h3><span>4タイプ</span><span>傾向しらべ</span></h3><p>12問か40問に答えて、自分や友だちのタイプを診断。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <noscript>名前と起動回数を記録するには、JavaScriptをオンにしてください。</noscript>
+      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>ここから開いた回数を、表示名とアプリごとに管理者が集計します。</span></p>
+      <p id="sync" role="status"></p>
+    </footer>
+  </div>
+  <dialog aria-labelledby="dialog-title" id="profile">
+    <form id="rename">
+      <button type="button" id="dismiss" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <svg class="paw" aria-hidden="true"><use href="#paw"/></svg>
+      <h2 id="dialog-title">プレイヤー名の変更</h2>
+      <label for="name">ニックネーム <small>16文字まで</small></label>
+      <input id="name" required maxlength="16" autocomplete="off" placeholder="例　みかん" aria-describedby="warning instructions">
+      <p id="warning" role="alert"></p>
+      <p id="instructions">本名は使わないでね。同じ名前なら、別の端末から開いた回数も合算します。変更は次の起動から反映されます。</p>
+      <p>名前はこのブラウザに保存されます。起動時に表示名とアプリ名を管理者の非公開のGoogleスプレッドシートに送ります。</p>
+      <button type="submit" class="save">この名前にする</button>
+      <button type="button" id="guest">ゲスト名に戻す</button>
+    </form>
+  </dialog>
+</body>
+</html>

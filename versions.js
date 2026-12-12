@@ -1,0 +1,67 @@
+(() => {
+  'use strict';
+  // Local releases are bundled here. Five independent sites publish their own version markers.
+  const releases = [
+    ['walk',    '0.3.6',  '2026-12-13'],
+    ['run',     '0.8.1',  '2026-12-13'],
+    ['quiz',    '2.9.0',  '2026-12-13'],
+    ['study',   '2.7.0',  '2026-12-13', 'version.json'],
+    ['dash',    '0.18.0', '2026-12-13', 'version.json'],
+    ['books',   '1.6.0',  '2026-12-13', 'README.md'],
+    ['types',   '2.4.1',  '2026-12-13', 'index.html'],
+    ['mystery', '1.2.0',  '2026-12-13', 'README.md']
+  ].map(([id, version, day, file]) => {
+    const link = document.querySelector('a[data-app="'+id+'"]');
+    return { version, day, file, url:link.href, title:link.querySelector('h3').textContent };
+  });
+  const updates = document.getElementById('updates');
+  const history = document.getElementById('history');
+  function format(entry, target) {
+    const date = document.createElement('time');
+    date.dateTime = entry.day;
+    date.textContent = entry.day.replaceAll('-', '/');
+    const body = document.createElement('span');
+    const version = document.createElement('strong');
+    version.textContent = 'バージョン ' + entry.version;
+    body.append(entry.title + 'を',version,' に更新');
+    target.replaceChildren(date, body);
+  }
+  function show() {
+    const entries = releases.slice().sort((a,b)=>b.day.localeCompare(a.day) || (b.updated||0)-(a.updated||0));
+    format(entries[0],document.getElementById('latest'));
+    history.replaceChildren(...entries.map(item=>{
+      const row = document.createElement('li');
+      format(item,row);
+      return row;
+    }));
+    updates.hidden = false;
+  }
+  async function refresh(item) {
+    const r = await fetch(new URL(item.file, item.url), {credentials:'omit',referrerPolicy:'no-referrer'});
+    if (!r.ok) return;
+    let day, version;
+    if (item.file === 'version.json') {
+      const data = await r.json();
+      version = data.version;
+      day = data.built;
+    } else {
+      const text = await r.text();
+      if (item.file === 'README.md') {
+        version = text.match(/^##\s+Ver\.?\s*(\d+\.\d+\.\d+)/im)?.[1];
+      } else {
+        const match = text.match(/\bversion:\s*["'](\d+\.\d+\.\d+)["'],\s*date:\s*["']([0-9-]+)["']/);
+        version = match?.[1];
+        day = match?.[2];
+      }
+    }
+    if (!/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(version) || item.version === version) return;
+    const changed = Date.parse(r.headers.get('last-modified'));
+    if (!day && Number.isFinite(changed)) day = new Date(changed + 9*3600000).toISOString().slice(0,10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < item.day) return;
+    Object.assign(item, {version, day, updated:changed || 1});
+  }
+  show();
+  const check = () => Promise.allSettled(releases.filter(a=>a.file).map(refresh)).then(show);
+  window.addEventListener('load', check, {once:true});
+  window.addEventListener('pageshow', event => { if (event.persisted) check(); });
+})();
