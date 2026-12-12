@@ -67,6 +67,8 @@
 
   // One storage key per activation prevents two tabs from overwriting a shared queue.
   let endpoint = '';
+  const notice = byId('notice').querySelector('span');
+  const activeNotice = notice.textContent;
   let busy = false;
   const inFlight = new Set();
   function pending() {
@@ -116,8 +118,12 @@
       if (!endpoint) {
         const r = await fetch('collector.json', {cache:'no-store'});
         const config = await r.json();
-        if (/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(config.endpoint))
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(config.endpoint)) {
           endpoint = config.endpoint;
+          notice.textContent = activeNotice;
+        } else {
+          notice.textContent = '集計は準備中です。表示名と開いたアプリを最大7日間このブラウザに保存し、接続後に広場から送信します。';
+        }
       }
       if (endpoint) {
         for (let n = 0; n < 4; n++) if (!await send(pending())) break;
