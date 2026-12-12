@@ -1,0 +1,11 @@
+{
+  "name": "ひだまりアプリ広場",
+  "short_name": "ひだまり広場",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffbf3",
+  "theme_color": "#fffbf3",
+  "icons": [{ "src": "media/icon.png", "sizes": "192x192", "type": "image/png" }]
+}

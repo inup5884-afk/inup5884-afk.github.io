@@ -7,18 +7,25 @@
   <meta name="description" content="ひだまり学園とクイズ対決で学んだり、放課後の物語を読んだり、猫と遊んだり。ブラウザで楽しめる8つのアプリが集まる広場です。">
   <title>ひだまりアプリ広場</title>
   <link rel="icon" href="media/icon.png">
+  <link rel="manifest" href="app.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="ひだまり広場">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="media/icon.png">
   <link rel="preload" href="media/maru.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
   <link rel="stylesheet" href="style.css">
   <script defer src="launcher.js"></script>
   <script defer src="versions.js"></script>
+  <script defer src="home.js"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
     <symbol id="game" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 10 .6 4-1.5 5.5-4 3L16 16H8l-2 2c-2.5 2.5-4.6 1-4-3C3 9 4 5 7 5Z"/><path d="M6 10.5h4M8 8.5v4M15.3 11.8h.1M18 9.3h.1"/></symbol>
     <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></symbol>
     <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12c2-2 6 2 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
     <symbol id="go" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -28,6 +35,7 @@
   <div class="page">
     <header>
       <h1><span class="appicon brand" aria-hidden="true"></span><span><em>ひだまり</em>アプリ広場</span></h1>
+      <button id="install" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加</button>
       <button id="change" aria-haspopup="dialog" hidden>
         <svg class="person" aria-hidden="true"><use href="#user"/></svg>
         <span><small>プレイヤーを変更</small><strong id="player">名前を設定</strong></span>
@@ -100,6 +108,21 @@
       <p id="sync" role="status"></p>
     </footer>
   </div>
+  <dialog id="steps" aria-labelledby="install-title">
+    <button type="button" id="exit-steps" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <img src="media/icon.png" alt="" width="70" height="70">
+    <h2 id="install-title">ホーム画面に追加</h2>
+    <p>iPhoneに猫のアイコンを置くと、次からはタップするだけで広場が開きます。</p>
+    <ol>
+      <li>この広場を<b>Safari</b>で開きます。</li>
+      <li>ページメニューから「<svg aria-hidden="true"><use href="#share"/></svg>共有」を選びます。共有ボタンが見えていれば、直接タップします。</li>
+      <li>下にスクロールして「<svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加」を選び、右上の「追加」をタップします。</li>
+    </ol>
+    <p>項目が見当たらないときは、共有メニューの一番下にある「アクションを編集」を確認してください。</p>
+    <p>Safariでのセーブを使い続けたい場合は、「ウェブアプリとして開く」をオフにして追加してください。</p>
+    <button id="copy" class="save">広場のURLをコピー</button>
+    <p id="copied" role="status"></p>
+  </dialog>
   <dialog aria-labelledby="dialog-title" id="profile">
     <form id="rename">
       <button type="button" id="dismiss" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
