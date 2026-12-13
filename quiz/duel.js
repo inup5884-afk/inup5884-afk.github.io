@@ -225,7 +225,9 @@
       if (item.choices.length===4) return item;
       const distractor=additions?.[window.quizLearning.key(item)];
       const extra={display:distractor||'どれにも当てはまらない',value:'__extra__'};
-      return {...item,choices:[...item.choices,extra]};
+      // Keep the original prompt for saved review keys and checkpoint signatures.
+      const quizPrompt=item.prompt.replace(/^次の[3３三](?=県のうち|つの政令指定都市のうち)/,'次の4');
+      return {...item,quizPrompt,choices:[...item.choices,extra]};
     }).filter(item=>item.choices.length===4 && canUseQuestion(item));
   }
 
@@ -321,7 +323,7 @@
     confirm.disabled = true;
     delete root.dataset.judgement;
     if(question.author)byId('question').textContent=question.prompt;
-    else renderPrompt(byId('question'), question.prompt);
+    else renderPrompt(byId('question'), question.quizPrompt??question.prompt);
     if(question.picture)byId('question').append(window.drawQuizFigure(question.picture));
     choices.replaceChildren(...currentChoices.map((choice, index) => {
       const button = document.createElement('button');
@@ -501,7 +503,7 @@
       const prompt = document.createElement('p');
       const result = document.createElement('p');
       if(question.author)prompt.textContent=question.prompt;
-      else renderPrompt(prompt, question.prompt);
+      else renderPrompt(prompt, question.quizPrompt??question.prompt);
       result.textContent = correct ? `○ ${expected.display}` : `× あなたの答え：${chosen.display} ／ 正解：${expected.display}`;
       if(question.picture)prompt.append(window.drawQuizFigure(question.picture));
       row.append(prompt, result);
