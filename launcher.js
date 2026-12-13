@@ -69,7 +69,7 @@
   // One storage key per activation prevents two tabs from overwriting a shared queue.
   let endpoint = '';
   const notice = byId('notice').querySelector('span');
-  const activeNotice = notice.textContent;
+  const activeNotice = Array.from(notice.childNodes);
   let busy = false;
   const phases = ['open', 'pause', 'end', 'external'];
   function validTime(e) {
@@ -128,7 +128,7 @@
         const config = await r.json();
         if (/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(config.endpoint)) {
           endpoint = config.endpoint;
-          notice.textContent = activeNotice;
+          notice.replaceChildren(...activeNotice);
         } else {
           notice.textContent = '集計は準備中です。表示名、アプリ名、日時、表示時間を最大7日間このブラウザに保存して再送します。';
         }
