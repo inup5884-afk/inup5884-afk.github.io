@@ -14,10 +14,10 @@
   <link rel="apple-touch-icon" href="media/icon.png">
   <link rel="preload" href="media/maru.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="launcher.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="home.js?v=3"></script>
+  <script defer src="launcher.js?v=3"></script>
   <script defer src="versions.js"></script>
-  <script defer src="home.js"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -51,6 +51,7 @@
         </summary>
         <ul id="history"></ul>
       </details>
+      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>表示名・アプリ名・日時・表示時間を記録します。<br>履歴を見られるのは管理者だけです。</span></p>
       <section class="study" aria-labelledby="study">
         <h2 id="study"><svg aria-hidden="true"><use href="#book"/></svg>勉強用</h2>
         <div class="grid">
@@ -103,8 +104,7 @@
       </section>
     </main>
     <footer>
-      <noscript>名前と起動回数を記録するには、JavaScriptをオンにしてください。</noscript>
-      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>ここから開いた回数を、表示名とアプリごとに管理者が集計します。</span></p>
+      <noscript>プレイ回数と時間を記録するには、JavaScriptをオンにしてください。</noscript>
       <p id="sync" role="status"></p>
     </footer>
   </div>
@@ -132,7 +132,7 @@
       <input id="name" required maxlength="16" autocomplete="off" placeholder="例　みかん" aria-describedby="warning instructions">
       <p id="warning" role="alert"></p>
       <p id="instructions">本名は使わないでね。同じ名前なら、別の端末から開いた回数も合算します。変更は次の起動から反映されます。アプリ内で使う名前は変わりません。</p>
-      <p>名前はこのブラウザに保存されます。起動時に表示名とアプリ名を管理者の非公開のGoogleスプレッドシートに送ります。</p>
+      <p>名前はこのブラウザに保存されます。広場から開くたびに、表示名・アプリ名・開始日時・最終記録時刻・画面を表示した時間を管理者の非公開の集計表に送ります。回答や得点は送りません。</p>
       <button type="submit" class="save">この名前にする</button>
       <button type="button" id="guest">ゲスト名に戻す</button>
     </form>

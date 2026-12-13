@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (window.top !== window.self) return;
 
   const byId = id => document.getElementById(id);
   const namespace = 'hidamari.square.v1.';
@@ -12,7 +13,7 @@
   const scratch = new Map();
   let temporary = false;
   function load(key) {
-    try { return localStorage.getItem(key) ?? scratch.get(key); }
+    try { return scratch.get(key) ?? localStorage.getItem(key); }
     catch { temporary = true; return scratch.get(key); }
   }
   function save(key, value) {
@@ -70,7 +71,13 @@
   const notice = byId('notice').querySelector('span');
   const activeNotice = notice.textContent;
   let busy = false;
-  const inFlight = new Set();
+  const phases = ['open', 'pause', 'end', 'external'];
+  function validTime(e) {
+    if (e.start === undefined) return e.at === undefined && e.seconds === undefined && e.phase === undefined;
+    return Number.isSafeInteger(e.start) && Number.isSafeInteger(e.at) && e.start > 1577836800000 &&
+      e.at >= e.start && e.at <= Date.now() + 86400000 && Number.isInteger(e.seconds) && e.seconds >= 0 &&
+      e.seconds <= (e.at - e.start) / 1000 + 1 && phases.includes(e.phase) && (e.phase !== 'external' || !e.seconds);
+  }
   function pending() {
     const keys = new Set(scratch.keys());
     try { for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) keys.add(key); }
@@ -81,7 +88,7 @@
       try {
         const entry = JSON.parse(load(key));
         if (entry && key === prefix + entry.id && /^[a-f0-9]{32}$/.test(entry.id) &&
-            valid(entry.name) && appIds.has(entry.app) && entry.expires > Date.now()) {
+            valid(entry.name) && appIds.has(entry.app) && entry.expires > Date.now() && validTime(entry)) {
           events.push(entry);
           continue;
         }
@@ -96,20 +103,21 @@
   }
   async function send(events) {
     if (!endpoint || !events.length) return false;
-    const batch = events.filter(e => !inFlight.has(e.id)).slice(0, 16);
-    if (!batch.length) return false;
-    batch.forEach(e => inFlight.add(e.id));
+    const batch = events.slice(0, 16);
     try {
       const response = await fetch(endpoint, {
         method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify(batch.map(({id, name, app}) => ({id, name, app})))
+        body: JSON.stringify(batch.map(({id,name,app,start,at,seconds,phase}) =>
+          ({id,name,app,start,at,seconds,phase})))
       });
       if (!response.ok || (await response.text()).trim() !== 'ok') return false;
-      batch.forEach(e => save(prefix + e.id, null));
+      // An acknowledgement for an earlier checkpoint must not drop a later one.
+      for (const e of batch) {
+        if (load(prefix + e.id) === JSON.stringify(e)) save(prefix + e.id, null);
+      }
       return true;
     } catch { return false; }
-    finally { batch.forEach(e => inFlight.delete(e.id)); }
   }
   async function retry() {
     if (busy) return;
@@ -122,7 +130,7 @@
           endpoint = config.endpoint;
           notice.textContent = activeNotice;
         } else {
-          notice.textContent = '集計は準備中です。表示名と開いたアプリを最大7日間このブラウザに保存し、接続後に広場から送信します。';
+          notice.textContent = '集計は準備中です。表示名、アプリ名、日時、表示時間を最大7日間このブラウザに保存して再送します。';
         }
       }
       if (endpoint) {
@@ -131,26 +139,67 @@
     } catch { /* Navigation always works, even when the collector is offline. */ }
     finally { busy = false; status(); }
   }
+  let session = null;
+  function checkpoint(phase) {
+    if (!session) return;
+    const s = session;
+    const now = performance.now();
+    if (s.since !== null) s.ms += Math.max(0, now - s.since);
+    s.since = phase === 'open' ? now : null;
+    s.at = Math.max(Date.now(), s.at + 1, s.start + Math.floor(s.ms));
+    const entry = {id:s.id, name:s.name, app:s.app, start:s.start, at:s.at,
+      seconds:Math.floor(s.ms / 1000), phase, expires:Date.now() + 7 * 86400000};
+    if (phase === 'end' || phase === 'external') {
+      clearInterval(s.timer);
+      session = null;
+    }
+    save(prefix + entry.id, JSON.stringify(entry));
+    // Send the last snapshot immediately even if an older request is still in flight.
+    if (phase !== 'open' && endpoint) void send([entry]).then(status);
+    else void retry();
+  }
+  function pause() {
+    if (session && session.since !== null) checkpoint('pause');
+  }
+  function resume() {
+    if (document.hidden) return;
+    if (session && session.since === null) checkpoint('open');
+    else void retry();
+  }
   function record(event) {
     if (!event.isTrusted || event.defaultPrevented) return;
     if (event.type === 'auxclick' && event.button !== 1) return;
     const link = event.target.closest('a[data-app]');
     if (!link || !appIds.has(link.dataset.app)) return;
-    const entry = { id: newId(), name: player, app: link.dataset.app,
-      expires: Date.now() + 7 * 86400000 };
-    save(prefix + entry.id, JSON.stringify(entry));
-    if (endpoint) void send([entry]).then(status);
-    else void retry();
+    const embedded = event.type === 'click' && !event.metaKey && !event.ctrlKey &&
+      !event.shiftKey && !event.altKey && typeof window.openHidamariApp === 'function';
+    if (session) return;
+    const start = Date.now();
+    session = {id:newId(), name:player, app:link.dataset.app, start, at:start-1, since:null, ms:0};
+    if (!embedded) return checkpoint('external');
+    window.openHidamariApp(link, () => checkpoint('end'));
+    event.preventDefault();
+    session.timer = setInterval(() => {
+      if (!document.hidden && session && session.since !== null) checkpoint('open');
+    }, 30000);
+    checkpoint(document.hidden ? 'pause' : 'open');
   }
   document.addEventListener('click', record);
   document.addEventListener('auxclick', record);
-  window.addEventListener('pageshow', () => { showName(); void retry(); });
+  window.addEventListener('pageshow', () => { showName(); resume(); });
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) pause();
+    else checkpoint('end');
+  });
+  document.addEventListener('freeze', pause);
+  document.addEventListener('resume', resume);
   window.addEventListener('online', retry);
   window.addEventListener('storage', event => {
     if (event.key === playerKey || event.key === null) showName();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void retry();
+    if (document.hidden) pause();
+    else resume();
   });
   setInterval(() => { if (!document.hidden && pending().length) void retry(); }, 60000);
   void retry();

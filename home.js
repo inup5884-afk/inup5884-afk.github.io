@@ -16,13 +16,9 @@
         report.textContent = 'コピーしました。Safariのアドレス欄に貼り付けてください。';
       } catch { report.textContent = url; }
     };
-    return;
   }
-  // A home-screen web app has no Safari toolbar. Keep a way back to the launcher.
-  document.addEventListener('click', event => {
-    const link = event.target.closest('a[data-app]');
-    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
+  // Keep the launcher alive while the app is visible, including in Safari.
+  window.openHidamariApp = (link, onClose) => {
     const page = document.querySelector('.page');
     const wrap = document.createElement('div');
     wrap.className = 'app-view';
@@ -32,8 +28,17 @@
     frame.title = link.querySelector('h3').textContent;
     frame.allow = 'fullscreen; autoplay';
     frame.src = link.href;
+    const topY = window.scrollY;
+    const marker = Date.now();
+    let pushed = false;
+    try {
+      history.pushState({hidamariApp:marker}, '');
+      pushed = true;
+    } catch { /* The back button works even without session history. */ }
     function close() {
       if (!wrap.isConnected) return;
+      window.removeEventListener('popstate', pop);
+      onClose();
       // Drop large 3D render targets before another game is opened on a phone.
       try {
         if (['run', 'walk', 'dash'].includes(link.dataset.app)) {
@@ -50,15 +55,22 @@
       link.focus({preventScroll:true});
       window.scrollTo(0, topY);
     }
-    const topY = window.scrollY;
-    back.onclick = close;
+    function pop() {
+      if (history.state?.hidamariApp !== marker) close();
+    }
+    function leave() {
+      close();
+      if (pushed && history.state?.hidamariApp === marker) history.back();
+    }
+    window.addEventListener('popstate', pop);
+    back.onclick = leave;
     frame.onload = () => {
-      try { if (frame.contentWindow.location.pathname === '/') close(); }
+      try { if (frame.contentWindow.location.pathname === '/') leave(); }
       catch { /* The back control remains outside the embedded app. */ }
     };
     wrap.append(back,frame);
     page.hidden = true;
     document.body.append(wrap);
     back.focus();
-  });
+  };
 })();

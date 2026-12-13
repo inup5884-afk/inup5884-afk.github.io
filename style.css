@@ -45,6 +45,9 @@ footer{margin-top:30px;text-align:center;color:#666678;font-size:13px}
 footer p{justify-content:center;gap:6px}
 footer p:empty,#warning:empty{display:none}
 #sync{margin-top:6px;color:#974811}
+#notice{display:flex;align-items:flex-start;gap:6px;font-size:13px;color:#626476;margin:0 0 18px 2px;line-height:1.55;line-break:strict}
+#notice svg{margin-top:2px}#notice br{display:none}
+@media(max-width:600px){#notice{font-size:12px;margin-bottom:15px}#notice br{display:block}}
 dialog{border:0;border-radius:26px;box-shadow:0 15px 80px #29213933;padding:28px;width:min(420px,92%);color:var(--ink)}
 dialog::backdrop{background:#1e1c3466;backdrop-filter:blur(4px)}
 #dismiss{position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center}
