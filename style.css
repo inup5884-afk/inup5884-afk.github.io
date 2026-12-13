@@ -191,3 +191,5 @@ header{margin-bottom:26px}
   #install{order:3;width:100%;font-size:14px;min-height:44px;padding:7px;background:#fffefa}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.transfer-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px;width:fit-content;background:white;border:1.5px solid #8bc5b9;border-radius:18px;min-height:44px;padding:7px 17px;color:#21585c;text-decoration:none;font-size:15px;box-shadow:0 3px #bfdfd6}

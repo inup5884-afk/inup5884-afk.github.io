@@ -1,0 +1,31 @@
+.move{width:min(92%,460px);margin:auto;padding:max(16px,env(safe-area-inset-top)) 0 max(36px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.move h1{font-size:27px;margin:16px 0 6px}
+.move .back{color:#21585c;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:14px;background:white;border:1px solid #aad1c8}
+.move p,.move details{font-size:15px;line-height:1.7}
+.move .lead,.move .privacy{color:#55596d}
+.move section{margin:20px 0;padding:18px;background:#ffffffeb;border:2px solid #e9e2d7;border-radius:24px;box-shadow:0 5px #ede5d9}
+.move button,#verify button,.move .save-file{display:block;width:100%;border-radius:15px;padding:12px 14px;min-height:48px;color:#23545b;border:1.5px solid #90c5bb;background:#f5fffc;margin:12px 0;font-size:16px;text-decoration:none;text-align:center}
+.move button:active{transform:translateY(2px)}
+.move button:disabled{opacity:.55;cursor:wait}
+.move .steps button{display:flex;gap:13px;text-align:left;align-items:center;line-height:1.5}
+.steps button div{flex:1;font-size:18px}
+.steps small{display:block;font-size:13px}
+.steps span{display:grid;place-items:center;border-radius:12px;width:36px;height:38px;background:#daefe9;color:#21585c}
+.move .steps .suggest,.move .primary,#verify .primary,.move .save-file{background:#17675e;color:white;border-color:#17675e;box-shadow:0 3px #133f40}
+.move h2{font-size:19px;margin-bottom:12px}
+.move label{display:flex;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid #e4eee9;cursor:pointer}
+.move input{accent-color:#17675e;width:22px;height:22px}
+.move summary{padding:10px 0;color:#23545b;cursor:pointer}
+.move .privacy{font-size:13px;margin:15px 5px}
+.move .data{background:#eaf8f4;padding:12px;border-radius:12px;margin:12px 0;white-space:pre-line}
+.move .old,.move .warn,.move #status:not(:empty){background:#fff0d9;color:#763908;padding:12px;border-radius:12px;margin-top:10px}
+.move .danger{background:#963932;color:white;border-color:#963932}
+.move small{line-height:1.5}
+#gate input{width:100%;padding:10px;font-size:18px;border:1px solid #69968c;border-radius:14px}
+#gate .pin-message{color:#90322e}
+#gate h2{font-size:18px}
+#gate .pin-symbol{text-align:center}
+#verify{max-height:92dvh;overflow-y:auto}
+#schoolBridge{position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:20;background:white}
+#schoolBridge:not(.active){visibility:hidden;pointer-events:none}
+@media(max-width:365px){.move section{padding:12px}.steps button div{font-size:16px}}
