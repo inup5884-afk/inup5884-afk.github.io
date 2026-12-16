@@ -1,7 +1,7 @@
 {
-  "name": "NIGHT RUN / ゼロヨン・峠・サーキット",
+  "name": "NIGHT RUN / ゼロヨン・峠・サーキット・ラリー",
   "short_name": "NIGHT RUN",
-  "description": "35台の車を乗り継ぎ、夜の400 mと峠、サーキットに挑戦",
+  "description": "35台の車を乗り継ぎ、夜の400 mと峠、サーキット、林道ラリーに挑戦",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
