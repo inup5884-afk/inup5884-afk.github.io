@@ -41,7 +41,7 @@
       onClose();
       // Drop large 3D render targets before another game is opened on a phone.
       try {
-        if (['run', 'walk', 'dash'].includes(link.dataset.app)) {
+        if (['run', 'walk', 'dash', 'night'].includes(link.dataset.app)) {
           for (const canvas of frame.contentDocument.querySelectorAll('canvas')) {
             const gl = canvas.getContext('webgl2');
             gl?.getExtension('WEBGL_lose_context')?.loseContext();

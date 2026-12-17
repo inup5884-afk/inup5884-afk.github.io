@@ -2,6 +2,8 @@
   'use strict';
   // Local releases are bundled here. Five independent sites publish their own version markers.
   const releases = [
+    ['bell',    null,     '2026-12-16'],
+    ['night',   '1.0.0',  '2026-12-16'],
     ['walk',    '0.3.6',  '2026-12-13'],
     ['run',     '0.8.1',  '2026-12-13'],
     ['quiz',    '2.9.1',  '2026-12-13'],
@@ -22,7 +24,7 @@
     date.textContent = entry.day.replaceAll('-', '/');
     const body = document.createElement('span');
     const version = document.createElement('strong');
-    version.textContent = 'バージョン ' + entry.version;
+    version.textContent = entry.version ? 'バージョン ' + entry.version : 'テスト版';
     body.append(entry.title + 'を',version,' に更新');
     target.replaceChildren(date, body);
   }
