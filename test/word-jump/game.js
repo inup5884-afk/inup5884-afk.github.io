@@ -1,0 +1,215 @@
+const categories=['どうぶつ','食べもの','学校','くらし','自然','動き'],locations=['moonHall','arena2','arena3','arena4','arena5','frostLibrary'];
+
+const levels=['おてほん','穴うめ','ちょうせん'],notes=['うすい文字を お手本にしよう','最初の１文字だけが 見えるよ','日本語と音から つづりを考えよう'];
+const memoryKey='SolSerenaWordJump-v1',reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let settings={subject:0,grade:1,players:1,first:0,level:0,group:6,clock:1,music:true,fx:true,voice:true},stats={};
+try{const saved=JSON.parse(localStorage.getItem(memoryKey));if(saved){Object.assign(settings,saved.settings);stats=saved.stats||{}}}catch{}
+function save(){try{localStorage.setItem(memoryKey,JSON.stringify({settings,stats}))}catch{}}
+let gradeFilter=1;
+let scene='home',modal='',mode='vs',match=null,groupFilter=-1,filter='all',returnFocus;
+const artPreload={};
+const grades=['基礎','中１','中２','中３'],subjects=['英語','国語'];
+const jp=()=>settings.subject===1,subjectName=()=>subjects[settings.subject];
+const themes=[
+ [categories,['人・仕事','学校','まち','身の回り','動詞','様子・位置'],['日常','社会','行動','思考','形容詞','表現'],['社会','考え方','行動','課題','形容詞','表現']],
+ [['くらし','気持ち','日と数'],['くらし','気持ち','四字熟語'],['社会','心と考え','四字熟語'],['社会','思考と表現','四字熟語']]
+]
+const wordList=WORDS.map(([en,ja,phrase,translation],id)=>{
+ const subject=+(id>=300),grade=subject?Math.floor((id-300)/30):id<120?0:1+Math.floor((id-120)/60)
+ const group=grade===0&&!subject?Math.floor(id/20):Math.floor(id/10)%(subject?3:6)
+ return {en,ja,phrase,translation,id,subject,grade,group}
+})
+if(!themes[settings.subject]?.[settings.grade]?.[settings.group])settings.group=6;
+function shuffle(list){
+ let a=list.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a
+}
+const audioPlayer=new Audio();
+audioPlayer.preload='auto';
+let ac,mixer,tickMusic=0,beat=0,toaster;
+function initAudio(){
+ try{
+ if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mixer=ac.createGain();mixer.gain.value=.5;mixer.connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume()
+ }catch{}
+}
+function notify(msg){
+ $('#toast').hidden=false;$('#toast').textContent=msg;clearTimeout(toaster);toaster=setTimeout(()=>$('#toast').hidden=true,2400)
+}
+function stopVoice(){audioPlayer.pause();audioPlayer.onended=null}
+function pronounce(w,t=0,manual=false){
+ if(!settings.voice&&!manual)return
+ stopVoice();audioPlayer.src=VOICE[w.en][t];audioPlayer.volume=1
+ let p=audioPlayer.play()
+ if(p)p.catch(e=>{if(e.name!=='AbortError'&&manual)notify('音声を再生できませんでした')})
+}
+function note(midi,delay,duration,amp=.095,type='triangle',slide=0){
+ if(!ac||ac.state!=='running')return;
+ const osc=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay,f=440*2**((midi-69)/12)
+ osc.type=type;osc.frequency.setValueAtTime(f,t);
+ if(slide)osc.frequency.exponentialRampToValueAtTime(f*2**(slide/12),t+duration)
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(g);g.connect(mixer);osc.start(t);osc.stop(t+duration+.01)
+}
+function fx(key,n=0){
+ if(!settings.fx)return;
+ if(key==='jump')return note(57,0,.17,.055,'square',16)
+ if(key==='bad')return note(48,0,.25,.07,'sawtooth',-9)
+ const seq={tap:[81,88],point:[72,76,79,84,88],coin:[76+n,83+n],end:[72,76,79,84,88,86,91],ready:[72],go:[84,91],miss:[71,69,67,64],hint:[79,83,86]}[key]||[]
+ seq.forEach((m,i)=>note(m,i*(key==='tap'?.047:.09),key==='tap'?.115:.3,.16))
+}
+const tune=[76,0,79,0,84,0,83,79,81,0,76,0,72,0,74,76,77,0,81,0,84,0,88,86,83,0,79,0,0,0,72,74,76,0,79,0,84,0,88,0,86,0,83,81,79,0,76,0,81,0,77,0,76,0,74,0,72,0,79,0,72,0,0,0];
+function musicStep(){
+ if(!ac||ac.state!=='running'||!settings.music||modal||document.hidden||scene!=='play'||match.phase==='answer')return;
+ if(tickMusic<ac.currentTime)tickMusic=ac.currentTime+.018
+ while(tickMusic<ac.currentTime+.12){
+ const i=beat%64,d=tickMusic-ac.currentTime,vol=audioPlayer.paused?.04:.012,base=[48,45,41,43,48,40,41,48][i>>3]
+ if(tune[i])note(tune[i],d,.22,vol*.48,'square')
+ if(i%2===0)note(base+[0,12,7,12][(i%8)/2],d,.26,vol*1.7)
+ if(i%4===3)note(base+19,d,.16,vol*.8)
+ tickMusic+=.172;beat++
+ }
+}
+function setScene(next){
+ scene=next;stopVoice();closeModal(false);
+ $('#game').dataset.scene=next;$('#home').hidden=next!=='home';$('#panel').hidden=next==='home'||next==='play';$('#playfield').hidden=next!=='play';
+ $('#tools').hidden=next!=='home';$('#glints').hidden=next==='play';
+ if(next!=='play'){$('#playfield').innerHTML='';$('#sky').style.removeProperty('background-image');$('#panel').scrollTop=0}
+ if(next==='home'){match=null;$('#panel').innerHTML=''}
+}
+function openModal(kind,content,wide=false){
+ returnFocus=document.activeElement;
+ modal=kind;releaseAll();
+ let layer=$('#layer');layer.hidden=false;
+ layer.innerHTML='<section class="card pop '+(wide?'wide':'')+'" role="dialog" aria-modal="true" aria-labelledby="popupHeading">'+content+'</section>';
+ for(const id of ['#home','#tools','#panel','#playfield'])$(id).inert=true
+ layer.querySelector('button')?.focus({preventScroll:true})
+}
+function closeModal(focus=true){
+ if(!modal)return;
+ modal='';$('#layer').hidden=true;$('#layer').innerHTML='';
+ for(const id of ['#home','#tools','#panel','#playfield'])$(id).inert=false;
+ if(focus&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true})
+ lastFrame=performance.now()
+}
+const xButton='<button class="round close" data-do="close" aria-label="閉じる">'+icon('x')+'</button>';
+const backButton='<button class="round back" data-do="home" aria-label="タイトルへ">'+icon('back')+'</button>';
+const title=(s,k='')=>'<h2>'+icon('star')+s+icon('star')+'</h2>'+(k?'<div class="sub">'+k+'</div>':'');
+const pill=(key,value,label)=>'<button data-do="pick" data-key="'+key+'" data-value="'+value+'" aria-pressed="'+(settings[key]===value)+'">'+label+'</button>';
+function setup(keep=false){
+ let oldScroll=$('#panel').scrollTop
+ if(!keep)setScene('setup');
+ const s=settings,solo=s.players===1,vs=mode==='vs';
+ $('#panel').innerHTML=`<section class="card menu ${vs?'red':'blue'}">${backButton}
+ <h2 class="cap">${icon(vs?'battle':'team')}${vs?'対戦':'協力'}モード</h2>
+ <div class="sub">${vs?'先に単語を完成させて、星の数で勝負！':'１文字ずつ交代でジャンプ！ ふたりで星を集めよう'}</div>
+ <div class="players"><div class="person">${hero(s.first)}<span>1P　${names[s.first]}</span></div>
+ <div class="middle"><div class="pick">${pill('players',1,'ひとり ＋ CPU')+pill('players',2,'ふたり')}</div>
+ <button data-do="swap" class="swap">${icon('swap')}キャラを入れかえ</button></div>
+ <div class="person">${hero(1-s.first)}<span>${solo?'CPU':'2P'}　${names[1-s.first]}</span></div></div>
+ <div class="gradeRow"><b>${subjectName()}のレベル</b><div class="pick grades">${grades.map((t,i)=>pill('grade',i,t)).join('')}</div></div>
+ <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
+ <h3>ヒントの量</h3><div class="pick">${levels.map((t,i)=>pill('level',i,t)).join('')}</div>
+ <div class="note">${jp()?['うすい文字をなぞって読もう','初めの１文字を手がかりにしよう','漢字を見て読み方を考えよう'][s.level]:notes[s.level]}${solo&&vs?'　／　CPU '+['ゆっくり','ふつう','はやい'][s.level]:''}</div>
+ ${vs?'':'<div class="pick clockPick">'+pill('clock',1,'時間あり')+pill('clock',0,'時間なし')+'</div>'}
+ <button class="primary ${vs?'red':'blue'}" data-do="start">${icon('play')}スタート<small>全５問</small></button>
+ <div class="keyNote">${solo?'← → で移動、↑ でジャンプ':'1P は A・D と W　／　2P は ←・→ と ↑'}<br class="narrow">　文字をタップしても OK！</div></section>`
+ if(keep)$('#panel').scrollTop=oldScroll
+}
+function help(){
+ openModal('help',`${xButton}<h2 id="popupHeading">あそびかた</h2>
+ <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
+ <div class="rules"><p><strong>１　${jp()?"漢字の読みを考える</strong>「空」なら そ → ら の順で集めよう。小さい「っ」や「ょ」にも注目！ 音のボタンで読み方を聞けるよ。":"お題を見て、英語を聞く</strong>「ねこ」なら C → A → T の順で集めよう。音のボタンで何度でも聞けるよ。"}</p>
+ <p><strong>２　ブロックを下からジャンプで打つ</strong>左右に移動して、ねらった文字の下でジャンプ。文字を直接タップしても OK！ まちがえると少しの間、動けないよ。</p>
+ <p><strong>３　星を集めよう</strong>対戦は先に完成すると星１つ。同時なら両方に星。全５問で星が多い方の勝ち！ 協力は１文字ずつ交代で、星３つでクリア。時間なしも選べるよ。</p></div>
+ <div class="howkeys">1P　A・D で移動 ／ W または空白でジャンプ<br>2P　←・→ で移動 ／ ↑ でジャンプ<br>ひとりの時は矢印キーも使えるよ。Esc で休憩。</div>
+ <button class="soft" data-do="close">わかった！</button>`,true)
+}
+function soundRows(){
+ return [['music','音楽'],['fx','効果音'],['voice','音声の自動再生']].map(([key,label])=>'<button data-do="audio" data-key="'+key+'" class="toggle" aria-pressed="'+settings[key]+'">'+label+'<b>'+(settings[key]?'ON':'OFF')+'</b></button>').join('')
+}
+function soundSymbol(){
+ $('#tools button').innerHTML=icon(settings.music||settings.fx||settings.voice?'sound':'mute')
+}
+function pause(soundOnly=false){
+ stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑</div><button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">タイトルにもどる</button>'))
+}
+function voiceButton(w,t=0){
+ return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
+}
+function learned(){return wordList.filter(w=>w.subject===settings.subject&&w.grade===gradeFilter&&stats[w.en]?.good&&!stats[w.en].review).length}
+function book(keep=false){
+ const old=keep?$('.bookRows').scrollTop:0;
+ if(!keep)setScene('book');
+ const rows=wordList.filter(w=>w.subject===settings.subject&&w.grade===gradeFilter&&(groupFilter===-1||groupFilter===w.group)&&(filter==='all'||(filter==='seen'?stats[w.en]:stats[w.en]?.review)))
+ $('#panel').innerHTML=`<section class="card journal">${backButton}${title(jp()?'ことば帳':'単語帳',grades[gradeFilter]+' でおぼえた言葉　'+learned()+' / '+(jp()?30:gradeFilter?60:120))}
+ <div class="selectors"><select id="gradeFilter" aria-label="学年">${grades.map((s,i)=>'<option value="'+i+'" '+(i===gradeFilter?'selected':'')+'>'+s+'</option>').join('')}</select><select aria-label="テーマ" id="groupFilter">${['全テーマ',...themes[settings.subject][gradeFilter]].map((s,i)=>'<option value="'+(i-1)+'" '+(i-1===groupFilter?'selected':'')+'>'+s+'</option>').join('')}</select>
+ <select aria-label="練習の記録" id="filter">${[['all','すべて'],['seen','遊んだ単語'],['review','もう一度']].map(([k,s])=>'<option value="'+k+'" '+(k===filter?'selected':'')+'>'+s+'</option>').join('')}</select></div>
+ <div class="bookRows">${rows.map(w=>`<article><div><b lang="${jp()?'ja':'en'}">${jp()?w.ja:w.en}</b>${voiceButton(w)}<span>${jp()?w.en:w.ja}</span><em>${stats[w.en]?.review?'もう一度':stats[w.en]?.good?'★':''}</em></div><div><span lang="${jp()?'ja':'en'}">${w.phrase}</span>${voiceButton(w,1)}</div><small>${w.translation}</small></article>`).join('')||'<p>ここに表示する単語はまだないよ</p>'}</div>
+ <div class="note">★ はヒントやミスなしで完成できた言葉</div></section>`
+ $('.bookRows').scrollTop=old
+}
+function deal(){
+ let pool=wordList.filter(w=>w.subject===settings.subject&&w.grade===settings.grade&&(settings.group===6||w.group===settings.group))
+ if(settings.level===0){const short=pool.filter(w=>w.en.length<=5);if(short.length>=5&&short.some(w=>!stats[w.en]))pool=short}
+ let order=shuffle(pool).sort((a,b)=>((stats[a.en]?.seen||0)-(stats[b.en]?.seen||0)));
+ const review=order.filter(w=>stats[w.en]?.review).slice(0,1);
+ let set=review.concat(order.filter(w=>!review.includes(w))).slice(0,5);
+ return settings.level===0?set.sort((a,b)=>a.en.length-b.en.length):shuffle(set)
+}
+function results(){
+ setScene('results')
+ let {history,score,deck}=match,vs=mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
+ let again=history.filter(x=>x.review).length;
+ let head=vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
+ let sum=vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
+ $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
+ ${title(head,sum)}
+ <div class="reviewList">${history.map(x=>'<div><b class="'+(x.review?'repeat':'')+'">'+(x.review?'復習':'★')+'</b><strong lang="'+(jp()?'ja':'en')+'">'+(jp()?x.word.ja:x.word.en)+'</strong><span>'+(jp()?x.word.en:x.word.ja)+'</span>'+voiceButton(x.word)+'</div>').join('')}</div>
+ <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${again?'<button class="soft" data-do="retry">復習 '+again+'問</button>':''}
+ <button class="soft" data-do="settings">設定へ</button></div></section>`
+ fx(win||tie?'end':'point')
+}
+function doAction(button){
+ const d=button.dataset,action=d.do;
+ initAudio();
+ if(!['voice','audio','block','control','hint','pause','start','next'].includes(action))fx('tap')
+ switch(action){
+ case 'vs':case 'coop':mode=action;setup();break
+ case 'subject':{
+ const n=+d.value;
+ if(settings.subject!==n){settings.subject=n;settings.group=6;settings.level=settings['level'+n]??(n?1:0);save();syncSubject()}break
+ }
+ case 'pick':if(d.key==='grade'&&settings.grade!==+d.value)settings.group=6;
+ settings[d.key]=Number(d.value);settings['level'+settings.subject]=settings.level;save();setup(true);
+ $('#panel [data-key="'+d.key+'"][data-value="'+d.value+'"]')?.focus({preventScroll:true});break
+ case 'swap':settings.first=1-settings.first;save();setup(true);break
+ case 'settings':setup();break
+ case 'home':setScene('home');break
+ case 'start':case 'again':startMatch(deal());break
+ case 'retry':startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
+ case 'help':help();break
+ case 'book':gradeFilter=settings.grade;groupFilter=-1;filter='all';book();break
+ case 'sound':pause(true);break
+ case 'audio':settings[d.key]=!settings[d.key];save();soundSymbol();$('#audioRows').innerHTML=soundRows();$('#audioRows [data-key="'+d.key+'"]').focus({preventScroll:true});fx('tap');if(d.key==='voice'&&settings.voice)pronounce(wordList[jp()?300:0]);break
+ case 'full':try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('全画面表示には対応していません'))}catch{notify('全画面表示には対応していません')}break
+ case 'voice':if(jp()&&scene==='play'&&['ready','running'].includes(match.phase)){match.heard=true}pronounce(wordList[+d.id],+d.type,true);break
+ case 'pause':pause();break
+ case 'leave':openModal('leave','<h2 id="popupHeading">ここで終わる？</h2><p>このゲームの途中経過は消えるよ。</p><button class="soft" data-do="home">タイトルにもどる</button> <button class="soft" data-do="close">つづける</button>');break
+ case 'close':stopVoice();closeModal();break
+ case 'block':target(+d.id,+d.pos);break
+ case 'control':control(+d.id,d.key);break
+ case 'hint':hint(+d.id);break
+ case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else beginRound()}break
+ }
+}
+async function boot(){
+ for(const n of ['town','heroes','mice'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
+ await document.fonts.load('40px Dela','あそび').catch(()=>{});
+ for(let n of ['town','heroes']){let a=new Image();a.src=ART[n];artPreload[n]=a;await a.decode().catch(()=>{})}
+ paintHome();soundSymbol();setScene('home');
+ if(!document.fullscreenEnabled)$('[data-do="full"]').hidden=true
+ document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(!b||b.disabled||b.closest('[hidden],[inert]'))return;if((b.dataset.do==='control'&&e.detail)||(b.dataset.do==='block'&&e.pointerType==='touch'))return;doAction(b)})
+ document.addEventListener('change',e=>{if(e.target.id==='gradeFilter'){gradeFilter=+e.target.value;groupFilter=-1;book()}else if(e.target.id==='groupFilter'){groupFilter=+e.target.value;book()}else if(e.target.id==='filter'){filter=e.target.value;book()}})
+ hookControls();requestAnimationFrame(loop)
+}
