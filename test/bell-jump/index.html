@@ -255,6 +255,23 @@ body.portrait #upNext{font-size:16em;width:5.6em}
 #dialog .replayNote{font-size:8.3em;color:#b5e5ff}
 #dialog:has(.review){gap:7em}
 #dialog:has(.review) .review button:active{transform:translateY(1em);background:#256872}
+/* Spelling hint choice */
+#actions.english{display:grid;grid-template-columns:auto auto;gap:9em 8em;justify-items:center}
+.english #subActions,#hintChoice{grid-column:1/-1}
+#hintChoice{display:flex;gap:2em;padding:2.2em;border-radius:5em;background:#130f33;box-shadow:0 0 0 1em #9886bd,0 2em 0 1em #0b0923}
+#hintChoice button{width:9.8em;height:2.5em;border-radius:.3em;font:9.6em var(--jp);color:#dedaf4;gap:.55em}
+#hintChoice button[aria-pressed=true]{background:linear-gradient(#157981,#155278);box-shadow:inset 0 0 0 .14em #8dffec;color:#fff8db}
+#hintChoice b{display:grid;place-items:center;font:900 1.26em/1 Arial;width:1.18em;height:1.23em;background:#483a80;border:.1em solid #b9abed;border-radius:.22em;color:white;box-shadow:0 .12em #170e30}
+#hintChoice #hintsOn b{color:#512045;background:linear-gradient(#fff692,#ffc640);border-color:#fff6a4;box-shadow:0 .12em #873919,0 0 .5em #ffbf54ba}
+#actions.english #start,#actions.english #coop{font-size:10em;width:9.5em;min-width:0;height:2.78em;padding:0 .6em;gap:.42em;letter-spacing:0}
+#actions.english #subActions{margin-top:1em}
+#actions.english #help{width:12em}
+#actions.english #subActions:has(#levels:not([hidden])) #help{min-width:9em;width:9em}
+body.portrait #actions.english{font-size:1.46em;gap:10em 9em;top:311em}
+body.portrait #actions.english #start,body.portrait #actions.english #coop{font-size:11.8em}
+body.portrait #hintChoice button{font-size:11.2em}
+#wordBar.unlit #upNext{color:#b6cde8;text-align:center;white-space:nowrap}
+body.portrait #wordBar.unlit #upNext{font-size:14em;width:6.4em}
 </style>
 </head>
 <body>
@@ -272,6 +289,10 @@ body.portrait #upNext{font-size:16em;width:5.6em}
    <button id="english" class="action teal choice"><span class="bookABC" aria-hidden="true"><b>A</b><b>B</b><b>C</b></span><span>英語あそび<small>Ｃ→Ａ→Ｔ のようにとろう</small></span></button>
   </div>
   <div id="actions" hidden>
+   <div id="hintChoice" role="group" aria-label="次の文字のヒント" hidden>
+    <button id="hintsOn" aria-pressed="true"><b aria-hidden="true">A</b>ヒントあり</button>
+    <button id="hintsOff" aria-pressed="false"><b aria-hidden="true">A</b>ヒントなし</button>
+   </div>
    <button id="start" class="action gold"><span class="playmark"></span>ひとりで遊ぶ</button>
    <button id="coop" class="action teal"><span class="pairHearts">♥♥</span>ふたりで遊ぶ</button>
    <div id="subActions"><button id="help" class="action blue"><i class="icon" data-art="book"></i>あそびかた</button>
@@ -653,6 +674,14 @@ function frontRoof(c){
  for(const f of foes)if(!f.gone&&!f.sky&&f.y<-.72){
   glow(c,f.x,y+2,5,'#ff285196');dot(c,f.x,y+2,1.4,'#ff6d83')
  }
+ if([player,ally].some(p=>p&&p.row===-1&&!p.air)){
+  const by=y+9+(motion?Math.sin(tick*4)*1.25:0);
+  for(const x of [24,...gaps,488]){
+   c.save();c.translate(x,by);
+   path(c,'M-5 -2L0 1L5 -2V1L0 5L-5 1Z',gaps.includes(x)?'#94fff0':'#ffdf7b','#1a1439',1);
+   c.restore()
+  }
+ }
  if(player.y<-.57){
   glow(c,player.x,y+3,11,'#ffe45bc9');
   c.translate(player.x,y+2);path(c,'M-4 3L0 -2 L4 3Z','#fff9ad','#67284e',.85);
@@ -674,7 +703,7 @@ function attic(c){
  for(let x of [27,65,103,151,191,222,256,290,321,361,409,447,485]){
   glow(c,x,-13,17,'#fa965766');rect(c,x-7,-22,14,19,'#9b564323')
  }
- // The two end hatches are the only way down.
+ // End hatches lead to the fifth floor. Interior openings lead to its mats.
  c.fillStyle=grad(c,0,7,iceStage()?['#f2ffff','#a9dcff','#798fee','#263268']:level===1?['#e5ffff','#89efee','#274c7f','#081733']:['#ffe6a6','#bd6f44','#774256','#2c193b']);c.fillRect(-4,0,520,7);
  for(let i=0;i<=512;i+=13){rect(c,i,0,1,4,iceStage()?'#687dd1':level===1?'#32689c':'#753c4f');rect(c,i+2,1,7,1,iceStage()?'#efffff':level===1?'#f8fdff':'#ffdb8e')}
  for(const x of [24,488]){
@@ -682,8 +711,9 @@ function attic(c){
   for(let dx of [-6,0,6])line(c,'M'+(x+dx-2.2)+' 2l2.2 2.7 2.2 -2.7','#ffdf7b',1.1)
  }
  for(let x of gaps){
-  rect(c,x-gap,0,2*gap,7,'#321d4b');rect(c,x-gap,0,2*gap,1,'#88ecd9');
-  for(let dx of [-12,0,12])line(c,'M'+(x+dx-2.6)+' 5 l2.6 -2.8 2.6 2.8','#79fbec',1.05)
+  rect(c,x-gap,0,2*gap,8,'#100d29');
+  for(const side of [-1,1])rect(c,x+side*(gap-1)-1,0,2,7,'#88ecd9');
+  for(let dx of [-12,0,12])line(c,'M'+(x+dx-2.6)+' 2 l2.6 2.8 2.6 -2.8','#79fbec',1.2)
  }
  c.restore()
 }
@@ -1469,8 +1499,9 @@ function checkBalcony(e){
  e.air={climb:true,exit:true,from:e.row,to:e.row+2*dir,x:e.x,dir,t:0,duration:.82};
  sound('climb');say(dir<0?'つたを登って４階へ':'つたを降りて２階へ',.86)
 }
+const atticEdge=36;
 function leaveAttic(e){
- const to=closestLand(e.x,e.face,0);
+ const to=e.id<0?(e.x<256?24:488):closestLand(e.x,e.face,0);
  e.air={balcony:true,exit:{x:e.x,y:-1,t:0,row:0,dir:e.face,to}};
  e.run=false;e.plan=0;e.target=null;
  if(e.id<0){sound('step');burst(e.x,-1,'#ffdd9d',6)}
@@ -1703,13 +1734,18 @@ function walkPlayer(p,dt){
 function walk(e,d,spd,dt,goal){
  e.run=d!==0;if(!d)return;
  e.face=d;e.step+=spd*dt*.23;
- if(e.row===-1){e.x=clamp(e.x+spd*d*dt,12,500);if(e.id<0&&(e.x<=24||e.x>=488))leaveAttic(e);else if(e.x===12||e.x===500)e.run=false;return}
+ if(e.row===-1&&e.id>=0){e.x=clamp(e.x+spd*d*dt,12,500);if(e.x===12||e.x===500)e.run=false;return}
  let col=colOf(e.x),[a,b]=bounds(col,e.row);
  e.x+=spd*d*dt;
+ if(e.row===-1&&(e.x<=atticEdge||e.x>=512-atticEdge)){leaveAttic(e);return}
  if(e.x>=b&&d>0||e.x<=a&&d<0){
   if(d<0&&col===0||d>0&&col===gaps.length){e.x=clamp(e.x,a,b);e.run=false;return}
   let lane=d>0?col:col-1;e.x=d>0?b:a;
-  e.air={lane,t:0,v:1.15,entered:e.row,held:d,dir:d,mode:0,exit:null,goal,pad:e.row,plunge:false};e.run=false;
+  // The attic has open shafts, with no mat on the attic floor. Once over
+  // the lip, gravity carries the player down even if the button is released.
+  const roof=e.row===-1;
+  e.air={lane,t:0,v:1.15,entered:e.row,held:roof?0:d,dir:d,mode:0,exit:null,goal,pad:roof?0:e.row,plunge:roof,dive:roof?d:0};
+  e.run=false;
  }
 }
 function landTo(e,row,d){
@@ -1738,7 +1774,7 @@ function fly(e,dt){
   const ease=p*(2-p);
   e.x=f.x+(x+f.dir*(gap+4)-f.x)*(p*p*(2-p));e.y=f.y+(f.row-f.y)*ease-.06*Math.sin(p*Math.PI);
   if(p>=1){e.air=null;e.row=f.row;e.y=e.row;e.plan=0;e.target=null;
-   if(mine){if(e.row===-1)say('屋根裏の両端から５階へ落ちるよ',2);e.inv=Math.max(e.inv,.36);sound('step');burst(e.x,e.y,'#c0edff',4)}
+   if(mine){if(e.row===-1)say('左右に歩いて、穴から下へ！',2);e.inv=Math.max(e.inv,.36);sound('step');burst(e.x,e.y,'#c0edff',4)}
    else{e.wait=.24;e.inv=.48}
   }return
  }
@@ -1893,6 +1929,20 @@ try{
   sets=sets.map((_,i)=>clamp(st.sets?.[i]|0,0,2))
  }
 }catch{}
+let showHints=true;
+try{showHints=localStorage.getItem(SAVE+'.hints')!=='off'}catch{}
+const hintsEnabled=()=>duo()?net.hints:showHints;
+function syncHints(){
+ $('hintsOn').setAttribute('aria-pressed',String(showHints));
+ $('hintsOff').setAttribute('aria-pressed',String(!showHints))
+}
+function chooseHints(on){
+ showHints=on;
+ if(!preview)try{localStorage.setItem(SAVE+'.hints',on?'on':'off')}catch{}
+ syncHints();sound('select');document.activeElement?.blur()
+}
+$('hintsOn').onclick=()=>chooseHints(true);
+$('hintsOff').onclick=()=>chooseHints(false);
 const pairScoreKey=()=>SAVE+(english?'.words.pair':'.pair');
 function switchRules(words){
  english=words;best=english?englishRecord:classicRecord;
@@ -1906,6 +1956,8 @@ function modeMenu(){
 }
 function selectRules(words){
  switchRules(words);sound('select');
+ $('actions').classList.toggle('english',english);
+ $('hintChoice').hidden=!english;syncHints();
  $('chooseRules').hidden=true;$('actions').hidden=false;
  $('modeReturn').hidden=false;
  $('modeReturn').textContent='◀　'+(english?'英語あそび':'鈴あつめ')+'　えらびなおす';
@@ -1920,7 +1972,7 @@ function prepareLesson(index){
  // 1P can follow the first three letters across the first two trampolines.
  if(level===0)items[4].x=402;
  letterPaths[level].forEach((id,j)=>items[id].letter=letters[j]);
- lesson={set,words,letters,announced:0,heard:false};
+ lesson={set,words,letters,hints:hintsEnabled(),announced:0,heard:false};
  if(!muted&&ac)for(const word of words)loadReading(word)
 }
 function wordAt(n=done){
@@ -1934,7 +1986,7 @@ function wordAt(n=done){
 const nextLetter=()=>lesson?.letters[done];
 function canTake(p,i){
  if(!lesson||i.letter===nextLetter())return true;
- if(p.wrong!==i.letter){
+ if(lesson.hints&&p.wrong!==i.letter){
   p.wrong=i.letter;
   popup(i.x,i.row,'次は '+nextLetter(),'#ffec88',.74);
   say('次は「'+nextLetter()+'」を探そう！',1.1)
@@ -1946,10 +1998,11 @@ function spellHUD(){
  const {word,i,pos}=wordAt();
  const finished=done===items.length;
  const letters=word.toUpperCase();
- $('spelling').innerHTML=[...letters].map((l,j)=>'<b class="'+(j<pos?'got':j===pos?'want':'')+'">'+l+'</b>').join('');
+ $('wordBar').classList.toggle('unlit',!lesson.hints);
+ $('spelling').innerHTML=[...letters].map((l,j)=>'<b class="'+(j<pos?'got':lesson.hints&&j===pos?'want':'')+'">'+l+'</b>').join('');
  $('meaning').textContent=dictionary[word];
  $('wordIndex').textContent=(i+1)+'問目';
- $('upNext').textContent=finished?'完成！':'次は '+nextLetter();
+ $('upNext').textContent=finished?'完成！':lesson.hints?'次は '+nextLetter():'ヒントなし';
  $('count').textContent=(finished?3:i)+' / 3';
  $('listen').setAttribute('aria-label',letters+' の発音を聞く');
  $('announce').textContent=dictionary[word]+'　'+letters.split('').join(' ')+'。'+$('upNext').textContent;
@@ -2008,7 +2061,7 @@ $('regular').onclick=()=>selectRules(false);
 $('english').onclick=()=>selectRules(true);
 $('modeReturn').onclick=()=>{sound('select');modeMenu()};
 function drawLetter(c,it,attic=false){
- const active=it.letter===nextLetter(),z=portrait?1.26:1;
+ const active=lesson.hints&&it.letter===nextLetter(),z=portrait?1.26:1;
  const x=it.x,y=Y(it.row)-13*z+(motion?Math.sin(tick*4.5+x)*1.05:0);
  c.save();c.translate(x,y);c.scale(z/deckScale,z);
  if(active)glow(c,0,0,21,'#ffde42b0');
@@ -2098,7 +2151,7 @@ function connectRoom(host,code){
  if(!window.BellLink||!window.RTCPeerConnection){pairFail('このブラウザでは通信機能が使えません。');return}
  clearPair();
  const n=net={host,code:host?randomCode(8):code,soloBest:best,soloLead:lead,originLevel:level,
-  chosen:lead,roomLevel:level,english,ready:[false,false],playing:false,round:0,sounds:[],bursts:[],lastSeen:performance.now()};
+  chosen:lead,roomLevel:level,english,hints:showHints,ready:[false,false],playing:false,round:0,sounds:[],bursts:[],lastSeen:performance.now()};
  dialog('pair','<h2 id="heading">'+(host?'部屋を作成中…':'部屋に接続中…')+'</h2><p>少し待ってね</p>'+backButton,{leaveRoom});
  const fail=why=>{if(n===net)pairFail(why)};
  const timeout=()=>fail('接続できませんでした。同じ Wi-Fi にいるか確認してね。');
@@ -2144,7 +2197,7 @@ function connectRoom(host,code){
 }
 function syncLobby(){
  const n=net;
- sendPair({t:'lobby',english:n.english,chosen:n.chosen,level:n.roomLevel,ready:n.ready});
+ sendPair({t:'lobby',english:n.english,hints:n.hints,chosen:n.chosen,level:n.roomLevel,ready:n.ready});
  renderLobby()
 }
 function renderLobby(){
@@ -2152,7 +2205,7 @@ function renderLobby(){
  if(modalType!=='lobby'){
   dialog('lobby','<div class="eyebrow" id="pairLevel"></div><h2 id="heading">ふたりで出発！</h2>'+
    '<div class="pairChars">'+names.map((s,i)=>'<button class="duoPick" id="pick'+i+'"><span class="chibi" style="--row:'+(100*i)+'%"></span><b>'+s+'</b><span class="role"></span></button>').join('')+'</div>'+
-   '<p>キャラを押すと交代。'+(n.english?'ふたりで順番に文字を集めよう！':'鈴とスコアはふたりで共有！')+'<br>倒れた仲間に近づくと、ハート１つで復活。</p>'+
+   '<p>キャラを押すと交代。'+(n.english?(n.hints?'金色の文字をふたりで探そう！':'ヒントなしで文字を探そう！'):'鈴とスコアはふたりで共有！')+'<br>倒れた仲間に近づくと、ハート１つで復活。</p>'+
    '<button id="pairReady" class="action gold"></button>'+backButton,
    {pick0:()=>pick(0),pick1:()=>pick(1),pairReady:()=>{
     if(n.host)lobbyReady(0,!n.ready[0]);
@@ -2333,7 +2386,7 @@ function onPair(m){
   }
   if(m.t==='lobby'&&[0,1].includes(m.chosen)&&maps[m.level]&&Number.isInteger(m.level)){
    if(!n.peer.disconnected)n.peer.disconnect();
-   n.english=m.english===true;n.chosen=m.chosen;n.roomLevel=m.level;n.ready=m.ready;renderLobby();return
+   n.english=m.english===true;n.hints=m.hints!==false;n.chosen=m.chosen;n.roomLevel=m.level;n.ready=m.ready;renderLobby();return
   }
   if(m.t!=='round'||modalType!=='lobby')return;
   enterPair()
@@ -2486,7 +2539,7 @@ function visibility(){
 function home(){
  stopReading();lesson=null;clearPair();
  if(preview){
-  ({best,unlocked,level}=preview);preview=null;
+  ({best,unlocked,level,showHints}=preview);preview=null;
   if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',location.pathname);
  }
  hunt=null;frame.classList.remove('bonus');title=true;mode='title';silence();visibility();setLevel(level);choose(lead,false);$('hiscore').textContent=fmt(best);
@@ -2495,12 +2548,14 @@ function home(){
 function showPlay(){
  visibility();beat=0;resize();$('ready').hidden=false;
  frame.classList.toggle('bonus',!!hunt);
- const tip=hunt?'星のドアで金のネズミを狙おう！':lesson?'金色の文字を集めて３つの単語を作ろう！':'鈴を'+items.length+'個集めるとクリア！';
  const goal=$('goal').firstElementChild;goal.dataset.art=hunt?'goldMouse':lesson?'book':'bell';icon(goal,goal.dataset.art);
- $('ready').firstChild.innerHTML=tip+(iceStage()?'<small>氷の床は少しすべるよ！</small>':'')+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+' でスタート'+(hunt?'　制限時間 20秒':'')+'</small>';
  $('number').textContent=hunt?'20秒':'B'+(level+1);$('place').textContent=hunt?'ボーナス':worlds[level];$('score').textContent=fmt(score);
+ readyMessage(); updateHUD();updateHint()
+}
+function readyMessage(){
+ const tip=hunt?'星のドアで金のネズミを狙おう！':lesson?(lesson.hints?'金色の文字を集めて３つの単語を作ろう！':'お手本を見て、左から順に文字を取ろう！'):'鈴を'+items.length+'個集めるとクリア！';
+ $('ready').firstChild.innerHTML=tip+(iceStage()?'<small>氷の床は少しすべるよ！</small>':'')+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+' でスタート'+(hunt?'　制限時間 20秒':'')+'</small>';
  $('tip').textContent=tip;$('announce').textContent=(hunt?'金のネズミを追え！':worlds[level])+'。'+tip;
- updateHUD();updateHint()
 }
 function updateHUD(){
  $('team').hidden=!ally;$('status').hidden=!!ally;
@@ -2526,12 +2581,12 @@ function updateHint(){
  }
  let d=closeDoor(),s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':hintTime>0?hint:
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
- player.row===-1&&!player.air?'足元の光が自分の位置　両端から５階へ':
+ player.row===-1&&!player.air?'足元の光が自分の位置　穴まで歩くと下へ':
  outside(player)?(player.ridden?'館に戻ると、またつたを使えるよ':'ベランダのつたで自動移動'):
  player.air?'大ジャンプ中は左右で着地　落下中は１段下にも行けるよ':
  d?(d.cool>0?'光ったらもう一度開くよ':d.star?'星のドアで衝撃波！':'ドアで吹っ飛ばそう！'):
  iceStage()&&tick<7?'氷の床は少し手前で指をはなそう！':
- lesson?'金色の「'+nextLetter()+'」を取ろう！　音のボタンで発音を聞けるよ':
+ lesson?(lesson.hints?'金色の「'+nextLetter()+'」を取ろう！':'お手本の左から順に集めよう！')+'　音のボタンで発音を聞けるよ':
  tick<5?'鈴を'+items.length+'個集めるとクリア！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if($('tip').textContent!==s)$('tip').textContent=s;
  let pct=d?R((1-d.cool/recharge(d))*100):0;
@@ -2551,8 +2606,8 @@ function closeModal(){
 function help(){
  let play=mode!=='title';
  const first=english?
-  '<i class="icon" data-art="book"></i><p><strong>英語のつづりを左から順に集めて３問クリア！</strong><br>ちがう文字はそのまま。音のボタンで発音を聞こう。ベランダは自動で移動、屋根裏の両端からは５階へ。</p>':
-  '<i class="icon" data-art="bell"></i><p><strong>５フロアと屋根裏の鈴を全部集めよう！</strong><br>左右で移動。ベランダのつたで２階と４階を自動で行き来。屋根裏の両端からは５階に落ちるよ。</p>';
+  '<i class="icon" data-art="book"></i><p><strong>英語のつづりを左から順に集めて３問クリア！</strong><br>'+(hintsEnabled()?'取れる文字が金色に光るよ。':'ヒントなし。集めた文字は緑になるよ。')+'音のボタンで発音を聞こう。屋根裏は穴まで歩くと下へ。</p>':
+  '<i class="icon" data-art="bell"></i><p><strong>５フロアと屋根裏の鈴を全部集めよう！</strong><br>左右で移動。ベランダのつたで２階と４階を自動で行き来。屋根裏は左右に歩くと穴から落ちるよ。</p>';
  const operation=touch?'右下のドアボタン':'スペースキー';
  dialog('help','<h2 id="heading">あそびかた</h2><div class="rules">'+first+
  '<i class="icon" data-art="spring"></i><p><strong>左右を押し続けると１段上へ。</strong><br>バネで手をはなすと屋根裏まで大ジャンプ！ 好きな高さで左右を押して着地。元のバネまで落ちてきたら左右で１段下へ。</p>'+
@@ -2564,7 +2619,15 @@ function help(){
 }
 function stageName(){return hunt?'ボーナス　金の屋根裏':'B'+(level+1)+'　'+worlds[level]}
 function pauseMenu(){
- dialog('pause','<div class="eyebrow">'+stageName()+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button><button id="home" class="short">タイトルへ戻る</button>',{resume,learn:help,home})
+ const toggle=lesson&&!duo()?'<button id="toggleHints" class="short">'+(lesson.hints?'ヒントを消す':'ヒントをつける')+'</button>':'';
+ dialog('pause','<div class="eyebrow">'+stageName()+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button>'+toggle+'<button id="home" class="short">タイトルへ戻る</button>',{resume,learn:help,home});
+ if(toggle)$('toggleHints').onclick=()=>{
+  chooseHints(!lesson.hints);lesson.hints=showHints;hintTime=0;player.wrong=null;
+  labels=labels.filter(s=>!s.txt.startsWith('次は '));
+  if(returnMode==='ready')readyMessage();
+  spellHUD();updateHint();
+  paint(ctx);pauseMenu()
+ }
 }
 function pause(){
  if(duo()){pairPause();return}
@@ -2658,7 +2721,9 @@ if($('shade').hidden&&new URLSearchParams(location.search).get('mode')==='englis
 const trial=new URLSearchParams(location.search).get('try');
 if($('shade').hidden&&(trial==='2'||trial==='3'||trial==='bonus'||trial==='english')){
  if(trial==='english')selectRules(true);
- preview={best,unlocked,level};level=trial==='english'?0:trial==='3'?2:1;
+ preview={best,unlocked,level,showHints};
+ if(trial==='english'&&new URLSearchParams(location.search).get('hints')==='off')showHints=false;
+ level=trial==='english'?0:trial==='3'?2:1;
  if(trial==='bonus')startHunt();else start(true,trial==='english'?0:undefined)
 }
 
