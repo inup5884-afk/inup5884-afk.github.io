@@ -142,7 +142,6 @@ body.portrait #tool{font-size:1.4em}
 #powerText{font:10.5em var(--jp);letter-spacing:.02em}
 #powerBar{position:absolute;bottom:1em;left:5%;width:90%;background:#ff9ed4;height:1.5em;transform-origin:left}
 #power .icon canvas,.rules .icon canvas,#goal canvas{image-rendering:auto}
-#pad #drop{color:#adefff;width:3em}
 #dialog .rules{gap:5em 8em}
 #dialog .rules p{font-size:8.65em;line-height:1.55}
 #dialog .rules i{width:27em;height:27em}
@@ -150,16 +149,21 @@ body.portrait #tool{font-size:1.4em}
 body.portrait #power{width:103em;margin:0 2em;height:34em}
 body.portrait #powerText{font-size:10em}
 body.portrait #power .icon{width:20em;height:20em}
-body.portrait #pad button{width:3.45em}
-body.portrait #pad #drop{width:2.6em}
-body.portrait #pad{gap:12em;padding:0 15em}
 body.portrait #dialog:has(.rules){font-size:1.41em}
 #pickHint{background:#140d31b8;box-shadow:0 0 .5em .35em #140d31b8;border-radius:.35em}
 
-#pad #rise{color:#adffdf;width:3em}
-body.portrait #pad button{width:2.96em}
-body.portrait #pad #drop,body.portrait #pad #rise{width:2.25em}
-body.portrait #pad{gap:8em;padding:0 12em}
+#pad button{width:5.6em}
+#pad #ring{width:6.7em}
+body.portrait #pad #ring{width:4.5em}
+#ready small{display:block;color:#fff6dc;font:900 .78em/1.65 var(--pixel)}
+#dialog .rules p{font-size:8.45em}
+#dialog .story strong{color:#ffdf77}
+#frame.bonus #place{color:#fffacb}
+#frame.bonus #number{color:#ffda68}
+#frame.bonus #ready{top:42%}
+
+body:not(.inGame):not(.portrait) #dialog:has(.rules){font-size:.88em}
+body.portrait #ready span{font-size:12em}
 </style>
 </head>
 <body>
@@ -184,7 +188,7 @@ body.portrait #pad{gap:8em;padding:0 12em}
   <div id="scoreWrap"><small>SCORE</small><span id="score">000000</span></div>
   <div id="area"><strong id="number"></strong><span id="place"></span></div>
   <div id="power" hidden><i class="icon" data-art="tail"></i><b id="powerText"></b><i id="powerBar"></i></div><div id="goal"><i class="icon" data-art="bell"></i><b id="count"></b></div>
-  <div id="guide"><span><kbd>←</kbd><kbd>→</kbd> 移動　<kbd>↑</kbd><kbd>↓</kbd> 上下</span><span id="tip">左右をはなすと大ジャンプ</span>
+  <div id="guide"><span><kbd>←</kbd><kbd>→</kbd> 移動</span><span id="tip">左右をはなすと大ジャンプ</span>
    <button id="ringKey"><kbd>SPACE</kbd> ドア<i class="charge"></i></button></div>
  </section>
  <div id="tools">
@@ -194,7 +198,7 @@ body.portrait #pad{gap:8em;padding:0 12em}
  </div>
  <div id="pad" hidden>
   <button id="left" aria-label="左へ">◀</button><button id="right" aria-label="右へ">▶</button>
-  <button id="rise" aria-label="上へ">▲</button><button id="drop" aria-label="下のバネへ">▼</button><button id="ring" class="gold" aria-label="ドア"><i class="icon" data-art="door"></i><i class="charge"></i></button>
+  <button id="ring" class="gold" aria-label="ドア"><i class="icon" data-art="door"></i><i class="charge"></i></button>
  </div>
  <div id="ready" hidden><span></span></div>
  <div id="shade" hidden>
@@ -238,9 +242,9 @@ door:['.....kkkkkk.....','...kkllllllkk...','..kylbooooblyk..','.kylboobbobblyk.
 glyphs.starDoor=glyphs.door.map(row=>row.replaceAll('v','r'));
 glyphs.mute=glyphs.speaker.map((r,i)=>r.slice(0,8)+(['.......','.......','.......','.......','.hh..hh','..hhhh.','...hh..','..hhhh.','.hh..hh','.......','.......','.......','.......','.......','.......'][i]));
 function icon(el,k){
- if(k==='bell'||k==='tail'){
+ if(k==='bell'||k==='tail'||k==='goldMouse'){
   const b=canvas(112,112),g=b.getContext('2d');g.scale(4,4);g.imageSmoothingQuality='high';
-  if(k==='bell')mouse(g,0,3,14,27,26);else tailIcon(g,14,14,1.23);
+  if(k==='bell')mouse(g,0,3,14,27,26);else if(k==='goldMouse')goldMouse(g,14,27,26);else tailIcon(g,14,14,1.23);
   el.replaceChildren(b);return
  }
  if(k==='crack'||k==='spring'){
@@ -378,7 +382,7 @@ function paintTitle(c){
 }
 
 const Y=row=>(portrait?215:133)+row*(portrait?91:48);
-const zoom=()=>portrait?1.20:.97;
+const zoom=()=>hunt?(portrait?1.92:1.5):portrait?1.20:.97;
 // Side galleries overlooking the illuminated town. Positions are in the same
 // world coordinates as the doors. Keep portraits at their original proportions.
 const deckScale=512/608;
@@ -387,29 +391,29 @@ function exterior(c){
  for(let s of [1,-1]){
   c.save();if(s<0){c.translate(512,0);c.scale(-1,1)}
   c.save();c.beginPath();c.rect(-48,0,48,worldH);c.clip();c.imageSmoothingEnabled=true;
-  let w=worldH*1.74;c.drawImage(art.town,-48,0,w,worldH);
+  let w=worldH*1.74;c.drawImage(level===1?art.bg1:art.town,-48,0,w,worldH);
   c.fillStyle=hgrad(c,-48,48,['#19094430','#19094447','#100622c9']);c.fillRect(-48,0,48,worldH);
   c.restore();
   for(let j=0;j<5;j++){
    const y=Y(j);
    if(isDeck(j))continue;
    const h=Y(j)-Y(j-1);
-   c.fillStyle=hgrad(c,-2,12,['#20112f','#815083','#412244','#301d42','#0e102d']);c.fillRect(-2,y-h+6,12,h-2)
+   c.fillStyle=hgrad(c,-2,12,level===1?['#0b2543','#8fb9e7','#1f6e9b','#1b446b','#09152a']:['#20112f','#815083','#412244','#301d42','#0e102d']);c.fillRect(-2,y-h+6,12,h-2)
   }
-  vineLadder(c);for(let j of [1,3])balcony(c,Y(j),j);
+  vineLadder(c);for(let j of [1,3])(level===1?waterBalcony:balcony)(c,Y(j),j);
   c.restore()
  }
 }
 function vineLadder(c){
  const high=Y(1)+6,low=Y(3)-8;
  c.save();c.lineJoin='round';c.lineCap='round';
- const wood=hgrad(c,-23,17,['#92534a','#ffe69f','#ce7751','#fff7b6','#8f464c']);
+ const wood=hgrad(c,-23,17,level===1?['#294a69','#c2faff','#53779b','#e1fff5','#29486e']:['#92534a','#ffe69f','#ce7751','#fff7b6','#8f464c']);
  for(let y=low;y>high+1;y-=9){
   line(c,'M-23 '+y+' H-7','#2b1133',4);line(c,'M-23 '+y+' H-7',wood,2.2)
  }
  for(let x of [-23,-7]){
   line(c,'M'+x+' '+high+'V'+low,'#1a1237',4.8);
-  line(c,'M'+x+' '+high+'V'+low,'#ffb86e',2.4);
+  line(c,'M'+x+' '+high+'V'+low,level===1?'#b1edff':'#ffb86e',2.4);
   const r=rng(x+73);
   for(let y=high;y<low;y+=6){
    let v=Math.sin(y*.23)*2,dir=x===-23?-1:1;
@@ -556,16 +560,20 @@ function attic(c){
  c.save();c.translate(0,y);c.lineJoin='round';c.lineCap='round';
  // Wide view of the night sky behind the open terrace.
  c.save();c.beginPath();c.rect(-48,-h,608,h+1);c.clip();
- c.imageSmoothingEnabled=true;c.drawImage(art.town,-48,-h-23,608,h*3.8);
+ c.imageSmoothingEnabled=true;c.drawImage(level===1?art.bg1:art.town,-48,-h-23,608,h*3.8);
  c.fillStyle=grad(c,-h,h,['#10083155','#20145140','#76285e66']);c.fillRect(-48,-h,608,h);
  c.restore();
  c.fillStyle=grad(c,-37,37,['#130e2a','#251636','#45213a']);c.fillRect(4,-35,504,35);
  for(let x of [27,65,103,151,191,222,256,290,321,361,409,447,485]){
   glow(c,x,-13,17,'#fa965766');rect(c,x-7,-22,14,19,'#9b564323')
  }
- // An uninterrupted attic walkway. Lit floor inlays show the shafts below it.
- c.fillStyle=grad(c,0,7,['#ffe6a6','#bd6f44','#774256','#2c193b']);c.fillRect(-4,0,520,7);
- for(let i=0;i<=512;i+=13){rect(c,i,0,1,4,'#753c4f');rect(c,i+2,1,7,1,'#ffdb8e')}
+ // The two end hatches are the only way down.
+ c.fillStyle=grad(c,0,7,level===1?['#e5ffff','#89efee','#274c7f','#081733']:['#ffe6a6','#bd6f44','#774256','#2c193b']);c.fillRect(-4,0,520,7);
+ for(let i=0;i<=512;i+=13){rect(c,i,0,1,4,level===1?'#32689c':'#753c4f');rect(c,i+2,1,7,1,level===1?'#f8fdff':'#ffdb8e')}
+ for(const x of [24,488]){
+  rect(c,x-12,0,24,8,'#100d29');line(c,'M'+(x-10)+' 0h20','#ff9474',1);
+  for(let dx of [-6,0,6])line(c,'M'+(x+dx-2.2)+' 2l2.2 2.7 2.2 -2.7','#ffdf7b',1.1)
+ }
  for(let x of gaps){
   rect(c,x-gap,0,2*gap,7,'#321d4b');rect(c,x-gap,0,2*gap,1,'#88ecd9');
   for(let dx of [-12,0,12])line(c,'M'+(x+dx-2.6)+' 5 l2.6 -2.8 2.6 2.8','#79fbec',1.05)
@@ -591,6 +599,7 @@ function stageArt(){
     for(let t=-42;t<-6;t+=11)rect(c,x+1,y+t,8,2,pal[4]);
     rect(c,x,y-14,10,14,pal[4]);rect(c,x,y-13,10,2,pal[5])
    }
+   if(level===1){waterGallery(c,a,y,length,j===4);continue}
    rect(c,a,y+3,length,7,'#08092277');
    for(let x=a+7;x<=b-8;x+=24){
     rect(c,x-2,y-7,5,7,pal[6]);rect(c,x-1,y-8,3,8,pal[5]);rect(c,x-1,y-8,3,1,pal[4])
@@ -606,7 +615,7 @@ function stageArt(){
    if(j===4)rect(c,a,y+16,length,3,pal[6])
   }
  }
- exterior(c);attic(c);roofFace=atticWindows();return d
+ exterior(c);attic(c);roofFace=level===1?waterRoof():atticWindows();return d
 }
 function sheetCell(c,col,row,x,y,w,h){
  const a=art.cats,sw=a.naturalWidth/4,sh=a.naturalHeight/2;
@@ -715,7 +724,7 @@ function padArt(c,x,j,row){
  c.restore()
 }
 function drawDoor(c,d,hot){
- const sp=d.star,z=portrait?1.28:1,off=d.cool>0&&d.swing<=0;
+ const sp=d.star,z=hunt?zoom():portrait?1.28:1,off=d.cool>0&&d.swing<=0;
  c.save();c.translate(d.x,Y(d.row));c.scale(z*1.085,z);c.lineJoin='round';
  if(hot||sp&&!off)glow(c,0,-17,hot?29:21,hot?'#ffdf6d87':'#ffb43542');
  if(off)c.globalAlpha=.68;
@@ -737,7 +746,7 @@ function drawDoor(c,d,hot){
  else{dot(c,0,-25,4,'#131f51');dot(c,0,-25,3,grad(c,-28,6,['#78fff1','#409ccf']));line(c,'M0 -28 V-22M-3 -25H3','#255777',.85)}
  dot(c,4.6,-11.5,1.95,'#692539');dot(c,4.6,-12.2,1.75,'#ffb843');dot(c,4.3,-12.8,.85,'#fff7bf');c.restore();
  if(off){
-  c.globalAlpha=1;rect(c,-7,-11,14,3,'#191032');rect(c,-7,-11,14*(1-d.cool/(sp?5.8:1.8)),2,sp?'#ffc247':'#6ffada')
+  c.globalAlpha=1;rect(c,-7,-11,14,3,'#191032');rect(c,-7,-11,14*(1-d.cool/recharge(d)),2,sp?'#ffc247':'#6ffada')
  }
  if(hot){
   c.scale(doorDir(d),1);c.translate(17+Math.sin(tick*11),-18);path(c,'M0 -5 L7 0 L0 5Z','#fffa95','#431c38',1);
@@ -774,7 +783,7 @@ function drawWave(c,w){
 function drawActor(c,e){
  if(e.gone)return;
  let mine=e===player,flying=e.air||e.sky,walking=e.run&&!flying,angle=walking?Math.sin(e.step):0;
- let z=zoom(),h=(mine?34:e.id===(level===0?2:3)?33:27)*z,dy=abs(angle)*1.9,x=e.x,y=Y(e.y)-dy;
+ let z=zoom(),h=(mine?34:e.id===(level===0?2:3)?33:27)*z,dy=angle*angle*1.25,x=e.x,y=Y(e.y)-dy;
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(e.y<-.5){c.beginPath();c.rect(-48,Y(-1)-(portrait?45:33),608,worldH);c.clip()}
  if(!flying){c.fillStyle='#10092795';c.beginPath();c.ellipse(x,Y(e.y)-.4,10*z,1.8*z,0,0,Math.PI*2);c.fill()}
@@ -795,30 +804,54 @@ function drawActor(c,e){
  }
  c.translate(x,y-h/2);c.scale(1/deckScale,1);
  if(e.sky)c.rotate(e.sky.dir*e.sky.t*12);
- else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(walking)c.rotate(angle*.045);
- else if(e.air)c.rotate(e.air.climb?Math.sin(tick*21)*.062:e.face*(e.air.v>0?.13:-.12));
+ else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(walking)c.rotate(angle*.027);
+ else if(e.air)c.rotate(e.air.climb?Math.sin(tick*17)*.048:e.face*.12*clamp((e.air.v||0)/3,-1,1));
  if(mine){
   let id=e.air?.climb?2:walking||e.air||e.flash?(e.face===1?3:1):0;
 
   let u=h*1.10;
-  sheetCell(c,id,lead,-u/2,-u*.51,u,u);
+  tile(c,'hero'+lead+id,0,0,Math.ceil(u*.55),g=>sheetCell(g,id,lead,-u/2,-u*.51,u,u));
  }else{
   let face=e.face; if(level&&([0,1,3,4,5,7,9].includes((level-1)*4+e.id+3)))face*=-1;
-  mouse(c,level,e.id,0,h/2,h,face)
+  if(hunt){glow(c,0,0,h*.82,'#ffbd386e');star(c,h*.4,-h*.33,2,'#ffe681')}
+  c.scale(face,1);
+  tile(c,'mouse'+e.id,0,0,Math.ceil(h*.62),g=>hunt?goldMouse(g,0,h/2,h):mouse(g,level,e.id,0,h/2,h))
  }
  c.restore()
 }
+// Render expensive paths and downsample the high-resolution art once per size.
+const tiles=new Map();
+function tile(c,key,x,y,r,render){
+ let bmp=tiles.get(key);
+ if(!bmp){
+  bmp=canvas(2*r*scale,2*r*scale);
+  const g=bmp.getContext('2d');g.scale(scale,scale);g.translate(r,r);
+  g.imageSmoothingQuality='high';render(g);tiles.set(key,bmp)
+ }
+ c.drawImage(bmp,x-r,y-r,r*2,r*2)
+}
 function paint(c){
- c.save();c.imageSmoothingEnabled=false;
- if(impact>0&&motion)c.translate(R(Math.sin(time*155)*impact*7),R(Math.sin(time*102)*impact*5));
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
+ if(impact>0&&motion)c.translate(Math.sin(time*72)*impact*3,Math.sin(time*58)*impact*2);
  c.drawImage(background,0,0,512,worldH);shine(c);fitDeck(c);
- for(let i=0;i<gaps.length;i++)for(let row=0;row<5;row++)padArt(c,gaps[i],i,row);
+ if(hunt)huntMeter(c);
+ for(let i=0;i<gaps.length;i++)for(let row=0;row<5;row++){
+  const m=springs[i][row],x=gaps[i],y=Y(padY(row));
+  if(row===4||m.used>=3||m.flex||player.air?.lane===i&&player.air.pad===row)padArt(c,x,i,row);
+  else tile(c,'pad'+m.used,x,y,24,g=>{g.translate(0,-y);padArt(g,0,i,row)})
+ }
  const near=closeDoor();
- for(let d of doors)drawDoor(c,d,near===d&&d.cool===0);
- for(let i of charms)if(!i.taken){c.save();c.translate(i.x,Y(i.row)-14*zoom()+Math.sin(tick*4)*1.2);c.scale(1/deckScale,1);tailIcon(c,0,0,zoom());c.restore()}
+ for(let d of doors){
+  if(d===near||d.cool>0)drawDoor(c,d,near===d&&d.cool===0);
+  else{
+   const y=Y(d.row);
+   tile(c,'door'+d.star,d.x,y-17*zoom(),Math.ceil(31*zoom()),g=>{g.translate(-d.x,17*zoom()-y);drawDoor(g,d,false)})
+  }
+ }
+ for(let i of charms)if(!i.taken){c.save();c.translate(i.x,Y(i.row)-14*zoom()+Math.sin(tick*4)*1.2);c.scale(1/deckScale,1);tile(c,'tail',0,0,Math.ceil(25*zoom()),g=>tailIcon(g,0,0,zoom()));c.restore()}
  for(let i of items)if(!i.taken){
-  let x=i.x,y=Y(i.row)-13*zoom()+R(Math.sin(tick*4.5+i.x)*1.4);
-  glow(c,x,y,19*zoom(),'#ffb039a3');c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.translate(x,y);c.scale(1/deckScale,1);mouse(c,0,3,0,10.4*zoom(),20.8*zoom());c.restore();
+  let x=i.x,y=Y(i.row)-13*zoom()+Math.sin(tick*4.5+i.x)*1.4;
+  tile(c,'bell',x,y,Math.ceil(20*zoom()),g=>{glow(g,0,0,19*zoom(),'#ffb039a3');g.scale(1/deckScale,1);mouse(g,0,3,0,10.4*zoom(),20.8*zoom())});
   star(c,x+9,y-8,1+R(1+Math.sin(tick*6+i.x)),'#fff9a5')
  }
  for(const w of waves)drawWave(c,w);
@@ -826,18 +859,18 @@ function paint(c){
  showPower(c);drawActor(c,player);
  for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  if(player.air&&!player.air.exit&&!player.air.plunge){
-  let row=player.air.held?Math.max(-1,player.air.entered-1):clamp(R(player.y+player.air.v*.032),-1,4);
+  let row=exitRow(player);
   const x=gaps[player.air.lane];
   for(let d of [-1,1]){if(player.air.held&&d!==player.air.held)continue;
    for(let j=-4;j<=4;j++)rect(c,x+d*19+(d===1?0:-6)+d*(4-abs(j)),Y(row)-7+j,5,1,'#aaffea')}
  }
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
- if(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0){
+ if(!hunt&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
   const x=player.x,y=Y(player.y)-36*zoom()+R(Math.sin(time*6));rect(c,x-9,y-12,18,9,'#ffdf67');rect(c,x-2,y-3,5,2,'#ffdf67');rect(c,x-1,y-1,3,1,'#ffdf67');
   c.fillStyle='#4b1a3a';c.textAlign='center';c.font='bold 8px Dot';c.fillText('1P',x,y-5)
  }
- frontRoof(c);if(outside(player))balconyHint(c);
+ if(!hunt)frontRoof(c);if(outside(player)&&!player.ridden)balconyHint(c);
  for(let s of labels){
   let x=clamp(s.x,-14,526),y=Math.max(portrait?69:45,Y(s.y)-(26+(1-s.t/s.dur)*22)*zoom());
   c.globalAlpha=Math.min(1,s.t*4);c.font='bold '+11*zoom()+'px Dot';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#221335';c.strokeText(s.txt,x,y);c.fillStyle=s.col;c.fillText(s.txt,x,y)
@@ -845,6 +878,235 @@ function paint(c){
  c.restore()
 }
 
+
+// The moonlit attic gallery is a separate, risk-free bonus room.
+function goldMouse(c,x,y,h){
+ c.save();c.translate(x,y);c.scale(h/100,h/100);
+ const gold=grad(c,-98,91,['#fffbd0','#fff3a5','#ffbf30','#de6e22','#fff288']);
+ const edge='#6b2f27';
+ line(c,'M16 -13 Q47 0 45 -24 Q44 -34 38 -27',edge,5);
+ line(c,'M16 -13 Q47 0 45 -24 Q44 -34 38 -27','#ffcd57',2.5);
+ for(let s of [-1,1]){
+  c.save();c.scale(s,1);
+  dot(c,26,-71,22,edge);dot(c,26,-71,20,gold);dot(c,26,-71,15,'#dc632c');
+  dot(c,25,-69,13,grad(c,-83,24,['#ea772f','#ffc17a']));
+  dot(c,32,-85,3,'#fff8c1');dot(c,17,-8,7.6,edge);dot(c,17,-8,5.6,'#ffd262');
+  c.restore()
+ }
+ path(c,'M-14 -39Q-30 -3 0 -5Q30 -3 14 -39Z',gold,edge,2.4);
+ path(c,'M-11 -14Q0 -40 11 -14Q0 -4 -11 -14Z','#ffefb2');
+ path(c,'M0 -84C-32 -86 -30 -68 -36 -52Q-45 -26 0 -26Q45 -26 36 -52C30 -68 32 -86 0 -84Z',gold,edge,2.6);
+ path(c,'M-25 -60Q-13 -82 9 -74Q-4 -72 -9 -65L-9 -71Q-17 -71 -25 -60Z','#fff9bc');
+ for(let s of [-1,1]){
+  c.save();c.scale(s,1);
+  dot(c,13,-48,6.7,'#452033');dot(c,15,-51,2.4,'white');
+  dot(c,24,-40,4.3,'#ff9861');dot(c,7,-37,8,'#fff0c8');
+  line(c,'M25 -42l17 -3 M26 -38l15 2',edge,1.5);
+  path(c,'M1 -27Q23 -40 17 -16Q16 -11 1 -22Z','#da2650','#651e43',2);
+  dot(c,19,-19,5,edge);dot(c,19,-19,4,'#ffea93');
+  c.restore()
+ }
+ dot(c,0,-42,4.1,'#6b2933');dot(c,-1,-44,1.35,'white');
+ line(c,'M-5 -36Q0 -32 5 -36',edge,1.7);dot(c,0,-24,4,'#ffdf47');
+ path(c,'M-13 -82L-18 -94L-6 -88L0 -99L6 -88L18 -94L13 -82Z','#ffd847',edge,2);
+ dot(c,0,-87,3,'#f1315a');c.restore()
+}
+function huntArt(){
+ const d=hdBackdrop(worldH,false),c=d.getContext('2d'),r=rng(292);
+ const y=Y(2),h=portrait?154:104;
+ c.save();fitDeck(c);c.translate(0,y);
+ const timber=grad(c,-y,y,['#1b1230','#5a2d46','#2d1632','#180e25']);
+ const metal=grad(c,0,16,['#fff4bf','#edac4a','#884244','#3c233e','#d8824d']);
+ const trim='#ffc66b';
+ c.fillStyle=timber;c.fillRect(-50,-y,612,y);
+ for(let j=-y;j<0;j+=11){
+  rect(c,-50,j,612,1,'#130f2866');rect(c,-50,j+1,612,1,'#ffb05212');
+ }
+ for(const x of [-26,68,162,256,350,444,538]){
+  c.save();c.translate(x,0);
+  const arch='M-38 0V-'+(h-38)+'a38 38 0 0 1 76 0V0Z';
+  path(c,arch,'#152244','#120f26',10);line(c,arch,'#b0674e',5);line(c,arch,'#efae66',1.6);
+  c.save();c.clip(new Path2D(arch));
+  c.drawImage(art.town,-60-x,-h*1.22,632,h*1.9);
+  c.fillStyle=grad(c,-h,h,['#65428a55','#6159b85f','#180d30bc']);c.fillRect(-40,-h,80,h);
+  line(c,'M0 -'+h+'V0 M-38 -'+(h-35)+'h76','#2c193f',2.2);
+  for(let s of [-1,1]){
+   c.save();c.scale(s,1);
+   line(c,'M19 0v-'+(h-40)+'q0 -13 -19 -24','#26163a',1.7);
+   line(c,'M20 0v-'+(h-40)+'q0 -13 -19 -24','#ffa9767a',.8);c.restore()
+  }
+  c.restore();
+  for(let k of [-38,38]){
+   const bronze=hgrad(c,k-5,10,['#150c29','#a76450','#ffb967','#81434a','#180d2b']);
+   c.fillStyle=bronze;c.fillRect(k-5,38-h,10,h-38);
+   rect(c,k-6,39-h,12,4,'#e29751');rect(c,k-7,41-h,14,1,'#ffe198');
+  }
+  star5(c,0,-h,6,'#ffcb74','#7d4141');
+  c.restore()
+ }
+ for(let s of [1,-1]){
+  c.save();if(s===-1){c.translate(512,0);c.scale(-1,1)}
+  c.translate(256,-h-63);line(c,'M0 0L-325 99','#1c0e20',16);
+  line(c,'M0 0L-325 99','#9c5446',11);line(c,'M0 -4L-325 95',trim,1.8);
+  line(c,'M0 0L-325 99','#502336',6);
+  for(let i=0;i<6;i++){
+   const x=-35-47*i,f=-x*.302;
+   dot(c,x,f,2,'#ffce73');line(c,'M'+x+' '+f+'v16','#cc8349',1);
+   glow(c,x,f+16,12,'#ffa337a8');dot(c,x,f+16,2.1,'#fff9ab')
+  }
+  c.restore()
+ }
+ const ty=portrait?105:75;
+ c.save();c.translate(256,ty-y);
+ path(c,'M-118 -20H118L109 0L118 20H-118L-109 0Z','#701837','#edaa54',2);
+ path(c,'M-99 -24H99V24H-99Z',grad(c,-23,47,['#a63255','#861b44','#541338']),'#ffdb76',1.6);
+ for(let s of [-1,1])star5(c,s*84,0,7,'#ffdf74','#96283b');
+ c.scale(1/deckScale,1);c.fillStyle='#ffe593';c.textAlign='center';c.font='15px Dela';c.fillText('金の屋根裏',0,5);
+ c.fillStyle='#fff3cb';c.font='bold 7px Dot';c.fillText('B O N U S',0,-10);c.restore();
+ c.fillStyle=metal;c.fillRect(-50,0,612,17);
+ for(let x=-45;x<560;x+=18){rect(c,x,1,1,14,'#371431');dot(c,x+9,8,2,'#feb753')}
+ rect(c,-50,1,612,1,'#fff8c6');rect(c,-50,15,612,1,'#ffe082');
+ c.fillStyle=grad(c,18,worldH-y-18,['#150f28a8','#170c31c7','#120b29f2']);c.fillRect(-50,17,612,worldH-y);
+ for(let i=0;i<4;i++){
+  const x=25+i*154;
+  line(c,'M'+(x-75)+' 18Q'+x+' 70 '+(x+75)+' 18','#da9047',1);
+  for(let n=0;n<=12;n++){
+   let u=n/12,px=x-75+150*u,py=18+104*u*(1-u);
+   glow(c,px,py,9,'#ffd2528d');dot(c,px,py,1.55,'#ffefa2')
+  }
+ }
+ for(let i=0;i<54;i++)dot(c,-50+r()*612,20+r()*(worldH-y-20),r()*1.6,'#fff7b89b');
+ for(let x of [-24,536]){c.save();c.translate(x,0);c.scale(1.6,1.6);lamp(c,0,0);c.restore()}
+ c.restore();return d
+}
+function huntMeter(c){
+ const y=Y(2)+(portrait?111:61),n=hunt.total;
+ c.save();c.translate(256,y);
+ c.scale(1/deckScale,1);c.fillStyle='#fff3c8';c.font=(portrait?'15':'10')+'px Dela';c.textAlign='center';
+ c.fillText('星のドアでまとめて狙おう！',0,0);
+ for(let i=0;i<n;i++){
+  const x=(i-(n-1)*.5)*(portrait?26:19),v=i<done;
+  if(v)glow(c,x,21,13,'#ffba4380');
+  star5(c,x,21,portrait?9:7,v?'#ffe549':'#3a2b50',v?'#fff7b0':'#ad8192')
+ }
+ c.fillStyle='#170c27';c.fillRect(-122,35,244,6);
+ c.fillStyle=tick>15?'#ff6080':'#ffda68';c.fillRect(-120,36,240*Math.max(0,1-tick/hunt.limit),4);
+ c.restore()
+}
+
+// The second manor has a scallop-shell observatory and silver water galleries.
+function waterRoof(){
+ const d=canvas(534*scale,54*scale),c=d.getContext('2d');
+ c.scale(scale,scale);c.translate(11,53);c.lineJoin='round';c.lineCap='round';
+ const wall=grad(c,-36,40,['#93cfff','#205788','#142955','#0f2549']);
+ const silver=grad(c,-43,44,['#fff5d5','#8edaee','#6996be','#b1edff','#527299']);
+ const glass=grad(c,-44,37,['#a3fbfa','#3fcdd5','#127ab7','#163374']);
+ const edge='#0b1836';
+ function pane(x,w,h){
+  c.save();c.translate(x,-3);
+  const arch='M-'+w+' 0 V-'+(h-w)+'a'+w+' '+w+' 0 0 1 '+(2*w)+' 0 V0Z';
+  const cut=new Path2D(arch);
+  line(c,arch,edge,5);line(c,arch,silver,3);
+  c.save();c.globalCompositeOperation='destination-out';c.fill(cut);c.restore();
+  c.save();c.clip(cut);
+  c.fillStyle=grad(c,-h,h,['#2ce4ee91','#26337768','#9db0f239']);c.fillRect(-w,-h,w*2,h);
+  for(let i=-1;i<=1;i++)line(c,'M'+(i*9-8)+' 0l15 -28','#edffff30',1.6);
+  c.restore();
+  line(c,arch,'#182748',.82);line(c,'M0 0V-'+h+'M-'+w+' -'+(h-w)+'h'+(w*2),'#152348',1.05);
+  line(c,'M-'+w+' .4h'+(2*w),'#c5f8ff',1.1);c.restore()
+ }
+ function dome(x,w,h){
+  c.save();c.translate(x,0);
+  const arch='M-'+w+' 0V-'+(h-17)+'Q-'+w+' -'+h+' 0 -'+h+'Q'+w+' -'+h+' '+w+' -'+(h-17)+'V0Z';
+  path(c,arch,wall,edge,2);
+  const base=19,sw=w+4;
+  const p='M-'+sw+' -'+base+'Q-'+sw+' -'+(h-7)+' 0 -'+h+'Q'+sw+' -'+(h-7)+' '+sw+' -'+base+'Z';
+  path(c,p,glass,edge,2.6);line(c,p,silver,1.2);
+  for(let q of [-.75,-.4,0,.4,.75]){
+   let u=q*sw;line(c,'M0 -'+h+'Q'+u+' -'+(h-8)+' '+u+' -19','#153462',1.8);
+   line(c,'M0 -'+h+'Q'+(u-.6)+' -'+(h-8)+' '+(u-.6)+' -19','#adf8ff',.66)
+  }
+  line(c,'M-'+sw+' -19h'+(2*sw),'#101d38',4.5);
+  line(c,'M-'+sw+' -20h'+(2*sw),'#ffdc8f',1.4);
+  line(c,'M0 -'+h+'v-6','#ffce76',1.8);dot(c,0,-h-4,2.2,'#ffffd5');
+  c.restore()
+ }
+ path(c,'M-6 0V-13Q256 -27 518 -13V0Z',wall,edge,2);
+ line(c,'M-6 -14Q256 -28 518 -14','#a0f9ef',1.6);
+ for(let i=0;i<29;i++){
+  const x=i*18;let y=-13-7*Math.sin(i/28*Math.PI);
+  line(c,'M'+x+' '+y+'q9 8 18 0','#59b6d5',.75);
+  dot(c,x,y+1,1.05,'#fcf3b0')
+ }
+ for(let s of [1,-1]){
+  c.save();if(s<0){c.translate(512,0);c.scale(-1,1)}
+  dome(18,15,35);pane(18,6,14);
+  dome(65,34,44);
+  for(let x of [43,87])pane(x,5.6,13);
+  path(c,'M49 0V-15Q65 -43 81 -15V0Z',wall,silver,1.8);pane(65,10.6,21);
+  for(let x of [116,147,212])pane(x,7,12);
+  dome(178,18,32);pane(178,7.3,14);
+  c.restore()
+ }
+ c.save();c.translate(256,0);
+ for(let j=-4;j<=4;j++){
+  c.save();c.translate(0,-8);c.rotate(j*.286);
+  path(c,'M-3 0L-7 -30Q-6 -41 0 -41Q6 -41 7 -30L3 0Z',grad(c,-41,40,['#dffff4','#77dfeb','#3a8ec9','#243f90']),edge,1.8);
+  line(c,'M-3 0L-7 -30Q-6 -41 0 -41Q6 -41 7 -30L3 0','#fff4c3',1);
+  line(c,'M0 -5V-32','#1079ac',1.05);c.restore()
+ }
+ path(c,'M-21 0V-16Q-3 -47 18 -19L21 0Z',wall,'#10264f',2.6);
+ pane(0,12,25);dot(c,0,-35,5.5,'#225a86');star5(c,0,-35,5,'#ffe889','#ea9328');
+ c.restore();line(c,'M-7 -.5H519','#b5f6ff',1.45);
+ return d
+}
+function waterGallery(c,a,y,len,ground){
+ c.save();c.translate(a,y);c.lineJoin='round';
+ // Silver filigree, crystal pendants and wave-shaped rails.
+ const rail=grad(c,-7,14,['#93ecff','#406998','#203963','#a1e7fa']);
+ const face=grad(c,0,10,['#edfef9','#78faf5','#229ecc','#175b9e','#19396c','#091b41']);
+ const n=Math.max(1,R(len/24)),w=len/n;
+ for(let j=0;j<n;j++){
+  c.save();c.translate(j*w,0);
+  line(c,'M0 0V-6Q'+w/2+' 2 '+w+' -6V0',rail,1.3);
+  dot(c,0,-6,1.52,'#b8f4ff');
+  if(!ground){
+   path(c,'M0 4V14Q2 7 '+w/2+' 7Q'+(w-2)+' 7 '+w+' 14V4Z','#183869','#102542',.75);
+   line(c,'M0 11Q'+w/2+' 2 '+w+' 11','#639dca',.78)
+  }
+  c.restore()
+ }
+ c.fillStyle=face;c.fillRect(0,0,len,ground?19:8);
+ line(c,'M0 .3H'+len,'#efffff',1.18);
+ for(let j=0;j<n;j++){
+  const x=w*(j+.5);
+  line(c,'M'+(x-w/2)+' 3q'+w/2+' 6 '+w+' 0','#92ecff',.7);
+  dot(c,x,5.5,1.1,'#fff3bf');
+  if(ground)line(c,'M'+(x-w/2)+' 12q'+w/2+' -6 '+w+' 0','#568fad',1.4)
+ }
+ for(let x of [4,len-4]){
+  c.save();c.translate(x,0);
+  path(c,'M-4 0L0 -4L4 0V6L0 10L-4 6Z',rail,'#13274b',.7);
+  path(c,'M0 -2L2 3L0 7L-2 3Z','#8cffff','#0670a7',.5);
+  c.restore()
+ }
+ c.restore()
+}
+function waterBalcony(c,y){
+ c.save();c.translate(0,y);
+ path(c,'M-42 0H6V27Q1 13 -13 11Q-36 12 -42 0Z',grad(c,0,24,['#b8fdff','#37649e','#091c42']),'#0c1b3c',1.6);
+ for(let x=-39;x<0;x+=8){
+  line(c,'M'+x+' 0v-14q4 7 8 0','#82dae8',1.4);dot(c,x,-14,1.7,'#fff6d4')
+ }
+ line(c,'M-40 -14H2','#93edff',1.1);
+ line(c,'M-42 1H6','#d8fdff',2);
+ for(let x=-34;x<1;x+=7)dot(c,x,6,1.55,'#b2fffa');
+ line(c,'M-39 0v-26','#77bef0',2.4);
+ glow(c,-39,-24,17,'#7dffffa8');
+ path(c,'M-39 -35L-34 -24L-39 -17L-44 -24Z','#80fcff','#1a3261',1);
+ path(c,'M-39 -32L-37 -24L-39 -19L-41 -24Z','#fffdfa');
+ c.restore()
+}
 
 // All heights in the simulation are floor numbers. The renderer chooses the spacing.
 const maps=[
@@ -857,52 +1119,40 @@ const maps=[
 let level=0,lead=0,mode='title',score=0,hearts=3,best=0,unlocked=0,muted=false;
 const SAVE='btbell.arcade.v1';
 try{let st=JSON.parse(localStorage.getItem(SAVE));if(st){best=clamp(st.best|0,0,9999999);unlocked=clamp(st.unlocked|0,0,4);lead=st.lead===1?1:0;muted=!!st.muted}}catch{}
-function save(){try{localStorage.setItem(SAVE,JSON.stringify({best,unlocked,lead,muted}))}catch{}}
+// A shared preview link never changes the player's saved campaign.
+let preview=null;
+function save(){if(preview)return;try{localStorage.setItem(SAVE,JSON.stringify({best,unlocked,lead,muted}))}catch{}}
 let player,foes=[],gaps=[],springs=[],items=[],doors=[],waves=[],sparks=[],labels=[],tick=0,impact=0,finish=0,hitStop=0,spin=0,chain=0,chainTimer=0,done=0,bonus=0,record=false,hint='',hintTime=0;
 const keys=new Map(),gap=19,bed=4.29;
 const isDeck=r=>r===1||r===3;
 const outside=e=>!e.air&&isDeck(e.row)&&(e.x<0||e.x>512);
 const padY=row=>row===4?bed:row+.22;
 const tailSpots=[[[3,246],[1,316]],[[3,71],[1,395]],[[3,296],[1,359]],[[3,440],[1,421]],[[3,451],[1,282]]];
-let charms=[],power=0,whips=[],dropBuffer=0;
+let charms=[],power=0,whips=[],hunt=null;
 const freshPad=()=>({used:0,broken:0,flex:0});
-function climb(dir){
- const a=player.air;
- if(a?.climb){
-   if(a.dir===dir)return;
-   a.dir=dir;a.to=dir<0?1:3;a.from=player.y;a.x=player.x;a.t=0;
-   a.duration=Math.max(.15,abs(a.to-a.from)*.41);return
- }
- if(!outside(player)||player.row!==(dir<0?3:1))return;
- player.air={climb:true,exit:true,from:player.row,to:dir<0?1:3,x:player.x,dir,t:0,duration:.82};
- player.run=false;dropBuffer=0;sound('climb');say(dir<0?'つたを登って４階へ':'つたを降りて２階へ',.86)
-}
-function rise(){
- if(mode!=='run'||player.stun||hitStop>0)return;
- if(player.air?.climb||outside(player)&&player.row===3){climb(-1);return}
- const a=player.air;
- if(a&&!a.exit&&!a.plunge){a.high=true;a.held=0;say('屋根裏へ大ジャンプ！',1);return}
- say('２階のベランダで ↑　バネでも ↑',1.5)
+// A balcony is latched until the player walks back through the doorway.
+function checkBalcony(){
+ const e=player;
+ if(e.air||mode!=='run')return;
+ if(!isDeck(e.row)||(e.x>=4&&e.x<=508)){e.ridden=false;return}
+ if(e.ridden||e.x>-13&&e.x<525)return;
+ const dir=e.row===3?-1:1;
+ e.ridden=true;e.run=false;
+ e.air={climb:true,exit:true,from:e.row,to:e.row+2*dir,x:e.x,dir,t:0,duration:.82};
+ sound('climb');say(dir<0?'つたを登って４階へ':'つたを降りて２階へ',.86)
 }
 function leaveAttic(e){
  const to=closestLand(e.x,e.face,0);
  e.air={balcony:true,exit:{x:e.x,y:-1,t:0,row:0,dir:e.face,to}};
  e.run=false;e.plan=0;e.target=null;
- if(e===player){dropBuffer=0;sound('step');burst(e.x,-1,'#ffdd9d',6)}
+ if(e===player){sound('step');burst(e.x,-1,'#ffdd9d',6)}
 }
-function lower(){
- if(mode!=='run'||player.stun||hitStop>0)return;
- if(player.air?.climb||outside(player)&&player.row===1){climb(1);return}
- if(player.row===-1&&!player.air){leaveAttic(player);return}
- if(outside(player)){
-  player.air={balcony:true,exit:{x:player.x,y:player.y,t:0,row:player.row+1,dir:player.x<0?1:-1}};
-  player.run=false;dropBuffer=0;player.face=player.air.exit.dir;
-  sound('step');burst(player.x,player.row,'#ffdaaa',6);return
- }
- const a=player.air;
- if(!a||a.exit){if(player.row!==4){dropBuffer=2;say('次のすき間で１段下へ',1.6)}return}
- if(a.pad>=4||a.plunge)return;
- a.pad++;a.plunge=true;a.high=false;a.mode=0;a.v=Math.max(2,a.v);a.held=0;
+function exitRow(e){
+ const a=e.air;
+ if(a.held)return Math.max(-1,a.entered-1);
+ // On the return arc, slip off the side of the net to reach the floor below.
+ if(a.mode&&a.v>0&&a.pad<4&&e.y>a.pad-.72)return a.pad+1;
+ return clamp(R(e.y+a.v*.032),-1,4)
 }
 function powerUp(){
  for(const t of charms)if(!t.taken&&player.row===t.row&&abs(player.x-t.x)<17){
@@ -928,11 +1178,11 @@ function fallOut(){
  const lane=player.air.lane;
  burst(gaps[lane],4.15,'#ff7f97');player.air=null;
  player.x=27;player.y=player.row=4;player.face=1;player.run=false;
- power=0;dropBuffer=0;loseLife(null);say('落っこちた！ ハート −１',1.7)
+ power=0;loseLife(null);say('落っこちた！ ハート −１',1.7)
 }
 function breakPad(a,mat,x){
  mat.broken=7;mat.flex=0;burst(x,padY(a.pad),'#ff666c',16);sound('snap');impact=.13;
- a.pad++;a.plunge=true;a.high=false;a.mode=0;a.held=0;a.v=1.8;
+ a.pad++;a.plunge=true;a.mode=0;a.held=0;a.v=1.8;
  say(a.pad>4?'バネが破れた！':'下のバネに落ちるよ！',1.2)
 }
 
@@ -943,10 +1193,52 @@ function addPoints(pts){
 }
 function fmt(s){return String(s).padStart(6,'0')}
 function createActor(x,y,id){return {x,y,id,row:y,face:x>256?-1:1,step:0,run:false,air:null,stun:0,gone:0,inv:0,sky:null,wait:0,plan:0,target:null,dir:1,flash:0}}
+function clearEffects(){
+ tick=0;done=0;impact=finish=hitStop=spin=chain=chainTimer=bonus=hintTime=0;waves=[];sparks=[];labels=[];
+ title=false;mode='ready';keys.clear();showPlay();sound('start')
+}
+const hasHunt=()=>level===1||level===3;
+function startHunt(){
+ hunt={limit:20,total:level===1?9:12,pack:0,at:0,start:score};
+ power=0;whips=[];items=[];charms=[];foes=[];gaps=[];springs=[];
+ doors=[44,256,468].map(x=>({row:2,x,star:true,cool:0,swing:0,face:1}));
+ player=createActor(256,2,-1);player.face=1;
+ spawnPack();clearEffects()
+}
+function spawnPack(){
+ const n=hunt.total/3;
+ const side=hunt.pack%2===0?1:-1;
+ for(let i=0;i<n;i++){
+  let dir=(hunt.pack===2&&i%2)?side:-side;
+  let x=dir===1?24+44*i:488-44*i;
+  foes.push(Object.assign(createActor(x,2,2),{face:dir,pace:58+level*5+8*i+9*hunt.pack,run:true}))
+ }
+ hunt.pack++;hunt.at=0
+}
+function stepHunt(dt){
+ const d=direction();
+ if(d){player.x=clamp(player.x+148*d*dt,19,493);player.face=d;player.step+=dt*25}
+ player.run=!!d&&player.x>19&&player.x<493;
+ stepWaves(dt);
+ for(let f of foes){
+  if(f.gone)continue;
+  if(f.sky){advanceFoe(f,0,dt);continue}
+  f.x+=dt*f.pace*f.face;f.step+=dt*17;
+  if(f.x<11||f.x>501){f.x=clamp(f.x,11,501);f.face*=-1}
+ }
+ if(done===hunt.total||tick>=hunt.limit-1e-8){
+  if(done<hunt.total)tick=hunt.limit;
+  bonus=done===hunt.total?2000:0;
+  if(bonus)addPoints(bonus);
+  mode='won';finish=1.08;silence();sound('win');save();return
+ }
+ if(!hunt.at&&foes.every(e=>e.gone||e.sky))hunt.at=tick+1.25;
+ if(hunt.at&&tick>=hunt.at){foes=[];waves=[];spawnPack();sound('select')}
+}
 function start(fresh=true){
  if(fresh){score=0;hearts=3;record=false}else hearts=Math.min(3,hearts+1);
  const map=maps[level];gaps=map.holes;springs=gaps.map(()=>Array.from({length:5},freshPad));
- power=dropBuffer=0;whips=[];charms=tailSpots[level].map(([row,x])=>({row,x,taken:false}));
+ power=0;hunt=null;whips=[];charms=tailSpots[level].map(([row,x])=>({row,x,taken:false}));
  items=map.loot.flatMap(([row,...xs])=>xs.map(x=>({row,x,taken:false})));
  items.push({x:65,row:-1,taken:false},{x:447,row:-1,taken:false});
  // Two of the bells in each round hang out on the balconies.
@@ -959,10 +1251,9 @@ function start(fresh=true){
  doors.push({row:-1,x:256,star:true,cool:0,swing:0,face:1});
  player=createActor(27,4,-1);player.face=1;player.inv=1;
  foes=map.foes.map(([row,x,id],i)=>Object.assign(createActor(x,row,id),{wait:.25+i*.24,home:x,homeRow:row,pace:26+level*3+(i%2)*3}));
- tick=0;done=0;impact=finish=hitStop=spin=chain=chainTimer=bonus=hintTime=0;waves=[];sparks=[];labels=[];
- title=false;mode='ready';keys.clear();showPlay();sound('start')
+ clearEffects()
 }
-function begin(){if(mode==='ready'){mode='run';$('ready').hidden=true;hintTime=0;playMusic()}}
+function begin(){if(mode==='ready'){mode='run';last=0;$('ready').hidden=true;hintTime=0;playMusic()}}
 function closeDoor(){if(!player||player.air||player.stun>0)return null;
  let out=null;for(const d of doors){if(d.row!==player.row||abs(d.x-player.x)>31)continue;
  if(!out||abs(d.x-player.x)<abs(out.x-player.x))out=d}return out}
@@ -971,6 +1262,7 @@ function popup(x,y,txt,col='#fff5a2',dur=.85){labels.push({x,y,txt,col,t:dur,dur
 function burst(x,y,col,n=12){
  for(let i=0;i<n;i++){let a=Math.random()*6.283,v=15+Math.random()*47;sparks.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a)-16,t:.3+Math.random()*.45,c:i%3?col:'#fffade',s:i%4?1:2})}
 }
+const recharge=d=>hunt?2.1:d.star?5.8:1.8;
 function openDoor(){
  if(mode==='ready')begin();
  if(mode!=='run'||hitStop>0||player.air||player.stun>0)return;
@@ -978,7 +1270,7 @@ function openDoor(){
  if(!d){say('ドアのそばで押してね',1);popup(player.x,player.y,'ドアのそばへ','#bffffd',.65);sound('no');return}
  if(d.cool>0){say('光ったらもう一度開くよ',1);sound('no');return}
  d.face=doorDir(d);
- player.face=d.face;d.swing=.58;d.cool=d.star?5.8:1.8;
+ player.face=d.face;d.swing=.58;d.cool=recharge(d);
  player.inv=Math.max(player.inv,.48);player.flash=.33;
  waves.push({x:d.x,origin:d.x,row:d.row,dir:d.face,star:d.star,range:d.star?615:94,t:0,hits:0,caught:new Set()});
  burst(d.x,d.row-.36,d.star?'#ffd95d':'#57fff6');impact=d.star?.14:.06;
@@ -991,8 +1283,14 @@ function stepWaves(dt){
   for(const e of foes){
    if(e.gone||e.sky||w.caught.has(e)||abs(e.y-w.row)>.51||((e.x-a)*w.dir < -17)||((e.x-w.x)*w.dir>17))continue;
    w.caught.add(e);w.hits++;e.air=null;e.run=false;
-   let pts=(w.star?300:150)*Math.pow(2,w.hits-1);addPoints(pts);burst(e.x,e.y-.27,w.star?'#fff483':'#7efbff');
-   popup(e.x,e.y,(w.hits>1?w.hits+'連！ ':'')+'+'+pts,w.star?'#ffe069':'#adfffd');
+   let pts=hunt?300*w.hits:(w.star?300:150)*Math.pow(2,w.hits-1);addPoints(pts);
+   if(hunt){done++;updateHUD();}burst(e.x,e.y-.27,w.star?'#fff483':'#7efbff');
+   if(hunt){
+    // One running total stays legible when a wave catches a whole pack.
+    if(w.label)labels=labels.filter(v=>v!==w.label);
+    popup(clamp(e.x,64,448),e.y-.23,(w.hits>1?w.hits+'連！ ':'')+'+'+150*w.hits*(w.hits+1),'#ffe069');
+    w.label=labels[labels.length-1]
+   }else popup(e.x,e.y,(w.hits>1?w.hits+'連！ ':'')+'+'+pts,w.star?'#ffe069':'#adfffd');
    e.sky={x:e.x,row:w.row,t:0,dir:w.dir,big:w.star,num:w.hits};e.stun=0;
    if(w.hits>=2)say(w.hits+'匹まとめて吹っ飛ばした！',1.4);
    sound('fly',w.hits);impact=.13;spin=.05
@@ -1001,8 +1299,8 @@ function stepWaves(dt){
  waves=waves.filter(w=>abs(w.x-w.origin)<w.range&&w.x>-58&&w.x<570)
 }
 function loseLife(e){
- hearts--;updateHUD();sound('hit');impact=.22;hitStop=.52;
- player.inv=3;player.stun=.47;if(e){e.stun=1.65;player.face=e.x<player.x?-1:1}chain=0;chainTimer=0;
+ hearts--;updateHUD();sound('hit');impact=.22;hitStop=.075;
+ player.inv=3;player.stun=.28;if(e){e.stun=1.65;player.face=e.x<player.x?-1:1}chain=0;chainTimer=0;
  burst(player.x,player.y-.3,'#ff7a98');if(hearts<=0){mode='lost';finish=1.1;silence()}
 }
 function collect(){
@@ -1023,14 +1321,13 @@ function closestLand(x,dir,row){
 function walk(e,d,spd,dt,goal){
  e.run=d!==0;if(!d)return;
  e.face=d;e.step+=spd*dt*.23;
- if(e.row===-1){e.x=clamp(e.x+spd*d*dt,12,500);if(e.x===12||e.x===500)e.run=false;return}
+ if(e.row===-1){e.x=clamp(e.x+spd*d*dt,12,500);if(e===player&&(e.x<=24||e.x>=488))leaveAttic(e);else if(e.x===12||e.x===500)e.run=false;return}
  let col=colOf(e.x),[a,b]=bounds(col,e.row);
  e.x+=spd*d*dt;
  if(e.x>=b&&d>0||e.x<=a&&d<0){
   if(d<0&&col===0||d>0&&col===gaps.length){e.x=clamp(e.x,a,b);e.run=false;return}
   let lane=d>0?col:col-1;e.x=d>0?b:a;
   e.air={lane,t:0,v:1.15,entered:e.row,held:d,dir:d,mode:0,exit:null,goal,pad:e.row,plunge:false};e.run=false;
-  if(e===player&&dropBuffer>0){dropBuffer=0;lower()}
  }
 }
 function landTo(e,row,d){
@@ -1048,7 +1345,7 @@ function fly(e,dt){
  }
  if(e.air.balcony){
   const f=e.air.exit;f.t+=dt;let u=Math.min(f.t/.39,1);
-  e.x=f.x+((f.to??(f.dir>0?18:494))-f.x)*u;e.y=f.y+1.55*u*u-.55*u;
+  e.x=f.x+((f.to??(f.dir>0?18:494))-f.x)*u;e.y=f.y+u*u;
   if(u>=1){e.y=e.row=f.row;e.air=null;e.inv=Math.max(e.inv,.6);if(e===player){sound('step');burst(e.x,e.y,'#ffe58b',6)}else e.wait=.2}
   return
  }
@@ -1056,13 +1353,14 @@ function fly(e,dt){
  a.t+=dt;
  if(a.exit){
   const f=a.exit;f.t+=dt;const p=Math.min(f.t/.154,1);
-  e.x=f.x+(x+f.dir*(gap+4)-f.x)*p;e.y=f.y+(f.row-f.y)*p-.06*Math.sin(p*Math.PI);
+  const ease=p*(2-p);
+  e.x=f.x+(x+f.dir*(gap+4)-f.x)*(p*p*(2-p));e.y=f.y+(f.row-f.y)*ease-.06*Math.sin(p*Math.PI);
   if(p>=1){e.air=null;e.row=f.row;e.y=e.row;e.plan=0;e.target=null;
-   if(mine){if(e.row===-1)say('屋根裏テラス　↓ で５階へ',2);e.inv=Math.max(e.inv,.36);sound('step');burst(e.x,e.y,'#c0edff',4)}
+   if(mine){if(e.row===-1)say('屋根裏の両端から５階へ落ちるよ',2);e.inv=Math.max(e.inv,.36);sound('step');burst(e.x,e.y,'#c0edff',4)}
    else{e.wait=.24;e.inv=.48}
   }return
  }
- e.x=x-a.dir*gap*Math.max(0,1-a.t/.156);
+ e.x=x-a.dir*gap*(1-Math.sin(1.570796*Math.min(1,a.t/.21)));
  let d=mine?direction():0;
  if(mine&&d!==a.held)a.held=0;
  a.v+=9.55*dt;e.y+=a.v*dt;
@@ -1083,18 +1381,20 @@ function fly(e,dt){
   a.v=-bounce;a.mode=1;
   sound('jump',mat.used);burst(x,py,'#ffce58',6);
   if(mat.used===3){say('赤いバネは次で破れるよ！',1.9);sound('warn')}
-  if(a.plunge&&d){landTo(e,a.pad,d);return}
+  if(a.plunge&&(d||a.dive)){landTo(e,a.pad,d||a.dive);return}
   a.plunge=false
  }
  if(a.plunge)return;
- if(a.high){if(e.y<-.87)landTo(e,-1,d||a.dir);return}
- // Holding through the first rebound climbs one floor. Letting go frees the shaft.
+ const row=exitRow(e);
  if(a.held){
-  let row=Math.max(-1,a.entered-1);
-  if(a.mode&&e.y<row+(row===a.entered?.03:.23))landTo(e,row,d)
+  if(a.mode&&e.y<row+.23)landTo(e,row,d)
  }else if(d&&a.t>.105){
-  const y=clamp(R(e.y+a.v*.032),-1,4);landTo(e,y,d)
+  if(row>a.pad){
+   a.pad=row;a.plunge=true;a.dive=d;a.mode=0;a.v=Math.min(5,a.v);
+   say('１段下へ！',.72)
+  }else landTo(e,row,d)
  }
+
 }
 function plan(e,i){
  let a=colOf(e.x),b=colOf(player.x),y=clamp(R(player.y),-1,4);
@@ -1137,7 +1437,13 @@ function step(dt){
  labels=labels.filter(s=>s.t>0);sparks=sparks.filter(s=>s.t>0);
  if(mode!=='run'){
   finish-=dt;
-  if(mode==='won'&&Math.random()<.25)burst(38+Math.random()*436,Math.random()*4,'#ffd14e',8);
+  if(hunt&&mode==='won'){
+   for(const f of foes)if(f.sky)advanceFoe(f,0,dt);
+   for(const w of waves){w.x+=w.dir*266*dt;w.t+=dt}
+   waves=waves.filter(w=>w.x>-58&&w.x<570);
+   for(const d of doors)d.swing=Math.max(0,d.swing-dt)
+  }
+  if(mode==='won'&&(!hunt||bonus)&&Math.random()<.25)burst(38+Math.random()*436,Math.random()*4,'#ffd14e',8);
   if(finish<=0)results(mode==='won');return
  }
  for(const lane of springs)for(const m of lane){
@@ -1147,19 +1453,20 @@ function step(dt){
  if(hitStop>0){hitStop-=dt;return}
  tick+=dt;chainTimer=Math.max(0,chainTimer-dt);hintTime-=dt;
  for(let d of doors){d.cool=Math.max(0,d.cool-dt);d.swing=Math.max(0,d.swing-dt)}
- dropBuffer=Math.max(0,dropBuffer-dt);
  if(power>0){power=Math.max(0,power-dt);if(!power){player.inv=Math.max(player.inv,.45);sound('fade')}}
  for(let w of whips)w.t+=dt;
  whips=whips.filter(w=>w.t<.35);
  player.inv=Math.max(0,player.inv-dt);player.flash=Math.max(0,player.flash-dt);
  player.stun=Math.max(0,player.stun-dt);
- if(player.air)fly(player,dt);else if(!player.stun){walk(player,direction(),103,dt);if(!player.air){powerUp();collect()}}
+ if(hunt){stepHunt(dt);return}
+ if(player.air)fly(player,dt);else if(!player.stun)walk(player,direction(),103,dt);
+ if(!player.air&&!player.stun){powerUp();collect();checkBalcony()}
  if(mode!=='run')return;
  stepWaves(dt);for(let i=0;i<foes.length;i++)advanceFoe(foes[i],i,dt);tailSpin();
 }
-let debt=0;
+// Integrate the last fraction of a frame too, including on 90/120/144 Hz displays.
 function advance(dt){
- debt+=dt;while(debt>=1/120){step(1/120);debt-=1/120}
+ while(dt>1e-8){const part=Math.min(dt,1/120);step(part);dt-=part}
  if(mode==='run')updateHint()
 }
 
@@ -1178,13 +1485,13 @@ function resize(){
  document.body.className=[portrait?'portrait':'',touch?'touch':'',title?'':'inGame'].join(' ');
  scale=clamp(Math.ceil(z*devicePixelRatio),2,4);
  scene.width=512*scale;scene.height=worldH*scale;ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingQuality='high';
- background=title?night():stageArt();if(!title)$('pad').hidden=!touch;
+ tiles.clear();background=title?night():hunt?huntArt():stageArt();if(!title){$('pad').hidden=!touch;paint(ctx)}
 }
 window.addEventListener('resize',resize);
 let last=0;
 function loop(m){
- let dt=Math.min(.05,(m-last)/1000);last=m;time+=dt;
- if(title)paintTitle(ctx);else{advance(dt);music();paint(ctx)}
+ let dt=last?clamp((m-last)/1000,0,.066):0;last=m;time+=dt;
+ if(title)paintTitle(ctx);else if(mode!=='pause'&&mode!=='result'){advance(dt);music();paint(ctx)}
  requestAnimationFrame(loop)
 }
 
@@ -1230,11 +1537,11 @@ const bassA=[0,-5,-3,-5,-7,-3,-5,0];
 const pitch=(v)=>261.626*Math.pow(2,(v+[0,2,-2,3,5][level])/12);
 function music(){
  if(!ac||muted||mode!=='run'||!nextNote)return;
- let pace=.125-level*.004;
+ let pace=hunt?.097:.125-level*.004;
  if(nextNote<ac.currentTime-.3)nextNote=ac.currentTime+.02;
  while(nextNote<ac.currentTime+.11){
   let n=beat%64,delay=Math.max(.006,nextNote-ac.currentTime),root=bassA[floor(n/8)];
-  let a=scoreA[n];if(a)tone(pitch(a),pace*.82,'square',.019,delay);
+  let a=scoreA[hunt?(n+32)%64:n];if(a)tone(pitch(a),pace*.82,'square',.019,delay);
   if(n%2===0)tone(pitch(root-12+(n%4?7:0)),pace*1.74,'triangle',.10,delay);
   if(n%4===1)tone(pitch(root+7),pace*.82,'square',.012,delay);
   if(n%4===2)tone(135,.049,'triangle',.043,delay,50);beat++;nextNote+=pace
@@ -1250,35 +1557,52 @@ function choose(i,chime=true){
 }
 function setLevel(n){level=(n+unlocked+1)%(unlocked+1);$('levels').hidden=!unlocked;$('pickHint').hidden=!!unlocked;
  $('levelName').textContent='B'+(level+1)+'　'+worlds[level]}
-function resetControls(){keys.clear();for(let id of ['left','right','rise','drop','ring'])$(id).classList.remove('pressed')}
+function resetControls(){keys.clear();for(let id of ['left','right','ring'])$(id).classList.remove('pressed')}
 function visibility(){
  $('titleScreen').hidden=!title;$('hud').hidden=title;$('pause').hidden=title;$('pad').hidden=title||!touch;$('ready').hidden=true;
  $('shade').hidden=true;resetControls();$('tools').inert=false;document.activeElement?.blur()
 }
 function home(){
- title=true;mode='title';silence();visibility();setLevel(level);choose(lead,false);$('hiscore').textContent=fmt(best);
+ if(preview){
+  ({best,unlocked,level}=preview);preview=null;
+  if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',location.pathname);
+ }
+ hunt=null;frame.classList.remove('bonus');title=true;mode='title';silence();visibility();setLevel(level);choose(lead,false);$('hiscore').textContent=fmt(best);
  resize()
 }
 function showPlay(){
  visibility();beat=0;resize();$('ready').hidden=false;
- $('ready').firstChild.textContent=touch?'◀  ▶  でスタート！':'←  →  でスタート！';
- $('number').textContent='B'+(level+1);$('place').textContent=worlds[level];$('score').textContent=fmt(score);
- $('tip').textContent='金色の鈴をぜんぶ集めよう！';$('announce').textContent=worlds[level]+'。鈴を'+items.length+'個集めよう。';
+ frame.classList.toggle('bonus',!!hunt);
+ const tip=hunt?'星のドアで金のネズミを狙おう！':'鈴を'+items.length+'個集めるとクリア！';
+ const goal=$('goal').firstElementChild;goal.dataset.art=hunt?'goldMouse':'bell';icon(goal,goal.dataset.art);
+ $('ready').firstChild.innerHTML=tip+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+' でスタート'+(hunt?'　制限時間 20秒':'')+'</small>';
+ $('number').textContent=hunt?'20秒':'B'+(level+1);$('place').textContent=hunt?'ボーナス':worlds[level];$('score').textContent=fmt(score);
+ $('tip').textContent=tip;$('announce').textContent=(hunt?'金のネズミを追え！':worlds[level])+'。'+tip;
  updateHUD();updateHint()
 }
 function updateHUD(){
  $('hp').replaceChildren();for(let i=0;i<3;i++){let el=document.createElement('i');el.className='icon';icon(el,hearts>i?'heart':'lost');$('hp').append(el)}
- $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+items.length
+ $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length)
 }
 function updateHint(){
- $('area').hidden=power>0;$('power').hidden=power<=0;
+ if($('area').hidden!==(power>0)){$('area').hidden=power>0;$('power').hidden=power<=0}
+ if(hunt){
+  const left=Math.max(0,Math.ceil(hunt.limit-tick))+'秒';
+  if($('number').textContent!==left)$('number').textContent=left
+ }
  if(power>0){
   let t='しっぽ '+Math.ceil(power)+'秒';if($('powerText').textContent!==t)$('powerText').textContent=t;
   $('powerBar').style.transform='scaleX('+(power/8)+')'
  }
- let d=closeDoor(),s=player.row===-1&&!player.air?'軒下の光が自分の位置　↓ で５階へ':outside(player)?(player.row===3?'↑ で４階のベランダへ　↓ で１階へ':'↓ で２階のベランダへ'):hintTime>0?hint:player.air?'左右で着地　↓ で下のバネへ':d?(d.cool>0?'光ったらもう一度開くよ':d.star?'星のドアで衝撃波！':'ドアで吹っ飛ばそう！'):tick<5?'金色の鈴をぜんぶ集めよう！':['大ジャンプで屋根裏へ！','ドアのそばで SPACE','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
+ let d=closeDoor(),s=hintTime>0?hint:
+ hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
+ player.row===-1&&!player.air?'足元の光が自分の位置　両端から５階へ':
+ outside(player)?(player.ridden?'館に戻ると、またつたを使えるよ':'ベランダのつたで自動移動'):
+ player.air?'大ジャンプ中は左右で着地　落下中は１段下にも行けるよ':
+ d?(d.cool>0?'光ったらもう一度開くよ':d.star?'星のドアで衝撃波！':'ドアで吹っ飛ばそう！'):
+ tick<5?'鈴を'+items.length+'個集めるとクリア！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if($('tip').textContent!==s)$('tip').textContent=s;
- let pct=d?R((1-d.cool/(d.star?5.8:1.8))*100):0;
+ let pct=d?R((1-d.cool/recharge(d))*100):0;
  if(frame.style.getPropertyValue('--charge')!==pct+'%')frame.style.setProperty('--charge',pct+'%');
  frame.classList.toggle('lit',!!d&&!d.cool)
 }
@@ -1296,29 +1620,39 @@ function help(){
  let play=mode!=='title';
  const operation=touch?'右下のドアボタン':'スペースキー';
  dialog('help','<h2 id="heading">あそびかた</h2><div class="rules">'+
- '<i class="icon" data-art="bell"></i><p><strong>５フロアと屋根裏の鈴を全部集めよう！</strong><br>左右で移動。２階と４階のベランダは ↑ ↓ でつたを移動。屋根裏からは ↓ で戻れるよ。</p>'+
- '<i class="icon" data-art="spring"></i><p><strong>左右を押し続けると１段上へ。</strong><br>バネで ↑ を押すと屋根裏、↓ で下のバネへ。手をはなして行きたい段で左右を押しても跳べるよ。</p>'+
+ '<i class="icon" data-art="bell"></i><p><strong>５フロアと屋根裏の鈴を全部集めよう！</strong><br>左右で移動。ベランダのつたで２階と４階を自動で行き来。屋根裏の両端からは５階に落ちるよ。</p>'+
+ '<i class="icon" data-art="spring"></i><p><strong>左右を押し続けると１段上へ。</strong><br>バネで手をはなすと屋根裏まで大ジャンプ！ 好きな高さで左右を押して着地。元のバネまで落ちてきたら左右で１段下へ。</p>'+
  '<i class="icon" data-art="crack"></i><p><strong>同じバネで３回跳ぶと赤くなるよ。</strong><br>４回目で破れて下へ。最下段で落ちるとハートが１つ減るよ。破れたバネは７秒で復活！</p>'+
  '<i class="icon" data-art="tail"></i><p><strong>ピンクのしっぽを取ると８秒間パワーアップ！</strong><br>近づいた敵を自動で吹っ飛ばすよ。</p>'+
- '<i class="icon" data-art="starDoor"></i><p><strong>ドアのそばで'+operation+'。</strong><br>青は近くの敵をはじくよ。赤い星のドアは端まで届く衝撃波！ 巻き込むたびに得点２倍。</p></div>'+
+ '<i class="icon" data-art="starDoor"></i><p><strong>ドアのそばで'+operation+'。</strong><br>青は近くの敵をはじくよ。赤い星のドアは端まで届く衝撃波！ 巻き込むたびに得点２倍。</p>' +
+ '<i class="icon" data-art="goldMouse"></i><p><strong>２面と４面のあとにボーナスステージ！</strong><br>20秒で金のネズミを狙おう。ハートは減らないよ。</p></div>'+
  '<button id="back" class="action gold">もどる</button>',{back:()=>{closeModal();if(play)pauseMenu()}})
 }
+function stageName(){return hunt?'ボーナス　金の屋根裏':'B'+(level+1)+'　'+worlds[level]}
 function pauseMenu(){
- dialog('pause','<div class="eyebrow">B'+(level+1)+'　'+worlds[level]+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button><button id="home" class="short">タイトルへ戻る</button>',{resume,learn:help,home})
+ dialog('pause','<div class="eyebrow">'+stageName()+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button><button id="home" class="short">タイトルへ戻る</button>',{resume,learn:help,home})
 }
 function pause(){
  if(!['ready','run'].includes(mode))return;
  returnMode=mode;mode='pause';silence();pauseMenu()
 }
-function resume(){closeModal();mode=returnMode;if(mode==='run')playMusic()}
+function resume(){closeModal();last=0;mode=returnMode;if(mode==='run')playMusic()}
 function results(won){
- mode='result';let ending=won&&level===4;if(!won)sound('over');
+ mode='result';if(hunt){
+  $('number').textContent=Math.max(0,Math.ceil(hunt.limit-tick))+'秒';
+  dialog('result','<div class="eyebrow">ボーナス　金の屋根裏</div><h2 id="heading">'+(bonus?'パーフェクト！':'タイムアップ！')+'</h2>'+
+  '<div class="story"><canvas id="boss" width="240" height="240"></canvas><p><strong>金のネズミ</strong><br>'+done+' / '+hunt.total+' 匹'+(bonus?'<br>全員ボーナス ＋2000点':'')+'</p></div>'+
+  '<p>獲得スコア　＋'+(score-hunt.start)+' 点</p><div class="points">合計　'+fmt(score)+' 点</div>'+
+  '<div class="line"><button id="go" class="action gold">次の面へ</button><button id="home" class="action blue">タイトルへ</button></div>',{go:()=>{level++;closeModal();start(false)},home});
+  goldMouse($('boss').getContext('2d'),120,235,226);return
+ }
+ let ending=won&&level===4;if(!won)sound('over');
  let head=won?ending?'全５面クリア！':'ステージクリア！':'ゲームオーバー';
  let line=['「見事な跳びっぷりだ！<br>次は水鏡の洞窟で会おう。」','「鈴の音が波に乗って、<br>書庫まで届いたわ。」','「物語の続きは、<br>あの時計塔にあるよ。」','「さあ、夜明けの前に<br>星降る庭へ！」','「今夜の星祭りは、<br>ふたりの鈴で始めましょう！」'][level];
- dialog('result','<div class="eyebrow">B'+(level+1)+'　'+worlds[level]+'</div><h2 id="heading">'+head+'</h2>'+
+ dialog('result','<div class="eyebrow">'+stageName()+'</div><h2 id="heading">'+head+'</h2>'+
  (won?'<div class="story"><canvas id="boss" width="240" height="240"></canvas><p><strong>'+lords[level]+'</strong><br>'+line+'</p></div><p>クリアボーナス　+'+bonus+'</p>':'<p>'+names[lead]+'が集めた鈴　'+done+' / '+items.length+'</p>')+
  '<div class="points">'+fmt(score)+' 点</div><p>'+(record?'ベスト更新！　':'')+'BEST　'+fmt(best)+'</p>'+
- '<div class="line"><button id="go" class="action gold">'+(won?ending?'もう１周':'次の面へ':'もう一度')+'</button><button id="home" class="action blue">タイトルへ</button></div>',{go:()=>{if(won)level=(level+1)%5;closeModal();start(!won||ending)},home});
+ '<div class="line"><button id="go" class="action gold">'+(won?ending?'もう１周':hasHunt()?'ボーナスへ':'次の面へ':'もう一度')+'</button><button id="home" class="action blue">タイトルへ</button></div>',{go:()=>{closeModal();if(won&&hasHunt()){startHunt();return}if(won)level=(level+1)%5;start(!won||ending)},home});
  if(won)mouse($('boss').getContext('2d'),level,level===0?2:3,120,237,226)
 }
 function expand(){
@@ -1338,7 +1672,7 @@ document.addEventListener('keydown',ev=>{
   if(!$('shade').hidden){ev.preventDefault();const btns=[...$('dialog').querySelectorAll('button')];btns[(btns.indexOf(document.activeElement)+(ev.shiftKey?-1:1)+btns.length)%btns.length]?.focus()}
   return
  }
- if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyZ','KeyX','KeyM','KeyP','KeyF','Escape','Enter','Space'].includes(k))return;
+ if(!['ArrowLeft','ArrowRight','KeyA','KeyD','KeyZ','KeyX','KeyM','KeyP','KeyF','Escape','Enter','Space'].includes(k))return;
  let enter=k==='Enter'||k==='Space';
  if(enter&&document.activeElement?.tagName==='BUTTON'&&(!$('shade').hidden||title||k==='Enter')){if(ev.repeat)ev.preventDefault();return}
  ev.preventDefault();if(ev.repeat)return;unlockAudio();
@@ -1351,18 +1685,17 @@ document.addEventListener('keydown',ev=>{
  let d=k==='ArrowLeft'||k==='KeyA'?-1:k==='ArrowRight'||k==='KeyD'?1:0;
  if(title){
   if(d){document.activeElement.blur();choose(d<0?0:1)}
-  else if(k==='ArrowUp'||k==='ArrowDown')setLevel(level+(k==='ArrowUp'?-1:1));
   else if(enter||k==='KeyZ')start();return
  }
- if(k==='Escape'||k==='KeyP')pause();else if(k==='ArrowUp')rise();else if(k==='ArrowDown')lower();else if(d)down(d,k);else if(enter||k==='KeyZ'||k==='KeyX')openDoor()
+ if(k==='Escape'||k==='KeyP')pause();else if(d)down(d,k);else if(enter||k==='KeyZ'||k==='KeyX')openDoor()
 });
 document.addEventListener('keyup',ev=>up(ev.code));
-for(const id of ['left','right','rise','drop','ring']){
+for(const id of ['left','right','ring']){
  let b=$(id);
  b.onpointerdown=ev=>{ev.preventDefault();b.setPointerCapture(ev.pointerId);
- if(id==='rise'){rise();b.classList.add('pressed')}else if(id==='drop'){lower();b.classList.add('pressed')}else if(id==='ring'){openDoor();b.classList.add('pressed')}else down(id==='left'?-1:1,ev.pointerId)};
+ if(id==='ring'){openDoor();b.classList.add('pressed')}else down(id==='left'?-1:1,ev.pointerId)};
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=ev=>{up(ev.pointerId);b.classList.remove('pressed')};
- b.onclick=e=>{if(!e.detail&&id==='ring')openDoor();if(!e.detail&&id==='drop')lower();if(!e.detail&&id==='rise')rise()}
+ b.onclick=e=>{if(!e.detail&&id==='ring')openDoor()}
 }
 for(let d of [0,1])$(d?'sol':'serena').onclick=e=>{choose(d);e.currentTarget.blur()};
 $('start').onclick=()=>start();$('audio').onclick=e=>{changeSound();e.currentTarget.blur()};$('expand').onclick=e=>{expand();e.currentTarget.blur()};
@@ -1373,7 +1706,12 @@ window.addEventListener('blur',()=>{resetControls();if(mode==='run')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()});
 document.addEventListener('fullscreenchange',()=>{const b=$('expand');b.title=document.fullscreenElement?'全画面をやめる（F）':'全画面（F）';b.setAttribute('aria-label',b.title);resize()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
-await init();choose(lead,false);syncSound();setLevel(0);$('hiscore').textContent=fmt(best)
+await init();choose(lead,false);syncSound();setLevel(0);$('hiscore').textContent=fmt(best);
+const trial=new URLSearchParams(location.search).get('try');
+if(trial==='2'||trial==='bonus'){
+ preview={best,unlocked,level};level=1;
+ if(trial==='bonus')startHunt();else start()
+}
 
 
 })().catch(e=>{document.getElementById('load').textContent='読み込みに失敗しました。もう一度開いてね。';console.error(e)});
