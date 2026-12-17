@@ -119,13 +119,13 @@ function jump(p){
  p.jump=.43;p.hit=false;p.queued=p.auto=false;fx('jump')
 }
 function releaseAll(){
- held.clear();$$('.pressed').forEach(e=>e.classList.remove('pressed'))
+ held.clear();if(special())clearArcade();$$('.pressed').forEach(e=>e.classList.remove('pressed'))
 }
 function heldDir(i){let d=0;for(const a of held.values())if(i===a.i&&a.key!=='jump')d=a.key==='right'?1:-1;return d}
 function walk(p,dt){
  p.step=Math.max(0,p.step-dt);p.stun=Math.max(0,p.stun-dt)
  if(p.flash>0){p.flash-=dt;if(p.flash<=0){p.ui.feedback.className='feedback';p.ui.feedback.textContent='';p.ui.el.classList.remove('ouch')}}
- if(p.stun)return
+ if(p.stun&&!p.jump)return
  if(p.jump>0){
   p.jump=Math.max(0,p.jump-dt)
   if(!p.hit&&p.jump<=.245){p.hit=true;hitBlock(p)}
@@ -224,7 +224,7 @@ function storyArt(w,i){
  ['kitFriends1','caseSun2','caseFrost2','rainScenes2','kitFriends3'],
  ['caseLight1','caseDusk1','caseLight0','caseLight3','caseLight2']
  ][w.group];
- const tag=[pick[w.en],...story.slice(i),...story.slice(0,i)].find(n=>n&&!match.used.has(n))
+ const tag=[pick[w.en],...story.slice(i),...story.slice(0,i)].find(n=>n&&!match.used.has(n))||story[i%story.length]
  match.used.add(tag)
  const sheet=tag.slice(0,-1),idx=Number(tag.at(-1)),rows=sheet==='kitFriends'?3:2
  return '<div class="illustration" style="aspect-ratio:'+(rows===3?'3/2':'16/9')+';background-image:url('+ART[sheet]+');background-size:202% '+(rows*101)+'%;background-position:'+(idx%2*100)+'% '+(Math.floor(idx/2)*100/(rows-1))+'%"></div>'
@@ -233,6 +233,7 @@ function answer(){
  const m=match,w=m.w;
  m.phase='answer'
  let line=m.coop?'ふたりの星　★ '+m.score[0]+' / '+Math.ceil(m.deck.length*.6):playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1);
+ if(mode==='puzzle')line='正解 '+m.score[0]+' / '+m.deck.length+'　✦　'+m.points+' 点';
  let next=m.history.length===m.deck.length;
  $('#playfield').insertAdjacentHTML('beforeend',`<div class="answerLayer"><section class="card answerCard">
  ${storyArt(w,m.idx)}
@@ -271,7 +272,7 @@ function renderMotion(now){
   const bounce=p.dir?Math.abs(Math.sin(now*.017))*3:0;
   runner.style.left=shadow.style.left=pct;
   runner.style.bottom=(10+bounce)+'%';runner.style.setProperty('--rise',rise);
-  sprite.style.backgroundPositionX=p.dir?(p.dir===1?'100%':'33.33333%'):'0%';
+  pose(sprite,p.jump,p.dir?(p.dir===1?3:1):0);
   shadow.style.opacity=String(.65-rise*.45)
   const select=Math.round(p.x);
   if(p.selection!==select){
@@ -283,6 +284,7 @@ function renderMotion(now){
 function loop(now){
  const diff=Math.max(0,Math.min(.16,(now-lastFrame)/1000));lastFrame=now;
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
+  if(special()){arcadeLoop(diff,now);musicStep();requestAnimationFrame(loop);return}
   let dt=diff;
   while(dt>0){let d=Math.min(.012,dt);step(d);dt-=d}
   if(match.phase!=='answer'){drawTime();renderMotion(now)}
@@ -321,6 +323,7 @@ function hookControls(){
     return
    }
    if(k==='KeyP'&&!ev.repeat){pause();return}
+   if(special())return;
    const a=keyMap(k);
    if(a){ev.preventDefault();if(!ev.repeat){initAudio();press(k,a)}}return
   }

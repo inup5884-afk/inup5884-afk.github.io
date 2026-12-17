@@ -2,7 +2,7 @@ const categories=['どうぶつ','食べもの','学校','くらし','自然','�
 
 const levels=['おてほん','穴うめ','ちょうせん'],notes=['うすい文字を お手本にしよう','最初の１文字だけが 見えるよ','日本語と音から つづりを考えよう'];
 const memoryKey='SolSerenaWordJump-v1',reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let settings={subject:0,grade:1,players:1,first:0,level:0,group:6,clock:1,music:true,fx:true,voice:true},stats={};
+let settings={blind:0,pair:0,subject:0,grade:1,players:1,first:0,level:0,group:6,clock:1,music:true,fx:true,voice:true},stats={};
 try{const saved=JSON.parse(localStorage.getItem(memoryKey));if(saved){Object.assign(settings,saved.settings);stats=saved.stats||{}}}catch{}
 function save(){try{localStorage.setItem(memoryKey,JSON.stringify({settings,stats}))}catch{}}
 let gradeFilter=1;
@@ -96,6 +96,7 @@ const backButton='<button class="round back" data-do="home" aria-label="タイ�
 const title=(s,k='')=>'<h2>'+icon('star')+s+icon('star')+'</h2>'+(k?'<div class="sub">'+k+'</div>':'');
 const pill=(key,value,label)=>'<button data-do="pick" data-key="'+key+'" data-value="'+value+'" aria-pressed="'+(settings[key]===value)+'">'+label+'</button>';
 function setup(keep=false){
+ if(special())return arcadeSetup(keep);
  let oldScroll=$('#panel').scrollTop
  if(!keep)setScene('setup');
  const s=settings,solo=s.players===1,vs=mode==='vs';
@@ -120,7 +121,7 @@ function help(){
  <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
  <div class="rules"><p><strong>１　${jp()?"漢字の読みを考える</strong>「空」なら そ → ら の順で集めよう。小さい「っ」や「ょ」にも注目！ 音のボタンで読み方を聞けるよ。":"お題を見て、英語を聞く</strong>「ねこ」なら C → A → T の順で集めよう。音のボタンで何度でも聞けるよ。"}</p>
  <p><strong>２　ブロックを下からジャンプで打つ</strong>左右に移動して、ねらった文字の下でジャンプ。文字を直接タップしても OK！ まちがえると少しの間、動けないよ。</p>
- <p><strong>３　星を集めよう</strong>対戦は先に完成すると星１つ。同時なら両方に星。全５問で星が多い方の勝ち！ 協力は１文字ずつ交代で、星３つでクリア。時間なしも選べるよ。</p></div>
+ <p><strong>３　星を集めよう</strong>対戦は先に完成すると星１つ。同時なら両方に星。全５問で星が多い方の勝ち！ 協力は１文字ずつ交代で、星３つでクリア。時間なしも選べるよ。</p><p><strong>ほかの遊び方</strong>ことばパズルは、上下左右に歩いて文字を好きな順に当てよう。星ふりキャッチは、３つのお題から１つをねらって降ってくる文字を順に取ろう。</p></div>
  <div class="howkeys">1P　A・D で移動 ／ W または空白でジャンプ<br>2P　←・→ で移動 ／ ↑ でジャンプ<br>ひとりの時は矢印キーも使えるよ。Esc で休憩。</div>
  <button class="soft" data-do="close">わかった！</button>`,true)
 }
@@ -132,7 +133,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑</div><button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">タイトルにもどる</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div><button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">タイトルにもどる</button>'))
 }
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
@@ -158,6 +159,7 @@ function deal(){
  return settings.level===0?set.sort((a,b)=>a.en.length-b.en.length):shuffle(set)
 }
 function results(){
+ if(special())return arcadeResults();
  setScene('results')
  let {history,score,deck}=match,vs=mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
  let again=history.filter(x=>x.review).length;
@@ -175,7 +177,7 @@ function doAction(button){
  initAudio();
  if(!['voice','audio','block','control','hint','pause','start','next'].includes(action))fx('tap')
  switch(action){
- case 'vs':case 'coop':mode=action;setup();break
+ case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
  case 'subject':{
  const n=+d.value;
  if(settings.subject!==n){settings.subject=n;settings.group=6;settings.level=settings['level'+n]??(n?1:0);save();syncSubject()}break
@@ -186,8 +188,10 @@ function doAction(button){
  case 'swap':settings.first=1-settings.first;save();setup(true);break
  case 'settings':setup();break
  case 'home':setScene('home');break
- case 'start':case 'again':startMatch(deal());break
- case 'retry':startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
+ case 'start':case 'again':special()?startArcade():startMatch(deal());break
+ case 'solve':if(mode==='puzzle'&&match.phase==='running')endPuzzle(false);break
+ case 'cell':puzzleGo(+d.cell);break
+ case 'retry':if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word));break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
  case 'help':help();break
  case 'book':gradeFilter=settings.grade;groupFilter=-1;filter='all';book();break
  case 'sound':pause(true);break
@@ -200,16 +204,22 @@ function doAction(button){
  case 'block':target(+d.id,+d.pos);break
  case 'control':control(+d.id,d.key);break
  case 'hint':hint(+d.id);break
- case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else beginRound()}break
+ case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else if(mode==='puzzle')puzzleRound();else beginRound()}break
  }
 }
 async function boot(){
- for(const n of ['town','heroes','mice'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
+ if(ART.jump.startsWith('data:')){
+  const raw=atob(ART.jump.split(',')[1]),a=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i)
+  ART.jump=URL.createObjectURL(new Blob([a],{type:'image/png'}))
+ }
+ for(const n of ['town','heroes','mice','jump'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
  await document.fonts.load('40px Dela','あそび').catch(()=>{});
  for(let n of ['town','heroes']){let a=new Image();a.src=ART[n];artPreload[n]=a;await a.decode().catch(()=>{})}
  paintHome();soundSymbol();setScene('home');
+ artPreload.jump=new Image();artPreload.jump.src=ART.jump;
  if(!document.fullscreenEnabled)$('[data-do="full"]').hidden=true
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(!b||b.disabled||b.closest('[hidden],[inert]'))return;if((b.dataset.do==='control'&&e.detail)||(b.dataset.do==='block'&&e.pointerType==='touch'))return;doAction(b)})
  document.addEventListener('change',e=>{if(e.target.id==='gradeFilter'){gradeFilter=+e.target.value;groupFilter=-1;book()}else if(e.target.id==='groupFilter'){groupFilter=+e.target.value;book()}else if(e.target.id==='filter'){filter=e.target.value;book()}})
- hookControls();requestAnimationFrame(loop)
+ arcadeControls();hookControls();requestAnimationFrame(loop)
 }
