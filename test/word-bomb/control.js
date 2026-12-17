@@ -1,0 +1,90 @@
+const inputs={keys:[],pad:null,swipe:null,buffer:undefined};
+const pad=$('#pad'),bombBtn=$('#bomb');
+const keyDir={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyW:0,KeyD:1,KeyS:2,KeyA:3};
+function releaseInputs(){
+ inputs.keys=[];inputs.pad=null;inputs.buffer=undefined;inputs.swipe=null;bombBtn.classList.remove('held');
+ $$('#pad .held').forEach(e=>e.classList.remove('held'));
+ if(game){game.route=[];game.blockGoal=false;game.corner=null;game.marker=-1}
+}
+function heldDirection(){return inputs.pad?.dir??inputs.swipe?.dir??keyDir[inputs.keys.at(-1)]??inputs.buffer}
+function setDir(d){
+ if(d!==undefined){inputs.buffer=d;game.route=[];game.blockGoal=false;game.marker=-1}
+ $$('#pad button').forEach(b=>b.classList.toggle('held',+b.dataset.dir===d));
+}
+function dirAt(x,y){return Math.abs(x)>Math.abs(y)?(x<0?3:1):(y<0?0:2)}
+function capture(el,e){try{el.setPointerCapture(e.pointerId)}catch{}}
+function dragPad(e){
+ if(!inputs.pad||inputs.pad.id!==e.pointerId)return;
+ const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ const d=Math.hypot(x,y)<r.width*.1?undefined:dirAt(x,y);
+ if(inputs.pad.dir!==d){inputs.pad.dir=d;setDir(d);if(d===undefined)inputs.buffer=undefined}
+}
+pad.addEventListener('pointerdown',e=>{
+ if(popup||!game||inputs.pad)return;e.preventDefault();capture(pad,e);inputs.pad={id:e.pointerId};dragPad(e)
+});
+pad.addEventListener('pointermove',dragPad);
+function tapPoint(e){
+ const r=board.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);
+ return x<0||x>=W||y<0||y>=H?-1:x+y*W
+}
+board.addEventListener('pointerdown',e=>{
+ if(!game||popup||inputs.swipe||e.button!==0)return;
+ e.preventDefault();capture(board,e);
+ inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p:tapPoint(e),moved:false};
+ game.route=[];game.blockGoal=false;
+});
+board.addEventListener('pointermove',e=>{
+ let o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
+ const dx=e.clientX-o.x,dy=e.clientY-o.y,r=Math.hypot(dx,dy),range=Math.max(10,board.getBoundingClientRect().width/W*.4);
+ if(!o.moved&&r<Math.min(10,range*.63))return;
+ o.moved=true;
+ if(r<range*.26){o.dir=undefined;inputs.buffer=undefined;setDir();return}
+ let d=dirAt(dx,dy);
+ // Let the finger turn a corner without having to return to its starting point.
+ if(o.dir!==undefined){
+  const vertical=o.dir%2===1;
+  const lateral=vertical?dy:dx;
+  const forward=vertical?dx:dy;
+  if(Math.abs(lateral)>.58*range&&Math.abs(lateral)>.68*Math.abs(forward))d=vertical?(dy<0?0:2):(dx<0?3:1);
+ }
+ if(o.dir!==d){o.dir=d;setDir(d)}
+ if(r>range){o.x=e.clientX-dx/r*range;o.y=e.clientY-dy/r*range}
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+ board.addEventListener(ev,e=>{
+  const o=inputs.swipe;if(!o||o.id!==e.pointerId)return;inputs.swipe=null;setDir();
+  if(ev==='pointerup'&&!o.moved)navigate(o.p);
+  if(ev!=='pointerup')inputs.buffer=undefined;
+ });
+ pad.addEventListener(ev,e=>{if(inputs.pad?.id===e.pointerId){inputs.pad=null;setDir();if(ev!=='pointerup')inputs.buffer=undefined}});
+ bombBtn.addEventListener(ev,()=>bombBtn.classList.remove('held'))
+}
+bombBtn.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();capture(bombBtn,e);placeBomb();bombBtn.classList.add('held')});
+bombBtn.addEventListener('click',e=>{if(e.detail===0)placeBomb()});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Escape'||e.code==='KeyP'&&popup==='pause'){e.preventDefault();if(!popup)pause();else dismiss();return}
+ if(popup)return;
+ if(mode==='home'){
+  if(e.code==='Enter'&&document.activeElement===document.body)setup();
+  return
+ }
+ if(e.code in keyDir){
+  e.preventDefault();if(!e.repeat){inputs.keys.push(e.code);setDir(keyDir[e.code])}
+ }else if(e.code==='Space'){e.preventDefault();if(!e.repeat){unlock();placeBomb();bombBtn.classList.add('held')}}
+ else if(e.code==='KeyH'&&!e.repeat)hint();else if(e.code==='KeyP')pause()
+});
+document.addEventListener('keyup',e=>{
+ if(e.code in keyDir){inputs.keys=inputs.keys.filter(k=>k!==e.code);if(!popup&&game)setDir(keyDir[inputs.keys.at(-1)])}
+ if(e.code==='Space')bombBtn.classList.remove('held')
+});
+window.addEventListener('blur',()=>{releaseInputs();if(mode==='play'&&!popup)pause()});
+window.addEventListener('pagehide',()=>checkpoint());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.pause();if(mode==='play'&&!popup)pause()}});
+window.addEventListener('resize',()=>{if(mode==='play')releaseInputs()});
+$('#field').addEventListener('contextmenu',e=>e.preventDefault());
+initUI();
+Promise.all(['heroes','jump','atlas','mice'].map(k=>new Promise((resolve,reject)=>{
+ const im=images[k]=new Image();im.onload=resolve;im.onerror=reject;im.src=ART[k]
+}))).then(prepare);
+requestAnimationFrame(frame);

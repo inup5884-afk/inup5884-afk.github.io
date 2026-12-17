@@ -1,0 +1,118 @@
+// Local progress, synthesized music and end-of-stage activities.
+const zones=['星降る街','紅葉の図書館','月の天文台'];
+const saveKey='word-bomb-checkpoint-v2';
+let bookmark=null;
+try{
+ const trial=JSON.parse(localStorage.getItem(saveKey));
+ if(trial?.state?.grid?.length===99&&trial.state.set.length===3&&trial.state.round>=0&&trial.state.round<3)bookmark=trial
+}catch{}
+function checkpoint(){
+ if(!game||mode!=='play'||!['','pause','help'].includes(popup))return;
+ const state={...game,particles:[],pops:[],route:[],corner:null,blockGoal:false,marker:-1};
+ bookmark=JSON.parse(JSON.stringify({state,note:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace}));
+ try{localStorage.setItem(saveKey,JSON.stringify(bookmark))}catch{}
+}
+function clearCheckpoint(){
+ bookmark=null;try{localStorage.removeItem(saveKey)}catch{}
+}
+function resume(){
+ if(!bookmark)return;
+ const {state,level,guide,peace}=bookmark;
+ Object.assign(opts,{level,guide,peace});save();
+ game=JSON.parse(JSON.stringify(state));mode='play';$('#app').classList.add('playing');
+ $('#home').hidden=true;$('#field').hidden=false;
+ syncTools();presentStage();$('#note').textContent=bookmark.note||objective();draw();pause()
+}
+function updateBombButton(){
+ const g=game,left=g.power.capacity-g.bombs.length;
+ const el=$('#bomb');
+ el.classList.toggle('waiting',!left);
+ el.querySelector('span').textContent=!left?'待機中':'ボム';
+ el.setAttribute('aria-label',left?'ボムを置く　残り'+left+'個':'ボムの爆発待ち');
+ $('#stock').textContent=g.power.capacity;
+}
+let noise=null;
+function thump(){
+ if(!ac||!opts.sound)return;
+ if(!noise){
+  noise=ac.createBuffer(1,Math.floor(ac.sampleRate*.42),ac.sampleRate);
+  const arr=noise.getChannelData(0);
+  let phase=37;
+  for(let i=0;i<arr.length;i++){phase=phase*16807%2147483647;arr[i]=phase/1073741824-1}
+ }
+ let s=ac.createBufferSource(),lp=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime;
+ s.buffer=noise;lp.type='lowpass';lp.frequency.setValueAtTime(2500,t);lp.frequency.exponentialRampToValueAtTime(110,t+.36);
+ v.gain.setValueAtTime(.24,t);v.gain.exponentialRampToValueAtTime(.0001,t+.4);
+ s.connect(lp).connect(v).connect(ac.destination);s.start(t);
+ tone(146,.36,'triangle',0,.18,29)
+}
+// Eight bars per location. Keep the voice above the accompaniment.
+const songs=[
+ [[48,55,57,53,52,50,55,55],[16,19,24,23,21,19,16,14,12,16,21,19,17,16,14,19]],
+ [[45,48,50,52,45,41,43,40],[12,19,21,16,17,14,11,16,12,14,16,19,14,11,9,16]],
+ [[50,55,52,57,54,47,52,57],[21,18,14,16,19,23,21,25,26,25,21,18,16,19,21,13]]
+];
+let beat=0,beatAt=0;
+function restartTune(){beat=0;beatAt=0}
+function playTune(){
+ if(!opts.music||!opts.sound||!ac||ac.state!=='running'||!game.running)return;
+ const t=ac.currentTime;if(t<beatAt)return;
+ const k=game.round,[bass,melody]=songs[k],b=beat%64,offset=[0,-3,2][k];
+ const hz=n=>440*2**((n-69)/12);
+ const low=bass[b>>3],level=voice.paused?.029:.007;
+ if(b%4===0)tone(hz(low+(b%8===4?7:0)),.39,'triangle',0,level);
+ if(b%4===2)tone(hz(low+12),.22,'sine',0,level*.33);
+ if([0,3,6].includes(b%8)){
+  const n=melody[b>>2]+60+offset-(b%8===3?12:0);
+  tone(hz(n),.31,'sine',0,level*.45);
+  tone(hz(n+12),.15,'triangle',0,level*.13)
+ }
+ beat++;beatAt=t+[.18,.192,.166][k]
+}
+function medals(report){
+ const labels=['脱出','ヒントなし','無傷'];
+ return '<div class="medals">'+labels.map((label,i)=>`<div class="medal ${report[i]?'gold':''}" style="--delay:${i*.13}s">${icon('star')}<small>${label}</small></div>`).join('')+'</div>'
+}
+function scoreStage(){
+ const g=game,marks=[true,!g.usedHint,!g.damage];
+ g.results[g.round]={marks,bricks:g.bricks,points:g.score-g.previous,seconds:Math.ceil(180-g.remaining)};
+ return g.results[g.round]
+}
+function emphasize(w){
+ const k=w.phrase.toLowerCase().indexOf(w.en);
+ return k<0?w.phrase:w.phrase.slice(0,k)+'<mark>'+w.phrase.slice(k,k+w.en.length)+'</mark>'+w.phrase.slice(k+w.en.length)
+}
+let quiz=null;
+function quizStart(){
+ quiz={deck:mix(game.set),index:0,hits:0,wrong:[],answered:false};
+ askWord()
+}
+function askWord(){
+ const q=quiz,w=q.deck[q.index];
+ q.answered=false;
+ const variants=mix(game.set);
+ panel('listenQuiz','耳だめし　'+(q.index+1)+' / 3',`<div class="quizLine">${hero(1-game.player)}<div><p>どの意味かな？</p>${btn('listen',icon('sound')+'もう一度聞く','minor',w.id)}</div></div>
+ <div class="choices">${variants.map(x=>btn('answer',x.ja,'choice',x.id)).join('')}</div><div id="verdict" role="status"></div>`);
+ speak(w.id,0,true)
+}
+function answerWord(id){
+ const q=quiz;if(popup!=='listenQuiz'||!q||q.answered)return;
+ q.answered=true;const w=q.deck[q.index],ok=id===w.id;
+ if(ok){q.hits++;chime([660,830,990])}else{q.wrong.push(w);tone(310,.25,'triangle',0,.07,195)}
+ for(const el of $$('.choice')){
+  const target=+el.dataset.i;el.disabled=true;
+  if(target===w.id){el.classList.add('rightChoice');el.innerHTML=icon('check')+el.textContent}
+  else if(target===id)el.classList.add('wrongChoice')
+ }
+ $('#verdict').innerHTML=`<div><b>${w.en}</b>　${w.ja}</div>${btn('quizNext',q.index===2?'結果を見る':'次の問題へ','primary')}`;
+ $('#verdict button').focus({preventScroll:true})
+}
+function nextWord(){
+ if(!quiz?.answered)return;
+ if(++quiz.index<3){askWord();return}
+ const q=quiz;
+ chime(q.hits===3?[523,659,784,1047]:[523,784]);
+ panel('recap','耳だめし　'+q.hits+'問正解！',`<div class="caption">${q.wrong.length?'もう一度、音と意味を確認しよう':'３つとも聞き取れたね！'}</div>
+ <div>${(q.wrong.length?q.wrong:q.deck).map(wordRow).join('')}</div>
+ <div class="btns">${btn('result','結果に戻る')}${btn('quiz','もう一度聞く','primary')}</div>`)
+}
