@@ -383,3 +383,5 @@ article .voice{background:#ebd8ba;color:#6d3559;border:1px solid #ceac85}
  .menu .primary{margin:.65em auto .4em}
  .menu .keyNote{margin-top:.24em}
 }
+.ask>span{font-family:var(--base);font-weight:830;letter-spacing:.045em;line-height:1.3;text-shadow:0 .055em .08em #231333,0 0 .22em #1a0c2d}
+.ask>span small{font-size:.57em;margin-left:.48em;color:#ffdb91;vertical-align:middle}

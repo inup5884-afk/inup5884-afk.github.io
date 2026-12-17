@@ -30,7 +30,7 @@ function beginRound(){
  <div class="roundNum">第 ${idx+1} 問 <small> / ${m.deck.length}</small></div>
  <div class="timer"><span id="clock"></span></div><button class="round" aria-label="ひとやすみ" data-do="pause">${icon('pause')}</button></div>
  <div class="timeTrack"><div id="bar"></div><div id="mouse"></div></div>
- <div class="prompt"><div class="ask"><span class="${w.ja.length>8?'longPrompt':''}">${w.ja}</span>${voiceButton(w)}</div>
+ <div class="prompt"><div class="ask"><span class="${w.ja.length>8?'longPrompt':''}">${w.ja}${jp()&&w.ja==='一日'?'<small>期間</small>':''}</span>${voiceButton(w)}</div>
  <div id="signal" aria-live="polite"></div></div>
  ${coop?'<div class="relay"><div id="shared" class="slots"></div><b class="teamStar">'+icon('star')+' '+m.score[0]+' / '+Math.ceil(m.deck.length*.6)+'</b></div>':''}
  <div class="fields">${m.players.map((p,i)=>`<section class="lane side${p.id}" id="lane${i}">
