@@ -13,16 +13,21 @@ function plan(){
  }
  return set
 }
-function start(player,set=plan()){
+function start(player,set=plan(),episode=null){
  clearCheckpoint();
- game={player,set,score:0,lives:3,results:[],power:{capacity:1,radius:1,boots:false}};
+ game={player,set,episode,score:0,lives:3,results:[],power:{capacity:1,radius:1,boots:false}};
+ if(isStory(game)){
+  if(episode>=3)game.power.radius=2;
+  if(episode>=5)game.power.capacity=2;
+  if(episode>=7)game.power.boots=true
+ }
  mode='play';$('#app').classList.add('playing');$('#home').hidden=true;$('#field').hidden=false;
- syncTools();newRound(0)
+ syncTools();newRound(isStory(game)?episode<3?0:episode<7?1:2:0)
 }
 function actor(p){return {p,was:p,dir:2,face:2,progress:1}}
 function newRound(round){
  closePanel();releaseInputs();
- const g=game,w=g.set[round];
+ const g=game,w=g.set[isStory(g)?0:round];
  Object.assign(g,{round,word:w,previous:g.score,hero:actor(0),time:0,next:0,grid:[],items:{},tiles:{},mobs:[],bombs:[],flames:[],particles:[],inv:0,shield:false,hint:0,route:[],noteUntil:0,shake:0,ouch:0,blockGoal:false,running:false,flashWrong:-1,wrongEnd:0});
  Object.assign(g,{remaining:180,reaction:null,timeout:false,initial:{...g.power},door:-1,unlocked:false,usedHint:false,damage:0,bricks:0,pops:[],marker:-1,markerUntil:0,corner:null});
  const slots=[];
@@ -62,23 +67,28 @@ function newRound(round){
  if(!opts.peace){
   for(const [i,p] of spawns.slice(0,2+round).entries())g.mobs.push({...actor(p),kind:i%2?'mouse':'ghost',face:i%2?3:1,wait:.5+i*.45});
  }
+ if(isStory(g))arrangeEpisode(g);
  presentStage();
- notice('ブロックをこわし\n文字を集めよう',3.3);
+ notice(opts.guide?'金の文字を\nタップしよう！':'発音を聞いて\n文字を選ぼう',3.3);
  draw();speak(g.word.id,0,false);
 }
 function presentStage(){
  const g=game,w=g.word,round=g.round;
  $('#field').dataset.stage=round;
- $('#stageName').textContent=zones[round];
+ $('#stageName').textContent=episodeLabel(g);
+ const field=$('#field');
+ field.classList.toggle('storyField',isStory(g));
+ if(isStory(g))field.style.cssText=sceneArt(g.episode);
+ else field.removeAttribute('style');
  $('#buddy').innerHTML=hero(1-g.player,'buddy');
  $('#buddy').style.setProperty('--accent',colors[1-g.player]);
  $('#buddy').setAttribute('aria-label',names[1-g.player]);
  $('#avatar').innerHTML=hero(g.player,'avatar');
  $('#avatar').style.borderColor=colors[g.player];
  $('#jp').textContent=w.ja;
- $('#grade').textContent=grades[opts.level];$('#count').textContent=(round+1)+' / 3';
+ $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / 3';
  $('#hint').innerHTML=completed()?icon('flash')+'起爆':icon('bulb')+'ヒント';$('#hint').classList.toggle('remote',completed());
- restartTune();updateStats();updateSpelling();updateBombButton();resetFloor()
+ restartTune();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
 }
 function showTime(){
  const s=Math.ceil(game.remaining);
@@ -99,6 +109,9 @@ function updateSpelling(){
  const long=g.word.ja.length>7;
  $('#jp').style.setProperty('--jpSize',long?'.82em':'1em');
  $('#spell').classList.toggle('complete',completed());
+ const canSelect=!completed()&&(opts.guide||g.hint>g.time);
+ $('#spell').disabled=!canSelect;
+ $('#spell').setAttribute('aria-label',canSelect?'次の文字 '+g.word.en[g.next]+' へ移動':completed()?g.word.en:'集めた文字 '+g.next+' / '+n);
  const s=$('#spell');s.style.setProperty('--slot',Math.min(1.02,(long?7.1:8)/n)+'em');s.innerHTML=[...g.word.en].map((c,i)=>`<span class="${i<g.next?'done':i===g.next?'next':''}">${i<g.next||opts.guide||(g.hint>g.time&&i===g.next)?c:'·'}</span>`).join('')
 }
 function react(main,buddy='wave'){
@@ -111,8 +124,10 @@ function notice(text,seconds=2.3){
 function completed(){return game.next===game.word.en.length}
 function objective(){
  const g=game;
+ if(g.trip?.phase==='wall')return 'ここでボム！';
+ if(g.trip?.phase==='wait')return '爆風が消えたら\n進むよ！';
  if(!completed()){
-  if(!g.running)return '文字を順番に\n集めよう！';
+  if(!g.running&&opts.guide)return '金の文字を\nタップしよう！';
   if(opts.guide||g.hint>g.time)return '次の文字は\n「'+g.word.en[g.next]+'」だよ';
   return '発音を聞いて\nつづってみよう'
  }
@@ -154,18 +169,56 @@ function pathTo(start,end,crates=false,avoid=null){
  }
  return null
 }
-function navigate(p){
+function nextTarget(){
+ const g=game;
+ if(!g||popup||completed()||!(opts.guide||g.hint>g.time))return;
+ const routeCost=p=>(pathTo(g.hero.p,p,true)||[null]).reduce((s,k)=>s+(k===null?Infinity:g.grid[k]?100:1),0);
+ const candidates=Object.keys(g.tiles).map(Number).filter(p=>g.tiles[p]===g.word.en[g.next]);
+ if(candidates.length)selectDestination(candidates.sort((a,b)=>routeCost(a)-routeCost(b))[0])
+}
+function selectDestination(p){
+ const g=game;
+ if(!g||popup||p<0)return;
+ // Follow only an explicitly selected letter or revealed goal, never a hidden exit.
+ const follow=!!g.tiles[p]||(completed()&&p===g.door);
+ if(follow&&g.flee)return;
+ navigate(p,follow)
+}
+function stopTrip(){
+ const g=game;
+ g.trip=null;g.marker=-1;g.route=[];g.blockGoal=false
+}
+function navigate(p,follow=false){
  const g=game;if(p<0||!g||popup)return;
- g.route=[];g.flee=false;g.blockGoal=false;g.marker=-1;g.corner=null;
+ stopTrip();g.flee=false;g.corner=null;
  if(g.grid[p]==='stone'){notice('石の壁は\nこわせないよ');return}
  if(p===g.hero.p)return;
- const path=pathTo(g.hero.p,p,true,new Set(g.flames.flatMap(f=>f.cells)));
+ const risk=new Set(g.flames.flatMap(f=>f.cells));
+ if(!opts.peace){
+  for(const m of g.mobs){risk.add(m.p);risk.add(currentCell(m))}
+  for(const q of blastTimes().keys())risk.add(q)
+ }
+ const path=pathTo(g.hero.p,p,true,risk);
  if(!path){notice('道がふさがって\nいるよ');return}
  for(const k of path){
   if(g.grid[k]){g.marker=k;g.markerUntil=g.time+5;g.blockGoal=true;break}
   g.route.push(k)
  }
- if(!g.route.length&&g.blockGoal)notice('ブロックの前で\nボムを置こう')
+ if(follow)g.trip={p,phase:'walk'};
+ if(!g.route.length&&g.blockGoal)atWall()
+}
+function atWall(){
+ const g=game;
+ g.blockGoal=false;
+ if(g.trip)g.trip.phase='wall';
+ notice(opts.peace?'ここでボム！':'ここでボム！\n置いたらにげよう',3)
+}
+function continueTrip(){
+ const g=game,trip=g.trip;
+ if(!trip||trip.phase!=='wait'||g.bombs.length||g.flames.length)return;
+ if(!g.tiles[trip.p]&&trip.p!==g.door){stopTrip();return}
+ navigate(trip.p,true);
+ if(g.route.length)notice('道が開いたよ！',.9)
 }
 function beginMove(a,p,d){
  a.was=a.p;a.p=p;a.progress=0;a.dir=d;if(d===1||d===3)a.face=d
@@ -207,7 +260,7 @@ function pressBomb(){
  if(!hasBomb(g.hero.p)&&g.bombs.length<g.power.capacity){placeBomb();return}
  const way=safestRoute(blastTimes());
  if(way.length){
-  releaseInputs();g.flee=true;
+  releaseInputs(true);g.flee=true;
   tone(430,.15,'sine',0,.06,840);notice('緑のマスへ！',.6)
  }else if(!opts.peace&&blastTimes().has(g.hero.p))notice('道がふさがって\nいるよ',.7)
  else notice('爆発を待とう',.7)
@@ -216,6 +269,8 @@ function placeBomb(){
  const g=game;if(popup||mode!=='play'||!g)return;
  const p=g.hero.p;
  if(hasBomb(p)||g.bombs.length>=g.power.capacity){notice(completed()?'離れて起爆！':'爆発を待とう',1);return}
+ if(g.trip&&g.marker>=0&&dist(p,g.marker)===1&&!g.route.length)g.trip.phase='wait';
+ else g.trip=null;
  g.running=true;g.bombs.push({p,t:2.1,radius:g.power.radius});g.route=[];g.blockGoal=false;g.marker=-1;g.pops=[];g.flee=false;
  updateBombButton();
  react('place','surprise');tone(180,.18,'triangle',0,.13,420);
@@ -236,7 +291,7 @@ function explode(b){
  g.shake=.22;g.flames.push({cells,p:b.p,t:.46});thump();updateBombButton();
  for(const p of cells){
   if(g.grid[p]==='box'){
-   g.grid[p]='';g.bricks++;g.score+=10;burst(p,'#ffa93a',12);resetFloor();
+   crumble(p);g.grid[p]='';g.bricks++;g.score+=10;burst(p,'#ffa93a',6);resetFloor();
    if(p===g.door){notice('月の扉を発見！');chime([523,784])}
   }
   if(g.grid[p]!=='stone')burst(p,'#ffda61',4);
@@ -248,7 +303,7 @@ function hurt(){
  const g=game;if(g.inv>0||opts.peace||popup)return;
  react('hurt','surprise');g.inv=2.8;
  if(g.shield){g.shield=false;notice('シールドで\nガード！');tone(900,.25,'triangle');return}
- g.flee=false;g.lives--;g.damage++;g.ouch=.42;g.shake=.26;g.route=[];g.blockGoal=false;updateStats();tone(422,.37,'triangle',0,.14,90);
+ stopTrip();g.flee=false;g.lives--;g.damage++;g.ouch=.42;g.shake=.26;updateStats();tone(422,.37,'triangle',0,.14,90);
  if(g.lives<=0){over();return}
  notice('少しの間\n無敵だよ')
 }
@@ -294,11 +349,11 @@ function collect(p){
  popText(p,completed()?'+400':'+100',completed()?'#fff6a1':'#7bffdf');celebrateLetter(p,letter);
  tone(470*Math.pow(2,g.next/12),.25,'triangle',0,.15,695*Math.pow(2,g.next/12));
  if(completed()){
-  g.score+=300;g.route=[];g.blockGoal=false;updateStats();chime([523,659,784]);
+  g.score+=300;stopTrip();updateStats();chime([523,659,784]);
   $('#hint').innerHTML=icon('flash')+'起爆';$('#hint').classList.add('remote');
   notice('単語完成！\n起爆が使えるよ',2.2);speak(g.word.id,0,false);return
  }
- if(g.next===1&&[3,25,33,35].every(q=>g.grid[q]==='box'))notice('ボムで壁を\nこわそう！',3.6);else notice('いいね！',.7);
+ if(g.next===1&&!g.bricks)notice('ボムで壁を\nこわそう！',3.6);else notice('いいね！',.7);
 }
 function walk(dt){
  const g=game,a=g.hero;
@@ -307,9 +362,10 @@ function walk(dt){
   if(a.progress===1){
    a.arrived=g.time;
    if(g.warnEscape&&g.bombs.length&&!blastTimes().has(a.p))notice('爆風の外だよ！',.8);
+   if(g.trip?.p===a.p)stopTrip();
    collect(a.p);
    if(a.p===g.door&&g.unlocked){checkExit();return}
-   if(!g.route.length&&g.blockGoal&&!popup){g.blockGoal=false;notice('ここでボム！\n置いたらにげよう',3)}
+   if(!g.route.length&&g.blockGoal&&!popup)atWall();
   }
   if(a.progress<1||popup)return;
  }
@@ -321,6 +377,7 @@ function walk(dt){
   }
   g.flee=false
  }
+ continueTrip();
  let d=heldDirection();
  if(g.corner!==null){
   if(d===undefined||d===g.corner)d=g.corner;
@@ -338,8 +395,18 @@ function walk(dt){
   }
   else{a.dir=d;if(next>=0&&g.grid[next]==='box')notice('ボムで壁を\nこわそう！',1.6)}
  }else if(g.route.length){
-  let q=g.route.shift();d=step.indexOf(q-a.p);
-  if(d!==-1&&free(q)){beginMove(a,q,d);g.running=true}else g.route=[]
+  const q=g.route[0];d=step.indexOf(q-a.p);
+  if(g.trip&&!opts.peace){
+   if(g.mobs.some(m=>m.p===q||currentCell(m)===q)){
+    stopTrip();notice('敵がいるよ！\nボムで倒そう',1.25);return
+   }
+   const danger=blastTimes();
+   if(g.flames.some(f=>f.cells.includes(q))||danger.has(q)){
+    if(danger.has(a.p)){stopTrip();notice('先ににげよう！',1)}
+    return
+   }
+  }
+  if(d!==-1&&free(q)){g.route.shift();beginMove(a,q,d);g.running=true}else stopTrip()
  }
 }
 function locationOf(a){return [xof(a.was)+(xof(a.p)-xof(a.was))*a.progress,yof(a.was)+(yof(a.p)-yof(a.was))*a.progress]}
@@ -378,7 +445,7 @@ function tick(dt){
  const fire=p=>g.flames.some(f=>f.cells.includes(p));
  for(const m of g.mobs)moveFoe(m,dt);
  const before=g.mobs.length;
- g.mobs=g.mobs.filter(m=>{if(!fire(currentCell(m)))return true;burst(m.p,'#ff9cee',15);popText(currentCell(m),'+150','#fff5a5');return false});
+ g.mobs=g.mobs.filter(m=>{if(!fire(currentCell(m)))return true;vanish(m);burst(currentCell(m),'#ff9cee',12);popText(currentCell(m),'+150','#fff5a5');return false});
  const hits=before-g.mobs.length;
  if(hits){
   react('cheer','wave');g.score+=150*hits+100*(hits-1);updateStats();chime([620,932]);

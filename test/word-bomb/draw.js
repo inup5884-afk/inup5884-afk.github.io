@@ -94,6 +94,8 @@ function prepare(){
  cut('bomb','atlas',1040,9,466,503);cut('ghost','atlas',31,537,466,468);
  cut('heart','atlas',543,565,443,424);cut('shield','atlas',1035,547,450,448);
  cut('mouse','mice',3,1,505,477);
+ cut('lantern','mice',521,0,502,477);
+ cut('royal','mice',1,480,519,540);
  cast=SolSerena.create(images);
  mazeSprites();loaded=true;
  drawMini($('#bomb canvas'),'bomb');
@@ -171,14 +173,85 @@ function drawFloor(){
     c.fillStyle=shade;c.fillRect(-50,-50,100,25);c.restore();
    }
   }else{
-   const stone=g.grid[p]==='stone',material=['brick','library','moon'][g.round];
-   const variant=Math.floor((p*137+g.round*73)%227/76);
-   const s=stone?'stone':material+variant;
+   const stone=g.grid[p]==='stone',s=stone?'stone':blockSprite(p);
    c.drawImage(sprites[s],-49.5,stone?-51:-49,99,stone?101:99);
   }
   c.restore()
  }
  floorDirty=false;
+}
+function blockSprite(p){
+ return ['brick','library','moon'][game.round]+Math.floor((p*137+game.round*73)%227/76)
+}
+// Short-lived visual events are never part of a save or a collision test.
+const effects=[];
+function clearEffects(){effects.length=0}
+function crumble(p){
+ if(!reduced.matches)effects.push({p,at:game.time,key:blockSprite(p),duration:.52})
+}
+function foeSprite(m){
+ return m.kind==='ghost'?'ghost':['mouse','lantern','royal'][game.round]
+}
+function vanish(m){
+ if(reduced.matches)return;
+ const [x,y]=locationOf(m);
+ effects.push({foe:true,at:game.time,key:foeSprite(m),x:50+x*100,y:50+y*100,flip:m.face===3,duration:.57})
+}
+function drawEffects(){
+ if(reduced.matches){clearEffects();return}
+ for(let i=effects.length-1;i>=0;i--){
+  const f=effects[i],t=(game.time-f.at)/f.duration;
+  if(t>=1){effects.splice(i,1);continue}
+  ctx.save();ctx.globalAlpha=Math.min(1,2.8*(1-t));
+  if(f.foe){
+   const size=83*(1-t*.72),y=f.y+(f.y<110?1:-1)*Math.sin(2*t)*79;
+   imageAt(f.key,f.x,y,size,size,f.flip,Math.sin(t*5)*.5);
+   for(let j=0;j<3;j++){
+    const a=t*4+j*2.094;
+    starburst(f.x+Math.cos(a)*48,y+Math.sin(a)*24,13,5,'#ffeb81',-a)
+   }
+  }else{
+   // Six actual pieces of the brick, crystal or book spines travel on separate arcs.
+   const sprite=sprites[f.key];
+   for(let j=0;j<6;j++){
+    const sign=j%2?1:-1,row=j>>1,k=(j*7+f.p*3)%13;
+    const x=X(f.p)+sign*(21+t*(74-12*row+k)),y=Y(f.p)-29+row*31-(198-44*row+4*k)*t+232*t*t;
+    ctx.save();ctx.translate(x,y);ctx.rotate(sign*t*(3+k*.23));
+    const s=1-t*.65;ctx.scale(s,s);
+    ctx.drawImage(sprite,(j%2)*100+4,row*60+6,92,57,-23,-14,46,28);
+    ctx.restore()
+   }
+  }
+  ctx.restore()
+ }
+}
+// Distinguish floating, scurrying and waiting without changing movement speeds.
+function foePose(m,time,threat){
+ const ghost=m.kind==='ghost',moving=m.progress<1;
+ const key=foeSprite(m),flip=m.face===3;
+ if(reduced.matches)return {key,flip,rise:0,tilt:0};
+ const bob=Math.sin(time*4+m.p*.3),stride=Math.sin(Math.PI*m.progress);
+ const rise=ghost?6+5*bob:moving?9*stride:2+2*bob;
+ let tilt=ghost?bob*.07:moving?Math.sin(m.progress*Math.PI*2)*.1:-.055;
+ if(threat)tilt+=.075*Math.sin(time*28);
+ return {key,flip,rise,tilt}
+}
+function drawFoe(m,danger){
+ const [a,b]=locationOf(m),x=50+a*100,y=50+b*100;
+ const threat=danger?.has(currentCell(m)),pose=foePose(m,game.time,threat);
+ const {key,flip,rise,tilt}=pose,size=m.kind==='ghost'?85:94;
+ oval(x,y+34,36-rise*.6,9,'#0b093e9c');
+ if(threat)oval(x,y+34,40,10,'#ff4447ad');
+ if(key==='lantern'){
+  const lx=x+(flip?-37:37),ly=y+9-rise;
+  starburst(lx,ly,21,6,'#ffdf64b8',0);oval(lx,ly,11,11,'#fff3ab')
+ }
+ imageAt(key,x,y-1-rise,size,key==='royal'?size:size-3,flip,tilt);
+ if(threat){
+  const side=x>1000?-1:x<100?1:flip?1:-1,bx=x+side*36,by=Math.max(21,y-38-rise);
+  rounded(bx-14,by-19,28,38,12,'#b41b42','#fff6ad',4);
+  rounded(bx-3,by-12,6,15,3,'#fff7ce');oval(bx,by+10,3.4,3.4,'#fff7ce')
+ }
 }
 function popText(p,value,color){
  if(reduced.matches)return;
@@ -221,8 +294,8 @@ function arrow(x,y,dir,color,size){
  ctx.strokeStyle='#101438';ctx.lineWidth=8;ctx.lineJoin='round';ctx.fillStyle=color;
  ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size,size*.62);ctx.lineTo(0,size*.23);ctx.lineTo(-size,size*.62);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()
 }
-function drawDanger(){
- const g=game,spots=blastTimes();
+function drawDanger(spots){
+ const g=game;
  for(const [p,t] of spots){
   const a=reduced.matches?.36:.32+Math.sin(g.time*12)*.07+(t<.7?.24:0);
   const x=X(p),y=Y(p);
@@ -245,8 +318,18 @@ function drawDanger(){
 function highlightPath(){
  const g=game,from=g.hero.p,doHint=g.hint>g.time;
  let path=g.route,stop=g.marker;
- if(g.markerUntil<g.time||!g.grid[stop])stop=-1;
- if(doHint&&!g.bombs.length&&!completed()&&!path.length){
+ if((!g.trip&&g.markerUntil<g.time)||!g.grid[stop])stop=-1;
+ if(g.trip){
+  const x=X(g.trip.p),y=Y(g.trip.p);
+  const r=reduced.matches?43:43+Math.sin(g.time*6)*2;
+  ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
+  for(let n=0;n<4;n++){
+   ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(-r,-r+19);ctx.lineTo(-r,-r);ctx.lineTo(-r+19,-r);
+   ctx.lineWidth=12;ctx.strokeStyle='#543466';ctx.stroke();ctx.lineWidth=7;ctx.strokeStyle='#fffaaa';ctx.stroke()
+  }
+  ctx.restore()
+ }
+ if(!g.trip&&doHint&&!g.bombs.length&&!completed()&&!path.length){
   const paths=Object.keys(g.tiles).filter(p=>g.tiles[p]===g.word.en[g.next]).map(p=>pathTo(from,+p,true)).filter(Boolean);
   const cost=a=>a.reduce((n,p)=>n+(g.grid[p]?100:1),0);
   path=paths.sort((a,b)=>cost(a)-cost(b))[0]||[];
@@ -256,7 +339,7 @@ function highlightPath(){
  for(const p of path){
   if(g.grid[p])break;
   const x=(X(last)+X(p))/2,y=(Y(last)+Y(p))/2;
-  arrow(x,y,step.indexOf(p-last),doHint?'#fff19e':'#d4fdff',14);last=p
+  arrow(x,y,step.indexOf(p-last),doHint||g.trip?'#fff19e':'#d4fdff',14);last=p
  }
  if(stop>=0&&!g.bombs.length){
   rounded(X(stop)-46,Y(stop)-46,92,92,10,'#ffdb4944','#fffbad',6);
@@ -316,15 +399,12 @@ function draw(){
  }
  for(const p in g.tiles)tile(+p,g.tiles[p]);
  highlightPath();
- if(g.bombs.length)drawDanger();
+ const danger=g.bombs.length?blastTimes():null;
+ if(danger)drawDanger(danger);
  for(const b of g.bombs)paintBomb(b);
- for(const m of g.mobs){
-  const [a,b]=locationOf(m);let x=50+a*100,y=50+b*100;
-  oval(x,y+34,35,10,'#0b093e8a');
-  if(m.kind==='ghost')imageAt('ghost',x,y-6+Math.sin(t*4)*5,83,84,m.face===3);
-  else imageAt('mouse',x,y-3-Math.abs(Math.sin(t*11))*5,93,88,m.face===3,Math.sin(t*11)*.045)
- }
+ for(const m of g.mobs)drawFoe(m,danger);
  for(const f of g.flames)paintBlast(f);
+ drawEffects();
  const a=g.hero,[xx,yy]=locationOf(a);let x=50+xx*100,y=yy*100+50;
  const moving=a.progress<1,action=g.reaction;
  const age=action?g.time-action.at:Infinity;
@@ -376,11 +456,22 @@ function portraits(now){
      if(motion==='jump'||motion==='cheer')motion='smile'
     }
    }else if(role==='buddy'&&time<1.3)motion='wave'
+  }else if(popup==='tale'){
+   const speaking=who===scene.who;
+   if(speaking){
+    const a=scene.motion;
+    motion=time<SolSerena.durations[a]?a:a==='smile'?'smile':'idle'
+   }
+   size=235;
+  }else if(popup==='ending'){
+   time=(time+who*.52)%2.35;motion=time<.66?'cheer':time<1.14?'smile':'wave';size=222
+  }else if(popup==='chapters'){
+   if(time<1.15)motion='wave'
   }else if(popup==='set'){
    time=(time+(who?3.5:0))%5.4;
    if(time<1.26||el.parentElement.matches(':hover,:focus-visible'))motion='wave'
   }else if(popup==='solved'){
-   time=time%2.35;size=207;
+   time=(time+who*.57)%2.35;size=207;
    motion=time<.84?'jump':time<1.32?'smile':'wave'
   }else if(popup==='listenQuiz'){
    if(quiz.answered){

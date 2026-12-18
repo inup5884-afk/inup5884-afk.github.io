@@ -11,7 +11,7 @@ const groups=[['どうぶつ','食べもの','学校','くらし','自然','動�
 const data=LIST.map(([en,ja,phrase,meaning],id)=>({id,en,ja,phrase,meaning,level:id<120?0:1+Math.floor((id-120)/60),group:Math.floor(id/(id<120?20:10))%6}));
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const memory='sol-serena-word-bomb-1';
-let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},review:{},best:[0,0,0,0]};
+let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},review:{},best:[0,0,0,0],chapters:{},storyHero:0};
 try{Object.assign(opts,JSON.parse(localStorage.getItem(memory)||'{}'))}catch{}
 function save(){try{localStorage.setItem(memory,JSON.stringify(opts))}catch{}}
 let mode='home',game=null,popup='',from='',shelf=0,chapter=0,focusBefore=null;
@@ -63,8 +63,9 @@ async function toggleScreen(){
 }
 function updateMenu(){
  const c=$('[data-act=resume]');c.hidden=!bookmark;
- $('#starts').classList.toggle('hasSave',!!bookmark);
- if(bookmark)c.innerHTML='つづき<small>'+grades[bookmark.level]+'　'+(bookmark.state.round+1)+'/3</small>';
+ $('.extras').classList.toggle('saved',!!bookmark);
+ if(bookmark)c.innerHTML='つづき<small>'+(isStory(bookmark.state)?chapterNo(bookmark.state.episode):grades[bookmark.level]+' '+(bookmark.state.round+1)+'/3')+'</small>';
+ $('.storyBtn').dataset.progress=clearedCount()?clearedCount()+' / 10':'全10話';
  const course=data.filter(w=>w.level===opts.level),count=course.filter(w=>opts.words[w.id]).length;
  const missed=course.filter(w=>opts.review[w.id]).length;
  $('.leveltitle').innerHTML='英語レベル'+(count?'<small>★ '+count+' / '+course.length+'</small>':'');
@@ -107,14 +108,18 @@ function setup(deck=null){
 }
 function toggles(){
  for(const k of ['guide','peace']){const el=$('[data-act="'+k+'"]');el.setAttribute('aria-pressed',String(opts[k]));el.querySelector('b').textContent=opts[k]?'ON':'OFF'}
+ if(popup==='chapters'){
+  $('#settingnote').textContent=opts.peace?'れんしゅう中は敵も時間制限もないよ。':'好きな話から始めよう。キャラは名前を押すと替えられるよ。';
+  return
+ }
  $('#limit').textContent=opts.peace?'時間制限なし':'各３分';
  $('#settingnote').textContent=opts.peace?'敵なし・ダメージなし。単語を作って月の扉へ！':'英単語を作り、敵を全部倒して、隠れた月の扉へ！'
 }
 function help(){
  from=popup==='pause'?'pause':'home';
  const rows=[
- [hero(0),'なぞって歩き、文字を集めよう','「ねこ」なら c → a → t の順に歩こう。タップや十字キーでも移動できるよ。単語帳で問題を選べるよ。'],
- [pic('bomb'),'ブロックをこわして強くなろう','ボムを置いて、緑の「にげる」を押すと矢印に沿って走るよ。光る壁にアイテムが隠れているよ。'],
+ [hero(0),'文字をタップして集めよう','「ねこ」なら c → a → t の順。ガイド中は上のつづりを押しても進めるよ。なぞるか十字キーで手動に戻るよ。'],
+ [pic('bomb'),'壁の前で「ボム」→「にげる」','緑の矢印に沿ってにげるよ。爆風が消えると選んだ文字へ出発！ 敵が道をふさいだら止まるよ。'],
  [pic('ghost'),'おばけとねずみを全部倒そう','敵を爆風に巻き込もう。自分は星の石に隠れると安全。れんしゅうは敵も時間制限もなし。'],
  [pic('open'),'単語を完成させて月の扉へ','単語を作ると扉の場所が光るよ。置いたボムは「起爆」で早く爆発させられるよ。']
  ];
@@ -175,17 +180,18 @@ function practiceSet(){
 function pause(){
  if(!game||mode!=='play'||(popup&&popup!=='help'))return;
  checkpoint();
- panel('pause','ひとやすみ',`<div>${grades[opts.level]}　${zones[game.round]}　${game.score} pt</div><div class="pausebtn">${btn('close',icon('play')+'つづける','primary')}<div class="pauseTools">${btn('help',icon('help')+'遊び方')}${btn('music','BGM '+(opts.music?'ON':'OFF'))}</div>${btn('restart','同じ３問で最初から')}${btn('home','保存してタイトルへ')}</div>`)
+ panel('pause','ひとやすみ',`<div>${grades[opts.level]}　${episodeLabel(game)}　${game.score} pt</div><div class="pausebtn">${btn('close',icon('play')+'つづける','primary')}<div class="pauseTools">${btn('help',icon('help')+'遊び方')}${btn('music','BGM '+(opts.music?'ON':'OFF'))}</div>${btn('restart',isStory(game)?'この話の迷路をやり直す':'同じ３問で最初から')}${btn('home','保存してタイトルへ')}</div>`)
 }
 function solved(){
  const g=game,w=g.word;
  clearCheckpoint();
  const report=scoreStage();
+ if(isStory(g))saveChapter(g,report);
  opts.words[w.id]=(opts.words[w.id]||0)+1;save();chime([523,659,784,1047]);
- panel('solved','ステージクリア！',`<div class="summary">${hero(g.player)}<div class="winWord"><h3>${w.en}</h3><div class="row">${w.ja}<button data-act="listen" aria-label="単語を聞く" data-i="${w.id}" class="listen">${icon('sound')}</button></div></div></div>
+ panel('solved',isStory(g)?chapterNo(g.episode)+' クリア！':'ステージクリア！',`<div class="summary">${hero(g.player)}<div class="winWord"><h3>${w.en}</h3><div class="row">${w.ja}<button data-act="listen" aria-label="単語を聞く" data-i="${w.id}" class="listen">${icon('sound')}</button></div></div>${hero(1-g.player)}</div>
  ${medals(report.marks)}
  <div class="example"><div class="en">${emphasize(w)} <button data-act="sentence" data-i="${w.id}" aria-label="例文を聞く" class="listen">${icon('sound')}</button></div><div class="jpLine">${w.meaning}</div></div>
- <div class="btns"><div class="gain">+${report.points} pt<small>ブロック ${report.bricks} 個</small></div>${btn('next',(g.round===2?'結果を見る':'次のステージへ')+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
+ <div class="btns"><div class="gain">+${report.points} pt<small>ブロック ${report.bricks} 個</small></div>${btn('next',(isStory(g)?'お話の続き':g.round===2?'結果を見る':'次のステージへ')+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
 }
 function finish(){
  const g=game;
@@ -202,6 +208,8 @@ function over(){
  <div class="pausebtn">${btn('retry','この問題から再挑戦','primary')}${btn('home','タイトルへ')}</div>`,false)
 }
 function dismiss(){
+ if(popup==='tale'||popup==='ending')return storyMap();
+ if(popup==='chapters'){closePanel();updateMenu();return}
  if(['listenQuiz','recap'].includes(popup))return quiz.study?book():finish();
  if(popup==='set'&&chosenDeck){chosenDeck=null;return book()}
  if(popup==='help'&&from==='pause')return pause();
@@ -209,8 +217,15 @@ function dismiss(){
  if(['set','pause','help'].includes(popup))closePanel()
 }
 function clickAction(a,i){
- unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz'].includes(a))tone(690,.09,'sine',0,.06,880);
+ unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','noteChime','pageTurn'].includes(a))tone(690,.09,'sine',0,.06,880);
  switch(a){
+ case 'story':case 'mapBack':storyMap();break;
+ case 'chapterStart':openChapter(i);break;
+ case 'storyHero':opts.storyHero=1-opts.storyHero;storyHero();save();break;
+ case 'pageTurn':turnPage();break;
+ case 'readEnd':openChapter(scene.i,true);break;
+ case 'beginEpisode':beginEpisode();break;
+ case 'noteChime':bellTone(i);break;
  case 'level':opts.level=i;save();updateMenu();break;
  case 'set':setup();break;
  case 'resume':resume();break;
@@ -234,6 +249,7 @@ function clickAction(a,i){
  case 'shelf':if(shelf!==i)choices=[];shelf=i;bookScroll=chapter=0;book();break;
  case 'chapter':if((chapter===-1)!==(i===-1))choices=[];chapter=i;bookScroll=0;book();break;
  case 'word':speak(game.word.id);break;
+ case 'target':nextTarget();break;
  case 'slow':speak(i,0,true,.75);break;
  case 'listen':case 'sentence':speak(i,+(a==='sentence'));break;
  case 'help':help();break;
@@ -241,8 +257,8 @@ function clickAction(a,i){
  case 'close':dismiss();break;
  case 'home':home();break;
  case 'again':start(game.player);break;
- case 'restart':start(game.player,game.set);break;
- case 'next':if(game.round===2)finish();else{game.lives=Math.min(3,game.lives+1);newRound(game.round+1)}break;
+ case 'restart':start(game.player,game.set,game.episode);break;
+ case 'next':if(isStory(game))openChapter(game.episode,true);else if(game.round===2)finish();else{game.lives=Math.min(3,game.lives+1);newRound(game.round+1)}break;
  case 'retry':game.lives=3;game.score=game.previous;game.power={...game.initial};newRound(game.round);break;
  case 'hint':hint();break;
  }
@@ -250,14 +266,23 @@ function clickAction(a,i){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');
  if(b){clickAction(b.dataset.act,+b.dataset.i);return}
- if(e.target===$('#layer'))dismiss();
+ if(popup==='tale'&&e.target.closest('.speech,.castLine,.landscape')){clickAction('pageTurn');return}
+ if(e.target===$('#layer')&&popup!=='tale')dismiss();
 });
 document.addEventListener('fullscreenchange',syncTools);
 document.addEventListener('webkitfullscreenchange',syncTools);
 document.addEventListener('pointerdown',unlock,{passive:true});
+// Chromium caps the size of CSS custom properties. Do not store a multi-MB
+// offline data URI in one, or an entire chapter's illustrations can vanish.
+function backgroundURL(src){
+ if(!src.startsWith('data:')||src.length<950000)return src;
+ const payload=atob(src.slice(src.indexOf(',')+1)),bytes=new Uint8Array(payload.length);
+ for(let i=0;i<payload.length;i++)bytes[i]=payload.charCodeAt(i);
+ return URL.createObjectURL(new Blob([bytes],{type:src.slice(5,src.indexOf(';'))}))
+}
 function initUI(){
  $('#art').src=ART.cover;$('#logo').src=ART.logo;
- for(const [key,name] of [['bg','cover'],['heroes','heroes'],['town','town'],['library','arena3'],['garden','arena5']])$('#app').style.setProperty('--'+key,'url("'+ART[name]+'")');
+ for(const [key,name] of [['bg','cover'],['heroes','heroes'],['town','town'],['library','arena3'],['garden','arena5'],['chapter1','chapter1'],['chapter2','chapter2']])$('#app').style.setProperty('--'+key,'url("'+backgroundURL(ART[name])+'")');
  $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
  $('#sparkles').innerHTML=Array.from({length:22},(_,i)=>`<i style="top:${(i*47+13)%93}%;left:${(i*29+1)%97}%;--s:${1.1+i%4*.56};--d:-${i*.71}s"></i>`).join('');
  $('.drift').innerHTML=Array.from({length:13},(_,i)=>`<i style="left:${(i*7+6)%99}%;animation-delay:-${i*2.1}s;animation-duration:${9+i%6}s"></i>`).join('');

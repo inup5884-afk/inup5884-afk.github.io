@@ -281,10 +281,6 @@ kbd{font:700 1em/1.2 Arial;border:1px solid #aca9e8;padding:.1em .33em;min-width
 #stageName{font-size:.81em;color:#fff2bc;letter-spacing:.085em}
 #stageName:before,#stageName:after{content:'✦';color:#ffcf63;font-size:.76em;margin:0 .45em}
 #starts{width:100%;display:flex;justify-content:center;align-items:center;gap:.48em}
-#starts.hasSave{padding-top:1.14em}
-.hasSave .begin{margin:0;font-size:1.16em;padding:0 .45em;width:43.5%;height:2.98em;letter-spacing:0;gap:.13em}
-.hasSave .begin:before,.hasSave .begin:after{display:none}
-.hasSave .resume{flex-direction:column;background:linear-gradient(#53eade,#06a6ad 51%,#00889f);text-shadow:0 2px #006578;box-shadow:inset 0 3px #94fff4,inset 0 -3px #036689,0 .14em #3ab2d8,0 .28em #121040}
 .resume small{font-size:.61em;letter-spacing:.05em}
 .replaceNote{font:700 .78em/1.35 'Yu Gothic UI',sans-serif;color:#ffe19b;margin-top:.48em}
 #score{font-variant-numeric:tabular-nums}
@@ -466,3 +462,131 @@ mark{background:none;color:#80f8e5;font-weight:900}
 
 canvas.hero{height:auto}
 #assetRetry{position:fixed;z-index:20;left:50%;top:8%;transform:translateX(-50%);font-size:clamp(12px,3.5dvh,24px);border-color:#ffdc8a}
+#spell:disabled{filter:none;opacity:1;transform:none}
+#spell:not(:disabled):before{content:"";position:absolute;inset:-.2em -.15em}
+#spell:not(:disabled) .next{position:relative;background:linear-gradient(#77512c,#593456);color:#ffed9a}
+#spell:not(:disabled) .next:before{content:"";position:absolute;top:-.2em;width:.4em;height:.25em;clip-path:polygon(0 0,100% 0,50% 100%);background:#ffe374;filter:drop-shadow(0 .05em #ad5726)}
+
+/* Moon bell storybook */
+#starts{width:96%;gap:.67em;padding-top:1.14em}
+#starts .begin{margin:0;min-width:0;width:auto;flex:1;font-size:1.12em;letter-spacing:.015em;gap:.26em;height:3em;padding:0 .45em}
+#starts .begin:before,#starts .begin:after{display:none}
+#starts .storyBtn{background:linear-gradient(165deg,#fff7aa,#ffc337 52%,#ffa923 53%,#ffcd58);color:#482049;border-color:#fff2b0;box-shadow:inset 0 .14em #fff5b4,inset 0 -.13em #e69535,0 .11em #e67d28,0 .25em #78354d,0 .35em .6em #0c0734;text-shadow:0 .07em #ffeb8a}
+#starts .storyBtn:after{content:attr(data-progress);display:block;clip-path:none;position:absolute;top:-.97em;right:.5em;width:auto;height:auto;border:1px solid #ffe7ae;color:#fff;background:#6e357d;border-radius:1em;box-shadow:0 .13em .1em #4014449c;text-shadow:none;padding:.12em .73em .18em;font-size:.61em;line-height:1.3}
+#starts .storyBtn [data-icon]{color:#91365b;filter:none}
+.extras.saved{gap:.45em}
+.extras.saved button{font-size:.82em;gap:.32em;height:2.84em}
+.extras .resume{background:linear-gradient(#249da9,#146080);border-color:#a4ffef;flex-direction:column;gap:0!important}
+.extras .resume small{position:static;background:none;color:#fff4c3;box-shadow:none;border:none;padding:0;line-height:1.3}
+#panel.solved .summary{gap:.28em;padding:0}
+#panel.solved .summary .hero{width:5.75em}
+.solved .winWord{text-align:center;min-width:5em}
+.solved .winWord h3{font-size:1.72em}
+.artPanel,#field.storyField:before{background-image:var(--scenery);background-size:202% 304%;background-position:var(--column) var(--row);background-repeat:no-repeat}
+#field.storyField{background:#18103f;isolation:isolate}
+#field.storyField:before{content:"";position:absolute;inset:0;z-index:-1;filter:saturate(.94) brightness(.68)}
+#panel.chapters{width:min(98%,55em);padding:.84em 1.35em 1em;background:radial-gradient(ellipse at top,#394187a6,#0b0e31eb 80%),var(--chapter2) 100% 100%/202% 304%}
+#panel.chapters .body{padding:.26em .35em .13em}
+#panel.chapters #heading{margin:.08em auto .14em;letter-spacing:.01em}
+.taleTop{display:flex;align-items:center;justify-content:space-between;font-size:.92em;color:#fff5dc;margin-bottom:.58em}
+.taleTop .ico{color:#ffdb61}
+.taleTop span+span{color:#ffdf74}
+.chapterGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.74em .64em}
+.chapterCard{aspect-ratio:1.41;align-items:flex-end;border:.11em solid #939ad8;box-shadow:0 .2em #090933,inset 0 0 0 .06em #140e3db0;overflow:hidden;border-radius:.72em}
+.chapterCard:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#100b37f2 85%)}
+.chapterCard small{position:absolute;top:0;left:0;background:#14123ae6;border-radius:0 0 .8em 0;color:#fff6d5;padding:.24em .65em .27em;font-size:.82em}
+.chapterCard span{position:relative;white-space:normal;line-height:1.28;font-size:.88em;text-shadow:0 2px 2px #110b2b;padding:.4em .05em .58em}
+.chapterCard .ico{position:absolute;right:.25em;top:.2em;width:1.65em;height:1.65em;color:#ffe967;filter:drop-shadow(0 .1em .1em #602657)}
+.chapterCard.current,.chapterCard.cleared{border-color:#ffdb74}
+.chapterCard.current small{color:#482143;background:linear-gradient(#fff698,#ffbe4a)}
+.chapterCard.current .ico{padding:.25em;color:#2e1b46;background:#ffde5e;border-radius:50%;border:.1em solid #fff5ce}
+.chapterCard.current:focus-visible{outline-color:#ffefaf}
+.taleSettings{margin-top:1.1em}
+.taleSettings button{height:3.16em;border-radius:.76em}
+.taleSettings .hero{width:3.18em;align-self:end}
+.taleSettings [data-act=storyHero] .ico{color:#ffdf76}
+.chapters .fine{margin:.72em 0 0}
+#panel.tale{--violet:#211750;isolation:isolate;overflow:hidden;width:min(98%,193dvh);height:min(93dvh,46vw);padding:0;border:.15em solid #ffda81;background:#171237}
+#panel.tale #heading{z-index:2;align-self:flex-start;margin:.6em 0 0 .74em;padding:.4em .95em .44em;background:linear-gradient(120deg,#1a174afc,#2e2055ed);font-size:1.12em;line-height:1.35;letter-spacing:.035em;border-radius:2em;border:1px solid #ffe09c;pointer-events:none}
+#panel.tale .body{position:absolute;inset:0;overflow:hidden;padding:0;cursor:pointer}
+.landscape{position:absolute;inset:0;background-color:#27205c}
+.landscape:before{content:"";position:absolute;inset:0;background:linear-gradient(#10103855,transparent 27%,transparent 52%,#120926e8)}
+.castLine{position:absolute;inset:0 5% 23%;display:flex;justify-content:space-between;align-items:flex-end}
+.cutout{height:67%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;filter:brightness(.78) drop-shadow(0 .1em .38em #070526)}
+.cutout.talking{filter:drop-shadow(0 .16em .26em #080725) drop-shadow(0 0 .65em #fff09d79);height:79%;animation:stepIn .24s ease-out}
+.cutout canvas{display:block;width:100%;height:auto}
+.cutout canvas[data-pic]{width:82%;margin-bottom:9%;animation:levitate 2.3s ease-in-out infinite alternate}
+.cutout canvas[data-pic=ghost]{width:71%;margin-bottom:17%}
+@keyframes levitate{to{transform:translateY(-5%)}}
+@keyframes stepIn{from{transform:translateY(4%) scale(.95)}}
+.sceneNav{display:flex;gap:.5em;position:absolute;top:.84em;right:1em}
+.sceneNav button{min-height:2.5em;font-size:.93em;padding:.44em .89em;border-radius:3em;background:#171445ed;border-color:#b9c3fe}
+.sceneNav .ico{width:.84em}
+.sceneNav .password{color:#fff4b5;border-color:#ffe78b}
+.sceneNav .password .ico{width:1.18em}
+.sceneNav .password strong{font:900 1.23em/1 'Trebuchet MS',Arial,sans-serif}
+.speech{position:absolute;width:94%;left:3%;bottom:4%;border:2px solid #fbd58b;background:linear-gradient(123deg,#251c55f7,#111436fa 82%);border-radius:1em;min-height:24.5%;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:.5em;padding:1.08em 1.22em .7em 1.55em;box-shadow:inset 0 0 0 .15em #846ab059,0 .22em .5em #0f082a88;text-align:left}
+.speaker{position:absolute;left:1.15em;top:-1.11em;border-radius:2em;background:var(--actor);color:#201338;border:2px solid #fff4c7;padding:.24em 1.6em;line-height:1.25;box-shadow:0 .14em .2em #0f0b398c}
+.line{font:800 1.19em/1.53 'Yu Gothic UI','Hiragino Maru Gothic ProN',sans-serif;color:#fffef8;letter-spacing:.016em;line-break:strict;text-wrap:pretty}
+.sceneProgress{position:absolute;bottom:.45em;right:4.2em;display:flex;gap:.25em;transform:translateX(50%)}
+.sceneProgress i{width:.37em;height:.37em;background:#8783b2;border-radius:50%}
+.sceneProgress .now{width:1.14em;border-radius:.4em;background:#ffdc85}
+.speech .primary{font-size:.94em;min-width:6.5em;min-height:2.64em;padding:0 1.05em;gap:.6em}
+.speech .primary .ico{height:.84em;width:.84em}
+.saveAlert{position:absolute;top:3.98em;right:1em;background:#100936db;color:#fff5bf;font:700 .89em/1.4 'Yu Gothic UI',sans-serif;border-radius:2em;padding:.36em .85em}
+#panel.ending{overflow:hidden;width:min(98%,36em);background:radial-gradient(ellipse at 50% 0,#573784,#161443 71%)}
+.endArt{height:10em;display:flex;justify-content:space-between;align-items:end;border-radius:.75em;border:1px solid #f6d497;padding:0 1.1em}
+.endArt .hero{width:9.9em;filter:drop-shadow(0 .2em .24em #130e31)}
+.endText{font-size:1.4em;color:#ffde6d;margin:.36em 0}
+.endNotes{display:flex;justify-content:center;gap:.2em}
+.endNotes button{width:min(2.46em,9%);aspect-ratio:1;color:#ffda63;filter:drop-shadow(0 2px #a4355a)}
+.endNotes button .ico{width:79%;height:79%}
+.endNotes button:disabled{opacity:.3;filter:grayscale(1)}
+.endNotes .lit:active{color:white;transform:scale(1.25)}
+@media(orientation:landscape){
+ .chapterGrid .chapterCard{background:none;isolation:isolate}
+ .chapterCard:after{content:"";position:absolute;inset:0 -30%;z-index:-1;background:var(--scenery) var(--column) var(--row)/202% 304% no-repeat}
+ #panel.tale{font-size:min(3.53dvh,1.8vw,32px)}
+ #panel.chapters{font-size:min(3.52dvh,1.77vw,28px)}
+ #panel.ending{font-size:min(3.11dvh,26px)}
+}
+@media(orientation:landscape) and (max-aspect-ratio:16/10){
+ #panel.chapters{width:96%}
+ .chapterCard{aspect-ratio:1.18}
+}
+@media(orientation:portrait){
+ #field.storyField:before{inset:0 -52%}
+ #panel.tale{height:min(80dvh,128vw);width:97%;font-size:min(3.35vw,21px)}
+ #panel.tale #heading{align-self:center;margin:.68em 0 .2em}
+ .landscape{inset:0 -74%}
+ .sceneNav{top:4.35em;left:1em;justify-content:space-between}
+ .sceneNav .password{position:absolute;top:0;right:0}
+ .sceneNav .password+.minor{margin-right:auto}
+ .castLine{inset:12% 2% 35%}
+ .cutout{height:auto;max-width:43%;width:43%}
+ .cutout.talking{height:auto;max-width:53%;width:53%}
+ .speech{grid-template-columns:1fr;bottom:3%;min-height:31%;padding:1.51em 1.12em .82em}
+ .speech .primary{justify-self:end}
+ .sceneProgress{left:1.34em;bottom:1.88em;right:auto;transform:none}
+ .saveAlert{top:8em;right:6%}
+ #panel.chapters{font-size:min(3.55vw,2.06dvh);width:98%;padding:.86em .56em 1.2em}
+ #panel.chapters #heading{font-size:1.21em;margin:.3em auto .62em;padding-right:1.25em}
+ #panel.chapters .close{font-size:.93em;top:.84em;right:.54em}
+ .chapterGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.56em}
+ .chapterCard{aspect-ratio:2.09}
+ .chapterCard span{font-size:1.02em;padding-bottom:.37em}
+ .taleSettings{gap:.4em}
+ .taleSettings button{flex:1 1 auto;font-size:.84em;padding:0 .42em}
+ .taleSettings [data-act=storyHero]{padding:0 .3em}
+ .taleSettings .hero{width:2.65em}
+ .taleSettings [data-act=storyHero] .ico{display:none}
+ .endArt .hero{width:8em}
+ #panel.solved .summary .hero{width:4.5em}
+ .solved .winWord h3{font-size:1.43em}
+}
+@media(orientation:portrait) and (min-aspect-ratio:6/10){
+ .chapterGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .chapterCard{aspect-ratio:1.75}
+ .chapterCard:last-child{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){.cutout,.cutout canvas[data-pic]{animation:none}}

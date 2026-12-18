@@ -4,11 +4,13 @@ const saveKey='word-bomb-checkpoint-v2';
 let bookmark=null;
 try{
  const trial=JSON.parse(localStorage.getItem(saveKey));
- if(trial?.state?.grid?.length===99&&trial.state.set.length===3&&trial.state.round>=0&&trial.state.round<3)bookmark=trial
+ const saved=trial?.state;
+ const story=Number.isInteger(saved?.episode)&&saved.episode>=0&&saved.episode<10;
+ if(saved?.grid?.length===99&&saved.set?.length===(story?1:3)&&saved.round>=0&&saved.round<3)bookmark=trial
 }catch{}
 function checkpoint(){
  if(!game||mode!=='play'||!['','pause','help'].includes(popup))return;
- const state={...game,particles:[],pops:[],flee:false,route:[],corner:null,blockGoal:false,marker:-1};
+ const state={...game,particles:[],pops:[],trip:null,flee:false,route:[],corner:null,blockGoal:false,marker:-1};
  bookmark=JSON.parse(JSON.stringify({state,note:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace}));
  try{localStorage.setItem(saveKey,JSON.stringify(bookmark))}catch{}
 }

@@ -1,14 +1,14 @@
 const inputs={keys:[],pad:null,swipe:null,buffer:undefined};
 const pad=$('#pad'),bombBtn=$('#bomb');
 const keyDir={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyW:0,KeyD:1,KeyS:2,KeyA:3};
-function releaseInputs(){
+function releaseInputs(keepTrip=false){
  inputs.keys=[];inputs.pad=null;inputs.buffer=undefined;inputs.swipe=null;bombBtn.classList.remove('held');
  $$('#pad .held').forEach(e=>e.classList.remove('held'));
- if(game){game.route=[];game.flee=false;game.blockGoal=false;game.corner=null;game.marker=-1}
+ if(game){if(!keepTrip)game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.corner=null;game.marker=-1}
 }
 function heldDirection(){return inputs.pad?.dir??inputs.swipe?.dir??keyDir[inputs.keys.at(-1)]??inputs.buffer}
 function setDir(d){
- if(d!==undefined){inputs.buffer=d;game.route=[];game.flee=false;game.blockGoal=false;game.marker=-1}
+ if(d!==undefined){inputs.buffer=d;game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.marker=-1}
  $$('#pad button').forEach(b=>b.classList.toggle('held',+b.dataset.dir===d));
 }
 function dirAt(x,y){return Math.abs(x)>Math.abs(y)?(x<0?3:1):(y<0?0:2)}
@@ -31,7 +31,7 @@ board.addEventListener('pointerdown',e=>{
  if(!game||popup||inputs.swipe||e.button!==0)return;
  e.preventDefault();capture(board,e);
  inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p:tapPoint(e),moved:false};
- game.route=[];game.flee=false;game.blockGoal=false;
+ game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.corner=null;game.marker=-1;
 });
 board.addEventListener('pointermove',e=>{
  let o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
@@ -53,7 +53,7 @@ board.addEventListener('pointermove',e=>{
 for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  board.addEventListener(ev,e=>{
   const o=inputs.swipe;if(!o||o.id!==e.pointerId)return;inputs.swipe=null;setDir();
-  if(ev==='pointerup'&&!o.moved)navigate(o.p);
+  if(ev==='pointerup'&&!o.moved)selectDestination(o.p);
   if(ev!=='pointerup')inputs.buffer=undefined;
  });
  pad.addEventListener(ev,e=>{if(inputs.pad?.id===e.pointerId){inputs.pad=null;setDir();if(ev!=='pointerup')inputs.buffer=undefined}});
