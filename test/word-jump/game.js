@@ -56,7 +56,7 @@ function fx(key,n=0){
  if(key==='bad')return note(48,0,.25,.07,'sawtooth',-9)
  if(key==='sprint')return note(56,0,.23,.11,'triangle',27)
  if(key==='zap')return note(64,0,.26,.047,'square',-23)
- const seq={warn:[65,65],smash:[67,84,91],fever:[76,79,83,86,88,91],tap:[81,88],point:[72,76,79,84,88],coin:[76+n,83+n],end:[72,76,79,84,88,86,91],ready:[72],go:[84,91],miss:[71,69,67,64],hint:[79,83,86]}[key]||[]
+ const seq={bell:[96,103,108,103],royal:[55,60,63,67,72],link:[81,88,93],thunder:[45,43,40],victory:[72,76,79,84,88,91],warn:[65,65],smash:[67,84,91],fever:[76,79,83,86,88,91],tap:[81,88],point:[72,76,79,84,88],coin:[76+n,83+n],end:[72,76,79,84,88,86,91],ready:[72],go:[84,91],miss:[71,69,67,64],hint:[79,83,86]}[key]||[]
  seq.forEach((m,i)=>note(m,i*(key==='tap'?.047:.09),key==='tap'?.115:.3,.16))
 }
 const tune=[76,0,79,0,84,0,83,79,81,0,76,0,72,0,74,76,77,0,81,0,84,0,88,86,83,0,79,0,0,0,72,74,76,0,79,0,84,0,88,0,86,0,83,81,79,0,76,0,81,0,77,0,76,0,74,0,72,0,79,0,72,0,0,0];
@@ -64,6 +64,14 @@ function musicStep(){
  if(!ac||ac.state!=='running'||!settings.music||modal||document.hidden||scene!=='play'||match.phase==='answer')return;
  if(tickMusic<ac.currentTime)tickMusic=ac.currentTime+.018
  while(tickMusic<ac.currentTime+.12){
+ if(match.king){
+  const n=beat%32,t=tickMusic-ac.currentTime,vol=audioPlayer.paused?.04:.011
+  const root=[45,41,43,40][n>>3]
+  const melody=[81,0,84,83,81,76,79,0,77,0,81,84,88,84,81,0,79,0,83,86,83,79,74,76,80,0,83,88,86,83,80,0][n]
+  note(root+[0,12,7,12][n%4],t,.18,vol*1.22)
+  if(melody)note(melody,t,.2,vol*.48,'square')
+  tickMusic+=.139;beat++;continue
+ }
  const i=beat%64,d=tickMusic-ac.currentTime,vol=audioPlayer.paused?.04:.012,base=[48,45,41,43,48,40,41,48][i>>3]
  if(tune[i])note(tune[i],d,.22,vol*.48,'square')
  if(i%2===0)note(base+[0,12,7,12][(i%8)/2],d,.26,vol*1.7)
@@ -122,8 +130,11 @@ function help(){
  openModal('help',`${xButton}<h2 id="popupHeading">あそびかた</h2>
  <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
  <div class="rules">
- <p><strong>星ふりキャッチ</strong>３つのお題から１つを選び、降る文字を左から順に集めてね。対戦は５語先取、協力はふたりで５語完成を目指そう！</p>
+ <p><strong>ストーリー「星降る夜の手紙」</strong>子猫のベルと手紙を届ける全10話。好きな話から遊べるよ。クリアで１文字ずつ手紙が完成！ 教科ごとに進み具合を記録するよ。</p>
+  <p><strong>星ふりキャッチ</strong>３つのお題から１つを選び、降る文字を左から順に集めてね。対戦は５語先取、協力はふたりで５語完成を目指そう！</p>
  <p>赤い帯はおじゃま雲が通る合図。よけるか、ダッシュで体当たり！ 文字でパワー１つ、雲を倒すと２つ。３つで５秒間のフィーバー！ 雲を弾いて少し遠くの文字も取れるよ。</p>
+ <p>協力で３秒以内に交代して取るとパワーが２倍！ 対戦で同じ言葉を集めていたら、相手に先を越されても自分の印が付いたお題を続けられるよ。</p>
+ <p><strong>カミナリ大王</strong>星が４つになると登場！ 赤い帯をよけるか、帯の中でダッシュして反撃。最後の言葉を完成させて大王を倒そう！</p>
  <div class="howkeys">1P　WASD で移動、スペースでダッシュ<br>2P　矢印キーで移動、Enter でダッシュ<br>ひとりなら文字をタップして追いかけよう。</div>
  <p><strong>ジャンプ対戦・協力</strong>文字の下からジャンプ！ ブロックをタップしても OK。対戦では先に完成すると星１つ。協力では交代で１文字ずつ。５問中３問できたらクリア！</p>
  <div class="howkeys">1P　A・D で移動、W でジャンプ<br>2P　←・→ で移動、↑ でジャンプ</div>
@@ -138,7 +149,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div><button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">タイトルにもどる</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div><button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
@@ -181,6 +192,7 @@ function deal(){
  return settings.level===0?set.sort((a,b)=>a.en.length-b.en.length):shuffle(set)
 }
 function results(){
+ if(match.episode!=null)return chapterResults()
  if(special())return arcadeResults();
  setScene('results')
  let {history,score,deck}=match,vs=mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
@@ -198,6 +210,7 @@ function doAction(button){
  const d=button.dataset,action=d.do;
  initAudio();
  if(!['voice','audio','block','control','hint','pause','start','next'].includes(action))fx('tap')
+ if(action.startsWith('tale'))return storyAction(d)
  switch(action){
  case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
  case 'subject':{
@@ -225,7 +238,10 @@ function doAction(button){
  case 'full':try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('全画面表示には対応していません'))}catch{notify('全画面表示には対応していません')}break
  case 'voice':if(jp()&&scene==='play'&&['ready','running'].includes(match.phase)){match.heard=true}pronounce(wordList[+d.id],+d.type,true);break
  case 'pause':pause();break
- case 'leave':openModal('leave','<h2 id="popupHeading">ここで終わる？</h2><p>このゲームの途中経過は消えるよ。</p><button class="soft" data-do="home">タイトルにもどる</button> <button class="soft" data-do="close">つづける</button>');break
+ case 'leave':if(match?.episode!=null){
+   openModal('leave','<h2 id="popupHeading">話を選び直す？</h2><p>次はこのステージの最初から遊べるよ。</p><button class="soft" data-do="taleShelf">話を選ぶ</button> <button class="soft" data-do="close">つづける</button>');break
+  }
+  openModal('leave','<h2 id="popupHeading">ここで終わる？</h2><p>このゲームの途中経過は消えるよ。</p><button class="soft" data-do="home">タイトルにもどる</button> <button class="soft" data-do="close">つづける</button>');break
  case 'close':stopVoice();closeModal();break
  case 'block':target(+d.id,+d.pos);break
  case 'control':control(+d.id,d.key);break

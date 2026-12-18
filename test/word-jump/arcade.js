@@ -39,7 +39,7 @@ const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ',kana='あいうえおかきくけこさ�
 const arcHeld=new Map()
 function arcadeKeys(){
  if(puzzling())return '矢印キーか WASD で上下左右に移動。<br>スペースか Enter でジャンプ。文字を直接タップしても OK！'
- return (settings.players===1?'矢印キー・WASD で移動、スペースでダッシュ。<br>タップで文字を追いかけ、雲をタップで突進！':'1P は WASD とスペース、2P は矢印キーと Enter。<br>画面下のスティックとダッシュボタンでも遊べるよ。')+'<br>文字で ＋1、雲を倒して ＋2。３つで５秒間のフィーバー！'
+ return (settings.players===1?'矢印キー・WASD で移動、スペースでダッシュ。<br>タップで文字を追いかけ、雲をタップで突進！':'1P は WASD とスペース、2P は矢印キーと Enter。<br>画面下のスティックとダッシュボタンでも遊べるよ。')+'<br>文字 ＋1、雲を倒すと ＋2。３つで５秒間のフィーバー！<br>大王の赤い帯はよけるか、中でダッシュして反撃！'
 }
 function arcadeSetup(keep){
  const old=$('#panel').scrollTop
@@ -47,23 +47,24 @@ function arcadeSetup(keep){
  const s=settings,puz=puzzling()
  $('#panel').innerHTML=`<section class="card menu choices ${puz?'riddle':'skyfall'}">${backButton}
  <h2>${puz?icon('bulb'):stormArt}${puz?'ことばパズル':'星ふりキャッチ'}</h2>
- <div class="sub">${puz?'ひとりで挑戦！　好きな順に文字を当てて、ことばを開こう。':'降る文字を順に集めて、雲をダッシュでやっつけよう！'}</div>
+ <div class="sub">${puz?'ひとりで挑戦！　好きな順に文字を当てて、ことばを開こう。':'文字を順に集めよう！　星４つでカミナリ大王が登場！'}</div>
  <div class="duet">${[0,1].map(i=>'<button class="person" data-do="pick" data-key="first" data-value="'+i+'" aria-pressed="'+(s.first===i)+'">'+hero(i)+'<span>'+(s.first===i?'1P　':puz?'':s.players===1?'CPU　':'2P　')+names[i]+'</span></button>').join('')}
  <div class="duetControls">${puz?'<div class="pick">'+pill('blind',0,'お題あり')+pill('blind',1,'文字数だけ')+'</div><div class="note">'+(s.blind?'お題も音声もなしで推理！':jp()?'漢字から読みを考えよう':'日本語から英単語を考えよう')+'</div>':'<div class="pick">'+pill('players',1,'ひとり＋CPU')+pill('players',2,'ふたり')+'</div><div class="pick">'+pill('pair',0,'対戦')+pill('pair',1,'協力')+'</div>'}</div></div>
  <div class="gradeRow"><b>${subjectName()}のレベル</b><div class="pick grades">${grades.map((t,i)=>pill('grade',i,t)).join('')}</div></div>
  <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
  ${puz?'':'<h3>ヒントの量</h3><div class="pick">'+levels.map((t,i)=>pill('level',i,t)).join('')+'</div>'}
- <div class="rulebook">${puz?'同じ文字はまとめて開くよ。１問につきミスは10回まで。<br>間違いが少ないほど高得点！':(s.pair?'ふたりで１つの答えを作り、５語完成でクリア！':'相手より先に５語完成で勝ち！')+(s.level?'　ミスすると１文字戻るよ。':'　光る文字だけをキャッチ！')+(s.pair&&s.players===1?'<br>きみが１文字取ったら、CPUも１文字手伝うよ。':'')}</div>
+ <div class="rulebook">${puz?'同じ文字はまとめて開くよ。１問につきミスは10回まで。<br>間違いが少ないほど高得点！':(s.pair?'５語でクリア！　３秒以内に交代でパワー２倍！':'相手より先に５語完成で勝ち！')+(s.level?'　ミスすると１文字戻るよ。':'　光る文字だけをキャッチ！')+(s.pair&&s.players===1?'<br>きみが１文字取ったら、CPUも１文字手伝うよ。':'')}</div>
  <button class="primary ${puz?'red':'blue'}" data-do="start">${icon('play')}スタート<small>${puz?'全10問':'５語ゴール'}</small></button>
  <div class="keyNote">${arcadeKeys()}</div></section>`
  if(keep)$('#panel').scrollTop=old
 }
-function startArcade(replay,practice=false){
+function startArcade(replay,practice=false,episode=null){
  stopVoice();releaseAll()
  let pool=shuffle(wordList.filter(w=>w.subject===settings.subject&&w.grade===settings.grade&&(settings.group===6||settings.group===w.group)))
  pool.sort((a,b)=>(stats[a.en]?.seen||0)-(stats[b.en]?.seen||0))
  const deck=replay||pool.slice(0,10)
- match={deck,pool,practice,phase:'loading',used:new Set(),players:[],history:[],points:0,score:[0,0],coop:!puzzling()&&!!settings.pair,elapsed:0}
+ if(episode!=null)pool=deck.slice()
+ match={episode,goal:episode==null?5:chapters[episode].count,deck,pool,practice,phase:'loading',used:new Set(),players:[],history:[],points:0,score:[0,0],coop:!puzzling()&&(episode!=null||!!settings.pair),elapsed:0}
  setScene('play');beat=tickMusic=0
  if(puzzling())puzzleRound();else beginCatch()
 }
@@ -82,12 +83,12 @@ function puzzleRound(){
  const m=match,idx=m.history.length,w=m.deck[idx],letters=w.en.toUpperCase(),answerSet=[...new Set(letters)]
  const board=jp()?shuffle([...answerSet,...shuffle([...kana].filter(c=>!answerSet.includes(c))).slice(0,26-answerSet.length)]):[...abc]
  board.push('?')
- const p={x:4,y:2,tx:4,ty:2,face:0,jump:0,auto:false,id:settings.first,repeat:0}
+ const p={x:4,y:2,tx:4,ty:2,face:0,jump:0,auto:false,id:m.episode!=null&&settings.players===2&&idx%2?1-settings.first:settings.first,repeat:0}
  Object.assign(m,{w,idx,letters,board,tried:new Set(),miss:0,players:[p],phase:'running',wait:0,msg:'',heard:false,highlight:-1,reactionEnd:0})
- arcSky(['moonHall','arena2','arena4','arena5','arena3','frostLibrary'][w.group])
- const hint=settings.blind&&!m.practice?letters.length+' 文字のなぞ':w.ja+(w.en==='いちにち'?'（期間）':'')
+ arcSky(m.episode!=null?chapters[m.episode].place:['moonHall','arena2','arena4','arena5','arena3','frostLibrary'][w.group])
+ const hint=settings.blind&&!m.practice&&m.episode==null?letters.length+' 文字のなぞ':w.ja+(w.en==='いちにち'?'（期間）':'')
  $('#playfield').innerHTML=`<div class="matchBoard arcBoard puzzleRoom">
- ${arcHeader(m.practice?'復習パズル':'ことばパズル','第 '+(idx+1)+' 問 / '+m.deck.length)}
+ ${arcHeader(m.episode!=null&&settings.players===2?names[p.id]+' の番':m.practice?'復習パズル':'ことばパズル','第 '+(idx+1)+' 問 / '+m.deck.length)}
  <div class="riddleHud"><div class="lifeline"><small>残りチャンス</small><div id="lives"></div></div><div class="riddlePrompt">${hint}</div><div class="pointText"><small>スコア</small><b id="points">${m.points} 点</b></div></div>
  <div id="puzzleWord" class="slots" style="--slotScale:${Math.min(1,7/letters.length)}"></div>
  <div class="tower side${p.id}">${[0,1,2].map((row)=>'<div class="floor">'+board.slice(row*9,row*9+9).map((l,k)=>'<button data-do="cell" class="cell" data-cell="'+(row*9+k)+'" aria-label="'+(l==='?'?'ヒント、チャンスを１回使う':l)+'">'+(l==='?'?icon('bulb'):l)+'</button>').join('')+'</div>').join('')}
@@ -101,7 +102,7 @@ function puzzleRound(){
 function puzzleDisplay(){
  const m=match
  $('#lives').innerHTML=Array.from({length:10},(_,k)=>'<i class="'+(k<10-m.miss?'lit':'')+'"></i>').join('')
- $('#puzzleWord').innerHTML=[...m.letters].map(ch=>'<span class="slot '+(m.tried.has(ch)?'filled':'')+'" style="--tone:'+colors[settings.first]+'">'+(m.tried.has(ch)?ch:'')+'</span>').join('')
+ $('#puzzleWord').innerHTML=[...m.letters].map(ch=>'<span class="slot '+(m.tried.has(ch)?'filled':'')+'" style="--tone:'+colors[m.players[0].id]+'">'+(m.tried.has(ch)?ch:'')+'</span>').join('')
 }
 function puzzleGo(k){
  const m=match;if(!puzzling()||m?.phase!=='running'||modal||k<0||k>=27)return
@@ -194,14 +195,14 @@ function renderPuzzle(){
 const capWord=w=>w.en.toUpperCase()
 function beginCatch(){
  const m=match;
- Object.assign(m,{phase:'ready',wait:1.75,words:[],cursor:0,helpReady:false,owners:[],drops:[],spawn:0,sequence:0,prefix:['',''],errors:[0,0],memo:'',timeNote:0})
+ Object.assign(m,{relays:0,reserved:[null,null,null],phase:'ready',wait:1.75,words:[],cursor:0,helpReady:false,owners:[],drops:[],spawn:0,sequence:0,prefix:['',''],errors:[0,0],memo:'',timeNote:0})
  for(let i=0;i<3;i++)replaceQuest(i)
  m.players=[0,1].map(i=>({i,id:i?1-settings.first:settings.first,x:i?72:28,y:77,face:0,jump:0,lock:0,go:null,ai:1,move:null}))
- arcSky('arena5')
+ arcSky(m.episode!=null?chapters[m.episode].place:'arena5')
  $('#playfield').innerHTML=`<div class="matchBoard arcBoard catchRoom">
- ${arcHeader('星ふりキャッチ',m.coop?'協力 ・ ５語　<time id="raceClock">0:00</time>':'対戦 ・ ５語先取')}
+ ${arcHeader('星ふりキャッチ',m.coop?'協力 ・ '+m.goal+'語　<time id="raceClock">0:00</time>':'対戦 ・ ５語先取')}
  <div class="quests"></div>
- <div class="capScores">${m.players.map(p=>'<div class="teamMeter side'+p.id+'"><span>'+names[p.id]+'</span><b></b><div class="fuel">'+bolt+'<div><i></i></div></div><strong></strong></div>').join('')}</div>
+ <div class="capScores">${m.players.map(p=>'<div class="teamMeter side'+p.id+'"><span><i class="roleText">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</i>'+names[p.id]+'</span><b></b><div class="fuel">'+bolt+'<div><i></i></div></div><strong></strong></div>').join('')}</div>
  <div class="meadow">${m.players.map(p=>'<div class="chaser side'+p.id+'"><span class="tokenLabel">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</span>'+hero(p.id)+'</div>').join('')}<div class="warning" hidden></div><div class="storm" hidden>${stormArt}</div><div class="startSign">よーい！</div></div>
  ${raceControls()}</div>`
  m.arena=$('.meadow');m.players.forEach((p,i)=>{p.el=$$('.chaser')[i];p.spr=p.el.querySelector('.sprite')})
@@ -214,9 +215,11 @@ function stick(i){
 }
 function nextChoices(i){
  const pre=match.prefix[match.coop?0:i]
- return [...new Set(match.words.map(capWord).filter(s=>s.startsWith(pre)).map(s=>s[pre.length]).filter(Boolean))]
+ return [...new Set(match.words.map(capWord).filter((s,k)=>mayCollect(match,k,i)&&s.startsWith(pre)).map(s=>s[pre.length]).filter(Boolean))]
 }
 function capTip(){
+ if(match.king)return '大王の雷をよけて、最後の１語を完成させよう！'
+ if(match.coop&&!isCPU(1))return '３秒以内に交代して取ると、パワー２倍！'
  if(match.coop&&isCPU(1)&&!match.helpReady)return 'きみが１文字取ったら、CPU も手伝うよ！'
  if(!settings.level)return '光る文字を集めて、雲はダッシュで倒そう！'
  return 'お題を１つ選んで、文字を順に集めよう！'
@@ -229,17 +232,19 @@ function lightDrop(d){
 }
 function capHud(){
  const m=match
- $('.quests').innerHTML=m.words.map(w=>{
+ $('.quests').innerHTML=m.words.map((w,k)=>{
   const letters=capWord(w)
-  const active=m.prefix.some(s=>s&&letters.startsWith(s))
+  const owner=m.reserved[k]
+  const active=m.prefix.some((s,j)=>s&&mayCollect(m,k,j)&&letters.startsWith(s))
   const tiles=[...letters].map((l,i)=>{
-   const [a,b]=m.prefix.map(s=>s.length>i&&letters.startsWith(s))
+   const [a,b]=m.prefix.map((s,j)=>mayCollect(m,k,j)&&s.length>i&&letters.startsWith(s))
    const picked=m.coop&&a?(m.owners[i]===1?'two':'one'):a&&b?'joint':a?'one':b?'two':''
    const display=picked||settings.level===0||settings.level===1&&!i
-   const next=m.prefix.some((s,j)=>(!j||!isCPU(1)&&!m.coop)&&i===s.length&&letters.startsWith(s))
+   const next=m.prefix.some((s,j)=>mayCollect(m,k,j)&&(!j||!isCPU(1)&&!m.coop)&&i===s.length&&letters.startsWith(s))
    return '<span class="'+picked+(!picked&&next?' due':'')+'">'+(display?l:'')+'</span>'
   }).join('')
-  return '<div class="quest'+(active?' collecting':'')+'"><div>'+w.ja+'</div><div style="--count:'+letters.length+'">'+tiles+'</div></div>'
+  const attr=owner==null?'':' reserved" style="--keep:'+colors[m.players[owner].id]
+  return '<div class="quest'+(active?' collecting':'')+attr+'"><div>'+w.ja+'</div><div style="--count:'+letters.length+'">'+tiles+'</div>'+heldMark(m,k)+'</div>'
  }).join('')
  $('.quests').style.setProperty('--one',colors[m.players[0].id]);$('.quests').style.setProperty('--two',colors[m.players[1].id])
  $$('.teamMeter').forEach((el,i)=>{
@@ -247,8 +252,8 @@ function capHud(){
   const stars=el.querySelector('b')
   if(stars.dataset.count!==String(count)){
    stars.dataset.count=String(count)
-   stars.setAttribute('aria-label',count+' / 5')
-   stars.innerHTML=Array.from({length:5},(_,k)=>'<i class="'+(k<count?'lit':'')+'">'+icon('star')+'</i>').join('')
+   stars.setAttribute('aria-label',count+' / '+m.goal)
+   stars.innerHTML=Array.from({length:m.goal},(_,k)=>'<i class="'+(k<count?'lit':'')+'">'+icon('star')+'</i>').join('')
   }
   const hint=!settings.level&&!isCPU(i)
   const now=el.querySelector('strong')
@@ -265,7 +270,8 @@ function rainDrop(y=0,force=null){
  const absent=needs.filter(c=>!m.drops.some(d=>d.c===c&&d.y<89))
  const mix=jp()?kana:abc
  const c=force||absent[0]||(Math.random()<.63?needs[0]:mix[Math.floor(Math.random()*mix.length)])
- const lane=shuffle([7,19,31,43,55,67,79,91]).sort((a,b)=>Math.min(...m.drops.map(d=>Math.hypot(d.x-b,(d.y-y)*.8)))-Math.min(...m.drops.map(d=>Math.hypot(d.x-a,(d.y-y)*.8))))[0]
+ const lanes=m.king?[7,18,29,71,82,93]:[7,19,31,43,55,67,79,91]
+ const lane=shuffle(lanes).sort((a,b)=>Math.min(...m.drops.map(d=>Math.hypot(d.x-b,(d.y-y)*.8)))-Math.min(...m.drops.map(d=>Math.hypot(d.x-a,(d.y-y)*.8))))[0]
  const el=document.createElement('div')
  el.className='drop gem'+m.sequence++%4;el.textContent=c;el.style.left=lane+'%';m.arena.append(el)
  const d={x:lane,y,c,el,speed:12+Math.random()*2}
@@ -285,22 +291,23 @@ function replaceQuest(index){
 }
 function grab(p,d){
  const m=match,i=m.coop?0:p.i,prev=m.prefix[i],prefix=prev+d.c
- const targets=m.words.map((w,k)=>capWord(w).startsWith(prefix)?k:-1).filter(k=>k>=0)
+ const targets=m.words.map((w,k)=>mayCollect(m,k,i)&&capWord(w).startsWith(prefix)?k:-1).filter(k=>k>=0)
  p.go=null;p.jump=.43;p.lock=.5;p.ai=m.coop?1.5:[2.5,1.65,.9][settings.level]
  if(!targets.length){
   fx('bad');m.prefix[i]=prev.slice(0,-1);m.errors[i]++;p.el.classList.add('wrong');p.oops=stageTime+.67
   if(m.coop){m.owners.pop();m.helpReady=false}
+  else releaseCards(m,i)
   capNote(names[p.id]+'　「'+d.c+'」は違うよ。'+(prev?'１文字戻るよ！':'もう一度！'))
   discard(d);capHud();wobble($$('.teamMeter')[p.i])
   return
  }
  m.prefix[i]=prefix
- powerUp(p,1)
+ const linked=chargeLetter(m,p)
  if(m.coop){
   m.owners.push(p.i);m.helpReady=p.i===0
   if(!p.i)m.players[1].ai=1.05
  }
- const index=m.words.findIndex(w=>capWord(w)===prefix)
+ const index=targets.find(k=>capWord(m.words[k])===prefix)??-1
  // Keep the letter's departure point while the quest rack is updated.
  for(const k of targets)flyLetter(p,d.el,$$('.quests > .quest')[k].children[1].children[prev.length],d.c)
  stardust(d.el,p.id,index>=0);discard(d)
@@ -312,19 +319,19 @@ function grab(p,d){
   capHud()
   const quest=$$('.quests > .quest')[index]
   quest.classList.add('complete')
-  if(m.score[i]>=5){m.phase='celebrate';m.wait=1.35;releaseAll();return}
+  if(m.score[i]>=m.goal){m.phase='celebrate';m.wait=1.55;lastStrike(m,p);releaseAll();return}
   m.prefix[i]='';m.owners=[];m.helpReady=false
-  replaceQuest(index)
-  if(!m.coop&&!m.words.some(t=>capWord(t).startsWith(m.prefix[1-i]))){
-   m.prefix[1-i]='';m.errors[1-i]=0
-  }
+  settleWord(m,index,i)
+  if(m.score[i]===4&&m.goal===5)summonKing()
   capHud()
   // A brief overlay keeps the finished word readable without delaying the next catch.
   const next=$$('.quests > .quest')[index]
   next.append(quest)
   setTimeout(()=>quest.remove(),950)
  }else{
-  fx('coin',Math.min(6,prev.length));capNote(names[p.id]+'　'+prefix+'　キャッチ！')
+  if(!m.coop)releaseCards(m,i)
+  if(linked)capNote('リレー成功！　パワー２倍 ＆ ダッシュ回復')
+  else{fx('coin',Math.min(6,prev.length));capNote(names[p.id]+'　'+prefix+'　キャッチ！')}
   capHud()
  }
 }
@@ -378,7 +385,7 @@ function catchStep(dt){
  if(m.timeNote<0&&m.timeNote+dt>=0){$('#capMemo').textContent=capTip();$('#capMemo').classList.remove('celebration')}
  for(const power of m.powers)power.time=Math.max(0,power.time-dt)
  for(const p of m.players)catchPlayer(p,dt)
- stormStep(dt)
+ if(m.king)kingStep(dt);else stormStep(dt)
  if(m.spawn<=0&&m.drops.length<10){rainDrop();m.spawn=.69}
  const wide=m.wide
  for(const d of [...m.drops]){
@@ -418,6 +425,7 @@ function catchStep(dt){
 function renderCatch(){
  const m=match
  renderRace()
+ if(m.king)renderKing(m.king)
  const target=m.players[0].go?.track
  if(m.target!==target){m.target?.el.classList.remove('targeted');target?.el.classList.add('targeted');m.target=target}
  for(const d of m.drops)d.el.style.top=d.y+'%'
@@ -425,7 +433,7 @@ function renderCatch(){
   p.el.classList.toggle('striding',!!p.moving&&!p.jump)
   p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.zIndex=5+Math.round(p.y)
   const t=p.jump/.43;p.spr.style.translate='0 '+(-4*t*(1-t)*34)+'%'
-  const won=m.phase==='celebrate'&&(m.coop||m.score[p.i]===5)
+  const won=m.phase==='celebrate'&&(m.coop||m.score[p.i]===m.goal)
   const action=won?'wave':p.stun||p.oops>stageTime?'surprise':p.burst||p.moving?'run':p.cheer>stageTime?'smile':'idle'
   pose(p.spr,p.burst?0:p.jump,p.face,action)
  }
@@ -438,9 +446,10 @@ function arcadeLoop(dt,now){
  if(scene==='play'&&match.phase!=='answer')puzzling()?renderPuzzle():renderCatch()
 }
 function arcadeResults(){
+ if(match.episode!=null)return chapterResults()
  const m=match;setScene('results')
  const puz=puzzling(),best=puz?m.score[0]===m.deck.length:m.coop||m.score[0]>m.score[1]
- const head=puz?(best?'全問正解！':'パズルの結果'):m.coop?'ふたりでクリア！':playerName(m.score[0]>m.score[1]?0:1)+'の勝ち！'
+ const head=puz?(best?'全問正解！':'パズルの結果'):m.coop?'大王を撃退！':playerName(m.score[0]>m.score[1]?0:1)+'の勝ち！'
  const sum=puz?m.score[0]+' / '+m.deck.length+' 問正解　'+m.points+' 点':m.coop?'ふたりの星　★ ５':playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1)
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[best?'encore':'bellCover']})"></div>
  ${title(head,sum)}${puz?'':raceTally(m)}<div class="reviewList arcadeList">${m.history.map(h=>'<div><b class="'+(puz&&h.review?'repeat':'')+'">'+(puz?(h.review?'復習':'★'):m.coop?'★':names[m.players[h.side].id])+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
@@ -586,6 +595,8 @@ function dashStep(p,dx,dy,dt){
  const c=match.cloud
  if(p.sprint){
   p.sprint=false
+  const band=match.king
+  if(band?.phase==='charge'&&Math.abs(p.x-band.x)<=8&&!dx&&!dy)dx=p.x>50?-1:1
   const near=Math.hypot(c.x-p.x,(c.y-p.y)*.68)<38
   if((c.live||c.tell)&&(p.aimCloud||near&&!dx&&!dy)){
    dx=c.x-p.x+c.dx*2;dy=c.y-p.y
@@ -682,7 +693,7 @@ function raceTally(m){
  const s=settings
  let result=''
  if(m.coop){
-  const key=[memoryKey,'team',s.subject,s.grade,s.group,s.level,s.players].join(':')
+  const key=[memoryKey,'crown',s.subject,s.grade,s.group,s.level,s.players].join(':')
   let best=0
   try{
    best=Number(localStorage.getItem(key))
@@ -693,5 +704,6 @@ function raceTally(m){
  }
  const kills=m.players.reduce((n,p)=>n+p.smash,0)
  const fever=m.powers.reduce((n,p)=>n+p.count,0)
- return '<div class="raceResult">'+result+'<span>'+stormArt+' × '+kills+'</span><span>'+bolt+'フィーバー '+fever+'回</span></div>'
+ const bonus=m.coop?'リレー '+m.relays+'回':'反撃 '+(m.king?.parries||0)+'回'
+ return '<div class="raceResult">'+result+'<span class="counterStat">'+bonus+'</span>'+'<span>'+stormArt+' × '+kills+'</span><span>'+bolt+'フィーバー '+fever+'回</span></div>'
 }

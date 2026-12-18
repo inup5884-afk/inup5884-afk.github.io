@@ -1,8 +1,8 @@
 let lastFrame=0,held=new Map();
 const range=(n,lo,hi)=>Math.max(lo,Math.min(n,hi)),isCPU=i=>i===1&&settings.players===1;
 function playerName(i){return names[i?1-settings.first:settings.first]}
-function startMatch(deck){
- match={history:[],used:new Set(),score:[0,0],deck,phase:'loading',players:[]};
+function startMatch(deck,episode=null){
+ match={episode,history:[],used:new Set(),score:[0,0],deck,phase:'loading',players:[]};
  setScene('play');beat=0;tickMusic=0;beginRound()
 }
 function makeBoards(w){
@@ -21,9 +21,9 @@ function player(i){
 function beginRound(){
  stopVoice();releaseAll();
  const m=match,idx=m.history.length,w=m.deck[idx],coop=mode==='coop',letters=w.en.toUpperCase(),L=letters.length;
- const duration=coop&&!settings.clock?0:Math.ceil(10+L*[3.4,2.9,2.55][settings.level]);
+ const duration=coop&&(m.episode!=null||!settings.clock)?0:Math.ceil(10+L*[3.4,2.9,2.55][settings.level]);
  Object.assign(m,{w,idx,letters,coop,duration,left:duration,phase:'ready',progress:0,heard:false,start:coop?idx%2:0,players:[player(0),player(1)],boards:makeBoards(letters),elapsed:0,countdown:1.95,msg:'',outcome:[],clockValue:-1,flash:0})
- $('#sky').style.backgroundImage='linear-gradient(180deg,#0d0d2fba,#1106294d 46%,#0e0a26a1),url('+ART[locations[jp()?(w.group+3*(w.grade%2))%6:w.group]]+')'
+ $('#sky').style.backgroundImage='linear-gradient(180deg,#0d0d2fba,#1106294d 46%,#0e0a26a1),url('+ART[m.episode!=null?chapters[m.episode].place:locations[jp()?(w.group+3*(w.grade%2))%6:w.group]]+')'
  const role=i=>isCPU(i)?'CPU':(i+1)+'P';
  $('#playfield').innerHTML=`<div class="matchBoard ${coop?'together':'race'}">
  <div class="gameBar"><div class="modeLabel">${icon(coop?'team':'battle')}${coop?'協力':'対戦'}<small>${subjectName()}・${grades[w.grade]}</small></div>
@@ -292,6 +292,7 @@ function loop(now){
  if(!modal&&!document.hidden){
   stageTime+=diff
   if(scene==='home')welcome()
+  if(scene==='tale'&&reading)taleMotion()
  }
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
   if(special()){arcadeLoop(diff,now);musicStep();requestAnimationFrame(loop);return}
@@ -318,6 +319,7 @@ function release(token){
 function hookControls(){
  document.addEventListener('keydown',ev=>{
   if(ev.altKey||ev.ctrlKey||ev.metaKey)return
+  if(readKeys(ev))return
   const k=ev.code
   if(k==='Escape'&&!ev.repeat){
    ev.preventDefault()
