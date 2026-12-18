@@ -4,11 +4,11 @@ const keyDir={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyW:0,KeyD:1,KeyS:
 function releaseInputs(){
  inputs.keys=[];inputs.pad=null;inputs.buffer=undefined;inputs.swipe=null;bombBtn.classList.remove('held');
  $$('#pad .held').forEach(e=>e.classList.remove('held'));
- if(game){game.route=[];game.blockGoal=false;game.corner=null;game.marker=-1}
+ if(game){game.route=[];game.flee=false;game.blockGoal=false;game.corner=null;game.marker=-1}
 }
 function heldDirection(){return inputs.pad?.dir??inputs.swipe?.dir??keyDir[inputs.keys.at(-1)]??inputs.buffer}
 function setDir(d){
- if(d!==undefined){inputs.buffer=d;game.route=[];game.blockGoal=false;game.marker=-1}
+ if(d!==undefined){inputs.buffer=d;game.route=[];game.flee=false;game.blockGoal=false;game.marker=-1}
  $$('#pad button').forEach(b=>b.classList.toggle('held',+b.dataset.dir===d));
 }
 function dirAt(x,y){return Math.abs(x)>Math.abs(y)?(x<0?3:1):(y<0?0:2)}
@@ -31,7 +31,7 @@ board.addEventListener('pointerdown',e=>{
  if(!game||popup||inputs.swipe||e.button!==0)return;
  e.preventDefault();capture(board,e);
  inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p:tapPoint(e),moved:false};
- game.route=[];game.blockGoal=false;
+ game.route=[];game.flee=false;game.blockGoal=false;
 });
 board.addEventListener('pointermove',e=>{
  let o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
@@ -59,8 +59,8 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  pad.addEventListener(ev,e=>{if(inputs.pad?.id===e.pointerId){inputs.pad=null;setDir();if(ev!=='pointerup')inputs.buffer=undefined}});
  bombBtn.addEventListener(ev,()=>bombBtn.classList.remove('held'))
 }
-bombBtn.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();capture(bombBtn,e);placeBomb();bombBtn.classList.add('held')});
-bombBtn.addEventListener('click',e=>{if(e.detail===0)placeBomb()});
+bombBtn.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();capture(bombBtn,e);pressBomb();bombBtn.classList.add('held')});
+bombBtn.addEventListener('click',e=>{if(e.detail===0)pressBomb()});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='Escape'||e.code==='KeyP'&&popup==='pause'){e.preventDefault();if(!popup)pause();else dismiss();return}
@@ -71,7 +71,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.code in keyDir){
   e.preventDefault();if(!e.repeat){inputs.keys.push(e.code);setDir(keyDir[e.code])}
- }else if(e.code==='Space'){e.preventDefault();if(!e.repeat){unlock();placeBomb();bombBtn.classList.add('held')}}
+ }else if(e.code==='Space'){e.preventDefault();if(!e.repeat){unlock();pressBomb();bombBtn.classList.add('held')}}
  else if(e.code==='KeyH'&&!e.repeat)hint();else if(e.code==='KeyP')pause()
 });
 document.addEventListener('keyup',e=>{
@@ -84,7 +84,28 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.paus
 window.addEventListener('resize',()=>{if(mode==='play')releaseInputs()});
 $('#field').addEventListener('contextmenu',e=>e.preventDefault());
 initUI();
-Promise.all(['heroes','jump','atlas','mice'].map(k=>new Promise((resolve,reject)=>{
- const im=images[k]=new Image();im.onload=resolve;im.onerror=reject;im.src=ART[k]
-}))).then(prepare);
+// Keep navigation playable on a slow connection while the extra poses load.
+function loadSprite(key){
+ return new Promise((resolve,reject)=>{
+  const im=new Image();
+  im.onload=()=>{images[key]=im;resolve()};
+  im.onerror=()=>reject(new Error('Cannot load '+key));
+  im.src=ART[key]
+ })
+}
+async function prepareCast(){
+ try{
+  await Promise.all(['heroes','atlas','mice'].map(loadSprite));prepare();
+ }catch{
+  if(!loaded){
+   $('#assetRetry').hidden=false;
+   return
+  }
+ }
+ await Promise.allSettled(['run','walk','emote','jump'].map(async key=>{
+  await loadSprite(key);cast=SolSerena.create(images);
+ }));
+}
+$('#assetRetry').onclick=()=>{$('#assetRetry').hidden=true;prepareCast()};
+prepareCast();
 requestAnimationFrame(frame);

@@ -5,17 +5,23 @@ icons.flash='<path d="M17 2 5 18h9l-2 13L28 12H18l5-10z" fill="#ffdf54" stroke="
 icons.rotate='<path d="M7 4h15q5 0 5 6m-4-3 4 4 4-4M4 17v10h20V17z" stroke="currentColor" stroke-width="2.7"/>';
 icons.shrink='<path d="M5 11h6V5m10 0v6h6m0 10h-6v6M5 21h6v6" stroke="currentColor" stroke-width="3"/>';
 const icon=k=>`<svg class="ico" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[k]}</svg>`;
-const hero=i=>`<span class="hero p${i}" aria-hidden="true"></span>`;
+const hero=(i,role="panel")=>`<canvas class="hero p${i}" width="256" height="256" data-who="${i}" data-role="${role}" aria-hidden="true"></canvas>`;
 const grades=['基礎','中１','中２','中３'];
 const groups=[['どうぶつ','食べもの','学校','くらし','自然','動き'],['人・仕事','学校','まち','身の回り','動詞','様子・位置'],['日常','社会','行動','思考','形容詞','表現'],['社会','考え方','行動','課題','形容詞','表現']];
 const data=LIST.map(([en,ja,phrase,meaning],id)=>({id,en,ja,phrase,meaning,level:id<120?0:1+Math.floor((id-120)/60),group:Math.floor(id/(id<120?20:10))%6}));
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const memory='sol-serena-word-bomb-1';
-let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},best:[0,0,0,0]};
+let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},review:{},best:[0,0,0,0]};
 try{Object.assign(opts,JSON.parse(localStorage.getItem(memory)||'{}'))}catch{}
 function save(){try{localStorage.setItem(memory,JSON.stringify(opts))}catch{}}
 let mode='home',game=null,popup='',from='',shelf=0,chapter=0,focusBefore=null;
-let ac,voice=new Audio(),soundsReady=false;
+let ac,voice=new Audio(),voiceButton=null;
+function resetVoiceButton(){
+ voiceButton?.classList.remove('speaking');
+ voiceButton=null
+}
+voice.addEventListener('ended',resetVoiceButton);
+voice.addEventListener('pause',()=>{if(voice.paused)resetVoiceButton()});
 function unlock(){
  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}
 }
@@ -27,9 +33,19 @@ function tone(hz,duration=.12,type='sine',delay=0,vol=.045,to=hz){
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+duration+.03);
 }
 function chime(notes){notes.forEach((n,i)=>tone(n,.27,'triangle',i*.085,.095))}
-function speak(id,part=0,manual=true){
+function speak(id,part=0,manual=true,rate=1){
  if(!opts.sound&&!manual)return;
- voice.pause();voice.src=VOICE[id][part];voice.volume=.93;voice.play().catch(()=>{if(manual&&mode==='play')notice('もう一度押してね')});
+ voice.pause();resetVoiceButton();
+ const a=rate<1?'slow':part?'sentence':'listen';
+ voiceButton=popup?$('#panel [data-act="'+a+'"][data-i="'+id+'"]'):$('#field [data-act=word]');
+ voiceButton?.classList.add('speaking');
+ voice.src=VOICE[id][part];voice.volume=.93;voice.preservesPitch=true;voice.playbackRate=rate;
+ voice.play().catch(error=>{
+  if(error.name==='AbortError')return;
+  resetVoiceButton();
+  if(popup==='listenQuiz')$('.quizLine p').textContent='もう一度押してね';
+  else if(manual&&mode==='play'&&!popup)notice('もう一度押してね')
+ });
 }
 function syncTools(){
  $('#sound').innerHTML=icon(opts.sound?'sound':'mute');
@@ -49,6 +65,12 @@ function updateMenu(){
  const c=$('[data-act=resume]');c.hidden=!bookmark;
  $('#starts').classList.toggle('hasSave',!!bookmark);
  if(bookmark)c.innerHTML='つづき<small>'+grades[bookmark.level]+'　'+(bookmark.state.round+1)+'/3</small>';
+ const course=data.filter(w=>w.level===opts.level),count=course.filter(w=>opts.words[w.id]).length;
+ const missed=course.filter(w=>opts.review[w.id]).length;
+ $('.leveltitle').innerHTML='英語レベル'+(count?'<small>★ '+count+' / '+course.length+'</small>':'');
+ const bookButton=$('.extras [data-act=book]');
+ bookButton.querySelector('small')?.remove();
+ if(missed)bookButton.insertAdjacentHTML('beforeend','<small>復習 '+missed+'</small>');
  $('#levels').innerHTML=grades.map((g,i)=>`<button data-act="level" data-i="${i}" aria-pressed="${opts.level===i}">${g}</button>`).join('');
  syncTools();
 }
@@ -75,8 +97,10 @@ function closePanel(){
 }
 const pic=k=>`<canvas width="256" height="256" data-pic="${k}"></canvas>`;
 const btn=(act,label,cls='minor',id='')=>`<button data-act="${act}" class="${cls}" data-i="${id}">${label}</button>`;
-function setup(){
- panel('set','キャラを選んでスタート',`<div class="caption">英語レベル　${grades[opts.level]}　／　全３ステージ　／　<span id="limit"></span></div>
+let choices=[],chosenDeck=null,bookScroll=0;
+function setup(deck=null){
+ chosenDeck=deck;
+ panel('set','キャラを選んでスタート',`<div class="caption">${deck?'<b class="selectedDeck">'+deck.map(w=>w.en).join(' · ')+'</b>':'英語レベル　'+grades[opts.level]+'　／　全３ステージ'}　／　<span id="limit"></span></div>
  <div class="pickers">${names.map((name,i)=>`<button data-act="start" data-i="${i}" class="pick" style="--color:${colors[i]};--light:${colors[i]}76">${hero(i)}<b>${icon('paw')}${name}</b><span class="go">${icon('play')}</span></button>`).join('')}</div>
  <div class="switches"><button data-act="guide">つづりガイド<b></b></button><button data-act="peace">れんしゅう<b></b></button></div>
  <p class="fine" id="settingnote"></p>${bookmark?'<p class="replaceNote">キャラを選ぶと、保存した冒険を上書きします。</p>':''}`);toggles()
@@ -89,22 +113,64 @@ function toggles(){
 function help(){
  from=popup==='pause'?'pause':'home';
  const rows=[
- [hero(0),'なぞって歩き、文字を集めよう','「ねこ」なら c → a → t の順に歩こう。タップや十字キーでも移動できるよ。'],
- [pic('bomb'),'レンガをこわして強くなろう','赤いマスから緑の矢印を頼りに逃げよう。炎で火力、ボムで置ける数、羽で速さがアップ。'],
+ [hero(0),'なぞって歩き、文字を集めよう','「ねこ」なら c → a → t の順に歩こう。タップや十字キーでも移動できるよ。単語帳で問題を選べるよ。'],
+ [pic('bomb'),'ブロックをこわして強くなろう','ボムを置いて、緑の「にげる」を押すと矢印に沿って走るよ。光る壁にアイテムが隠れているよ。'],
  [pic('ghost'),'おばけとねずみを全部倒そう','敵を爆風に巻き込もう。自分は星の石に隠れると安全。れんしゅうは敵も時間制限もなし。'],
  [pic('open'),'単語を完成させて月の扉へ','単語を作ると扉の場所が光るよ。置いたボムは「起爆」で早く爆発させられるよ。']
  ];
  panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、Esc で一時停止</div>`)
 }
-function wordRow(w){
- return `<div class="entry"><div class="info"><b>${w.en}${opts.words[w.id]?'<i class="learn">✓</i>':''}</b><small>${w.ja}</small></div><button class="circle" data-act="listen" aria-label="${w.en} を聞く" data-i="${w.id}">${icon('sound')}</button><div class="enLine">${emphasize(w)}<small>${w.meaning}</small></div><button class="circle" data-act="sentence" aria-label="${w.en} の例文を聞く" data-i="${w.id}">${icon('sound')}</button></div>`
+function wordRow(w,select=false){
+ return `<div class="entry">${select===true?`<button class="choose" data-act="choose" data-i="${w.id}" aria-label="出題する単語　${w.en}"></button>`:''}<div class="info"><b>${w.en}${opts.words[w.id]?'<i class="learn">✓</i>':''}</b><small>${w.ja}</small></div><button class="circle" data-act="listen" aria-label="${w.en} を聞く" data-i="${w.id}">${icon('sound')}</button><div class="enLine">${emphasize(w)}<small>${w.meaning}</small></div><button class="circle" data-act="sentence" aria-label="${w.en} の例文を聞く" data-i="${w.id}">${icon('sound')}</button></div>`
+}
+function shelfWords(){
+ return data.filter(w=>w.level===shelf&&(chapter===-1?opts.review[w.id]:w.group===chapter))
 }
 function book(){
- const list=data.filter(w=>w.level===shelf);
- panel('book','単語帳',`<div class="bookgrade">${grades.map((s,i)=>btn('shelf',s,i===shelf?'on':'',i)).join('')}</div>
+ const list=data.filter(w=>w.level===shelf),done=list.filter(w=>opts.words[w.id]).length;
+ const missed=list.filter(w=>opts.review[w.id]).length;
+ if(chapter===-1){
+  choices=choices.filter(id=>opts.review[id]);
+  if(!missed)chapter=0
+ }
+ const review=missed?btn('chapter','復習 '+missed,chapter===-1?'on review':'review',-1):'';
+ panel('book','単語帳',`<div class="bookgrade">${grades.map((s,i)=>btn('shelf',s,i===shelf?'on':'',i)).join('')}${review}</div>
  <div class="tabs">${groups[shelf].map((s,i)=>btn('chapter',s,i===chapter?'on':'',i)).join('')}</div>
- <div class="entries">${list.filter(w=>w.group===chapter).map(wordRow).join('')}</div>
- <div class="fine">クリアした単語　${list.filter(w=>opts.words[w.id]).length} / ${list.length}　　スピーカーで発音と例文を聞こう</div>`)
+ <div class="entries">${shelfWords().map(w=>wordRow(w,true)).join('')}</div>
+ <div class="tray"><div id="picks" aria-live="polite"></div><div class="studyBtns">${btn('quickQuiz',icon('sound')+'耳だめし')}${btn('custom',icon('play')+'迷路へ','primary')}</div></div>`);
+ $('#heading').insertAdjacentHTML('afterend',`<div class="readCount">${icon('book')} ${done} / ${list.length}</div>`);
+ showPicks();
+ $('.entries').scrollTop=bookScroll;
+}
+function showPicks(){
+ for(const b of $$('.choose')){
+  const i=choices.indexOf(+b.dataset.i);
+  b.setAttribute('aria-pressed',String(i>=0));
+  b.disabled=i<0&&choices.length===3;
+  b.textContent=i<0?'＋':i+1;
+  b.closest('.entry').classList.toggle('selected',i>=0)
+ }
+ const count=chapter===-1?Math.min(3,shelfWords().length):3;
+ const tip=count<3?'復習 '+count+' 語と同じレベルの '+(3-count)+' 語を出題':'選ばないときはこのページから出題';
+ $('#picks').innerHTML=choices.length
+  ?choices.map(id=>btn('choose',data[id].en+icon('x'),'picked',id)).join('')+(choices.length<3?'<small>残りはおまかせ</small>':'')
+  :'<div>＋ で３語まで選べるよ<small>'+tip+'</small></div>'
+}
+function chooseWord(id){
+ const i=choices.indexOf(id);
+ if(i>=0)choices.splice(i,1);
+ else if(choices.length<3&&data[id]?.level===shelf)choices.push(id);
+ showPicks()
+}
+function practiceSet(){
+ bookScroll=$('.entries').scrollTop;
+ const deck=choices.map(id=>data[id]);
+ // Fill from the open topic first. A short review list can borrow words of the same grade.
+ for(const w of [...mix(shelfWords()),...mix(data.filter(w=>w.level===shelf))]){
+  if(deck.length===3)break;
+  if(!deck.includes(w))deck.push(w)
+ }
+ return deck
 }
 function pause(){
  if(!game||mode!=='play'||(popup&&popup!=='help'))return;
@@ -116,10 +182,10 @@ function solved(){
  clearCheckpoint();
  const report=scoreStage();
  opts.words[w.id]=(opts.words[w.id]||0)+1;save();chime([523,659,784,1047]);
- panel('solved','ステージクリア！',`<div class="summary">${pic('jump'+g.player)}<div class="winWord"><h3>${w.en}</h3><div class="row">${w.ja}<button data-act="listen" aria-label="単語を聞く" data-i="${w.id}" class="listen">${icon('sound')}</button></div></div></div>
+ panel('solved','ステージクリア！',`<div class="summary">${hero(g.player)}<div class="winWord"><h3>${w.en}</h3><div class="row">${w.ja}<button data-act="listen" aria-label="単語を聞く" data-i="${w.id}" class="listen">${icon('sound')}</button></div></div></div>
  ${medals(report.marks)}
  <div class="example"><div class="en">${emphasize(w)} <button data-act="sentence" data-i="${w.id}" aria-label="例文を聞く" class="listen">${icon('sound')}</button></div><div class="jpLine">${w.meaning}</div></div>
- <div class="btns"><div class="gain">+${report.points} pt<small>レンガ ${report.bricks} 個</small></div>${btn('next',(g.round===2?'結果を見る':'次のステージへ')+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
+ <div class="btns"><div class="gain">+${report.points} pt<small>ブロック ${report.bricks} 個</small></div>${btn('next',(g.round===2?'結果を見る':'次のステージへ')+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
 }
 function finish(){
  const g=game;
@@ -127,7 +193,7 @@ function finish(){
  chime([392,523,659,784,659,784,1047]);
  const stars=g.results.reduce((n,r)=>n+r.marks.filter(Boolean).length,0);
  panel('finish','３問クリア！',`<div class="price">${grades[opts.level]}　★ ${stars}/9　${g.score} pt　${opts.peace?'れんしゅう':'ベスト '+opts.best[opts.level]+' pt'}</div>
- <div>${g.set.map(wordRow).join('')}</div><div class="btns">${btn('home','タイトルへ')}${btn('again','次の３問')}${btn('quiz',icon('sound')+'耳だめし','primary')}</div>`,false)
+ <div>${g.set.map(w=>wordRow(w)).join('')}</div><div class="btns">${btn('home','タイトルへ')}${btn('again','次の３問')}${btn('quiz',icon('sound')+'耳だめし','primary')}</div>`,false)
 }
 function over(){
  clearCheckpoint();
@@ -136,29 +202,39 @@ function over(){
  <div class="pausebtn">${btn('retry','この問題から再挑戦','primary')}${btn('home','タイトルへ')}</div>`,false)
 }
 function dismiss(){
- if(['listenQuiz','recap'].includes(popup))return finish();
+ if(['listenQuiz','recap'].includes(popup))return quiz.study?book():finish();
+ if(popup==='set'&&chosenDeck){chosenDeck=null;return book()}
  if(popup==='help'&&from==='pause')return pause();
- if(['set','book','pause','help'].includes(popup))closePanel()
+ if(popup==='book'){closePanel();updateMenu();return}
+ if(['set','pause','help'].includes(popup))closePanel()
 }
 function clickAction(a,i){
- unlock();if(!['listen','word','sentence','sound','start'].includes(a))tone(690,.09,'sine',0,.06,880);
+ unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz'].includes(a))tone(690,.09,'sine',0,.06,880);
  switch(a){
  case 'level':opts.level=i;save();updateMenu();break;
  case 'set':setup();break;
  case 'resume':resume();break;
  case 'music':opts.music=!opts.music;save();$('[data-act=music]').textContent='BGM '+(opts.music?'ON':'OFF');if(opts.music&&!opts.sound){opts.sound=true;save();syncTools()}break;
  case 'quiz':quizStart();break;
+ case 'replayQuiz':quizStart(quiz.deck,quiz.study);break;
+ case 'quickQuiz':quizStart(practiceSet(),true);break;
+ case 'custom':setup(practiceSet());break;
+ case 'choose':chooseWord(i);break;
  case 'answer':answerWord(i);break;
  case 'quizNext':nextWord();break;
- case 'result':finish();break;
+ case 'result':dismiss();break;
  case 'peace':case 'guide':opts[a]=!opts[a];save();toggles();break;
- case 'start':start(i);break;
+ case 'start':
+  if(chosenDeck){opts.level=shelf;save();start(i,chosenDeck);chosenDeck=null}
+  else start(i);
+  break;
  case 'sound':opts.sound=!opts.sound;if(!opts.sound)voice.pause();else chime([660,880]);save();syncTools();break;
  case 'full':toggleScreen();break;
- case 'book':shelf=opts.level;chapter=0;book();break;
- case 'shelf':shelf=i;chapter=0;book();break;
- case 'chapter':chapter=i;book();break;
+ case 'book':shelf=opts.level;choices=[];bookScroll=chapter=0;book();break;
+ case 'shelf':if(shelf!==i)choices=[];shelf=i;bookScroll=chapter=0;book();break;
+ case 'chapter':if((chapter===-1)!==(i===-1))choices=[];chapter=i;bookScroll=0;book();break;
  case 'word':speak(game.word.id);break;
+ case 'slow':speak(i,0,true,.75);break;
  case 'listen':case 'sentence':speak(i,+(a==='sentence'));break;
  case 'help':help();break;
  case 'pause':pause();break;

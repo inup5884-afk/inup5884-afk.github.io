@@ -8,7 +8,7 @@ try{
 }catch{}
 function checkpoint(){
  if(!game||mode!=='play'||!['','pause','help'].includes(popup))return;
- const state={...game,particles:[],pops:[],route:[],corner:null,blockGoal:false,marker:-1};
+ const state={...game,particles:[],pops:[],flee:false,route:[],corner:null,blockGoal:false,marker:-1};
  bookmark=JSON.parse(JSON.stringify({state,note:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace}));
  try{localStorage.setItem(saveKey,JSON.stringify(bookmark))}catch{}
 }
@@ -23,13 +23,23 @@ function resume(){
  $('#home').hidden=true;$('#field').hidden=false;
  syncTools();presentStage();$('#note').textContent=bookmark.note||objective();draw();pause()
 }
-function updateBombButton(){
- const g=game,left=g.power.capacity-g.bombs.length;
- const el=$('#bomb');
- el.classList.toggle('waiting',!left);
- el.querySelector('span').textContent=!left?'待機中':'ボム';
- el.setAttribute('aria-label',left?'ボムを置く　残り'+left+'個':'ボムの爆発待ち');
- $('#stock').textContent=g.power.capacity;
+function updateBombButton(way){
+ const g=game,left=g.power.capacity-g.bombs.length,el=$('#bomb');
+ const freeSlot=left>0&&!hasBomb(g.hero.p);
+ const canRun=!freeSlot&&!g.flee&&(way??safestRoute(blastTimes())).length>0;
+ const action=freeSlot?'ready':canRun?'run':'wait';
+ if(el.dataset.state!==action||el.dataset.left!==String(left)){
+  el.dataset.state=action;el.dataset.left=left;
+  el.classList.toggle('waiting',action==='wait');
+  el.querySelector('span').textContent=freeSlot?'ボム':canRun?'にげる':'待機中';
+  el.setAttribute('aria-label',freeSlot?'ボムを置く　残り'+left+'個':canRun?'にげる　緑のマスへ移動':'ボムの爆発待ち');
+ }
+ if(!freeSlot){
+  const time=Math.min(...g.bombs.map(b=>b.t));
+  const progress=Math.max(0,Math.round(100*time/2.1))+'%';
+  if(el.style.getPropertyValue('--fuse')!==progress)el.style.setProperty('--fuse',progress)
+ }
+ if($('#stock').textContent!==String(g.power.capacity))$('#stock').textContent=g.power.capacity
 }
 let noise=null;
 function thump(){
@@ -83,22 +93,25 @@ function emphasize(w){
  return k<0?w.phrase:w.phrase.slice(0,k)+'<mark>'+w.phrase.slice(k,k+w.en.length)+'</mark>'+w.phrase.slice(k+w.en.length)
 }
 let quiz=null;
-function quizStart(){
- quiz={deck:mix(game.set),index:0,hits:0,wrong:[],answered:false};
+function quizStart(words=game.set,study=false){
+ quiz={study,deck:mix(words),index:0,hits:0,wrong:[],answered:false};
  askWord()
 }
 function askWord(){
  const q=quiz,w=q.deck[q.index];
  q.answered=false;
- const variants=mix(game.set);
- panel('listenQuiz','耳だめし　'+(q.index+1)+' / 3',`<div class="quizLine">${hero(1-game.player)}<div><p>どの意味かな？</p>${btn('listen',icon('sound')+'もう一度聞く','minor',w.id)}</div></div>
+ const variants=mix(q.deck);
+ panel('listenQuiz','耳だめし　'+(q.index+1)+' / 3',`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p>どの意味かな？</p><div class="listenTools">${btn('listen',icon('sound')+'もう一度','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div></div>
  <div class="choices">${variants.map(x=>btn('answer',x.ja,'choice',x.id)).join('')}</div><div id="verdict" role="status"></div>`);
  speak(w.id,0,true)
 }
 function answerWord(id){
  const q=quiz;if(popup!=='listenQuiz'||!q||q.answered)return;
  q.answered=true;const w=q.deck[q.index],ok=id===w.id;
- if(ok){q.hits++;chime([660,830,990])}else{q.wrong.push(w);tone(310,.25,'triangle',0,.07,195)}
+ q.respondedAt=performance.now();q.lastOK=ok;
+ if(ok){delete opts.review[w.id];q.hits++;chime([660,830,990])}
+ else{opts.review[w.id]=true;q.wrong.push(w);tone(310,.25,'triangle',0,.07,195)}
+ save();
  for(const el of $$('.choice')){
   const target=+el.dataset.i;el.disabled=true;
   if(target===w.id){el.classList.add('rightChoice');el.innerHTML=icon('check')+el.textContent}
@@ -112,7 +125,7 @@ function nextWord(){
  if(++quiz.index<3){askWord();return}
  const q=quiz;
  chime(q.hits===3?[523,659,784,1047]:[523,784]);
- panel('recap','耳だめし　'+q.hits+'問正解！',`<div class="caption">${q.wrong.length?'もう一度、音と意味を確認しよう':'３つとも聞き取れたね！'}</div>
- <div>${(q.wrong.length?q.wrong:q.deck).map(wordRow).join('')}</div>
- <div class="btns">${btn('result','結果に戻る')}${btn('quiz','もう一度聞く','primary')}</div>`)
+ panel('recap','耳だめし　'+q.hits+'問正解！',`<div class="caption">${q.wrong.length?'まちがえた単語を単語帳の「復習」に入れたよ':'３つとも聞き取れたね！'}</div>
+ <div>${(q.wrong.length?q.wrong:q.deck).map(w=>wordRow(w)).join('')}</div>
+ <div class="btns">${btn('result',q.study?'単語帳に戻る':'結果に戻る')}${btn('replayQuiz','もう一度挑戦','primary')}</div>`)
 }

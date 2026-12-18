@@ -291,8 +291,8 @@ kbd{font:700 1em/1.2 Arial;border:1px solid #aca9e8;padding:.1em .33em;min-width
 #coach{position:absolute;bottom:calc(100% + .87em);width:100%;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #coach #note{position:relative;right:auto;bottom:auto;min-width:85%;width:auto;max-width:100%;font:800 .94em/1.36 'Yu Gothic UI','Hiragino Maru Gothic ProN',sans-serif;padding:.55em .52em;letter-spacing:.01em;display:flex;align-items:center;justify-content:center;min-height:3.85em;text-wrap:balance;border:2px solid #ffeea9;box-shadow:0 3px #0b083e99,0 .23em .6em #14093357;background:linear-gradient(160deg,#fffef7,#fff2d2);color:#331a53}
 #buddy{height:3.78em;width:5.8em;position:relative;overflow:hidden;filter:drop-shadow(0 .06em .08em #130a38);margin-bottom:-.25em}
-#buddy .hero{display:block;position:absolute;top:0;width:5.85em;left:0;filter:drop-shadow(0 0 .07em white);transform-origin:50% 100%;animation:peek 4.2s ease-in-out infinite}
-@keyframes peek{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(.06em)}}
+#buddy .hero{display:block;position:absolute;top:0;width:5.85em;left:0;filter:drop-shadow(0 0 .07em white);transform-origin:50% 100%;}
+
 #bomb.waiting{background:radial-gradient(at 45% 20%,#7576a8,#464275 70%);box-shadow:inset 0 .12em #ddd8ff70,inset 0 -.2em #212050,0 .27em #211641,0 .4em .4em #10083289}
 #bomb.waiting span{font-size:1em;text-shadow:0 .14em #251443}
 #bomb.waiting canvas{opacity:.85}
@@ -355,6 +355,15 @@ mark{background:none;color:#80f8e5;font-weight:900}
 .quizLine{margin-bottom:.6em}
 .quizLine .hero{width:6.2em}
 .quizLine button{margin-top:.4em;font-size:.86em}
+.listenTools{display:flex;gap:.65em}
+.listenTools button{min-height:2.9em;padding:.48em .83em}
+.listenTools [data-act=slow]{border-color:#7bdacc}
+#app button.speaking{color:#fffce6;border-color:#c1fff2;box-shadow:0 0 0 .12em #4effde99,0 0 .65em #5effd768;background:linear-gradient(#109992,#126279)}
+#app button.speaking .ico{color:#ffeda1}
+@media(orientation:portrait){
+ .quizLine .hero{width:4.6em}
+ .listenTools button{padding:.45em .6em;font-size:.83em}
+}
 .choice{white-space:normal;flex:1;min-height:4.3em;border:.1em solid #bebcff;border-radius:.74em;box-shadow:0 .2em #131135,inset 0 2px #ffffff3d;background:linear-gradient(#615ab1,#393376);padding:.44em .35em;font-size:1em;overflow-wrap:anywhere}
 .choice:disabled{filter:none;opacity:.65}
 .choice.rightChoice{border-color:#aeffdb;background:linear-gradient(#24967d,#05635e);opacity:1}
@@ -383,3 +392,77 @@ mark{background:none;color:#80f8e5;font-weight:900}
  #buddy{display:block;width:4.3em;height:2.9em}
  #buddy .hero{width:4.3em}
 }
+
+
+/* The second tap follows the same escape route as the on-board arrows. */
+#bomb .runPaw{display:none}
+#bomb[data-state=run]{background:radial-gradient(ellipse at 38% 14%,#7effd9,#0db599 48%,#008078);box-shadow:inset 0 .17em #baffeb,inset 0 -.2em #06515e,0 .21em #27c2b0,0 .4em #0e465d,0 .6em .65em #0a0a35a6}
+#bomb[data-state=run] canvas{display:none}
+#bomb[data-state=run] .runPaw{display:block;position:absolute;top:12%;width:50%;height:50%;filter:drop-shadow(0 .18em #04616b);transform:rotate(14deg);animation:pawStep .48s ease-in-out alternate infinite}
+@keyframes pawStep{to{transform:translateY(6%) rotate(-12deg)}}
+#bomb[data-state=run] span{font-size:1.14em;text-shadow:0 .12em #03535b;bottom:14%}
+#bomb[data-state=run]:before,#bomb.waiting:before{content:'';position:absolute;inset:-.45em;border-radius:50%;background:conic-gradient(#fff991 var(--fuse),#2a245899 0);-webkit-mask:radial-gradient(transparent 63%,black 65%);mask:radial-gradient(transparent 63%,black 65%);pointer-events:none}
+.flyingLetter{position:fixed;z-index:3;display:grid;place-items:center;pointer-events:none;color:#14395d;line-height:1;font-family:'Trebuchet MS',Arial,sans-serif;font-weight:900;background:linear-gradient(#ecffce,#49ffe3);border:2px solid white;border-radius:.21em;box-shadow:0 0 .38em #56ffdc,0 .09em .15em #21145d}
+#spell.complete span{background:linear-gradient(#fffdb5,#ffc34e);border-color:#fff4c9;color:#4c265e;box-shadow:0 .08em #bc663a,0 0 .42em #ffdb4075}
+#spell.complete .shimmer{animation:cheer .43s var(--delay) ease-out}
+@keyframes cheer{45%{transform:translateY(-.15em) scale(1.12)}}
+
+
+/* Word collection and quick listening practice */
+#panel.book{width:min(98%,50em);padding:.7em 1em .48em}
+#panel.book .close{top:.46em}
+#panel.book .body{padding-bottom:.36em}
+.book .readCount{position:absolute;left:1.5em;top:1.28em;color:#82f7e3;font-size:.87em;display:flex;align-items:center;gap:.5em}
+.book .bookgrade{gap:.5em}
+.book .bookgrade .review{border-color:#ffaf8a;color:#ffce9f}
+.book .bookgrade .review.on{color:#592444}
+#panel.book .tabs{margin:.65em 0 .56em}
+.book .entries{border-radius:.7em;background:#0f103c99;padding:.12em .4em;box-shadow:inset 0 2px 5px #09072750}
+.book .entry{gap:.7em;padding:.55em .44em}
+.book .entry:last-child{border-bottom:0}
+.book .entry.selected{background:#11586870}
+.book .entry .info{width:25%}
+.choose,.picked{border:1px solid #9b9ddd;color:#efeaff;background:#3c3e83;box-shadow:0 .14em #070525;border-radius:.58em;min-height:2.17em}
+.choose{min-width:2.17em}
+.choose[aria-pressed=true],.picked{border-color:#93ffea;background:linear-gradient(#67f9e3,#32c4be);color:#12284c;box-shadow:0 .15em #10516d}
+.choose:disabled{opacity:.32}
+.tray,.studyBtns,#picks{display:flex;align-items:center;justify-content:center}
+.tray{gap:.5em;margin-top:.65em}
+.studyBtns{gap:.65em;flex:none}
+.studyBtns button{font-size:.94em;min-height:2.75em;padding:.38em 1em}
+#picks{color:#ffe08c;flex:1;gap:.38em;min-width:0;line-height:1.38}
+#picks small{display:block;color:#eceaff;font:700 .82em/1.42 "Yu Gothic UI",sans-serif}
+.picked{gap:.28em;font:800 .95em/1.2 'Trebuchet MS',Arial,sans-serif;padding:.32em .42em}
+.picked .ico{width:.86em;height:.86em}
+.selectedDeck{color:#ffe091;font-weight:900}
+@media(orientation:landscape) and (max-aspect-ratio:162/100){
+ #panel.book{font-size:min(3.5dvh,2.18vw)}
+ .studyBtns button{padding:.4em .78em}
+}
+@media(orientation:portrait){
+ #panel.book{padding:.8em .45em .55em}
+ #panel.book .close{top:.62em}
+ .book .readCount{left:1em;top:1.48em;font-size:.72em}
+ .book .bookgrade{gap:.46em}
+ .book .bookgrade button{padding:.52em .77em}
+ .book .tabs{font-size:.91em}
+ .book .entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:.65em;row-gap:.34em;padding:.65em .14em}
+ .book .entry .info{width:auto;display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+ .book .entry .info b{font-size:1.18em}
+ .book .entry .info small{font-size:1em}
+ .book .entry .circle,.book .entry .choose{font-size:1.16em}
+ .book .entry .enLine{grid-column:2;font-size:1em}
+ .tray{flex-direction:column;gap:.65em}
+ .studyBtns{width:100%}
+ .studyBtns button{flex:1;min-height:3em}
+ #picks{min-height:2.65em;flex:0 0 auto;width:100%;font-size:.92em;flex-wrap:wrap}
+}
+
+
+.leveltitle small,.extras button small{background:#12103ae0;color:#ffdb62;padding:.12em .62em;border:1px solid #ffca8380;border-radius:2em;font-size:.85em;letter-spacing:0}
+.extras button small{position:absolute;right:-.64em;top:-.8em;background:linear-gradient(#fff094,#ffc24f);color:#4d1c48;text-shadow:none;font-size:.76em;box-shadow:0 .15em #aa4531}
+@media(prefers-reduced-motion:reduce){#bomb .runPaw,#spell span,.flyingLetter{animation:none!important}}
+
+
+canvas.hero{height:auto}
+#assetRetry{position:fixed;z-index:20;left:50%;top:8%;transform:translateX(-50%);font-size:clamp(12px,3.5dvh,24px);border-color:#ffdc8a}
