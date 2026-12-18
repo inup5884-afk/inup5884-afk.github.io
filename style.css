@@ -23,6 +23,10 @@ h1 em{font-style:normal;color:#ea6b21}
 .mystery{--x:.32%;--y:50%}.run{--x:50%;--y:50%}.walk{--x:99.68%;--y:50%}
 .dash{--x:.32%;--y:99.68%}.types{--x:50%;--y:99.68%}
 .appicon.bell{background:url("test/bell-jump/heroes.webp") 5.6% 0/536% auto no-repeat,radial-gradient(circle at 70% 22%,#fffdf0,#ffda80 50%,#ff8879)}
+.appicon.jump{position:relative;background:url("test/bell-jump/heroes.webp") 4.8% 81%/496% auto no-repeat,radial-gradient(circle at 75% 78%,#fff7b0,#67e5ed 51%,#3592ff)}
+.appicon.jump:after{content:"A";position:absolute;right:4%;top:6%;display:grid;place-items:center;width:33%;aspect-ratio:1;border-radius:24%;background:linear-gradient(#ffe56c,#ffac1e);box-shadow:inset 0 0 0 2px #fff8c1,0 3px #e36e20,0 5px 6px #79371855;transform:rotate(12deg);font:bold calc(var(--size) * .25)/1 Maru,sans-serif;color:#993e10}
+.appicon.bomb{background:url("media/word-bomb.svg") center/cover no-repeat}
+.appicon.fish{background:url("media/fish.svg") center/cover no-repeat}
 .appicon.night{background:url("test/night-run/previews/astra.webp") 87% 56%/121% auto no-repeat,radial-gradient(circle at 72% 24%,#fffed9 0 9%,transparent 10%),linear-gradient(162deg,transparent 0 60%,#04ddec 61% 62%,#222345 63% 74%,#ee559a 75% 76%,#131535 77%),linear-gradient(#21244f,#8658bb 35%,#ff9c69 62%,#172243 63%)}
 #change{gap:11px;background:white;text-align:left;border:1px solid var(--line);border-radius:48px;padding:8px 18px 8px 10px;line-height:1.45;box-shadow:0 3px 0 #5042330d}
 #change strong{display:block;max-width:17em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -74,9 +78,6 @@ input{margin-top:6px;border:2px solid #ccc9c4;background:#fffcf5;border-radius:1
 .grid a:active,#change:active{transform:translateY(2px)}
 .grid h3 span{display:inline-block}
 @media(min-width:931px){
-  .play .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .play .grid a{grid-column:span 2}
-  .play .grid a:nth-last-child(-n+2){grid-column:span 3}
   .play .arrow{display:none}
   .play a{container-type:inline-size}
   .play .grid a{padding-inline:clamp(13px,1.4vw,19px)}
@@ -96,6 +97,8 @@ input{margin-top:6px;border:2px solid #ccc9c4;background:#fffcf5;border-radius:1
 }
 @media(max-width:930px){
   .page{width:92%}
+  .play .grid a:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;text-align:left;gap:16px;padding-inline:16px}
+  .play .grid a:last-child:nth-child(odd) p{max-width:none}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .study{--size:80px}
   .study p{font-size:14px}
@@ -114,6 +117,7 @@ input{margin-top:6px;border:2px solid #ccc9c4;background:#fffcf5;border-radius:1
   .person{display:none}
   .grid,.study .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .grid a{display:flex;flex-direction:column;justify-content:flex-start;text-align:center;padding:15px 12px 16px;gap:10px;border-radius:21px}
+  .study a:is([data-app=jump],[data-app=bomb]) h3{font-size:clamp(15px,4.3vw,19px);white-space:nowrap}
   .study,.play{--size:clamp(82px,24vw,106px)}
   .grid .arrow{display:none}
   .grid h3{font-size:clamp(16px,3.6vw,19px);line-height:1.33}

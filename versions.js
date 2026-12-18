@@ -2,6 +2,9 @@
   'use strict';
   // Local releases are bundled here. Five independent sites publish their own version markers.
   const releases = [
+    ['jump',    '3',      '2026-12-18'],
+    ['bomb',    null,     '2026-12-18'],
+    ['fish',    null,     '2026-12-12'],
     ['bell',    null,     '2026-12-16'],
     ['night',   '1.0.0',  '2026-12-16'],
     ['walk',    '0.3.6',  '2026-12-13'],

@@ -2,11 +2,12 @@
 
 [広場を開く](https://inup5884-afk.github.io/)
 
-勉強用の2本とその他の8本をまとめた、GitHub Pages 用のランチャーです。各アプリの記録は、これまでどおり各アプリで管理します。
+勉強用の4本とその他の9本をまとめた、GitHub Pages 用のランチャーです。各アプリの記録は、これまでどおり各アプリで管理します。
 
 ## 配信と更新
 
 - main のルートを配信します。ランチャーの説明とリンクは `index.html` にあります。
+- WORD JUMP は `test/word-jump/`、WORD BOMB! は `test/word-bomb/`、こねこのおさかな探しは `/my-game-play/` の公開版を開きます。更新日は `versions.js` で管理します。
 - ひだまり学園、ひだまり ねこダッシュ、放課後文庫、放課後ミステリークラブ、4タイプ傾向しらべは、それぞれの公開サイトに移動します。公開されたバージョン情報を読み、取得できない場合は `versions.js` の値を使います。
 - クイズ対決は `quiz/` の配信用ファイル、CAT RUN 3D と港町のねこ散歩はそれぞれ `cat-run/index.html` と `neko-walk/index.html` を使います。これらを差し替えるときは `versions.js` の版番号と日付も一緒に更新してください。
 - 地下探検隊 ベルジャンプ！は `test/bell-jump/`、NIGHT RUN は `test/night-run/` を使います。配信を更新したら `versions.js` の日付と版番号も変更します。版番号が未設定の場合は `null` で「テスト版」と表示します。

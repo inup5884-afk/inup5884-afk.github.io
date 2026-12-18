@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fffaf0">
-  <meta name="description" content="ひだまり学園やクイズ対決で学んだり、物語や猫の冒険、車のレースを楽しんだり。ブラウザで遊べる10本のアプリが集まる広場です。">
+  <meta name="description" content="英語や国語のゲームで学んだり、物語や猫の冒険、車のレースを楽しんだり。ブラウザで遊べる13本のアプリが集まる広場です。">
   <title>ひだまりアプリ広場</title>
   <link rel="icon" href="media/icon.png">
   <link rel="manifest" href="app.webmanifest">
@@ -14,10 +14,10 @@
   <link rel="apple-touch-icon" href="media/icon.png">
   <link rel="preload" href="media/maru.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script defer src="home.js?v=4"></script>
   <script defer src="launcher.js?v=3"></script>
-  <script defer src="versions.js?v=5"></script>
+  <script defer src="versions.js?v=6"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -66,6 +66,16 @@
             <div><h3>クイズ対決</h3><p>教科や雑学の早押しクイズ。ひとりで挑戦したり、家族と対決したり。</p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
+          <a data-app="jump" href="test/word-jump/">
+            <span class="appicon jump" aria-hidden="true"></span>
+            <div><h3>WORD JUMP</h3><p>ソルとセレナがジャンプ！ 文字を集めて英語や国語の問題に挑戦。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="bomb" href="test/word-bomb/">
+            <span class="appicon bomb" aria-hidden="true"></span>
+            <div><h3>WORD BOMB!</h3><p>ボムでレンガをこわそう！ 隠れた文字を集めて英単語を完成させよう。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
         </div>
       </section>
       <section class="play" aria-labelledby="play">
@@ -109,6 +119,11 @@
           <a data-app="night" href="test/night-run/">
             <span class="appicon night" aria-hidden="true"></span>
             <div><h3>NIGHT RUN</h3><p>愛車で夜の峠を走ろう！ ゼロヨンや林道ラリーにも挑戦。</p></div>
+            <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
+          </a>
+          <a data-app="fish" href="/my-game-play/">
+            <span class="appicon fish" aria-hidden="true"></span>
+            <div><h3><span>こねこの</span><span>おさかな探し</span></h3><p>タップした場所にこねこが走るよ。草原でおさかなを5匹見つけよう！</p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
         </div>
