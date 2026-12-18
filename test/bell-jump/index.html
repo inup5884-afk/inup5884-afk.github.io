@@ -1770,9 +1770,7 @@ function save(){
  if(rush){
   starRecord=best;
   try{localStorage.setItem(SAVE+'.starBest',String(best))}catch{}
-  return
- }
- if(!duo()){
+ }else if(!duo()){
   if(english)englishRecord=best;else classicRecord=best
  }
  try{
@@ -2575,7 +2573,7 @@ function stepRush(dt){
  }
 }
 function updateRushHUD(){
- const left=Math.ceil(30-tick)+'秒',combo=chainTimer>0?'連続 ×'+Math.min(5,rush.streak):'星あつめ';
+ const left=Math.ceil(30-tick)+'秒',combo=chainTimer>0?rush.streak+' 連続':'星あつめ';
  if($('number').textContent!==left)$('number').textContent=left;
  if($('place').textContent!==combo)$('place').textContent=combo;
  if($('count').textContent!==done+' 個')$('count').textContent=done+' 個';
