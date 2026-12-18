@@ -110,6 +110,7 @@ function target(id,k){
  if(match.phase==='ready')signal(allowed(p)?'スタートで ジャンプ！':'つぎの番を待とう')
 }
 function control(i,key){
+ if(mode==='stairs')return stairControl(i,key)
  const p=match?.players[i]
  if(!canAct(p))return
  if(key==='jump'){if(!allowed(p))return;p.queued=true;p.auto=false}
@@ -173,6 +174,11 @@ function hitBlock(p){
  let out=p.ui.feedback;
  out.style.left=(10+20*p.goal)+'%';out.textContent=ok?ch+' !':'×';out.className='feedback '+(ok?'yay':'oops')
  const block=p.ui.tiles.children[p.goal];
+ if(m.episode===4){
+  m.chain=ok?(m.chain||0)+1:0
+  m.bestChain=Math.max(m.bestChain||0,m.chain)
+  if(m.chain===5){signal('５連続！　金の鈴をゲット！');fx('bell')}
+ }
  if(!ok){
   if(!reduced.matches)block.animate([{translate:'0 0'},{translate:'0 -16%',background:'#ff7081'},{translate:'0 0'}],{duration:390})
   p.stun=1.03;p.errors++;p.misses++;p.ui.el.classList.add('ouch')
@@ -236,6 +242,7 @@ function answer(){
  const m=match,w=m.w;
  m.phase='answer'
  let line=m.coop?'ふたりの星　★ '+m.score[0]+' / '+Math.ceil(m.deck.length*.6):playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1);
+ if(mode==='stairs')line='完成 '+m.score[0]+' / '+m.deck.length+' 問　✦　鈴 '+m.bells+' 個'
  if(mode==='puzzle')line='正解 '+m.score[0]+' / '+m.deck.length+'　✦　'+m.points+' 点';
  let next=m.history.length===m.deck.length;
  $('#playfield').insertAdjacentHTML('beforeend',`<div class="answerLayer"><section class="card answerCard">
@@ -295,6 +302,12 @@ function loop(now){
   if(scene==='tale'&&reading)taleMotion()
  }
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
+  if(mode==='stairs'){
+   let remaining=diff
+   while(remaining>0&&match.phase!=='answer'){const amount=Math.min(.014,remaining);stepStairs(amount);remaining-=amount}
+   if(match.phase!=='answer')drawStairs()
+   musicStep();requestAnimationFrame(loop);return
+  }
   if(special()){arcadeLoop(diff,now);musicStep();requestAnimationFrame(loop);return}
   let dt=diff;
   while(dt>0){let d=Math.min(.012,dt);step(d);dt-=d}

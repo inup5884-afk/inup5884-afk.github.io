@@ -151,7 +151,7 @@ function endPuzzle(solved){
  const review=!solved||m.miss>0||m.heard
  m.msg=solved?'完成！　+'+bonus+'点':m.miss>=10?'チャンス終了':'答えを確認しよう'
  $('#points').textContent=m.points+' 点';$('#riddleNote').textContent=m.msg;$('#riddleNote').dataset.mood=solved?'win':'hint'
- m.history.push({word:m.w,review});markStudy(m.w,review);releaseAll();fx(solved?'point':'miss')
+ m.history.push({word:m.w,review,solved,miss:m.miss});markStudy(m.w,review);releaseAll();fx(solved?'point':'miss')
 }
 function puzzleStep(dt){
  const m=match,p=m.players[0]

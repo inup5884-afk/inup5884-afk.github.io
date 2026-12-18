@@ -131,6 +131,8 @@ function help(){
  <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
  <div class="rules">
  <p><strong>ストーリー「星降る夜の手紙」</strong>子猫のベルと手紙を届ける全10話。好きな話から遊べるよ。クリアで１文字ずつ手紙が完成！ 教科ごとに進み具合を記録するよ。</p>
+ <p><strong>金の鈴</strong>ステージごとのお題に挑戦！ 鈴を集めると「ベルの日記」が読めるよ。鈴を取らなくても次の話に進めるよ。</p>
+ <p><strong>星の階段・光の門</strong>第４話と第７話では文字をタップするか、左右に動いて上キーで跳ぼう。正解に鈴がついている間にジャンプすると鈴が取れるよ。ふたりなら次の段も先に選べるよ。</p>
   <p><strong>星ふりキャッチ</strong>３つのお題から１つを選び、降る文字を左から順に集めてね。対戦は５語先取、協力はふたりで５語完成を目指そう！</p>
  <p>赤い帯はおじゃま雲が通る合図。よけるか、ダッシュで体当たり！ 文字でパワー１つ、雲を倒すと２つ。３つで５秒間のフィーバー！ 雲を弾いて少し遠くの文字も取れるよ。</p>
  <p>協力で３秒以内に交代して取るとパワーが２倍！ 対戦で同じ言葉を集めていたら、相手に先を越されても自分の印が付いたお題を続けられるよ。</p>
@@ -149,7 +151,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div><button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
@@ -209,7 +211,7 @@ function results(){
 function doAction(button){
  const d=button.dataset,action=d.do;
  initAudio();
- if(!['voice','audio','block','control','hint','pause','start','next'].includes(action))fx('tap')
+ if(!['voice','audio','block','control','land','hint','pause','start','next'].includes(action))fx('tap')
  if(action.startsWith('tale'))return storyAction(d)
  switch(action){
  case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
@@ -229,6 +231,9 @@ function doAction(button){
  if(action==='again'&&match.practice){practice(match.deck);break}
  special()?startArcade():startMatch(deal());break
  case 'solve':if(mode==='puzzle'&&match.phase==='running')endPuzzle(false);break
+ case 'gate':stairGate(+d.to);break
+ case 'land':stairTarget(+d.floor,+d.col);break
+ case 'stairHint':stairHint();break
  case 'cell':puzzleGo(+d.cell);break
  case 'retry':if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
  case 'help':help();break
@@ -246,7 +251,7 @@ function doAction(button){
  case 'block':target(+d.id,+d.pos);break
  case 'control':control(+d.id,d.key);break
  case 'hint':hint(+d.id);break
- case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else if(mode==='puzzle')puzzleRound();else beginRound()}break
+ case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else if(mode==='stairs')stairRound();else if(mode==='puzzle')puzzleRound();else beginRound()}break
  }
 }
 async function boot(){
@@ -266,4 +271,6 @@ async function boot(){
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(!b||b.disabled||b.closest('[hidden],[inert]'))return;if((b.dataset.do==='control'&&e.detail)||(b.dataset.do==='block'&&e.pointerType==='touch'))return;doAction(b)})
  document.addEventListener('change',e=>{if(e.target.id==='gradeFilter'){gradeFilter=+e.target.value;groupFilter=-1;book()}else if(e.target.id==='groupFilter'){groupFilter=+e.target.value;book()}else if(e.target.id==='filter'){filter=e.target.value;book()}})
  arcadeControls();hookControls();requestAnimationFrame(loop)
+ const direct=location.hash.match(/^#story-(10|[1-9])$/)
+ if(direct)showChapters(Number(direct[1])-1)
 }

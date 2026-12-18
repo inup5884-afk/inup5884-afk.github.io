@@ -36,7 +36,7 @@ const chapters=[
    [0,'「し」だ！　鍵の先が、肉球の形に変わったぞ。','kitFriends3','smile'],
    [1,'ベルが一歩進むたび、地面に青い足あとがついてる。門の向こうへ続いてるよ。','bellCase41']
   ]},
- {title:'夜空の足あと',art:'bellCase40',place:'arena5',kind:'catch',count:3,
+ {title:'夜空の足あと',art:'bellCase40',place:'arena5',kind:'stairs',count:3,
   picks:[102,143,216,294,305,355,385,412],task:'夜空に続く足あとを追いかけよう',
   before:[
    [0,'門をくぐったら、足あとが空に続いてる。ベル、お前、飛べたのか？','kitTales3','surprise'],
@@ -69,7 +69,7 @@ const chapters=[
    [0,'パチッ！　拍手だ！　お客さん、太鼓に合わせて手をたたいてたんだ！','rainScenes2','smile'],
    [1,'「う」が戻ったね。だけど、この夜を最後に、大王は姿を消したんだって。','rainScenes1']
   ]},
- {title:'北をささない針',art:'bellCase43',place:'arena3',kind:'catch',count:4,
+ {title:'北をささない針',art:'bellCase43',place:'arena3',kind:'stairs',count:4,
   picks:[42,148,219,251,307,342,372,416],task:'青い光をつないで大王の居場所を探そう',
   before:[
    [0,'大王の行き先を探すなら、星の庭の方位盤だ！　……針がくるくる回ってる。'],
