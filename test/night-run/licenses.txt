@@ -326,3 +326,61 @@ Parking Garage by Greg Zaal, Poly Haven
 https://polyhaven.com/a/parking_garage
 CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
 The file workshop.webp is a compressed radiance probe derived from the 2K HDR.
+
+NIGHT RUN / photographic body panels
+Wikimedia Commons source credits
+The following photos were cropped, rectified, mirrored, retouched, recolored
+and UV-mapped for game use. Registration plates were replaced. No endorsement
+by manufacturers or photographers is implied.
+Adapted textures for ANZU XR and RAIJIN GT, and the derived ANZU XR preview,
+are licensed under CC BY-SA 4.0. The licenses apply to these assets.
+CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0/
+CC0 1.0       https://creativecommons.org/publicdomain/zero/1.0/
+
+SHIDEN GT / Skyline RS-X · R30 / panels/shiden.webp
+Nissan SKYLINE 2000TURBO RS-X (R30) front.JPG — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:Nissan_SKYLINE_2000TURBO_RS-X_(R30)_front.JPG
+Nissan SKYLINE 2000TURBO RS-X (R30) rear.JPG — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:Nissan_SKYLINE_2000TURBO_RS-X_(R30)_rear.JPG
+
+KAGERO S2 / Skyline GT-R · R34 / panels/kagero.webp
+The frontview of Nissan SKYLINE GT-R (BNR34).jpg — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:The_frontview_of_Nissan_SKYLINE_GT-R_(BNR34).jpg
+The rearview of Nissan SKYLINE GT-R (BNR34).jpg — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:The_rearview_of_Nissan_SKYLINE_GT-R_(BNR34).jpg
+
+HAKUREI RS / Skyline GT-R · R32 / panels/hakurei.webp
+1990 Nissan Skyline GT-R front left.jpg — TTTNIS (CC0)
+https://commons.wikimedia.org/wiki/File:1990_Nissan_Skyline_GT-R_front_left.jpg
+1989-1991 Nissan Skyline GT-R rear.jpg — TTTNIS (CC0)
+https://commons.wikimedia.org/wiki/File:1989-1991_Nissan_Skyline_GT-R_rear.jpg
+
+HOMURA R / RX-7 · FD3S / panels/homura.webp
+Tuned Mazda RX-7 (FD3S) front.jpg — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:Tuned_Mazda_RX-7_(FD3S)_front.jpg
+Mazda RX-7 (FD3S) rear.JPG — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:Mazda_RX-7_(FD3S)_rear.JPG
+
+YOIMI LX / Skyline GTS · R33 / panels/yoimi.webp
+Nissan SKYLINE GTS (R33) front.JPG — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:Nissan_SKYLINE_GTS_(R33)_front.JPG
+Nissan SKYLINE GTS (R33) rear.JPG — Tokumeigakarinoaoshima (CC0)
+https://commons.wikimedia.org/wiki/File:Nissan_SKYLINE_GTS_(R33)_rear.JPG
+
+RAIJIN GT / Supra RZ · A80 / panels/raijin.webp
+The frontview of Toyota Supra RZ Mid-year 1995.jpg — Tokumeigakarinoaoshima (CC BY-SA 4.0)
+https://commons.wikimedia.org/wiki/File:The_frontview_of_Toyota_Supra_RZ_Mid-year_1995.jpg
+The rearview of Toyota Supra RZ Mid-year 1995.jpg — Tokumeigakarinoaoshima (CC BY-SA 4.0)
+https://commons.wikimedia.org/wiki/File:The_rearview_of_Toyota_Supra_RZ_Mid-year_1995.jpg
+
+WAKABA EX / Civic Type R · EK / panels/wakaba.webp
+1998-2001 Honda Civic Type R.jpg — TTTNIS (CC0)
+https://commons.wikimedia.org/wiki/File:1998-2001_Honda_Civic_Type_R.jpg
+1998-2001 Honda Civic Type R rear.jpg — TTTNIS (CC0)
+https://commons.wikimedia.org/wiki/File:1998-2001_Honda_Civic_Type_R_rear.jpg
+
+ANZU XR / Civic SiR · EF9 / panels/anzu.webp
+Honda CIVIC SiR (E-EF9) front.jpg — Tokumeigakarinoaoshima (CC BY-SA 4.0)
+https://commons.wikimedia.org/wiki/File:Honda_CIVIC_SiR_(E-EF9)_front.jpg
+Honda CIVIC SiR (E-EF9) rear.jpg — Tokumeigakarinoaoshima (CC BY-SA 4.0)
+https://commons.wikimedia.org/wiki/File:Honda_CIVIC_SiR_(E-EF9)_rear.jpg
