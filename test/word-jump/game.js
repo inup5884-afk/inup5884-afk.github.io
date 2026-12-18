@@ -54,7 +54,9 @@ function fx(key,n=0){
  if(!settings.fx)return;
  if(key==='jump')return note(57,0,.17,.055,'square',16)
  if(key==='bad')return note(48,0,.25,.07,'sawtooth',-9)
- const seq={tap:[81,88],point:[72,76,79,84,88],coin:[76+n,83+n],end:[72,76,79,84,88,86,91],ready:[72],go:[84,91],miss:[71,69,67,64],hint:[79,83,86]}[key]||[]
+ if(key==='sprint')return note(56,0,.23,.11,'triangle',27)
+ if(key==='zap')return note(64,0,.26,.047,'square',-23)
+ const seq={warn:[65,65],smash:[67,84,91],fever:[76,79,83,86,88,91],tap:[81,88],point:[72,76,79,84,88],coin:[76+n,83+n],end:[72,76,79,84,88,86,91],ready:[72],go:[84,91],miss:[71,69,67,64],hint:[79,83,86]}[key]||[]
  seq.forEach((m,i)=>note(m,i*(key==='tap'?.047:.09),key==='tap'?.115:.3,.16))
 }
 const tune=[76,0,79,0,84,0,83,79,81,0,76,0,72,0,74,76,77,0,81,0,84,0,88,86,83,0,79,0,0,0,72,74,76,0,79,0,84,0,88,0,86,0,83,81,79,0,76,0,81,0,77,0,76,0,74,0,72,0,79,0,72,0,0,0];
@@ -119,11 +121,14 @@ function setup(keep=false){
 function help(){
  openModal('help',`${xButton}<h2 id="popupHeading">あそびかた</h2>
  <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
- <div class="rules"><p><strong>１　${jp()?"漢字の読みを考える</strong>「空」なら そ → ら の順で集めよう。小さい「っ」や「ょ」にも注目！ 音のボタンで読み方を聞けるよ。":"お題を見て、英語を聞く</strong>「ねこ」なら C → A → T の順で集めよう。音のボタンで何度でも聞けるよ。"}</p>
- <p><strong>２　ブロックを下からジャンプで打つ</strong>左右に移動して、ねらった文字の下でジャンプ。文字を直接タップしても OK！ まちがえると少しの間、動けないよ。</p>
- <p><strong>３　星を集めよう</strong>対戦は先に完成すると星１つ。同時なら両方に星。全５問で星が多い方の勝ち！ 協力は１文字ずつ交代で、星３つでクリア。時間なしも選べるよ。</p><p><strong>ほかの遊び方</strong>ことばパズルは、上下左右に歩いて文字を好きな順に当てよう。星ふりキャッチは、３つのお題から１つをねらって降ってくる文字を順に取ろう。</p></div>
- <div class="howkeys">1P　A・D で移動 ／ W または空白でジャンプ<br>2P　←・→ で移動 ／ ↑ でジャンプ<br>ひとりの時は矢印キーも使えるよ。Esc で休憩。</div>
- <button class="soft" data-do="close">わかった！</button>`,true)
+ <div class="rules">
+ <p><strong>星ふりキャッチ</strong>３つのお題から１つを選び、降る文字を左から順に集めてね。対戦は５語先取、協力はふたりで５語完成を目指そう！</p>
+ <p>赤い帯はおじゃま雲が通る合図。よけるか、ダッシュで体当たり！ 文字でパワー１つ、雲を倒すと２つ。３つで５秒間のフィーバー！ 雲を弾いて少し遠くの文字も取れるよ。</p>
+ <div class="howkeys">1P　WASD で移動、スペースでダッシュ<br>2P　矢印キーで移動、Enter でダッシュ<br>ひとりなら文字をタップして追いかけよう。</div>
+ <p><strong>ジャンプ対戦・協力</strong>文字の下からジャンプ！ ブロックをタップしても OK。対戦では先に完成すると星１つ。協力では交代で１文字ずつ。５問中３問できたらクリア！</p>
+ <div class="howkeys">1P　A・D で移動、W でジャンプ<br>2P　←・→ で移動、↑ でジャンプ</div>
+ <p><strong>ことばパズル</strong>上下左右に動いて、好きな順に文字を当てよう。同じ文字はまとめて開くよ。電球のヒントはチャンスを１つ使うよ。</p></div>
+  <button class="soft" data-do="close">わかった！</button>`,true)
 }
 function soundRows(){
  return [['music','音楽'],['fx','効果音'],['voice','音声の自動再生']].map(([key,label])=>'<button data-do="audio" data-key="'+key+'" class="toggle" aria-pressed="'+settings[key]+'">'+label+'<b>'+(settings[key]?'ON':'OFF')+'</b></button>').join('')
@@ -138,16 +143,33 @@ function pause(soundOnly=false){
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
 }
-function learned(){return wordList.filter(w=>w.subject===settings.subject&&w.grade===gradeFilter&&stats[w.en]?.good&&!stats[w.en].review).length}
+function example(w){
+ const key=jp()?w.ja:w.en
+ const start=w.phrase.toLowerCase().indexOf(key)
+ if(start<0)return w.phrase
+ const end=start+key.length
+ return w.phrase.slice(0,start)+'<mark>'+w.phrase.slice(start,end)+'</mark>'+w.phrase.slice(end)
+}
+function bookWords(){
+ return wordList.filter(w=>w.subject===settings.subject&&w.grade===gradeFilter&&(groupFilter===-1||groupFilter===w.group))
+}
+function learned(scope=bookWords()){return scope.filter(w=>stats[w.en]?.good&&!stats[w.en].review).length}
+function practice(words){
+ if(!words.length)return
+ mode='puzzle';startArcade(words.slice(0,10),true)
+}
 function book(keep=false){
  const old=keep?$('.bookRows').scrollTop:0;
  if(!keep)setScene('book');
- const rows=wordList.filter(w=>w.subject===settings.subject&&w.grade===gradeFilter&&(groupFilter===-1||groupFilter===w.group)&&(filter==='all'||(filter==='seen'?stats[w.en]:stats[w.en]?.review)))
- $('#panel').innerHTML=`<section class="card journal">${backButton}${title(jp()?'ことば帳':'単語帳',grades[gradeFilter]+' でおぼえた言葉　'+learned()+' / '+(jp()?30:gradeFilter?60:120))}
+ const scope=bookWords(),review=scope.filter(w=>stats[w.en]?.review)
+ const done=learned(scope)
+ const rows=filter==='all'?scope:filter==='seen'?scope.filter(w=>stats[w.en]):review
+ $('#panel').innerHTML=`<section class="card journal">${backButton}${title(jp()?'ことば帳':'単語帳')}
+ <div class="studyProgress"><label for="mastery">おぼえた言葉</label><progress id="mastery" value="${done}" max="${scope.length}"></progress><b>${done} / ${scope.length}</b></div>
  <div class="selectors"><select id="gradeFilter" aria-label="学年">${grades.map((s,i)=>'<option value="'+i+'" '+(i===gradeFilter?'selected':'')+'>'+s+'</option>').join('')}</select><select aria-label="テーマ" id="groupFilter">${['全テーマ',...themes[settings.subject][gradeFilter]].map((s,i)=>'<option value="'+(i-1)+'" '+(i-1===groupFilter?'selected':'')+'>'+s+'</option>').join('')}</select>
- <select aria-label="練習の記録" id="filter">${[['all','すべて'],['seen','遊んだ単語'],['review','もう一度']].map(([k,s])=>'<option value="'+k+'" '+(k===filter?'selected':'')+'>'+s+'</option>').join('')}</select></div>
- <div class="bookRows">${rows.map(w=>`<article><div><b lang="${jp()?'ja':'en'}">${jp()?w.ja:w.en}</b>${voiceButton(w)}<span>${jp()?w.en:w.ja}</span><em>${stats[w.en]?.review?'もう一度':stats[w.en]?.good?'★':''}</em></div><div><span lang="${jp()?'ja':'en'}">${w.phrase}</span>${voiceButton(w,1)}</div><small>${w.translation}</small></article>`).join('')||'<p>ここに表示する単語はまだないよ</p>'}</div>
- <div class="note">★ はヒントやミスなしで完成できた言葉</div></section>`
+ <select aria-label="練習の記録" id="filter">${[['all','すべて'],['seen','遊んだ言葉'],['review','復習']].map(([k,s])=>'<option value="'+k+'" '+(k===filter?'selected':'')+'>'+s+'</option>').join('')}</select></div>
+ <div class="bookRows">${rows.map(w=>`<article><div><b lang="${jp()?'ja':'en'}">${jp()?w.ja:w.en}</b>${voiceButton(w)}<span>${jp()?w.en:w.ja}</span><em>${stats[w.en]?.review?'もう一度':stats[w.en]?.good?'★':''}</em></div><div><span lang="${jp()?'ja':'en'}">${example(w)}</span>${voiceButton(w,1)}</div><small>${w.translation}</small></article>`).join('')||('<p>'+(filter==='review'?'復習する言葉はありません。':'まだ遊んだ言葉がありません。')+'</p>')}</div>
+ <div class="studyActions">${review.length?'<span>もう一度　<b>'+review.length+' 語</b></span><button class="soft" data-do="practice">'+icon('play')+' 復習パズル '+Math.min(review.length,10)+'問</button>':'<span>★ はヒントやミスなしで完成できた言葉</span>'}</div></section>`
  $('.bookRows').scrollTop=old
 }
 function deal(){
@@ -188,10 +210,14 @@ function doAction(button){
  case 'swap':settings.first=1-settings.first;save();setup(true);break
  case 'settings':setup();break
  case 'home':setScene('home');break
- case 'start':case 'again':special()?startArcade():startMatch(deal());break
+ case 'practice':practice(shuffle(bookWords().filter(w=>stats[w.en]?.review)));break
+ case 'returnBook':book();break
+ case 'start':case 'again':
+ if(action==='again'&&match.practice){practice(match.deck);break}
+ special()?startArcade():startMatch(deal());break
  case 'solve':if(mode==='puzzle'&&match.phase==='running')endPuzzle(false);break
  case 'cell':puzzleGo(+d.cell);break
- case 'retry':if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word));break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
+ case 'retry':if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
  case 'help':help();break
  case 'book':gradeFilter=settings.grade;groupFilter=-1;filter='all';book();break
  case 'sound':pause(true);break
@@ -208,16 +234,18 @@ function doAction(button){
  }
 }
 async function boot(){
- if(ART.jump.startsWith('data:')){
-  const raw=atob(ART.jump.split(',')[1]),a=new Uint8Array(raw.length)
+ for(const n of ['jump','walk','run','emote'])if(ART[n].startsWith('data:')){
+  const raw=atob(ART[n].split(',')[1]),a=new Uint8Array(raw.length)
   for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i)
-  ART.jump=URL.createObjectURL(new Blob([a],{type:'image/png'}))
+  ART[n]=URL.createObjectURL(new Blob([a],{type:'image/png'}))
  }
- for(const n of ['town','heroes','mice','jump'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
+ for(const n of ['town','heroes','mice','jump','walk','run','emote'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
  await document.fonts.load('40px Dela','あそび').catch(()=>{});
  for(let n of ['town','heroes']){let a=new Image();a.src=ART[n];artPreload[n]=a;await a.decode().catch(()=>{})}
- paintHome();soundSymbol();setScene('home');
- artPreload.jump=new Image();artPreload.jump.src=ART.jump;
+ paintHome();$('#modes [data-do="catch"] .ico').outerHTML=stormArt;soundSymbol();setScene('home');
+ for(const n of ['jump','run','emote','walk']){
+  artPreload[n]=new Image();artPreload[n].src=ART[n]
+ }
  if(!document.fullscreenEnabled)$('[data-do="full"]').hidden=true
  document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(!b||b.disabled||b.closest('[hidden],[inert]'))return;if((b.dataset.do==='control'&&e.detail)||(b.dataset.do==='block'&&e.pointerType==='touch'))return;doAction(b)})
  document.addEventListener('change',e=>{if(e.target.id==='gradeFilter'){gradeFilter=+e.target.value;groupFilter=-1;book()}else if(e.target.id==='groupFilter'){groupFilter=+e.target.value;book()}else if(e.target.id==='filter'){filter=e.target.value;book()}})

@@ -1,41 +1,69 @@
 // Original jumping animation and two free-movement games.
-function pose(el,remaining,face=0){
+// The game controls movement. Only sprite selection uses the shared pose clock.
+let stageTime=0
+function pose(el,remaining=0,face=0,action='idle'){
  if(!artPreload.jump?.naturalWidth)remaining=0
- const key=remaining>0?(remaining>.378||remaining<.042?'bend':remaining>.145?'leap':'land'):'walk'
- if(el.dataset.frame!==key){el.dataset.frame=key}
- const x=remaining>0?(key==='bend'?0:key==='leap'?50:100):face*100/3
- if(el.dataset.col!==String(x)){el.style.backgroundPositionX=x+'%';el.dataset.col=x}
+ const who=Number(el.classList.contains('h1'))
+ const state=remaining>0?'jump':action
+ if(el.dataset.motion!==state){el.dataset.motion=state;el.since=stageTime}
+ const t=stageTime-(el.since??stageTime)
+ let key='walk',sheet='heroes',col=face,flip=false,tilt=0
+ if(remaining>0){
+  key=remaining>.378||remaining<.042?'bend':remaining>.145?'leap':'land'
+  sheet='jump';col=key==='bend'?0:key==='leap'?1:2
+ }else if(globalThis.SolSerena){
+  const direction=[2,3,0,1][face]
+  const motion=reduced.matches&&state==='wave'?'idle':state
+  const f=SolSerena.frame({who,motion,direction:motion==='run'?direction:2,time:motion==='run'?t+.09:t,reduced:reduced.matches})
+  if(artPreload[f.sheet]?.naturalWidth){
+   sheet=f.sheet;col=f.col;flip=f.flip;tilt=f.tilt
+  }
+ }
+ if(el.dataset.frame!==key)el.dataset.frame=key
+ const frame=sheet+':'+col+':'+flip
+ if(el.poseKey!==frame){
+  el.poseKey=frame;el.dataset.sheet=sheet;el.style.backgroundPositionX=(100*col/(sheet==='jump'?2:3))+'%'
+  el.classList.toggle('reverse',flip)
+ }
+ if(tilt||el.style.rotate)el.style.rotate=tilt?tilt.toFixed(2)+'rad':''
+}
+function welcome(){
+ for(const [i,spr] of Array.from($$('.cast .sprite')).entries()){
+  const phase=(stageTime+4.2*i)%8.4
+  const wave=phase>1.2&&phase<2.3
+  pose(spr,0,0,wave?'wave':'idle')
+ }
 }
 const special=()=>mode==='puzzle'||mode==='catch',puzzling=()=>mode==='puzzle';
 const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ',kana='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽっゃゅょ'
 const arcHeld=new Map()
 function arcadeKeys(){
  if(puzzling())return '矢印キーか WASD で上下左右に移動。<br>スペースか Enter でジャンプ。文字を直接タップしても OK！'
- return (settings.players===1?'矢印キーか WASD で上下左右に移動。<br>広場をタップしても移動できるよ。':'1P は WASD、2P は矢印キーで上下左右に移動。<br>タッチは下のスティックを動かそう。')+'<br>文字に近づくと自動でジャンプ！'
+ return (settings.players===1?'矢印キー・WASD で移動、スペースでダッシュ。<br>タップで文字を追いかけ、雲をタップで突進！':'1P は WASD とスペース、2P は矢印キーと Enter。<br>画面下のスティックとダッシュボタンでも遊べるよ。')+'<br>文字で ＋1、雲を倒して ＋2。３つで５秒間のフィーバー！'
 }
 function arcadeSetup(keep){
  const old=$('#panel').scrollTop
  if(!keep)setScene('setup')
  const s=settings,puz=puzzling()
  $('#panel').innerHTML=`<section class="card menu choices ${puz?'riddle':'skyfall'}">${backButton}
- <h2>${icon(puz?'bulb':'star')}${puz?'ことばパズル':'星ふりキャッチ'}</h2>
- <div class="sub">${puz?'ひとりで挑戦！　好きな順に文字を当てて、ことばを開こう。':'３つのお題から好きなものをねらって、降る文字を順番に取ろう。'}</div>
+ <h2>${puz?icon('bulb'):stormArt}${puz?'ことばパズル':'星ふりキャッチ'}</h2>
+ <div class="sub">${puz?'ひとりで挑戦！　好きな順に文字を当てて、ことばを開こう。':'降る文字を順に集めて、雲をダッシュでやっつけよう！'}</div>
  <div class="duet">${[0,1].map(i=>'<button class="person" data-do="pick" data-key="first" data-value="'+i+'" aria-pressed="'+(s.first===i)+'">'+hero(i)+'<span>'+(s.first===i?'1P　':puz?'':s.players===1?'CPU　':'2P　')+names[i]+'</span></button>').join('')}
  <div class="duetControls">${puz?'<div class="pick">'+pill('blind',0,'お題あり')+pill('blind',1,'文字数だけ')+'</div><div class="note">'+(s.blind?'お題も音声もなしで推理！':jp()?'漢字から読みを考えよう':'日本語から英単語を考えよう')+'</div>':'<div class="pick">'+pill('players',1,'ひとり＋CPU')+pill('players',2,'ふたり')+'</div><div class="pick">'+pill('pair',0,'対戦')+pill('pair',1,'協力')+'</div>'}</div></div>
  <div class="gradeRow"><b>${subjectName()}のレベル</b><div class="pick grades">${grades.map((t,i)=>pill('grade',i,t)).join('')}</div></div>
  <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
  ${puz?'':'<h3>ヒントの量</h3><div class="pick">'+levels.map((t,i)=>pill('level',i,t)).join('')+'</div>'}
- <div class="rulebook">${puz?'同じ文字はまとめて開くよ。１問につきミスは10回まで。<br>間違いが少ないほど高得点！':(s.pair?'ふたりで１つの答えを作り、５語完成でクリア！':'相手より先に５語完成で勝ち！')+'　違う文字を取ると集め直し。'}</div>
+ <div class="rulebook">${puz?'同じ文字はまとめて開くよ。１問につきミスは10回まで。<br>間違いが少ないほど高得点！':(s.pair?'ふたりで１つの答えを作り、５語完成でクリア！':'相手より先に５語完成で勝ち！')+(s.level?'　ミスすると１文字戻るよ。':'　光る文字だけをキャッチ！')+(s.pair&&s.players===1?'<br>きみが１文字取ったら、CPUも１文字手伝うよ。':'')}</div>
  <button class="primary ${puz?'red':'blue'}" data-do="start">${icon('play')}スタート<small>${puz?'全10問':'５語ゴール'}</small></button>
  <div class="keyNote">${arcadeKeys()}</div></section>`
  if(keep)$('#panel').scrollTop=old
 }
-function startArcade(replay){
+function startArcade(replay,practice=false){
  stopVoice();releaseAll()
  let pool=shuffle(wordList.filter(w=>w.subject===settings.subject&&w.grade===settings.grade&&(settings.group===6||settings.group===w.group)))
  pool.sort((a,b)=>(stats[a.en]?.seen||0)-(stats[b.en]?.seen||0))
  const deck=replay||pool.slice(0,10)
- match={deck,pool,phase:'loading',used:new Set(),players:[],history:[],points:0,score:[0,0],coop:!puzzling()&&!!settings.pair,elapsed:0}
+ match={deck,pool,practice,phase:'loading',used:new Set(),players:[],history:[],points:0,score:[0,0],coop:!puzzling()&&!!settings.pair,elapsed:0}
  setScene('play');beat=tickMusic=0
  if(puzzling())puzzleRound();else beginCatch()
 }
@@ -44,7 +72,7 @@ function markStudy(w,review){
  rec.review=review;stats[w.en]=rec;save()
 }
 function arcHeader(label,center){
- return '<div class="arcHead"><div><b>'+label+'</b><small>'+subjectName()+'・'+grades[settings.grade]+'</small></div><span>'+center+'</span><button class="round" data-do="pause" aria-label="ひとやすみ">'+icon('pause')+'</button></div>'
+ return '<div class="arcHead"><div><b>'+label+'</b><small>'+subjectName()+'・'+grades[match.deck[0].grade]+'</small></div><span>'+center+'</span><button class="round" data-do="pause" aria-label="ひとやすみ">'+icon('pause')+'</button></div>'
 }
 function arcSky(place){
  $('#sky').style.backgroundImage='linear-gradient(#0b082ab5, #0f0b2b55 50%, #130c37a8),url('+ART[place]+')'
@@ -55,16 +83,16 @@ function puzzleRound(){
  const board=jp()?shuffle([...answerSet,...shuffle([...kana].filter(c=>!answerSet.includes(c))).slice(0,26-answerSet.length)]):[...abc]
  board.push('?')
  const p={x:4,y:2,tx:4,ty:2,face:0,jump:0,auto:false,id:settings.first,repeat:0}
- Object.assign(m,{w,idx,letters,board,tried:new Set(),miss:0,players:[p],phase:'running',wait:0,msg:'',heard:false,highlight:-1})
+ Object.assign(m,{w,idx,letters,board,tried:new Set(),miss:0,players:[p],phase:'running',wait:0,msg:'',heard:false,highlight:-1,reactionEnd:0})
  arcSky(['moonHall','arena2','arena4','arena5','arena3','frostLibrary'][w.group])
- const hint=settings.blind?letters.length+' 文字のなぞ':w.ja+(w.en==='いちにち'?'（期間）':'')
+ const hint=settings.blind&&!m.practice?letters.length+' 文字のなぞ':w.ja+(w.en==='いちにち'?'（期間）':'')
  $('#playfield').innerHTML=`<div class="matchBoard arcBoard puzzleRoom">
- ${arcHeader('ことばパズル','第 '+(idx+1)+' 問 / '+m.deck.length)}
+ ${arcHeader(m.practice?'復習パズル':'ことばパズル','第 '+(idx+1)+' 問 / '+m.deck.length)}
  <div class="riddleHud"><div class="lifeline"><small>残りチャンス</small><div id="lives"></div></div><div class="riddlePrompt">${hint}</div><div class="pointText"><small>スコア</small><b id="points">${m.points} 点</b></div></div>
  <div id="puzzleWord" class="slots" style="--slotScale:${Math.min(1,7/letters.length)}"></div>
- <div class="tower side${p.id}">${[0,1,2].map((row)=>'<div class="floor">'+board.slice(row*9,row*9+9).map((l,k)=>'<button data-do="cell" class="cell" data-cell="'+(row*9+k)+'" aria-label="'+(l==='?'?'ヒント':l)+'">'+(l==='?'?icon('bulb'):l)+'</button>').join('')+'</div>').join('')}
+ <div class="tower side${p.id}">${[0,1,2].map((row)=>'<div class="floor">'+board.slice(row*9,row*9+9).map((l,k)=>'<button data-do="cell" class="cell" data-cell="'+(row*9+k)+'" aria-label="'+(l==='?'?'ヒント、チャンスを１回使う':l)+'">'+(l==='?'?icon('bulb'):l)+'</button>').join('')+'</div>').join('')}
  <div id="climber">${hero(p.id)}</div></div>
- <div class="puzzleFoot"><span id="riddleNote" role="status">上下左右に歩いて、ジャンプで文字を取ろう！</span>
+ <div class="puzzleFoot"><span id="riddleNote" role="status">ジャンプで文字を取ろう！　電球はチャンス −1</span>
  <button class="soft" data-do="solve">答えを見る</button></div>
  <div class="pControls">${['left','up','down','right','jump'].map((v,i)=>'<button data-pad="'+v+'" aria-label="'+['左','上','下','右','ジャンプ'][i]+'" class="padkey">'+(i===4?icon('jump')+'ジャンプ':icon(i===0?'left':'right'))+'</button>').join('')}</div>
  </div>`
@@ -77,15 +105,19 @@ function puzzleDisplay(){
 }
 function puzzleGo(k){
  const m=match;if(!puzzling()||m?.phase!=='running'||modal||k<0||k>=27)return
- const p=m.players[0];if(p.jump)return
- p.tx=k%9;p.ty=Math.floor(k/9);p.auto=true
+ const p=m.players[0],goal={tx:k%9,ty:Math.floor(k/9),auto:true}
+ if(p.jump||p.auto)p.plan=goal
+ else Object.assign(p,goal)
 }
 const vectors={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}
 function puzzleMove(key){
  const p=match.players[0]
- if(p.jump)return
- if(key==='jump'){p.auto=true;return}
- const [x,y]=vectors[key];p.tx=range(p.tx+x,0,8);p.ty=range(p.ty+y,0,2);p.auto=false;p.repeat=.235
+ // Keep the square under the jumper fixed until the hit has been resolved.
+ const target=p.jump?(p.plan??={tx:p.tx,ty:p.ty,auto:false}):p
+ if(key==='jump'){target.auto=true;return}
+ const [x,y]=vectors[key]
+ target.tx=range(target.tx+x,0,8);target.ty=range(target.ty+y,0,2);target.auto=false
+ p.repeat=.2
 }
 function puzzlePick(){
  const m=match,p=m.players[0],k=p.ty*9+p.tx;
@@ -100,31 +132,43 @@ function puzzlePick(){
  }
  const ok=m.letters.includes(c),cell=m.cells[m.board.indexOf(c)]
  m.tried.add(c);cell.classList.add(ok?'found':'miss');cell.setAttribute('aria-label',c+(ok?' 正解':' 使用済み'))
- fx(ok?'coin':'bad');puzzleDisplay()
+ fx(!ok?'bad':m.board[k]==='?'?'hint':'coin');puzzleDisplay()
+ m.reaction=ok?'smile':'surprise';m.reactionEnd=stageTime+.63
+ const source=m.cells[k]
+ if(ok){
+  for(const slot of $$('#puzzleWord .slot'))if(slot.textContent===c)flyLetter(p,source,slot,c)
+  stardust(source,p.id)
+ }else wobble($('#lives'))
+ note.dataset.mood=!ok?'bad':m.board[k]==='?'?'hint':'good'
  if([...m.letters].every(l=>m.tried.has(l)))endPuzzle(true)
  else if(m.miss>=10)endPuzzle(false)
 }
 function endPuzzle(solved){
  const m=match;if(m.phase!=='running')return
  const bonus=solved?Math.max(10,100-10*m.miss):0
- m.points+=bonus;m.score[0]+=Number(solved);m.phase='celebrate';m.wait=.76
+ m.solved=solved;m.points+=bonus;m.score[0]+=Number(solved);m.phase='celebrate';m.wait=.76
  const review=!solved||m.miss>0||m.heard
  m.msg=solved?'完成！　+'+bonus+'点':m.miss>=10?'チャンス終了':'答えを確認しよう'
- $('#points').textContent=m.points+' 点';$('#riddleNote').textContent=m.msg
+ $('#points').textContent=m.points+' 点';$('#riddleNote').textContent=m.msg;$('#riddleNote').dataset.mood=solved?'win':'hint'
  m.history.push({word:m.w,review});markStudy(m.w,review);releaseAll();fx(solved?'point':'miss')
 }
 function puzzleStep(dt){
  const m=match,p=m.players[0]
  if(m.phase==='celebrate'){p.jump=Math.max(0,p.jump-dt);m.wait-=dt;if(m.wait<=0)answer();return}
- if(p.jump>0){p.jump=Math.max(0,p.jump-dt);if(!p.hit&&p.jump<=.245){p.hit=true;puzzlePick()}return}
+ if(p.jump>0){
+  p.jump=Math.max(0,p.jump-dt)
+  if(!p.hit&&p.jump<=.245){p.hit=true;puzzlePick()}
+  if(!p.jump&&p.plan){Object.assign(p,p.plan);p.plan=null}
+  return
+ }
+ p.repeat-=dt
  let dx=p.tx-p.x,dy=p.ty-p.y
  const dist=Math.hypot(dx,dy);p.face=0
  if(dist>.001){
-  const frac=Math.min(1,dt*(p.auto?13:8)/dist);p.x+=dx*frac;p.y+=dy*frac
+  const frac=Math.min(1,dt*(p.auto?15:9)/dist);p.x+=dx*frac;p.y+=dy*frac
   p.face=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):dy<0?2:0
  }else if(p.auto){p.x=p.tx;p.y=p.ty;jump(p)}
  else{
-  p.repeat-=dt
   if(p.repeat<=0){let a=[...arcHeld.values()].findLast(a=>a.key!=='jump')
    if(a){puzzleMove(a.key);p.repeat=.01}
   }
@@ -133,8 +177,16 @@ function puzzleStep(dt){
 function renderPuzzle(){
  const m=match,p=m.players[0],t=p.jump/.43,a=range(4*t*(1-t),0,1)
  p.el.style.left=(p.x+.5)*100/9+'%';p.el.style.top=((p.y+1)*100/3-1.1-a*4.6)+'%'
- pose(p.spr,p.jump,p.face)
+ const walking=Math.abs(p.x-p.tx)+Math.abs(p.y-p.ty)>.01
+ const action=m.phase==='celebrate'?(m.solved?'wave':'surprise'):walking?'run':m.reactionEnd>stageTime?m.reaction:'idle'
+ pose(p.spr,p.jump,p.face,action)
  const k=Math.round(p.y)*9+Math.round(p.x)
+ const aim=p.plan||p,goal=aim.ty*9+aim.tx
+ if(goal!==p.goal){
+  m.cells[p.goal]?.classList.remove('aim')
+  m.cells[goal].classList.add('aim');p.goal=goal
+ }
+ p.el.classList.toggle('striding',!p.jump&&walking)
  if(m.highlight!==k){m.cells[m.highlight]?.classList.remove('marked');m.highlight=k;m.cells[k]?.classList.add('marked')}
 }
 
@@ -142,16 +194,18 @@ function renderPuzzle(){
 const capWord=w=>w.en.toUpperCase()
 function beginCatch(){
  const m=match;
- Object.assign(m,{phase:'ready',wait:1.75,words:m.pool.slice(0,3),cursor:3,drops:[],spawn:0,sequence:0,prefix:['',''],errors:[0,0],memo:'',timeNote:0})
+ Object.assign(m,{phase:'ready',wait:1.75,words:[],cursor:0,helpReady:false,owners:[],drops:[],spawn:0,sequence:0,prefix:['',''],errors:[0,0],memo:'',timeNote:0})
+ for(let i=0;i<3;i++)replaceQuest(i)
  m.players=[0,1].map(i=>({i,id:i?1-settings.first:settings.first,x:i?72:28,y:77,face:0,jump:0,lock:0,go:null,ai:1,move:null}))
  arcSky('arena5')
  $('#playfield').innerHTML=`<div class="matchBoard arcBoard catchRoom">
- ${arcHeader('星ふりキャッチ',m.coop?'協力 ・ ５語でクリア':'対戦 ・ ５語先取')}
+ ${arcHeader('星ふりキャッチ',m.coop?'協力 ・ ５語　<time id="raceClock">0:00</time>':'対戦 ・ ５語先取')}
  <div class="quests"></div>
- <div class="capScores">${m.players.map(p=>'<div class="teamMeter side'+p.id+'"><span>'+names[p.id]+'</span><b></b><strong></strong></div>').join('')}</div>
- <div class="meadow">${m.players.map(p=>'<div class="chaser side'+p.id+'"><span class="tokenLabel">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</span>'+hero(p.id)+'</div>').join('')}<div class="startSign">よーい！</div></div>
- <div class="catchFoot">${stick(0)}<div><div id="capMemo" role="status">３つのうち、どのことばから始めても OK！</div><small>${settings.players===1?'矢印キー・WASD・タップで移動':'1P は WASD　／　2P は 矢印キー'}　近づくと自動キャッチ</small></div>${isCPU(1)?'<div class="botMark">'+icon('paw')+' CPU</div>':stick(1)}</div></div>`
+ <div class="capScores">${m.players.map(p=>'<div class="teamMeter side'+p.id+'"><span>'+names[p.id]+'</span><b></b><div class="fuel">'+bolt+'<div><i></i></div></div><strong></strong></div>').join('')}</div>
+ <div class="meadow">${m.players.map(p=>'<div class="chaser side'+p.id+'"><span class="tokenLabel">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</span>'+hero(p.id)+'</div>').join('')}<div class="warning" hidden></div><div class="storm" hidden>${stormArt}</div><div class="startSign">よーい！</div></div>
+ ${raceControls()}</div>`
  m.arena=$('.meadow');m.players.forEach((p,i)=>{p.el=$$('.chaser')[i];p.spr=p.el.querySelector('.sprite')})
+ initRace()
  for(let i=0;i<6;i++)rainDrop(6+i*8,i<3?capWord(m.words[i])[0]:null)
  capHud();renderCatch()
 }
@@ -162,27 +216,49 @@ function nextChoices(i){
  const pre=match.prefix[match.coop?0:i]
  return [...new Set(match.words.map(capWord).filter(s=>s.startsWith(pre)).map(s=>s[pre.length]).filter(Boolean))]
 }
+function capTip(){
+ if(match.coop&&isCPU(1)&&!match.helpReady)return 'きみが１文字取ったら、CPU も手伝うよ！'
+ if(!settings.level)return '光る文字を集めて、雲はダッシュで倒そう！'
+ return 'お題を１つ選んで、文字を順に集めよう！'
+}
+function lightDrop(d){
+ const a=!settings.level&&nextChoices(0).includes(d.c)
+ const b=!settings.level&&!isCPU(1)&&nextChoices(1).includes(d.c)
+ d.el.classList.toggle('wanted',a||b)
+ if(a||b)d.el.style.setProperty('--shine',a&&b||match.coop?'#ffe179':colors[match.players[a?0:1].id])
+}
 function capHud(){
  const m=match
  $('.quests').innerHTML=m.words.map(w=>{
- const letters=capWord(w)
- return '<div class="quest"><div>'+w.ja+'</div><div style="--count:'+letters.length+'">'+[...letters].map((l,i)=>{
- const hits=m.prefix.map(s=>s.length>i&&letters.startsWith(s))
- const display=hits[0]||hits[1]||settings.level===0||settings.level===1&&!i
- return '<span class="'+(hits[0]&&hits[1]?'joint':hits[0]?'one':hits[1]?'two':'')+'">'+(display?l:'')+'</span>'
- }).join('')+'</div></div>'
+  const letters=capWord(w)
+  const active=m.prefix.some(s=>s&&letters.startsWith(s))
+  const tiles=[...letters].map((l,i)=>{
+   const [a,b]=m.prefix.map(s=>s.length>i&&letters.startsWith(s))
+   const picked=m.coop&&a?(m.owners[i]===1?'two':'one'):a&&b?'joint':a?'one':b?'two':''
+   const display=picked||settings.level===0||settings.level===1&&!i
+   const next=m.prefix.some((s,j)=>(!j||!isCPU(1)&&!m.coop)&&i===s.length&&letters.startsWith(s))
+   return '<span class="'+picked+(!picked&&next?' due':'')+'">'+(display?l:'')+'</span>'
+  }).join('')
+  return '<div class="quest'+(active?' collecting':'')+'"><div>'+w.ja+'</div><div style="--count:'+letters.length+'">'+tiles+'</div></div>'
  }).join('')
  $('.quests').style.setProperty('--one',colors[m.players[0].id]);$('.quests').style.setProperty('--two',colors[m.players[1].id])
  $$('.teamMeter').forEach((el,i)=>{
- el.querySelector('b').textContent='★ '+m.score[m.coop?0:i]+' / 5'
- el.querySelector('strong').textContent=m.prefix[m.coop?0:i]||'…'
+  const side=m.coop?0:i,count=m.score[side],prefix=m.prefix[side]
+  const stars=el.querySelector('b')
+  if(stars.dataset.count!==String(count)){
+   stars.dataset.count=String(count)
+   stars.setAttribute('aria-label',count+' / 5')
+   stars.innerHTML=Array.from({length:5},(_,k)=>'<i class="'+(k<count?'lit':'')+'">'+icon('star')+'</i>').join('')
+  }
+  const hint=!settings.level&&!isCPU(i)
+  const now=el.querySelector('strong')
+  now.innerHTML=hint?'<small>つぎ</small>'+nextChoices(i).map(c=>'<i>'+c+'</i>').join(''):prefix||'<small>'+(isCPU(i)?'CPU':(i+1)+'P')+'</small>'
  })
- if(settings.level===0){
-  for(const d of m.drops)d.el.classList.toggle('wanted',nextChoices(0).includes(d.c)||(!m.coop&&!isCPU(1)&&nextChoices(1).includes(d.c)))
- }
+ for(const d of m.drops)lightDrop(d)
 }
-function capNote(s){
- $('#capMemo').textContent=s;match.timeNote=2.4
+function capNote(s,win=false){
+ if(!win&&match.timeNote>2.4)return
+ $('#capMemo').textContent=s;$('#capMemo').classList.toggle('celebration',win);match.timeNote=win?3.5:2.4
 }
 function rainDrop(y=0,force=null){
  const m=match,needs=shuffle([...new Set([...nextChoices(0),...nextChoices(1)])])
@@ -194,7 +270,7 @@ function rainDrop(y=0,force=null){
  el.className='drop gem'+m.sequence++%4;el.textContent=c;el.style.left=lane+'%';m.arena.append(el)
  const d={x:lane,y,c,el,speed:12+Math.random()*2}
  m.drops.push(d)
- if(settings.level===0&&[...nextChoices(0),...(!isCPU(1)?nextChoices(1):[])].includes(c))el.classList.add('wanted')
+ lightDrop(d)
 }
 function discard(d){
  d.el.remove();const i=match.drops.indexOf(d)
@@ -204,55 +280,85 @@ function replaceQuest(index){
  const m=match
  for(let j=0;j<m.pool.length;j++){
   const w=m.pool[m.cursor++%m.pool.length]
-  if(!m.words.includes(w)){m.words[index]=w;return}
+  if(m.words.every(t=>t!==w&&!w.en.startsWith(t.en)&&!t.en.startsWith(w.en))){m.words[index]=w;return}
  }
 }
 function grab(p,d){
  const m=match,i=m.coop?0:p.i,prev=m.prefix[i],prefix=prev+d.c
- discard(d);p.go=null;p.jump=.43;p.lock=.56;p.ai=m.coop?1.5:[2.5,1.65,.9][settings.level]
- if(!m.words.some(w=>capWord(w).startsWith(prefix))){
-  fx('bad');m.prefix[i]='';m.errors[i]++;p.el.classList.add('wrong')
-  capNote(names[p.id]+'　「'+d.c+'」が違うよ。最初からもう一度！')
- }else{
-  fx('coin',Math.min(6,prev.length));m.prefix[i]=prefix
-  const index=m.words.findIndex(w=>capWord(w)===prefix)
-  if(index>=0){
-   const w=m.words[index],review=!!m.errors[i]||(!m.coop&&isCPU(i))
-   m.history.push({word:w,review,side:i});m.score[i]++;m.prefix[i]='';m.errors[i]=0
-   if(m.coop||!isCPU(i))markStudy(w,review)
-   capNote('★ '+names[p.id]+'　'+w.ja+' ＝ '+w.en+'　完成！');fx('point');pronounce(w)
-   if(m.score[i]>=5){m.phase='celebrate';m.wait=1.35;releaseAll();capHud();return}
-   replaceQuest(index)
-   if(!m.coop&&!m.words.some(t=>capWord(t).startsWith(m.prefix[1-i])))m.prefix[1-i]=''
-  }else capNote(names[p.id]+'　'+prefix+'　キャッチ！')
+ const targets=m.words.map((w,k)=>capWord(w).startsWith(prefix)?k:-1).filter(k=>k>=0)
+ p.go=null;p.jump=.43;p.lock=.5;p.ai=m.coop?1.5:[2.5,1.65,.9][settings.level]
+ if(!targets.length){
+  fx('bad');m.prefix[i]=prev.slice(0,-1);m.errors[i]++;p.el.classList.add('wrong');p.oops=stageTime+.67
+  if(m.coop){m.owners.pop();m.helpReady=false}
+  capNote(names[p.id]+'　「'+d.c+'」は違うよ。'+(prev?'１文字戻るよ！':'もう一度！'))
+  discard(d);capHud();wobble($$('.teamMeter')[p.i])
+  return
  }
- capHud()
+ m.prefix[i]=prefix
+ powerUp(p,1)
+ if(m.coop){
+  m.owners.push(p.i);m.helpReady=p.i===0
+  if(!p.i)m.players[1].ai=1.05
+ }
+ const index=m.words.findIndex(w=>capWord(w)===prefix)
+ // Keep the letter's departure point while the quest rack is updated.
+ for(const k of targets)flyLetter(p,d.el,$$('.quests > .quest')[k].children[1].children[prev.length],d.c)
+ stardust(d.el,p.id,index>=0);discard(d)
+ if(index>=0){
+  const w=m.words[index],review=!!m.errors[i]||(!m.coop&&isCPU(i))
+  p.cheer=stageTime+1; m.history.push({word:w,review,side:i});m.score[i]++;m.errors[i]=0
+  if(m.coop||!isCPU(i))markStudy(w,review)
+  capNote('★ '+names[p.id]+'　'+w.ja+' ＝ '+w.en+'　完成！',true);fx('point');pronounce(w)
+  capHud()
+  const quest=$$('.quests > .quest')[index]
+  quest.classList.add('complete')
+  if(m.score[i]>=5){m.phase='celebrate';m.wait=1.35;releaseAll();return}
+  m.prefix[i]='';m.owners=[];m.helpReady=false
+  replaceQuest(index)
+  if(!m.coop&&!m.words.some(t=>capWord(t).startsWith(m.prefix[1-i]))){
+   m.prefix[1-i]='';m.errors[1-i]=0
+  }
+  capHud()
+  // A brief overlay keeps the finished word readable without delaying the next catch.
+  const next=$$('.quests > .quest')[index]
+  next.append(quest)
+  setTimeout(()=>quest.remove(),950)
+ }else{
+  fx('coin',Math.min(6,prev.length));capNote(names[p.id]+'　'+prefix+'　キャッチ！')
+  capHud()
+ }
 }
 function catchPlayer(p,dt){
  const m=match
  p.jump=Math.max(0,p.jump-dt);p.lock=Math.max(0,p.lock-dt);p.ai=Math.max(0,p.ai-dt)
+ p.cool=Math.max(0,p.cool-dt);p.shield=Math.max(0,p.shield-dt)
  if(p.lock<=0)p.el.classList.remove('wrong')
+ if(p.stun){p.stun=Math.max(0,p.stun-dt);p.moving=false;return}
  let dx=0,dy=0
  for(const a of arcHeld.values())if(a.i===p.i){dx+=vectors[a.key][0];dy+=vectors[a.key][1]}
  if(p.move){dx=p.move[0];dy=p.move[1]}
- let speed=dt*53
+ let speed=dt*(p.power.time?69:53)
  if(isCPU(p.i)){
   const want=nextChoices(p.i)
   const choice=m.drops.filter(d=>want.includes(d.c)&&d.y<90).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]
-  p.go=p.ai<=0&&choice?{x:choice.x,y:range(choice.y+10,16,91)}:null
+  p.go=p.ai<=0&&(!m.coop||m.helpReady&&!m.players[0].go?.track)&&choice?{x:choice.x,y:range(choice.y+10,16,91)}:null
   speed=dt*(m.coop?25:[21,30,40][settings.level])
  }
+ if(dashStep(p,dx,dy,dt))return
  if(p.go?.track){
-  if(!m.drops.includes(p.go.track))p.go=null
+  if(!m.drops.includes(p.go.track)||p.go.valid&&!nextChoices(p.i).includes(p.go.track.c))p.go=null
   else p.go.y=range(p.go.track.y+5,15,91)
  }
  if(dx||dy)p.go=null
  else if(p.go){
   dx=p.go.x-p.x;dy=p.go.y-p.y
-  if(Math.abs(dx)+Math.abs(dy)<.25){dx=dy=0;p.go=null}
+  if(Math.abs(dx)+Math.abs(dy)<.25){dx=dy=0;if(!p.go.track)p.go=null}
  }
  const mag=Math.hypot(dx,dy*.68)
+ p.moving=mag>.03
+ if(p.moving)p.activeUntil=m.elapsed+1.1
  if(mag>.03){
+  p.vx=dx/mag;p.vy=dy/mag
   if(p.go)speed=Math.min(mag,speed)
   p.x=range(p.x+dx*speed/mag,5,95);p.y=range(p.y+dy*speed/mag,15,91)
   p.face=Math.abs(dx)>Math.abs(dy)*.7?(dx>0?3:1):dy<0?2:0
@@ -269,33 +375,59 @@ function catchStep(dt){
   if(m.wait<=0)arcadeResults();return
  }
  m.elapsed+=dt;m.spawn-=dt;m.timeNote-=dt
- if(m.timeNote<0&&m.timeNote+dt>=0)$('#capMemo').textContent='上のお題を１つ選び、文字を左から順に取ろう！'
+ if(m.timeNote<0&&m.timeNote+dt>=0){$('#capMemo').textContent=capTip();$('#capMemo').classList.remove('celebration')}
+ for(const power of m.powers)power.time=Math.max(0,power.time-dt)
  for(const p of m.players)catchPlayer(p,dt)
+ stormStep(dt)
  if(m.spawn<=0&&m.drops.length<10){rainDrop();m.spawn=.69}
  const wide=m.wide
  for(const d of [...m.drops]){
   d.y+=dt*d.speed
-  if(d.y>104){discard(d);continue}
-  const colliders=[]
-  for(const p of m.players){
-   if(p.lock>0||isCPU(p.i)&&(p.ai>0||!nextChoices(p.i).includes(d.c)))continue
+  if(d.y>104)discard(d)
+ }
+ // Resolve intentional targets before incidental overlaps, once per player.
+ const contacts=[]
+ for(const p of m.players){
+  if(p.lock>0||p.stun||isCPU(p.i)&&(p.ai>0||m.coop&&(!m.helpReady||m.players[0].go?.track)))continue
+  if(m.coop&&isCPU(1)&&!p.i&&!p.moving&&!p.go?.track&&m.elapsed>(p.activeUntil??0))continue
+  const want=nextChoices(p.i)
+  for(const d of m.drops){
+   if(p.go?.track&&p.go.track!==d)continue
    const dist=Math.hypot((d.x-p.x)/(wide?4.2:7.3),(d.y-p.y+5)/(wide?10:6.8))
-   if(dist<1)colliders.push({p,dist})
+   const ok=want.includes(d.c)
+   if(dist>=(ok&&p.power.time?1.85:1))continue
+   // Never penalize standing still. In guide mode only lit letters count.
+   if(!ok&&(p.burst||p.power.time||isCPU(p.i)||!settings.level||(!p.moving&&!p.go?.track)))continue
+   contacts.push({p,d,correct:ok,rank:dist+(ok?0:2)+(p.go?.track?0:1)})
   }
-  if(colliders.length){colliders.sort((a,b)=>a.dist-b.dist);grab(colliders[0].p,d);if(m.phase!=='running')return}
+ }
+ for(const {p,d,correct} of contacts.sort((a,b)=>a.rank-b.rank)){
+  if(p.lock>0||!m.drops.includes(d)||(correct||p.go?.valid)&&!nextChoices(p.i).includes(d.c))continue
+  grab(p,d)
+  if(m.phase!=='running'||m.coop)break
  }
  const needed=[...new Set([...nextChoices(0),...nextChoices(1)])]
  if(m.spawn<.4&&needed.some(c=>!m.drops.some(d=>d.c===c&&d.y<87))){
-  if(m.drops.length>=10){const old=m.drops.find(d=>!needed.includes(d.c)&&d.y>56);if(old)discard(old)}
+  if(m.drops.length>=10){
+   const old=m.drops.filter(d=>!needed.includes(d.c)&&m.players[0].go?.track!==d).sort((a,b)=>b.y-a.y)[0]
+   if(old)discard(old)
+  }
   if(m.drops.length<10){rainDrop();m.spawn=.71}
  }
 }
 function renderCatch(){
  const m=match
+ renderRace()
+ const target=m.players[0].go?.track
+ if(m.target!==target){m.target?.el.classList.remove('targeted');target?.el.classList.add('targeted');m.target=target}
  for(const d of m.drops)d.el.style.top=d.y+'%'
  for(const p of m.players){
+  p.el.classList.toggle('striding',!!p.moving&&!p.jump)
   p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.zIndex=5+Math.round(p.y)
-  const t=p.jump/.43;p.spr.style.translate='0 '+(-4*t*(1-t)*34)+'%';pose(p.spr,p.jump,p.face)
+  const t=p.jump/.43;p.spr.style.translate='0 '+(-4*t*(1-t)*34)+'%'
+  const won=m.phase==='celebrate'&&(m.coop||m.score[p.i]===5)
+  const action=won?'wave':p.stun||p.oops>stageTime?'surprise':p.burst||p.moving?'run':p.cheer>stageTime?'smile':'idle'
+  pose(p.spr,p.burst?0:p.jump,p.face,action)
  }
 }
 function arcadeLoop(dt,now){
@@ -311,15 +443,15 @@ function arcadeResults(){
  const head=puz?(best?'全問正解！':'パズルの結果'):m.coop?'ふたりでクリア！':playerName(m.score[0]>m.score[1]?0:1)+'の勝ち！'
  const sum=puz?m.score[0]+' / '+m.deck.length+' 問正解　'+m.points+' 点':m.coop?'ふたりの星　★ ５':playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1)
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[best?'encore':'bellCover']})"></div>
- ${title(head,sum)}<div class="reviewList arcadeList">${m.history.map(h=>'<div><b class="'+(puz&&h.review?'repeat':'')+'">'+(puz?(h.review?'復習':'★'):m.coop?'★':names[m.players[h.side].id])+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
- <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${puz&&m.history.some(h=>h.review)?'<button class="soft" data-do="retry">復習</button>':''}<button class="soft" data-do="settings">設定へ</button></div></section>`
+ ${title(head,sum)}${puz?'':raceTally(m)}<div class="reviewList arcadeList">${m.history.map(h=>'<div><b class="'+(puz&&h.review?'repeat':'')+'">'+(puz?(h.review?'復習':'★'):m.coop?'★':names[m.players[h.side].id])+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
+ <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${puz&&m.history.some(h=>h.review)?'<button class="soft" data-do="retry">復習</button>':''}<button class="soft" data-do="${m.practice?'returnBook':'settings'}">${m.practice?(jp()?'ことば帳へ':'単語帳へ'):'設定へ'}</button></div></section>`
  fx(best?'end':'point')
 }
 
 
 function clearArcade(){
  arcHeld.clear()
- for(const p of match?.players||[]){p.go=null;p.move=null;p.auto=false}
+ for(const p of match?.players||[]){p.go=null;p.move=null;p.auto=false;p.plan=null;p.sprint=false}
  $$('.stick b').forEach(b=>b.style.translate='')
 }
 function arcadeControls(){
@@ -332,7 +464,12 @@ function arcadeControls(){
  document.addEventListener('keydown',e=>{
   if(!ready()||e.ctrlKey||e.altKey||e.metaKey)return
   const k=e.code,key=({KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowRight:'right',ArrowLeft:'left',Space:'jump',Enter:'jump',NumpadEnter:'jump'})[k]
-  if(!key||key==='jump'&&!puzzling())return
+  if(!key)return
+  if(key==='jump'&&!puzzling()){
+   e.preventDefault()
+   if(!e.repeat)onDash(+(settings.players===2&&k!=='Space'))
+   return
+  }
   e.preventDefault()
   if(!e.repeat)press(k,key,+(!puzzling()&&settings.players===2&&k.startsWith('Arrow')))
  })
@@ -346,24 +483,34 @@ function arcadeControls(){
  }
  const follow=e=>{
   const r=match.arena.getBoundingClientRect()
-  const found=match.drops.find(d=>d.el===e.target||d.el===document.elementFromPoint(e.clientX,e.clientY))
-  if(found){match.players[0].go={x:found.x,y:range(found.y+5,15,91),track:found};return}
+  const pointed=document.elementFromPoint(e.clientX,e.clientY)
+  const found=match.drops.find(d=>d.el===pointed)
+  if(found){
+   const valid=nextChoices(0).includes(found.c)
+   if(!settings.level&&!valid){capNote('光る文字をねらってみよう！');return}
+   match.players[0].go={valid,x:found.x,y:range(found.y+5,15,91),track:found};return}
   match.players[0].go={x:range((e.clientX-r.left)*100/r.width,5,95),y:range((e.clientY-r.top)*100/r.height+6,15,91)}
  }
  document.addEventListener('pointerdown',e=>{
   if(!ready())return
+  const dash=e.target.closest('[data-sprint]')
+  if(dash){e.preventDefault();onDash(+dash.dataset.sprint);return}
+  if(e.target.closest('.storm')&&settings.players===1){e.preventDefault();onDash(0,true);return}
   const arrow=e.target.closest('[data-pad]'),stick=e.target.closest('[data-stick]'),arena=e.target.closest('.meadow')
   const el=arrow||stick||arena
   if(!el)return
   e.preventDefault();el.setPointerCapture(e.pointerId)
   if(arrow)press('pad'+e.pointerId,el.dataset.pad,0)
   else if(stick)moveStick(stick,e)
-  else if(settings.players===1)follow(e)
+  else if(settings.players===1){match.touch={x:e.clientX,y:e.clientY};follow(e)}
  })
  document.addEventListener('pointermove',e=>{
   if(!ready()||!e.target.hasPointerCapture?.(e.pointerId))return
   if(e.target.matches('.stick'))moveStick(e.target,e)
-  if(e.target.matches('.meadow')&&settings.players===1)follow(e)
+  if(e.target.matches('.meadow')&&settings.players===1){
+   const t=match.touch
+   if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>9)follow(e)
+  }
  })
  for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
   arcHeld.delete('pad'+e.pointerId)
@@ -371,4 +518,180 @@ function arcadeControls(){
    match.players[+e.target.dataset.stick].move=null;e.target.querySelector('b').style.translate=''
   }
  })
+}
+
+// The storm crosses one lane at a time. Its warning stripe and every cooldown
+// use gameplay time, so pausing freezes both the telegraph and the hit window.
+const stormArt=`<svg viewBox="0 0 132 103" class="stormArt" aria-hidden="true">
+ <g stroke-linejoin="round" stroke-linecap="round">
+ <g stroke="#33164f" stroke-width="5" fill="#ffbf47">
+ <path d="M40 60 24 87l13-4-5 16 30-27ZM80 69l-2 19 12-4 4 15 11-30Z"/>
+ </g>
+ <path fill="#fff3a8" d="M47 69 31 84l10-4-5 11 17-19m32-3-3 15 10-5 2 13 6-22"/>
+ <path fill="#b993ff" stroke="#2c164c" stroke-width="6" d="M30 77C1 80-1 41 23 36 20 11 47 6 58 16 70-4 102 5 103 30c30-4 35 43 7 44-9 13-29 13-39 6C55 92 35 88 30 77Z"/>
+ <path fill="#7047be" d="M28 74C6 74 2 45 27 41 22 20 50 15 59 27 73 5 101 17 98 39 120 29 134 63 108 69 102 81 83 83 71 74 53 87 37 83 28 74Z"/>
+ <path fill="#432570" d="M16 58q8 14 23 4c13 8 38 7 52-4 14 9 24 3 29-4 0 8-5 14-14 15-8 12-24 13-35 5-20 13-34 8-42-1Q18 71 16 58"/>
+ <path d="M34 29q4-7 12-6m23-6q9-7 20-1" stroke="#f7d4ff" stroke-width="5" fill="none"/>
+ <g fill="#fffa94" stroke="#37164f" stroke-width="3"><path d="M32 36 58 47C51 61 31 55 32 36ZM99 36 73 47C80 61 100 55 99 36Z"/></g>
+ <path d="M46 44v4m39-4v4" stroke="#381946" stroke-width="6"/>
+ <path fill="#ef5c92" stroke="#2c1744" stroke-width="3" d="M51 57q14 7 29-1-13 25-29 1Z"/>
+ <path fill="#fffdf2" d="M55 59l8 2-4 5Zm14 2 8-3-4 8Z"/>
+ <path d="m30 55 6 2m60-1 6-2" stroke="#ff9bc8" stroke-width="4"/>
+ </g></svg>`
+const bolt='<svg viewBox="0 0 28 32" class="bolt" aria-hidden="true"><path d="M13 2 4 18h9l-3 12 14-18h-9l6-10Z" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>'
+function dashButton(i){
+ return '<button class="dashKey side'+match.players[i].id+'" data-sprint="'+i+'" aria-label="'+(i+1)+'P ダッシュ">'+bolt+'<span>ダッシュ<small>'+(i?'Enter':'Space')+'</small></span></button>'
+}
+function raceControls(){
+ const solo=isCPU(1)
+ return '<div class="catchFoot '+(solo?'solo':'duo')+'">'+stick(0)+(solo?'':dashButton(0))+
+ '<div class="callout"><div id="capMemo" role="status">'+capTip()+'</div><small>'+(solo?'矢印キー・WASD・タップで移動':'1P は WASD　／　2P は矢印キー')+'　雲にはダッシュ！</small></div>'+
+ (solo?dashButton(0):dashButton(1)+stick(1))+'</div>'
+}
+function initRace(){
+ const m=match
+ m.clockEl=$('#raceClock')
+ m.cloud={x:0,y:0,dx:1,delay:1.75,tell:0,live:false,wave:0,el:$('.storm'),lane:$('.warning')}
+ m.powers=m.players.map(()=>({fuel:0,time:0,count:0}))
+ for(const p of m.players){
+  p.power=m.powers[m.coop?0:p.i]
+  Object.assign(p,{cool:0,burst:0,stun:0,shield:0,smash:0,vx:p.i?-1:1,vy:0})
+  p.button=$('[data-sprint="'+p.i+'"]')
+  p.gauge=$$('.fuel')[p.i];p.bar=p.gauge.querySelector('i')
+ }
+}
+function floatPrize(p,words,hit=false){
+ const flash=document.createElement('span')
+ flash.className='prize'+(hit?' stunned':'')
+ flash.textContent=words
+ flash.style.left=range(p.x,16,84)+'%'
+ flash.style.top=range(p.y-13,12,78)+'%'
+ match.arena.append(flash)
+ setTimeout(()=>flash.remove(),900)
+}
+function powerUp(p,n){
+ const power=p.power
+ if(power.time>0)return
+ power.fuel+=n
+ if(power.fuel<3)return
+ power.fuel=0;power.time=5;power.count++
+ fx('fever');floatPrize(p,'FEVER！')
+}
+function onDash(i,aimCloud=false){
+ if(mode!=='catch'||scene!=='play'||modal||match.phase!=='running'||isCPU(i))return
+ const p=match.players[i]
+ if(!p.cool&&!p.stun){p.sprint=true;p.aimCloud=aimCloud}
+}
+function dashStep(p,dx,dy,dt){
+ const c=match.cloud
+ if(p.sprint){
+  p.sprint=false
+  const near=Math.hypot(c.x-p.x,(c.y-p.y)*.68)<38
+  if((c.live||c.tell)&&(p.aimCloud||near&&!dx&&!dy)){
+   dx=c.x-p.x+c.dx*2;dy=c.y-p.y
+  }
+  if(!dx&&!dy){dx=p.vx;dy=p.vy}
+  const mag=Math.hypot(dx,dy*.68)||1
+  p.vx=dx/mag;p.vy=dy/mag
+  p.burst=.225;p.cool=1.35;p.go=null;p.ghost=0
+  fx('sprint')
+ }
+ if(!p.burst)return false
+ const step=Math.min(dt,p.burst)
+ p.burst-=step
+ p.x=range(p.x+step*137*p.vx,5,95);p.y=range(p.y+step*137*p.vy,15,91)
+ p.activeUntil=match.elapsed+1.1
+ p.face=Math.abs(p.vx)>Math.abs(p.vy)*.7?(p.vx>0?3:1):p.vy<0?2:0
+ p.ghost-=dt
+ if(!reduced.matches&&p.ghost<=0){
+  p.ghost=.045
+  const trail=document.createElement('i')
+  trail.className='jet side'+p.id
+  trail.style.left=p.x+'%';trail.style.top=p.y+'%'
+  match.arena.append(trail)
+  setTimeout(()=>trail.remove(),240)
+ }
+ return true
+}
+function retireCloud(c){
+ c.live=false;c.tell=0;c.el.hidden=c.lane.hidden=true;c.delay=1.8
+}
+function stormStep(dt){
+ const m=match,c=m.cloud
+ if(c.delay>0){
+  c.delay-=dt
+  if(c.delay>0)return
+  const leader=m.players[c.wave%2]
+  c.dx=c.wave++%2===0?1:-1
+  c.y=range(leader.y,23,80);c.x=c.dx>0?8:92
+  c.tell=1.25;c.el.hidden=false;c.lane.hidden=false
+  c.lane.style.top=c.y+'%';c.lane.style.scale=c.dx+' 1'
+  fx('warn')
+  if(c.wave===1)capNote('雲をよける？　ダッシュで倒すとパワー ＋2！')
+ }
+ if(c.tell>0){
+  c.tell=Math.max(0,c.tell-dt)
+  if(!c.tell){c.live=true;c.lane.hidden=true}
+ }
+ if(c.live)c.x+=dt*c.dx*Math.min(24,16+c.wave*.85)
+ if(c.x<-5||c.x>105){retireCloud(c);return}
+ const near=m.players.filter(p=>Math.hypot((p.x-c.x)/(m.wide?5.5:10),(p.y-c.y)/(m.wide?13:7.8))<1)
+ for(const p of near){
+  if(!p.burst&&!p.power.time)continue
+  stardust(c.el,p.id,true);retireCloud(c);p.smash++;fx('smash')
+  if(p.power.time||!p.power.fuel)floatPrize(p,p.power.time?'やった！':'パワー ＋2')
+  powerUp(p,2)
+  return
+ }
+ for(const p of near){
+  if(c.tell||p.shield||p.jump)continue
+  p.stun=.42;p.shield=1.05;p.go=null;p.x=range(p.x+c.dx*5,5,95)
+  floatPrize(p,'びりっ！',true);wobble(p.el);fx('zap')
+ }
+}
+function renderRace(){
+ const m=match,c=m.cloud
+ if(m.clockEl&&m.shownSec!==Math.floor(m.elapsed)){
+  m.shownSec=Math.floor(m.elapsed);m.clockEl.textContent=raceTime(m.shownSec)
+ }
+ if(!c.el.hidden){
+  c.el.style.left=c.x+'%';c.el.style.top=c.y+'%'
+  c.el.classList.toggle('warningPhase',!!c.tell)
+  c.el.style.setProperty('--dir',c.dx)
+ }
+ for(const p of m.players){
+  const hot=!!p.power.time
+  p.el.classList.toggle('dashing',!!p.burst)
+  p.el.classList.toggle('fever',hot)
+  if(p.hot!==hot){p.hot=hot;m.arena.classList.toggle('onFire',m.powers.some(power=>power.time>0))}
+  p.el.classList.toggle('shocked',!!p.shield)
+  if(p.button){
+   p.button.classList.toggle('charging',!!p.cool)
+   p.button.style.setProperty('--ready',Math.round(100*(1-p.cool/1.35))+'%')
+  }
+  p.gauge.classList.toggle('fire',hot)
+  const charge=Math.round(hot?p.power.time*20:p.power.fuel*100/3)
+  if(charge!==p.charge){p.bar.style.width=charge+'%';p.charge=charge}
+ }
+}
+
+function raceTime(s){
+ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+}
+function raceTally(m){
+ const s=settings
+ let result=''
+ if(m.coop){
+  const key=[memoryKey,'team',s.subject,s.grade,s.group,s.level,s.players].join(':')
+  let best=0
+  try{
+   best=Number(localStorage.getItem(key))
+   if(!best||m.elapsed<best)localStorage.setItem(key,String(m.elapsed))
+  }catch{}
+  const timeLabel=best&&m.elapsed<best?'新記録！':best?'ベスト '+raceTime(best):'クリア！'
+  result='<span>'+raceTime(m.elapsed)+'　'+timeLabel+'</span>'
+ }
+ const kills=m.players.reduce((n,p)=>n+p.smash,0)
+ const fever=m.powers.reduce((n,p)=>n+p.count,0)
+ return '<div class="raceResult">'+result+'<span>'+stormArt+' × '+kills+'</span><span>'+bolt+'フィーバー '+fever+'回</span></div>'
 }

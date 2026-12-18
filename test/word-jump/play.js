@@ -154,7 +154,10 @@ function walk(p,dt){
 }
 function sendLetter(p,idx,block,ch){
  const slot=$(match.coop?'#shared':'#slots'+p.i).children[idx]
- if(!slot||!block)return
+ flyLetter(p,block,slot,ch)
+}
+function flyLetter(p,block,slot,ch){
+ if(!slot||!block||reduced.matches)return
  const start=block.getBoundingClientRect(),end=slot.getBoundingClientRect();
  const flyer=document.createElement('b');flyer.className='flyer';flyer.textContent=ch;
  const x=start.left+start.width/2,y=start.top+start.height/2,dx=end.left+end.width/2-x,dy=end.top+end.height/2-y
@@ -240,7 +243,7 @@ function answer(){
  <div class="solution">
  <h2>${m.msg}</h2><div class="note">${line}</div>
  <div class="spelling">${jp()?w.ja:m.letters}</div><div class="answerWord"><b lang="${jp()?'ja':'en'}" style="--size:${jp()?Math.min(2.05,17/w.en.length):Math.min(3,30/w.en.length)}em">${w.en}</b>${voiceButton(w)}</div><div class="answerJa">${jp()?w.translation:w.ja}</div>
- <div class="phrase"><div><span lang="${jp()?'ja':'en'}">${w.phrase}</span>${voiceButton(w,1)}</div>${jp()?'':'<small>'+w.translation+'</small>'}</div>
+ <div class="phrase"><div><span lang="${jp()?'ja':'en'}">${example(w)}</span>${voiceButton(w,1)}</div>${jp()?'':'<small>'+w.translation+'</small>'}</div>
  <button class="primary blue" data-do="next">${next?'結果を見る':'つぎの問題へ'}${icon('play')}</button>
  </div></section></div>`)
  $('.matchBoard').inert=true;
@@ -272,7 +275,10 @@ function renderMotion(now){
   const bounce=p.dir?Math.abs(Math.sin(now*.017))*3:0;
   runner.style.left=shadow.style.left=pct;
   runner.style.bottom=(10+bounce)+'%';runner.style.setProperty('--rise',rise);
-  pose(sprite,p.jump,p.dir?(p.dir===1?3:1):0);
+  const ready=m.phase==='ready'&&m.countdown<.35
+  const happy=m.phase==='celebrate'&&(p.won||m.coop&&m.players.some(a=>a.won))
+  const state=happy?'wave':p.stun?'surprise':ready?'place':p.dir?'run':p.flash>0?'smile':'idle'
+  pose(sprite,p.jump,p.dir?(p.dir===1?3:1):0,state);
   shadow.style.opacity=String(.65-rise*.45)
   const select=Math.round(p.x);
   if(p.selection!==select){
@@ -283,6 +289,10 @@ function renderMotion(now){
 }
 function loop(now){
  const diff=Math.max(0,Math.min(.16,(now-lastFrame)/1000));lastFrame=now;
+ if(!modal&&!document.hidden){
+  stageTime+=diff
+  if(scene==='home')welcome()
+ }
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
   if(special()){arcadeLoop(diff,now);musicStep();requestAnimationFrame(loop);return}
   let dt=diff;
@@ -332,7 +342,7 @@ function hookControls(){
    const items=$$(scene==='home'?'#modes button, #subject button':'#panel button').filter(x=>!x.disabled)
    if(items.length){ev.preventDefault();const cur=items.indexOf(document.activeElement);items[cur<0?0:(cur+(k==='ArrowDown'||k==='ArrowRight'?1:-1)+items.length)%items.length].focus()}
   }else if(k==='Enter'&&document.activeElement.tagName!=='BUTTON'&&!ev.repeat){
-   const item=$(scene==='home'?'[data-do="vs"]':scene==='setup'?'[data-do="start"]':scene==='results'?'[data-do="again"]':'#panel .back')
+   const item=$(scene==='home'?'[data-do="catch"]':scene==='setup'?'[data-do="start"]':scene==='results'?'[data-do="again"]':'#panel .back')
    if(item){ev.preventDefault();item.click()}
   }
  })
@@ -351,4 +361,20 @@ function hookControls(){
  window.addEventListener('blur',()=>{releaseAll();if(scene==='play'&&!modal&&match.phase==='running')pause()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();stopVoice();if(scene==='play'&&!modal&&match.phase!=='answer')pause()}})
  document.addEventListener('contextmenu',e=>{if(scene==='play')e.preventDefault()})
+}
+
+function stardust(source,id,win=false){
+ if(reduced.matches)return
+ const r=source.getBoundingClientRect(),count=win?12:7
+ for(let i=0;i<count;i++){
+  const star=document.createElement('i')
+  star.className='starBit';star.innerHTML=icon('star')
+  Object.assign(star.style,{left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',color:['#fff8c7','#ffca56',colors[id]][i%3]})
+  $('#playfield').append(star)
+  const angle=2*Math.PI*(i+.35)/count,d=(i%2?3.8:2.5)*(win?1.7:1)
+  star.animate([{transform:'translate(-50%,-50%) scale(.25)'},{opacity:1,offset:.52},{transform:'translate(-50%,-50%) translate('+Math.cos(angle)*d+'em,'+Math.sin(angle)*d+'em) rotate(100deg) scale(.55)',opacity:0}],{duration:win?660:420,easing:'ease-out'}).onfinish=()=>star.remove()
+ }
+}
+function wobble(el){
+ if(!reduced.matches)el.animate([-4,4,-3,3,0].map(x=>({translate:x+'px 0'})),{duration:240})
 }
