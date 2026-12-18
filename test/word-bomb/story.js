@@ -131,7 +131,7 @@ const stories=[
 const taleTitle='月の鐘と、十一番目の音';
 const isStory=g=>Number.isInteger(g?.episode)&&!!stories[g.episode];
 const chapterNo=i=>'第'+(i+1)+'話';
-const storyWord=i=>data.find(w=>w.en===stories[i].words[opts.level]&&w.level===opts.level);
+const storyWord=(i,level=opts.level)=>data.find(w=>w.en===stories[i].words[level]&&w.level===level);
 const chapterMarks=i=>opts.chapters[i]?.marks;
 const clearedCount=()=>stories.filter((s,i)=>chapterMarks(i)).length;
 const nextChapter=()=>Math.max(0,stories.findIndex((s,i)=>!chapterMarks(i)));
@@ -145,6 +145,41 @@ function sceneArt(i){
  return `--scenery:var(--chapter${i<6?1:2});--column:${i%2*100}%;--row:${Math.floor(i%6/2)*50}%`
 }
 function episodeLabel(g){return isStory(g)?stories[g.episode].place:zones[g.round]}
+function markPage(i,outro,page){
+ opts.reading={i,outro,page,level:opts.level,player:opts.storyHero,guide:opts.guide,peace:opts.peace}
+}
+function reading(){
+ const r=opts.reading,s=stories[r?.i];
+ return s&&(r.outro?s.after:s.before)[r.page]?r:null
+}
+function resumeChoices(){
+ const rows=[];
+ for(const [id,slot] of saves.entries()){
+  if(!slot)continue;
+  const {state:g,level}=slot;
+  rows.push({id,level,player:g.player,short:id?chapterNo(g.episode):grades[level]+' '+(g.round+1)+'/3',
+   title:id?chapterNo(g.episode)+'　'+stories[g.episode].title:'通常コース　'+(g.round+1)+' / 3',
+   label:g.word.ja+'　'+g.next+' / '+g.word.en.length+' 文字',episode:g.episode})
+ }
+ const r=reading();
+ if(r)rows.push({id:2,player:r.player,level:r.level,short:chapterNo(r.i),title:chapterNo(r.i)+'　'+stories[r.i].title,
+   label:(r.outro?'クリア後の会話':'迷路の前の会話')+'　'+(r.page+1)+' / '+(r.outro?stories[r.i].after:stories[r.i].before).length,episode:r.i});
+ return rows
+}
+function openSave(id){
+ if(id<2)return resume(saves[id]);
+ const r=reading();if(!r)return;
+ Object.assign(opts,{level:r.level,storyHero:r.player,guide:r.guide,peace:r.peace});
+ scene={i:r.i,outro:r.outro,page:r.page};
+ showScene()
+}
+function chooseSave(){
+ const rows=resumeChoices();
+ if(rows.length===1)return openSave(rows[0].id);
+ panel('saves','どこからつづける？',`<div class="saveList">${rows.map(r=>`<button data-act="openSave" data-i="${r.id}">
+ <div class="saveArt artPanel" style="${r.id===0?'--scenery:var(--town)':sceneArt(r.episode)}">${hero(r.player,'cast')}</div>
+ <div><small>${r.id===2?'しおり':'迷路'}　·　${grades[r.level]}　·　${names[r.player]}</small><strong>${r.title}</strong><span>${r.label}</span></div>${icon('play')}</button>`).join('')}</div>`)
+}
 // Apply a single reflection to every occupied square including the starting courtyard.
 function arrangeEpisode(g){
  const flip=[0,1,2,3,0,2,1,3,0,1][g.episode];
@@ -158,8 +193,9 @@ function arrangeEpisode(g){
 function storyMap(){
  if(game)home();
  scene=null;
- const done=clearedCount(),cursor=nextChapter();
- panel('chapters',taleTitle,`<div class="taleTop"><span>${grades[opts.level]}　·　全10話</span><span>${icon('star')} ${done} / 10</span></div>
+ const done=clearedCount(),cursor=nextChapter(),r=reading();
+ const resumeLink=saves[1]?btn('openSave',icon('play')+chapterNo(saves[1].state.episode)+'の迷路','minor',1):r?btn('openSave',icon('book')+'しおり '+chapterNo(r.i),'minor',2):'';
+ panel('chapters',taleTitle,`<div class="taleTop"><span>${grades[opts.level]}　·　全10話</span><div>${resumeLink}${btn('album',icon('star')+'合言葉帳','minor')}</div><span>${icon('star')} ${done} / 10</span></div>
  <div class="chapterGrid">${stories.map((s,i)=>`<button class="chapterCard artPanel ${chapterMarks(i)?'cleared':i===cursor?'current':''}" data-act="chapterStart" data-i="${i}" style="${sceneArt(i)}">
  <small>${chapterNo(i)}</small>${chapterMarks(i)?icon('star'):i===cursor?icon('play'):''}<span>${s.title}</span></button>`).join('')}</div>
  <div class="taleSettings switches"><button data-act="storyHero"></button><button data-act="guide">つづりガイド<b></b></button><button data-act="peace">れんしゅう<b></b></button></div>
@@ -191,9 +227,11 @@ function showScene(){
  <div class="speech" style="--actor:${accent}"><div class="speaker">${actorName}</div>
  <div class="line" aria-live="polite">${line}</div>
  <div class="sceneProgress" aria-hidden="true">${script.map((_,k)=>`<i class="${page===k?'now':''}"></i>`).join('')}</div>
- ${btn('pageTurn',label+icon(answer?'star':'play'),'primary')}
- </div>${!outro&&bookmark?'<div class="saveAlert">迷路に入ると中断データを上書きします</div>':''}`,false);
+ <div class="pageKeys">${page?'<button class="circle" data-act="pageBack" aria-label="前のセリフに戻る">'+icon('back')+'</button>':''}
+ ${btn('pageTurn',label+icon(answer?'star':'play'),'primary')}</div>
+ </div>${!outro&&saves[1]?'<div class="saveAlert">迷路に入るとストーリーの中断データを上書きします</div>':''}`,false);
  scene.motion=motion;scene.who=who;
+ markPage(i,outro,page);save();
  if(answer)cueNotes.slice(0,10).forEach((_,n)=>bellTone(n,n*.115));
  else if(ending&&page===2){bellTone(10);chime([523,659,784,1047])}
  else if(outro&&page===0)bellTone(i)
@@ -211,16 +249,106 @@ function beginEpisode(){
 }
 function saveChapter(g,report){
  const i=g.episode,prev=opts.chapters[i];
- opts.chapters[i]={marks:report.marks.map((v,k)=>v||!!prev?.marks[k]),word:g.word.id};
+ const earned=new Set(prev?.earned||[]);
+ if(prev?.word!=null)earned.add(prev.word);
+ earned.add(g.word.id);
+ opts.chapters[i]={marks:report.marks.map((v,k)=>v||!!prev?.marks[k]),word:g.word.id,earned:[...earned]};
+ markPage(i,true,0);
  save()
 }
 function storyEnd(){
+ delete opts.reading;save();
  const count=clearedCount();
  panel('ending','十一番目の音',`<div class="endArt artPanel" style="${sceneArt(10)}">${hero(0)}${hero(1)}</div>
  <p class="endText">「聞こえたよ！」</p>
  <div class="endNotes">${stories.map((s,i)=>btn('noteChime',icon('star'),chapterMarks(i)?'lit':'unlit',i)).join('')}</div>
  <div class="fine">${count===10?'全10話クリア！　星を押すと、集めた音が鳴るよ。':'読んだお話　'+count+' / 10　　まだ見ていないお話もあるよ。'}</div>
- <div class="btns">${btn('home','タイトルへ')}${btn('mapBack','お話一覧','primary')}</div>`,false);
+ <div class="btns">${btn('home','タイトルへ')}${btn('album','合言葉帳')}${btn('mapBack','お話一覧','primary')}</div>`,false);
  $$('.endNotes button').forEach((b,i)=>{b.disabled=!chapterMarks(i);b.setAttribute('aria-label',chapterNo(i)+'の音')});
  cueNotes.forEach((_,n)=>bellTone(n,n*.155))
+}
+
+// The album follows its own level selector. Looking ahead never alters a maze or grants a story star.
+let album=null,puzzle=null;
+function hasWordStar(i,level){
+ const c=opts.chapters[i],id=storyWord(i,level).id;
+ return !!c&&(c.word===id||c.earned?.includes(id))
+}
+function openAlbum(){
+ const level=opts.level;
+ const recent=reading()?.i??(isStory(game)?game.episode:null);
+ const first=stories.findIndex((s,i)=>hasWordStar(i,level)&&!opts.spelled?.[storyWord(i,level).id]);
+ album={i:recent??Math.max(0,first),level,ending:popup==='ending'};
+ showAlbum()
+}
+function albumStrip(i,level){
+ return `<div class="leafStrip">${stories.map((s,k)=>{
+  const w=storyWord(k,level),gold=hasWordStar(k,level),done=opts.spelled?.[w.id];
+  return `<button data-act="leaf" data-i="${k}" aria-pressed="${i===k}" aria-label="${chapterNo(k)} ${s.title}${gold?' 迷路クリア':''}${done?' つづり完成':''}" class="${gold?'found':''}">${k+1}${gold?icon('star'):''}${done?icon('check'):''}</button>`
+ }).join('')}</div>`
+}
+function showAlbum(){
+ const {i,level}=album,w=storyWord(i,level),done=!!opts.spelled?.[w.id];
+ const count=stories.filter((s,k)=>hasWordStar(k,level)).length;
+ const practiced=stories.filter((s,k)=>opts.spelled?.[storyWord(k,level).id]).length;
+ puzzle=null;
+ panel('album','合言葉帳',`<div class="albumBar">
+ <div class="bookgrade">${grades.map((l,k)=>btn('albumLevel',l,k===level?'on':'',k)).join('')}</div>
+ <div class="recordBar"><span>${icon('star')}迷路 ${count}/10</span><span>${icon('check')}つづり ${practiced}/10</span></div></div>
+ <div class="openBook"><div class="pictureCard artPanel" style="${sceneArt(i)}">
+ <strong>${chapterNo(i)}　${stories[i].title}</strong>${hero(i%2,'guide')}
+ <div class="wordCaption"><b>${w.en}</b><span>${w.ja}</span></div></div>
+ <div class="lesson">
+ <div class="wordAudio">${btn('listen',icon('sound')+'発音','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div>
+ <div class="sample"><div><b>${emphasize(w)}</b><p>${w.meaning}</p></div>${btn('sentence',icon('sound'),'circle',w.id)}</div>
+ ${btn('shuffleWord',(done?'もう一度ならべる':'文字をならべる')+icon('play'),'primary')}
+ </div></div>${albumStrip(i,level)}`);
+ $('[data-act=sentence]').setAttribute('aria-label','例文を聞く');
+ const selected=$('.leafStrip [aria-pressed=true]');selected.title=w.en
+}
+function shuffleWord(){
+ const {i,level}=album,w=storyWord(i,level),letters=mix(w.en);
+ if(letters.join('')===w.en){
+  const j=letters.findIndex(c=>c!==letters[0]);
+  if(j>0)[letters[0],letters[j]]=[letters[j],letters[0]]
+ }
+ puzzle={w,letters,at:0,misses:0,done:false,action:'wave',when:performance.now()};
+ panel('sortWord',chapterNo(i)+'　つづりに挑戦',`<div class="challenge artPanel" style="${sceneArt(i)}">
+  ${hero(0,'puzzle')}<div class="riddle"><strong>${w.ja}</strong>
+  <div>${btn('listen',icon('sound')+'発音','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div>${hero(1,'puzzle')}
+ </div>
+ <div class="answerRow" aria-label="つづり">${letters.map((_,k)=>`<span class="${k===0?'now':''}"></span>`).join('')}</div>
+ <div class="sortStatus" role="status">文字を順番にタップしよう</div>
+ <div class="pool">${letters.map((l,k)=>btn('placeLetter',l,'letterKey',k)).join('')}</div>`);
+ $('.pool button').focus({preventScroll:true});speak(w.id,0,false)
+}
+function placeLetter(n){
+ const q=puzzle;
+ if(popup!=='sortWord'||!q||q.done||!q.letters[n])return;
+ const w=q.w,ch=q.letters[n],key=$('[data-act=placeLetter][data-i="'+n+'"]'),status=$('.sortStatus');
+ q.when=performance.now();
+ if(ch!==w.en[q.at]){
+  q.action='surprise';q.misses++;tone(340,.18,'triangle',0,.055,190);
+  if(!reduced.matches)key.animate([{transform:'translateX(0)'},{transform:'translateX(-12%)'},{transform:'translateX(10%)'},{transform:'none'}],{duration:210});
+  status.textContent=q.misses===1?'おしい！　もう一度選んでみよう':'金色の文字をタップしてね';
+  if(q.misses>1)$$('.letterKey').forEach((b,k)=>b.classList.toggle('suggest',q.letters[k]===w.en[q.at]));
+  return
+ }
+ q.letters[n]=null;q.misses=0;q.action='smile';key.disabled=true;
+ $$('.letterKey.suggest').forEach(b=>b.classList.remove('suggest'));
+ const slots=$$('.answerRow span'),target=slots[q.at++];
+ target.textContent=ch;target.className='got';
+ slots[q.at]?.classList.add('now');
+ if(!reduced.matches){
+  const a=key.getBoundingClientRect(),b=target.getBoundingClientRect();
+  target.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(.9)`},{transform:'translateY(-12%)',offset:.8},{transform:'none'}],{duration:265,easing:'ease-out'})
+ }
+ if(q.at<w.en.length){
+  tone(cueNotes[q.at-1],.24,'triangle',0,.08);status.textContent='いいね！　あと '+(w.en.length-q.at)+' 文字';return
+ }
+ q.done=true;q.action='cheer';(opts.spelled??={})[w.id]=true;save();
+ $('.answerRow').classList.add('done');
+ status.textContent='完成！　'+w.en+'　'+w.ja;
+ $('.pool').innerHTML=btn('backAlbum','合言葉帳に戻る')+btn('nextPuzzle',(album.i===9?'第１話へ':'次の合言葉へ')+icon('play'),'primary');
+ $('.pool .primary').focus({preventScroll:true});bellTone(album.i);speak(w.id,0,false)
 }

@@ -1,29 +1,49 @@
 // Local progress, synthesized music and end-of-stage activities.
 const zones=['星降る街','紅葉の図書館','月の天文台'];
 const saveKey='word-bomb-checkpoint-v2';
+// Keep both courses in one atomic record. The primary slot can still be read
+// by the single-save version. Old records go into their original course.
+const saves=[null,null];
 let bookmark=null;
+function restoreSlot(trial){
+ if(!trial)return;
+ const {other,...record}=trial,saved=record.state;
+ const story=Number.isInteger(saved?.episode)&&saved.episode>=0&&saved.episode<10;
+ if(saved?.grid?.length===99&&saved.set?.length===(story?1:3)&&saved.round>=0&&saved.round<3){
+  saves[+story]=record;bookmark=record
+ }
+}
 try{
  const trial=JSON.parse(localStorage.getItem(saveKey));
- const saved=trial?.state;
- const story=Number.isInteger(saved?.episode)&&saved.episode>=0&&saved.episode<10;
- if(saved?.grid?.length===99&&saved.set?.length===(story?1:3)&&saved.round>=0&&saved.round<3)bookmark=trial
+ restoreSlot(trial?.other);restoreSlot(trial)
 }catch{}
+function writeSlot(story,record){
+ const index=Number(story),other=saves[1-index];
+ saves[index]=record;bookmark=record||other;
+ try{
+  if(bookmark)localStorage.setItem(saveKey,JSON.stringify({...bookmark,other:record?other:null}));
+  else localStorage.removeItem(saveKey)
+ }catch{}
+}
 function checkpoint(){
  if(!game||mode!=='play'||!['','pause','help'].includes(popup))return;
  const state={...game,particles:[],pops:[],trip:null,flee:false,route:[],corner:null,blockGoal:false,marker:-1};
- bookmark=JSON.parse(JSON.stringify({state,note:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace}));
- try{localStorage.setItem(saveKey,JSON.stringify(bookmark))}catch{}
+ const record={state,note:game.trip?null:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace};
+ writeSlot(isStory(game),JSON.parse(JSON.stringify(record)))
 }
-function clearCheckpoint(){
- bookmark=null;try{localStorage.removeItem(saveKey)}catch{}
+function clearCheckpoint(story=isStory(game)){
+ writeSlot(story,null)
 }
-function resume(){
- if(!bookmark)return;
- const {state,level,guide,peace}=bookmark;
- Object.assign(opts,{level,guide,peace});save();
+function resume(record=bookmark){
+ if(!record)return;
+ closePanel();
+ const {state,level,guide,peace}=record;
+ Object.assign(opts,{level,guide,peace});
+ if(isStory(state))opts.storyHero=state.player;
+ save();scene=null;
  game=JSON.parse(JSON.stringify(state));mode='play';$('#app').classList.add('playing');
  $('#home').hidden=true;$('#field').hidden=false;
- syncTools();presentStage();$('#note').textContent=bookmark.note||objective();draw();pause()
+ syncTools();presentStage();$('#note').textContent=record.note||objective();draw();pause()
 }
 function updateBombButton(way){
  const g=game,left=g.power.capacity-g.bombs.length,el=$('#bomb');

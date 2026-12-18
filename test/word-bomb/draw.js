@@ -456,6 +456,13 @@ function portraits(now){
      if(motion==='jump'||motion==='cheer')motion='smile'
     }
    }else if(role==='buddy'&&time<1.3)motion='wave'
+  }else if(popup==='sortWord'){
+   time=(now-puzzle.when)/1000;
+   const cue=puzzle.action;
+   if(cue==='cheer')time=Math.max(0,time-who*.13);
+   motion=time<SolSerena.durations[cue]?cue:puzzle.done?'smile':'idle';size=230
+  }else if(popup==='saves'||popup==='album'){
+   if(time<1.16)motion='wave'
   }else if(popup==='tale'){
    const speaking=who===scene.who;
    if(speaking){

@@ -64,6 +64,19 @@ bombBtn.addEventListener('click',e=>{if(e.detail===0)pressBomb()});
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.code==='Escape'||e.code==='KeyP'&&popup==='pause'){e.preventDefault();if(!popup)pause();else dismiss();return}
+ if(popup==='tale'&&['ArrowLeft','ArrowRight'].includes(e.code)){
+  e.preventDefault();if(!e.repeat)clickAction(e.code==='ArrowLeft'?'pageBack':'pageTurn');return
+ }
+ if(popup==='album'&&['ArrowLeft','ArrowRight'].includes(e.code)){
+  e.preventDefault();if(!e.repeat)clickAction('leaf',(album.i+(e.code==='ArrowLeft'?9:1))%10);return
+ }
+ if(popup==='sortWord'&&/^Key[A-Z]$/.test(e.code)){
+  e.preventDefault();if(!e.repeat&&!puzzle.done){
+   const n=puzzle.letters.indexOf(e.code.slice(-1).toLowerCase());
+   if(n>=0)clickAction('placeLetter',n)
+  }
+  return
+ }
  if(popup)return;
  if(mode==='home'){
   if(e.code==='Enter'&&document.activeElement===document.body)setup();

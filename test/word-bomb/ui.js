@@ -62,9 +62,9 @@ async function toggleScreen(){
  }catch{}syncTools()
 }
 function updateMenu(){
- const c=$('[data-act=resume]');c.hidden=!bookmark;
- $('.extras').classList.toggle('saved',!!bookmark);
- if(bookmark)c.innerHTML='つづき<small>'+(isStory(bookmark.state)?chapterNo(bookmark.state.episode):grades[bookmark.level]+' '+(bookmark.state.round+1)+'/3')+'</small>';
+ const c=$('[data-act=resume]'),rows=resumeChoices();c.hidden=!rows.length;
+ $('.extras').classList.toggle('saved',!!rows.length);
+ if(rows.length)c.innerHTML='つづき<small>'+(rows.length===1?rows[0].short:rows.length+' 件')+'</small>';
  $('.storyBtn').dataset.progress=clearedCount()?clearedCount()+' / 10':'全10話';
  const course=data.filter(w=>w.level===opts.level),count=course.filter(w=>opts.words[w.id]).length;
  const missed=course.filter(w=>opts.review[w.id]).length;
@@ -104,7 +104,7 @@ function setup(deck=null){
  panel('set','キャラを選んでスタート',`<div class="caption">${deck?'<b class="selectedDeck">'+deck.map(w=>w.en).join(' · ')+'</b>':'英語レベル　'+grades[opts.level]+'　／　全３ステージ'}　／　<span id="limit"></span></div>
  <div class="pickers">${names.map((name,i)=>`<button data-act="start" data-i="${i}" class="pick" style="--color:${colors[i]};--light:${colors[i]}76">${hero(i)}<b>${icon('paw')}${name}</b><span class="go">${icon('play')}</span></button>`).join('')}</div>
  <div class="switches"><button data-act="guide">つづりガイド<b></b></button><button data-act="peace">れんしゅう<b></b></button></div>
- <p class="fine" id="settingnote"></p>${bookmark?'<p class="replaceNote">キャラを選ぶと、保存した冒険を上書きします。</p>':''}`);toggles()
+ <p class="fine" id="settingnote"></p>${saves[0]?'<p class="replaceNote">キャラを選ぶと、通常コースの中断データを上書きします。</p>':''}`);toggles()
 }
 function toggles(){
  for(const k of ['guide','peace']){const el=$('[data-act="'+k+'"]');el.setAttribute('aria-pressed',String(opts[k]));el.querySelector('b').textContent=opts[k]?'ON':'OFF'}
@@ -121,7 +121,7 @@ function help(){
  [hero(0),'文字をタップして集めよう','「ねこ」なら c → a → t の順。ガイド中は上のつづりを押しても進めるよ。なぞるか十字キーで手動に戻るよ。'],
  [pic('bomb'),'壁の前で「ボム」→「にげる」','緑の矢印に沿ってにげるよ。爆風が消えると選んだ文字へ出発！ 敵が道をふさいだら止まるよ。'],
  [pic('ghost'),'おばけとねずみを全部倒そう','敵を爆風に巻き込もう。自分は星の石に隠れると安全。れんしゅうは敵も時間制限もなし。'],
- [pic('open'),'単語を完成させて月の扉へ','単語を作ると扉の場所が光るよ。置いたボムは「起爆」で早く爆発させられるよ。']
+ [pic('open'),'単語を完成させて月の扉へ','「扉へ」で星印に近づこう。扉が見えたら「敵を探す」で敵に接近。ボムを置くと「起爆」に変わるよ。']
  ];
  panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、Esc で一時停止</div>`)
 }
@@ -208,8 +208,10 @@ function over(){
  <div class="pausebtn">${btn('retry','この問題から再挑戦','primary')}${btn('home','タイトルへ')}</div>`,false)
 }
 function dismiss(){
+ if(popup==='sortWord')return showAlbum();
+ if(popup==='album')return album.ending?storyEnd():storyMap();
  if(popup==='tale'||popup==='ending')return storyMap();
- if(popup==='chapters'){closePanel();updateMenu();return}
+ if(popup==='chapters'||popup==='saves'){closePanel();updateMenu();return}
  if(['listenQuiz','recap'].includes(popup))return quiz.study?book():finish();
  if(popup==='set'&&chosenDeck){chosenDeck=null;return book()}
  if(popup==='help'&&from==='pause')return pause();
@@ -217,18 +219,27 @@ function dismiss(){
  if(['set','pause','help'].includes(popup))closePanel()
 }
 function clickAction(a,i){
- unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','noteChime','pageTurn'].includes(a))tone(690,.09,'sine',0,.06,880);
+ unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','noteChime','pageTurn','placeLetter','shuffleWord','nextPuzzle'].includes(a))tone(690,.09,'sine',0,.06,880);
  switch(a){
  case 'story':case 'mapBack':storyMap();break;
  case 'chapterStart':openChapter(i);break;
  case 'storyHero':opts.storyHero=1-opts.storyHero;storyHero();save();break;
  case 'pageTurn':turnPage();break;
+ case 'pageBack':if(popup==='tale'&&scene.page>0){scene.page--;showScene()}break;
  case 'readEnd':openChapter(scene.i,true);break;
  case 'beginEpisode':beginEpisode();break;
  case 'noteChime':bellTone(i);break;
+ case 'album':openAlbum();break;
+ case 'leaf':album.i=i;showAlbum();break;
+ case 'albumLevel':album.level=i;showAlbum();break;
+ case 'shuffleWord':shuffleWord();break;
+ case 'nextPuzzle':album.i=(album.i+1)%stories.length;shuffleWord();break;
+ case 'placeLetter':placeLetter(i);break;
+ case 'backAlbum':showAlbum();break;
  case 'level':opts.level=i;save();updateMenu();break;
  case 'set':setup();break;
- case 'resume':resume();break;
+ case 'resume':chooseSave();break;
+ case 'openSave':openSave(i);break;
  case 'music':opts.music=!opts.music;save();$('[data-act=music]').textContent='BGM '+(opts.music?'ON':'OFF');if(opts.music&&!opts.sound){opts.sound=true;save();syncTools()}break;
  case 'quiz':quizStart();break;
  case 'replayQuiz':quizStart(quiz.deck,quiz.study);break;

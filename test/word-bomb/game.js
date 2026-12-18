@@ -14,7 +14,8 @@ function plan(){
  return set
 }
 function start(player,set=plan(),episode=null){
- clearCheckpoint();
+ clearCheckpoint(Number.isInteger(episode));
+ if(Number.isInteger(episode)){delete opts.reading;save()}
  game={player,set,episode,score:0,lives:3,results:[],power:{capacity:1,radius:1,boots:false}};
  if(isStory(game)){
   if(episode>=3)game.power.radius=2;
@@ -87,7 +88,7 @@ function presentStage(){
  $('#avatar').style.borderColor=colors[g.player];
  $('#jp').textContent=w.ja;
  $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / 3';
- $('#hint').innerHTML=completed()?icon('flash')+'起爆':icon('bulb')+'ヒント';$('#hint').classList.toggle('remote',completed());
+ syncHelper();
  restartTune();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
 }
 function showTime(){
@@ -131,14 +132,44 @@ function objective(){
   if(opts.guide||g.hint>g.time)return '次の文字は\n「'+g.word.en[g.next]+'」だよ';
   return '発音を聞いて\nつづってみよう'
  }
- if(g.grid[g.door])return '星印のブロックを\nこわそう！';
- if(g.mobs.length)return 'あと '+g.mobs.length+' 匹！\nボムで倒そう';
+ if(g.grid[g.door])return '「扉へ」で\n星印を目指そう';
+ if(g.mobs.length)return 'あと '+g.mobs.length+' 匹！\n「敵を探す」で接近';
  return '扉が開いたよ\n出口へ！'
+}
+function syncHelper(){
+ const g=game,b=$('#hint');
+ const action=!completed()?'hint':g.bombs.length?'fire':g.grid[g.door]?'door':g.mobs.length?'hunt':'exit';
+ if(b.dataset.action===action)return;
+ const [symbol,label]={hint:['bulb','ヒント'],fire:['flash','起爆'],door:['star','扉へ'],hunt:['paw','敵を探す'],exit:['right','出口へ']}[action];
+ b.dataset.action=action;b.innerHTML=icon(symbol)+label;
+ b.classList.toggle('remote',action==='fire');
+ b.classList.toggle('guideTo',action==='door'||action==='exit'||action==='hunt')
+}
+function enemyInRange(p){
+ const cells=blast(p);
+ return game.mobs.some(m=>cells.includes(currentCell(m)))
+}
+function approachEnemy(){
+ const g=game;
+ if(g.flames.length){notice('爆風が消えるまで\n待とう',.65);return}
+ const cost=path=>path.reduce((n,k)=>n+(g.grid[k]?100:1),0);
+ const targets=g.mobs.map(currentCell).map(p=>({p,path:pathTo(g.hero.p,p,true)})).filter(t=>t.path);
+ const goal=targets.sort((a,b)=>cost(a.path)-cost(b.path))[0];
+ if(!goal){notice('道がふさがって\nいるよ');return}
+ stopTrip();
+ if(enemyInRange(g.hero.p)){notice('敵が近いよ！\nここでボム！',1);return}
+ navigate(goal.p,true);
+ // Stop at the first intervening wall or a square within range, even if the enemy moves.
+ if(g.trip){
+  g.trip.hunt=true;
+  if(g.route.at(-1)===goal.p)g.route.pop();
+  if(g.route.length)notice('敵の手前まで\n近づくよ',1.3)
+ }
 }
 function checkExit(){
  const g=game;
  if(!completed()||g.grid[g.door]||g.mobs.length)return;
- if(!g.unlocked){g.unlocked=true;react('cheer','smile');chime([784,988,1175]);notice(objective(),4)}
+ if(!g.unlocked){g.unlocked=true;syncHelper();react('cheer','smile');chime([784,988,1175]);notice(objective(),4)}
  if(g.hero.p===g.door&&g.hero.progress===1&&!popup){
   if(!opts.peace)g.score+=Math.ceil(g.remaining);
   updateStats();solved()
@@ -147,8 +178,16 @@ function checkExit(){
 function hint(){
  const g=game;if(!g||popup)return;
  if(completed()){
-  if(g.bombs.length){g.bombs[0].t=0;notice('起爆！',.55)}
-  else notice('ボムを置いて\n離れて起爆！',2);
+  if(g.bombs.length){
+   if(!opts.peace){
+    const danger=blastTimes();
+    if(danger.has(currentCell(g.hero))||danger.has(g.hero.p)){
+     notice('赤いマスから\n離れて起爆！',.9);return
+    }
+   }
+   g.bombs[0].t=0;notice('起爆！',.55)
+  }else if(g.grid[g.door]||!g.mobs.length)selectDestination(g.door);
+  else approachEnemy();
   return
  }
  react('idle','wave');g.usedHint=true;g.hint=g.time+5;updateSpelling();notice('次は「'+g.word.en[g.next]+'」',3);speak(g.word.id,0,false)
@@ -269,10 +308,10 @@ function placeBomb(){
  const g=game;if(popup||mode!=='play'||!g)return;
  const p=g.hero.p;
  if(hasBomb(p)||g.bombs.length>=g.power.capacity){notice(completed()?'離れて起爆！':'爆発を待とう',1);return}
- if(g.trip&&g.marker>=0&&dist(p,g.marker)===1&&!g.route.length)g.trip.phase='wait';
+ if(g.trip&&!g.trip.hunt&&g.marker>=0&&dist(p,g.marker)===1&&!g.route.length)g.trip.phase='wait';
  else g.trip=null;
  g.running=true;g.bombs.push({p,t:2.1,radius:g.power.radius});g.route=[];g.blockGoal=false;g.marker=-1;g.pops=[];g.flee=false;
- updateBombButton();
+ updateBombButton();syncHelper();
  react('place','surprise');tone(180,.18,'triangle',0,.13,420);
  if(opts.peace)notice('練習中は爆風も\nへっちゃら！',1.5);
  else{
@@ -297,7 +336,7 @@ function explode(b){
   if(g.grid[p]!=='stone')burst(p,'#ffda61',4);
   for(const other of g.bombs)if(other.p===p)other.t=0
  }
- updateStats();
+ updateStats();syncHelper();
 }
 function hurt(){
  const g=game;if(g.inv>0||opts.peace||popup)return;
@@ -350,8 +389,9 @@ function collect(p){
  tone(470*Math.pow(2,g.next/12),.25,'triangle',0,.15,695*Math.pow(2,g.next/12));
  if(completed()){
   g.score+=300;stopTrip();updateStats();chime([523,659,784]);
-  $('#hint').innerHTML=icon('flash')+'起爆';$('#hint').classList.add('remote');
-  notice('単語完成！\n起爆が使えるよ',2.2);speak(g.word.id,0,false);return
+  syncHelper();
+  notice('単語完成！\n'+(g.bombs.length?'起爆が使えるよ':g.grid[g.door]?'次は星印の扉！':g.mobs.length?'あとは敵を倒そう':'出口へ進もう'),2.2);
+  speak(g.word.id,0,false);return
  }
  if(g.next===1&&!g.bricks)notice('ボムで壁を\nこわそう！',3.6);else notice('いいね！',.7);
 }
@@ -378,6 +418,9 @@ function walk(dt){
   g.flee=false
  }
  continueTrip();
+ if(g.trip?.hunt&&g.trip.phase==='walk'&&(enemyInRange(a.p)||!g.route.length)){
+  stopTrip();notice(enemyInRange(a.p)?'敵が近いよ！\nここでボム！':'敵が移動したよ',1.2)
+ }
  let d=heldDirection();
  if(g.corner!==null){
   if(d===undefined||d===g.corner)d=g.corner;
@@ -448,7 +491,7 @@ function tick(dt){
  g.mobs=g.mobs.filter(m=>{if(!fire(currentCell(m)))return true;vanish(m);burst(currentCell(m),'#ff9cee',12);popText(currentCell(m),'+150','#fff5a5');return false});
  const hits=before-g.mobs.length;
  if(hits){
-  react('cheer','wave');g.score+=150*hits+100*(hits-1);updateStats();chime([620,932]);
+  react('cheer','wave');g.score+=150*hits+100*(hits-1);updateStats();syncHelper();chime([620,932]);
   if(hits>1)notice(hits+' 匹まとめて\nボーナス！');
   else if(completed()&&!g.grid[g.door])notice(objective())
  }
