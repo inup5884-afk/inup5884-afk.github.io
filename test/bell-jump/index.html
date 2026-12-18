@@ -386,6 +386,102 @@ body:not(.portrait) #dialog:has(#relics){font-size:.94em}
 #frame.rushing #status{gap:6em}
 #dialog .trophy{color:#ffea8e}
 
+
+#scoreWrap{position:relative}
+#scoreWrap small{display:flex;align-items:center;gap:1em}
+#multiplier{letter-spacing:.025em;color:#97fff1;font:900 1.23em/0 Arial}
+#chainTrack{position:absolute;bottom:-2.9em;width:54em;height:1.65em;border-radius:1.5em;background:#554972;overflow:hidden}
+#chainTrack i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#63ede6,#fff7a4)}
+#chainTrack[data-tier="5"] i{background:linear-gradient(90deg,#ff9d58,#fff798)}
+#pad #ring[data-aim=right] #doorName:after{content:'▶';margin-left:.16em}
+#pad #ring[data-aim=left] #doorName:before{content:'◀';margin-right:.16em}
+#pad #ring[data-aim=both] #doorName{color:#134363}
+#pad #ring[data-aim=both]{background:linear-gradient(#eaffff,#96e9fa 55%,#69cef4 56%,#5da6e1);box-shadow:0 .14em #285c92,0 .23em .02em #101942,inset 0 .09em #fff,inset 0 -.13em #5174c8;border-color:#e2fffd}
+#dialog:has(#postcard){border-radius:9em;padding:10em 14em 14em;gap:4em;box-shadow:inset 0 0 0 1.8em #6d4580,0 0 0 2em #130929,0 6em 0 2em #140d2e;background:radial-gradient(ellipse at 52% 14%,#523476,#211b48 66%,#201435)}
+#postcard{display:block;width:264em;height:62em;outline:1em solid #9d7d96;border-radius:5em;margin:2em 0 3em}
+#dialog:has(#postcard) .story p{text-align:center;font-size:8.8em;line-height:1.45}
+#dialog:has(#postcard) .story p br:not(:first-of-type){display:none}
+#dialog .roundFacts{display:flex;align-items:center;justify-content:center;background:#160f3299;padding:4.6em 6em;width:264em;border-radius:5em;color:#c6fffc}
+#dialog .roundFacts b{font:9em/1.2 var(--jp);width:50%}
+#dialog .roundFacts b+b{border-left:.1em solid #8774a4;color:#fff3ac}
+#dialog:has(#postcard) .line{margin-top:5em}
+#dialog:has(#postcard) .line .action{font-size:10.6em}
+#dialog:has(#postcard) .high{color:#b2eaee;font-size:8.4em}
+#dialog:has(#postcard) .points{line-height:1.29;letter-spacing:.045em;color:#ffe37a;text-shadow:0 .13em #70284c}
+body.portrait #dialog:has(#postcard){gap:8em;padding:16em 12em 20em}
+body.portrait #dialog:has(#postcard) .line .action{height:3.16em;min-width:10.6em;font-size:11.7em;padding:0 .7em}
+body.portrait #dialog:has(#postcard) .story p{font-size:10em;line-height:1.6}
+body.portrait #dialog:has(#postcard) .story p br{display:block}
+body.portrait #dialog:has(#postcard) .points{font-size:19em}
+@media(prefers-reduced-motion:no-preference){
+ #postcard{animation:cheers .36s ease-out}
+ #dialog .trophy{animation:cheers .42s ease-out .14s both}
+ @keyframes cheers{0%{opacity:0;transform:scale(.91)}70%{transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
+}
+
+#pickHint{display:flex;align-items:center;gap:.69em;letter-spacing:normal}
+#pickHint button{height:2.45em;min-width:10.05em;padding:0 .65em;gap:.38em;font:1em var(--jp);letter-spacing:0;box-shadow:inset 0 .1em #ffffff36,inset 0 -.18em #1f103e77,0 .24em #150f2e}
+#storyPlay{background:linear-gradient(#5654a1,#40337a 55%,#362764 55%);border:.115em solid #b3a3ff;color:#fff8ef;border-radius:.44em;text-shadow:0 .13em #150c2c}
+#storyPlay b{font:900 .97em var(--pixel);color:#ffe57a}
+#storyPlay i{width:1.45em;height:1.45em}
+body.portrait #pickHint button{font-size:1.025em;min-width:10em;height:2.83em}
+body.portrait #pickHint{top:47.55em}
+#dialog:has(.bookPage){width:432em;gap:6em;padding:10em 13em 14em;border-radius:9em;background:radial-gradient(ellipse at 32% 0,#503176,transparent 68%),linear-gradient(145deg,#252052,#1b163a);box-shadow:inset 0 0 0 1.7em #7c5386,0 0 0 2em #160f2e,0 6em 0 2em #10092c}
+.chapterName{display:flex;align-items:center;justify-content:center;gap:9em}
+.chapterName span{color:#7cf6ec;letter-spacing:.09em;font:900 9.4em var(--pixel)}
+#dialog .chapterName h2{font-size:14.7em;letter-spacing:.035em}
+.bookPage{display:grid;grid-template-columns:161em auto;gap:12em;width:100%;align-items:center;text-align:left}
+.artMount{display:flex;align-items:center;flex-direction:column;gap:4.4em}
+.artMount b{letter-spacing:.1em;color:#ffe79e;font:9.5em var(--jp)}
+#chapterArt{display:block;width:100%;aspect-ratio:248/121;border-radius:5em;outline:1em solid #ca985d;box-shadow:0 2em 5em #130c2e}
+#dialog .speech{display:flex;flex-direction:column;gap:3.6em}
+#dialog .speech p{font:900 8.85em/1.48 var(--pixel);text-wrap:pretty;letter-spacing:.014em;overflow-wrap:anywhere}
+.speech b{font: .92em var(--jp);color:#ffdf7a;margin-right:.72em;white-space:nowrap}
+.speech b.girl{color:#ffa9cd}
+.speech b.boy{color:#85efdf}
+#bookTabs,.bookButtons{display:flex;align-items:center;justify-content:center;gap:5em}
+#bookTabs{margin-top:2em}
+#bookTabs button{position:relative;display:flex;font:10.2em var(--jp);line-height:1;width:2.65em;height:2.3em;color:#cabfe9;border:1px solid #6a5d94;border-radius:.36em;background:#322857}
+#bookTabs button:disabled{color:#a396c1;background:#1b163b;border-color:#4c4272;opacity:.8}
+#bookTabs button.read{color:#ffe593;background:#553059;border-color:#b67871}
+#bookTabs button.read:after{position:absolute;top:-.16em;right:-.17em;font: .87em/1 Arial;content:'★';color:#ffe694;text-shadow:0 0 .18em #4d1e44}
+#bookTabs button[aria-pressed=true]{background:linear-gradient(#ffe68b,#ffbc4b);color:#512442;box-shadow:0 .2em #ac4d50;border-color:#fff4b2}
+#dialog .taskText{color:#bff6ff;background:#120e31b5;padding:.3em .88em;border-radius:.5em;font-size:9.5em}
+#dialog .bookButtons{gap:9em;margin-top:2em}
+#dialog .bookButtons .action{font-size:10em;min-width:8.5em;height:2.6em;letter-spacing:.015em;padding:0 .9em}
+#dialog .bookButtons .gold{min-width:11.5em}
+#dialog #closeBook{min-width:7.3em}
+body.portrait #dialog:has(.bookPage){width:315em;gap:9em;font-size:1.48em;padding:13em 15em 17em}
+body.portrait .chapterName{flex-direction:column;gap:4em}
+body.portrait #dialog .chapterName h2{font-size:16.2em}
+body.portrait #dialog .chapterName span{font-size:11em}
+body.portrait .bookPage{grid-template-columns:1fr;gap:8em}
+body.portrait .artMount{position:relative}
+body.portrait .artMount b{position:absolute;bottom:.26em;left:50%;translate:-50%;background:#201139ee;border:1px solid #f5bd8a;border-radius:.52em;padding:.21em .86em;font-size:9em;white-space:nowrap}
+body.portrait #dialog .speech{gap:7em}
+body.portrait #dialog .speech p{font-size:11.15em;line-height:1.58}
+body.portrait #dialog .taskText{font-size:10.8em}
+body.portrait #dialog #bookTabs{width:100%;gap:3.7em;flex-wrap:wrap}
+body.portrait #dialog #bookTabs button{font-size:11.6em;width:2.1em;height:2.6em}
+body.portrait #dialog .bookButtons .action{font-size:11em;height:3em;padding:0 .71em;min-width:7.2em}
+body.portrait #dialog .bookButtons #closeBook{min-width:5.4em}
+body.portrait #dialog .bookButtons .gold{min-width:9.3em}
+body.portrait #dialog:has(.bookPage) .bookButtons{gap:7em}
+.inStory #place{color:#a9fff4}
+.inStory #number{font-size:10.8em}
+body.portrait #frame.inStory #ready span{font-size:11em;padding-inline:.78em}
+.inStory #ready small{font-size:.76em}
+.inStory #ready small:last-child{color:#92ffed}
+#dialog:has(.bookPage) button:focus-visible{outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ #chapterArt{animation:cheers .3s ease-out}
+}
+
+body.portrait.shortBook #dialog:has(.bookPage){gap:6em;padding-block:10em 13em}
+body.portrait.shortBook #dialog .speech p{font-size:10.7em;line-height:1.51}
+body.portrait.shortBook .artMount{width:90%;margin:auto}
+
+.inStory #goal .icon canvas{image-rendering:auto}
 </style>
 </head>
 <body>
@@ -414,13 +510,13 @@ body:not(.portrait) #dialog:has(#relics){font-size:.94em}
    <div id="subActions"><button id="help" class="action blue"><i class="icon" data-art="book"></i>あそびかた</button>
    <div id="levels" hidden><button id="prev" aria-label="前のステージ">◀</button><span id="levelName"></span><button id="next" aria-label="次のステージ">▶</button></div></div>
   </div>
-  <div id="pickHint"><button id="starPlay" aria-label="30秒 星あつめ ひとり用"><span>★</span> 30秒 星あつめ</button></div>
+  <div id="pickHint"><button id="storyPlay"><i data-art="book" class="icon"></i>おはなし <b id="bookmark"></b></button><button id="starPlay" aria-label="30秒 星あつめ ひとり用"><span>★</span> 30秒 星あつめ</button></div>
   <button id="modeReturn" hidden>◀　えらびなおす</button>
  </section>
  <section id="hud" hidden>
   <div id="status"><span id="mini" class="chibi"></span><div id="hp"></div><b id="streak">×1</b></div>
   <div id="team" hidden></div>
-  <div id="scoreWrap"><small>SCORE</small><span id="score">000000</span></div>
+  <div id="scoreWrap"><small>SCORE <b id="multiplier"></b></small><span id="score">000000</span><i id="chainTrack" hidden><i></i></i></div>
   <div id="area"><strong id="number"></strong><span id="place"></span></div>
   <div id="power" hidden><i class="icon" data-art="tail"></i><b id="powerText"></b><i id="powerBar"></i></div><div id="goal"><i class="icon" data-art="bell"></i><span id="stars" aria-hidden="true"><i></i><i></i><i></i></span><b id="count"></b></div>
   <div id="guide"><span><kbd>←</kbd><kbd>→</kbd> 移動</span><span id="tip">左右をはなすと大ジャンプ</span>
@@ -598,6 +694,7 @@ door:['.....kkkkkk.....','...kkllllllkk...','..kylbooooblyk..','.kylboobbobblyk.
 glyphs.starDoor=glyphs.door.map(row=>row.replaceAll('v','r'));
 glyphs.mute=glyphs.speaker.map((r,i)=>r.slice(0,8)+(['.......','.......','.......','.......','.hh..hh','..hhhh.','...hh..','..hhhh.','.hh..hh','.......','.......','.......','.......','.......','.......'][i]));
 function icon(el,k){
+ if(k.startsWith('mission-')){storyIcon(el,k.slice(8));return}
  if(k==='door'||k==='starDoor'){
   const b=canvas(132,132),g=b.getContext('2d');g.scale(3,3);g.translate(22,39);
   drawDoor(g,{x:0,row:0,star:k==='starDoor',cool:0,swing:0},false,true);
@@ -735,7 +832,7 @@ function paintTitle(c){
  paintCast();
  c.imageSmoothingEnabled=false;c.drawImage(background,0,0,512,H);shine(c);
  let t=motion?time:0;
- for(let i=0;i<26;i++){let x=(i*23+time*2)%512,y=H-((i*13+time*6)%110);if(x>140&&x<370)continue;rect(c,x,y,1,1,'#fff497b3')}
+ for(let i=0;i<26;i++){let x=(i*23+t*2)%512,y=H-((i*13+t*6)%110);if(x>140&&x<370)continue;rect(c,x,y,1,1,'#fff497b3')}
  const y=H-(portrait?22:15);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(!portrait||H>860){for(let [id,x,h,face] of portrait?[[0,171,48,1],[2,256,60,1],[1,341,48,-1]]:[[0,205,29,1],[2,256,37,1],[1,307,29,-1]]){
@@ -962,7 +1059,7 @@ function wordRibbon(c,label){
  const width=28+text.length*8.7+meaning.length*10;
  const margin=(width*.5+7)*z*1.1/deckScale;
  const x=clamp(label.x,-48+margin,560-margin);
- const y=label.y===-1?Y(-1)+21*z:Y(label.y)-(ally?52:43)*zoom()-(motion?Math.min(age,1)*10:0);
+ const y=label.y===-1?Y(-1)+21*z:Y(label.y)-(ally?59:portrait?52:43)*zoom()-(motion?Math.min(age,1)*10:0);
  c.save();c.translate(x,y);c.scale(z/deckScale,z);
  if(motion&&age<.32){const s=.85+Math.sin(age/.32*3.14)*.16+age/.32*.15;c.scale(s,s)}
  c.globalAlpha=clamp(label.t*3.5,0,1);
@@ -1134,6 +1231,7 @@ function padArt(c,x,j,row){
  }
  const [color,top]=[['#05bfb0','#93fff5'],['#edb428','#fff191'],['#f67c24','#ffd091'],['#ff284b','#ffb5aa']][m.used];
  if(m.broken>0){
+  padRepair(c,m);
   for(let s of [-1,1]){c.save();c.scale(s,1);line(c,'M-18 -3 Q-10 0 -12 7','#540e42',3.2);line(c,'M-18 -3 Q-10 0 -12 7','#eb4360',1.8);c.restore()}
  }else{
   let v=(m.flex?Math.cos((.31-m.flex)*22)*6:0)+1.6;
@@ -1182,48 +1280,27 @@ function drawDoor(c,d,hot,standalone=false){
  if(off){
   c.globalAlpha=1;rect(c,-7,-11,14,3,'#191032');rect(c,-7,-11,14*(1-d.cool/recharge(d)),2,sp?'#ffc247':'#6ffada')
  }
- if(hot){
-  c.scale(doorDir(d),1);c.translate(17+Math.sin(tick*11),-18);path(c,'M0 -5 L7 0 L0 5Z','#fffa95','#431c38',1);
-  line(c,'M-2 -10 V13','#fff89c',1)
- }
  c.restore()
 }
-
-
 function doorDir(d,p=player){
  let dir=abs(d.x-p.x)>7?Math.sign(d.x-p.x):p.face;
  if(d.x<61&&dir<0||d.x>451&&dir>0)dir*=-1;
  return dir
 }
-function drawWave(c,w){
- let k=w.star,x=w.x,y=Y(w.row),t=w.t;
- c.save();c.translate(x,y-17*zoom());c.scale(w.dir*zoom(),zoom());
- let l=Math.min(k?94:42,abs(x-w.origin)/zoom());
- c.globalCompositeOperation='lighter';
- for(let i=0;i<7;i++){
-  const yy=i*5-15,len=l*(.6+.3*Math.cos(i*9+t*32));
-  rect(c,-len,yy,len,2,k?'#ffb93998':'#66edff91');
-  if(k)rect(c,-len*.7,yy+2,len*.7,1,'#f97e577b')
- }
- glow(c,0,0,k?30:20,k?'#ff9b2194':'#41ddff9d');
- for(let z=0;z<(k?3:1);z++){
-  const r=k?21-z*3:15;
-  for(let j=-r;j<=r;j++){let a=R(Math.sqrt((r*r)-(j*j))*.8)-8-z*11;
-   rect(c,a-3,j,k?6:3,1,k?'#ff941a':'#00bbef');rect(c,a-1,j,2,1,k?'#fffeb7':'#bbffff')
-  }
- }
- star(c,7,0,k?7:4,k?'#fff3a3':'#9bfaff');c.restore()
-}
 function drawActor(c,e){
  if(e.gone)return;
  let mine=e===player||e===ally,flying=e.air||e.sky,walking=e.run&&!flying,angle=walking?Math.sin(e.step):0;
- let z=zoom(),h=(mine?(portrait&&!hunt?38:35.5):e.id===(level===0?2:3)?33:27)*z,dy=angle*angle*1.25,x=e.x,y=Y(e.y)-dy;
+ let z=zoom(),h=(mine?(portrait&&!hunt?43:35.5):e.id===(level===0?2:3)?33:27)*z,dy=motion?angle*angle*1.25:0,x=e.x,y=Y(e.y)-dy;
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(e.y<-.5){c.beginPath();c.rect(-48,Y(-1)-(portrait?45:33),608,worldH);c.clip()}
  if(!flying){c.fillStyle='#10092795';c.beginPath();c.ellipse(x,Y(e.y)-.4,10*z,1.8*z,0,0,Math.PI*2);c.fill()}
  if(mine&&iceStage()&&!flying)skateSpray(c,e,x,Y(e.y));
- if(mine&&e.inv>0&&tick>1&&Math.floor(tick*14)%2&&e.flash===0&&!flying)c.globalAlpha=.72;
+ if(mine&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
  if(!mine&&e.inv>0)c.globalAlpha=.75;
+ if(mine&&!e.air&&hpOf(e)){
+  const tint=e===player?'#ffd36c4e':'#7fefff40';
+  glow(c,x,y-h*.43,h*.79,tint)
+ }
  if(mine&&e.air){
   glow(c,x,y-h/2,h,'#62f4ff5d');
   for(let i=0;i<3;i++){let xx=x+Math.sin(tick*10+i*4)*14;star(c,xx,y-8+i*5,1,'#abfff3')}
@@ -1238,9 +1315,11 @@ function drawActor(c,e){
   for(let j=0;j<3;j++){let a=tick*6+j*2.1;star(c,x+Math.cos(a)*10,y-h+Math.sin(a)*3,2,'#ffe868')}
  }
  c.translate(x,y-h/2);c.scale(1/deckScale,1);
- if(e.sky)c.rotate(e.sky.dir*e.sky.t*12);
- else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(mine&&e.skid)c.rotate(-e.skid*.64);else if(walking)c.rotate(angle*.027);
- else if(e.air)c.rotate(e.air.climb?Math.sin(tick*17)*.048:e.face*.12*clamp((e.air.v||0)/3,-1,1));
+ if(motion){
+  if(e.sky)c.rotate(e.sky.dir*e.sky.t*12);
+  else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(mine&&e.skid)c.rotate(-e.skid*.64);else if(walking)c.rotate(angle*.027);
+  else if(e.air)c.rotate(e.air.climb?Math.sin(tick*17)*.048:e.face*.12*clamp((e.air.v||0)/3,-1,1));
+ }
  if(mine){
   const hero=e===ally?1-lead:lead;
   const opts=actorPose(e,hero),pose=SolSerena.frame(opts);
@@ -1300,10 +1379,12 @@ function paint(c){
   star(c,x+9,y-8,1+R(1+Math.sin(tick*6+i.x)),'#fff9a5')
  }
  if(!hunt)drawFinds(c);
+ if(chapter?.echo.length)echoArt(c);
  for(const w of waves)drawWave(c,w);
- for(const e of foes){drawActor(c,e);if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)}
+ for(const e of foes){strike(c,e);drawActor(c,e);if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)}
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
+ if(near&&!near.cool&&near.row>=0)aim(c,near);
  for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  if(player.air&&!player.air.exit&&!player.air.plunge){
   let row=exitRow(player);
@@ -1313,17 +1394,18 @@ function paint(c){
  }
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
- if(!ally&&!hunt&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
-  const x=player.x,y=Y(player.y)-(portrait?40:37)*zoom()+R(Math.sin(time*6));rect(c,x-9,y-12,18,9,'#ffdf67');rect(c,x-2,y-3,5,2,'#ffdf67');rect(c,x-1,y-1,3,1,'#ffdf67');
+ if(!ally&&!hunt&&!labels.length&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
+  const x=player.x,y=Y(player.y)-(portrait?45:37)*zoom()+R(Math.sin(time*6));rect(c,x-9,y-12,18,9,'#ffdf67');rect(c,x-2,y-3,5,2,'#ffdf67');rect(c,x-1,y-1,3,1,'#ffdf67');
   c.fillStyle='#4b1a3a';c.textAlign='center';c.font='bold 8px Dot';c.fillText('1P',x,y-5)
  }
  if(!hunt)frontRoof(c);
 
  if(outside(player)&&!player.ridden)balconyHint(c);
  for(let s of labels){
+  if(s.kind){findRibbon(c,s);continue}
   if(s.word&&Object.hasOwn(dictionary,s.word)){wordRibbon(c,s);continue}
   const safe=clamp(s.txt.length*5.4*zoom(),30,165);
-  let x=clamp(s.x,-48+safe,560-safe),y=Math.max(portrait?74:48,Y(s.y)-((ally?52:39)+(1-s.t/s.dur)*18)*zoom());
+  let x=clamp(s.x,-48+safe,560-safe),y=Math.max(portrait?74:48,Y(s.y)-((ally?57:portrait?46:39)+(motion?1-s.t/s.dur:0)*18)*zoom());
   c.globalAlpha=Math.min(1,s.t*4);c.font='bold '+11*zoom()+'px Dot';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#221335';c.strokeText(s.txt,x,y);c.fillStyle=s.col;c.fillText(s.txt,x,y)
  }
  if(ally){c.globalAlpha=1;personTag(c,ally);personTag(c,player)}
@@ -1720,7 +1802,7 @@ function personTag(c,p){
  const isOne=(p===player)===net.host;
  const close=abs(player.x-ally.x)<26&&abs(player.y-ally.y)<.8;
  const x=clamp(p.x+(close?(isOne?-13:13):0),-30,542);
- const y=p.y<-.52?Y(-1)+6:Y(p.y)-zoom()*(portrait||hunt?40:37);
+ const y=p.y<-.52?Y(-1)+6:Y(p.y)-zoom()*(portrait&&!hunt?45:37);
  const down=!hpOf(p),text=down?'SOS':isOne?'1P':'2P',col=down?'#ff6783':isOne?'#ffde67':'#67fff7';
  c.save();c.translate(x,y);c.scale(1/deckScale*(portrait?1.36:1),portrait?1.36:1);
  const w=down?24:17;
@@ -1770,7 +1852,7 @@ function save(){
  if(rush){
   starRecord=best;
   try{localStorage.setItem(SAVE+'.starBest',String(best))}catch{}
- }else if(!duo()){
+ }else if(!duo()&&!chapter){
   if(english)englishRecord=best;else classicRecord=best
  }
  try{
@@ -1850,7 +1932,7 @@ function direction(p=player){
  if(simulating)return net.replayDir;
  let result=0;for(const d of keys.values())result=d;return result}
 function addPoints(pts){
- score+=pts;if(score>best){best=score;record=true;save()}
+ score+=pts;if(!chapter&&score>best){best=score;record=true;save()}
  $('score').textContent=fmt(score)
 }
 function fmt(s){return String(s).padStart(6,'0')}
@@ -1887,7 +1969,7 @@ function moveHunt(p,dt){
  p.run=!!d&&p.x>19&&p.x<493
 }
 function stepHunt(dt){
- moveHunt(player,dt);if(ally)moveHunt(ally,dt);
+ moveHunt(player,dt);takeRequest(player);if(ally){moveHunt(ally,dt);takeRequest(ally)}
  stepWaves(dt);
  for(let f of foes){
   if(f.gone)continue;
@@ -1927,6 +2009,7 @@ function start(fresh=true,wordSet){
  ally=duo()?newPartner(485,4,fresh?3:Math.min(3,(ally?.hp??2)+1)):null;
  player=createActor(27,4,-1);player.face=1;player.vx=0;player.skid=0;player.inv=1;
  foes=rush?[]:map.foes.map(([row,x,id],i)=>Object.assign(createActor(x,row,id),{wait:.25+i*.24,home:x,homeRow:row,pace:26+level*3+(i%2)*3}));
+ if(chapter)setupEpisode();
  clearEffects()
 }
 function begin(){if(mode==='ready'){mode='run';last=0;$('ready').hidden=true;hintTime=0;playMusic();if(lesson&&!lesson.heard){lesson.heard=true;readWord(wordAt().word)}}}
@@ -1941,12 +2024,37 @@ function burst(x,y,col,n=12){
  for(let i=0;i<n;i++){let a=Math.random()*6.283,v=15+Math.random()*47;sparks.push({x,y,vx:v*Math.cos(a),vy:v*Math.sin(a)-16,t:.3+Math.random()*.45,c:i%3?col:'#fffade',s:i%4?1:2})}
 }
 const recharge=d=>rush?1.1:hunt?2.1:d.star||d.lunar?5.8:1.8;
+// One early press may open only the door the player is approaching.
+// Consumption happens on the authority, after movement, under the normal range check.
+const requests=new Map(),doorGrace=.15;
+function primeDoor(p,d){
+ const landing=p.air?.exit;
+ let row=p.row,x=p.x;
+ if(p.air){
+  if(!landing||p.air.climb||p.air.balcony||landing.t<.154-doorGrace)return false;
+  row=landing.row;x=gaps[p.air.lane]+landing.dir*(gap+4)
+ }
+ const dir=direction(p);
+ const candidate=d||doors.find(b=>b.row===row&&(
+   abs(b.x-x)<=31||dir*(b.x-x)>0&&abs(b.x-x)<31+doorGrace*(hunt?148:stageSpeed(p,dir))));
+ if(!candidate||candidate.cool>doorGrace)return false;
+ requests.set(p,{door:candidate,end:tick+doorGrace});return true
+}
+function takeRequest(p){
+ const q=requests.get(p);if(!q)return;
+ if(tick>q.end||p.stun||!hpOf(p)||mode!=='run'){requests.delete(p);return}
+ if(q.door.cool>0||closeDoor(p)!==q.door)return;
+ requests.delete(p);openDoor(p)
+}
 function openDoor(p=player){
  if(duo()&&(mode!=='run'||!hpOf(p)))return;
  if(guest()){sendControls(true);return}
  if(mode==='ready')begin();
- if(mode!=='run'||hitStop>0||p.air||p.stun>0)return;
+ if(mode!=='run'||hitStop>0||p.stun>0)return;
+ requests.delete(p);
  const d=closeDoor(p);
+ if((!d||d.cool>0)&&primeDoor(p,d))return;
+ if(p.air)return;
  if(!d){say('ドアのそばで押してね',1);popup(p.x,p.y,'ドアのそばへ','#bffffd',.65);sound('no');return}
  if(d.cool>0){say('光ったらもう一度開くよ',1);sound('no');return}
  d.face=doorDir(d,p);
@@ -1962,6 +2070,7 @@ function stepWaves(dt){
  for(const w of waves){
   let a=w.x;w.x+=w.dir*(w.star?266:245)*dt;w.t+=dt;
   if(Math.random()<.7)sparks.push({x:w.x,y:w.row-Math.random()*.62,vx:-w.dir*48,vy:Math.random()*16-8,t:.26,c:w.star?'#ffd967':'#8bfaf9',s:1});
+  if(chapter?.echo.length)ringEcho(w,a);
   if(rush)for(const s of rush.stars){
    if(s.age>=0&&abs(s.y-w.row)<.56&&(s.x-a)*w.dir>=-17&&(s.x-w.x)*w.dir<=17)awardStar(s)
   }
@@ -1976,7 +2085,7 @@ function stepWaves(dt){
     popup(clamp(e.x,64,448),e.y-.23,(w.hits>1?w.hits+'連！ ':'')+'+'+150*w.hits*(w.hits+1),'#ffe069');
     w.label=labels[labels.length-1]
    }else popup(e.x,e.y,(w.hits>1?w.hits+'連！ ':'')+'+'+pts,w.star?'#ffe069':'#adfffd');
-   e.sky={x:e.x,row:w.row,t:0,dir:w.dir,big:w.star,num:w.hits};e.stun=0;
+   e.sky={x:e.x,row:w.row,hitY:e.y,t:0,dir:w.dir,big:w.star,num:w.hits};e.stun=0;
    if(w.hits>=2)say(w.hits+'匹まとめて吹っ飛ばした！',1.4);
    sound('fly',w.hits);impact=.13;spin=.05
   }
@@ -2006,11 +2115,18 @@ function collect(p){
   if(prev&&done===prev.end)popup(i.x,i.row,prev.word.toUpperCase()+' 完成！','#acfde5',1.5,prev.word);
   else popup(i.x,i.row,pair?'協力！ +'+points:(chain>1?'×'+chain+' ':'')+'+'+points);
   burst(i.x,i.row-.3,'#ffe565',16);sound('take',chain);updateHUD();
-  if(done===items.length){bonus=(hearts+(ally?.hp||0))*250+Math.max(0,120-floor(tick))*10;addPoints(bonus);
-   mode='won';finish=1.1;silence();sound('win');unlocked=Math.max(unlocked,Math.min(level+1,4));save();
-   break}
+  if(done===items.length){
+   if(!chapter)completeRun();
+   break
+  }
  }
  if(!contact)p.wrong=null
+}
+function completeRun(){
+ bonus=(hearts+(ally?.hp||0))*250+Math.max(0,120-floor(tick))*10;addPoints(bonus);
+ mode='won';finish=1.1;silence();sound('win');
+ if(chapter)saveChapter();
+ else{unlocked=Math.max(unlocked,Math.min(level+1,4));save()}
 }
 function colOf(x){let i=0;while(i<gaps.length&&x>gaps[i])i++;return i}
 const bounds=(i,row)=>[i===0?(isDeck(row)?-29:12):gaps[i-1]+gap,i===gaps.length?(isDeck(row)?541:500):gaps[i]-gap];
@@ -2181,7 +2297,7 @@ function stepHero(p,dt){
   givePower(p,Math.max(0,v-dt));
   if(!energy(p)){p.inv=Math.max(p.inv,.45);sound('fade')}
  }
- moveHero(p,dt)
+ moveHero(p,dt);takeRequest(p)
 }
 function step(dt){
  if(mode!=='run'&&mode!=='lost'&&mode!=='won')return;
@@ -2216,6 +2332,8 @@ function step(dt){
  if(ally&&mode==='run'){stepHero(ally,dt);recoverPartner()}
  if(mode!=='run')return;
  stepStage();stepWaves(dt);
+ if(chapter)chapterStep();
+ if(mode!=='run')return;
  for(let i=0;i<foes.length&&mode==='run';i++)if(!frozenTime()||foes[i].sky)advanceFoe(foes[i],i,dt);
  tailSpin(player);if(ally)tailSpin(ally)
 }
@@ -2472,13 +2590,13 @@ function stageContact(p){
  if(!a||p.air||p.stun||!hpOf(p))return;
  if(!a.key&&on(b.key)){
   a.key=true;p.picked=tick;sound('key');burst(p.x,p.row-.32,'#ffe26a',15);
-  popup(p.x,p.row,'カギ発見！','#fff4a7',1.2);say('金のカギを手に入れた！　５階の宝箱へ',2.4)
+  popup(p.x,p.row,'カギ発見！','#fff4a7',1.45);labels.at(-1).kind='key';say('金のカギを手に入れた！　５階の宝箱へ',2.4)
  }
  if(!a.open&&on(b.chest)){
   if(a.key){
    const found=haveRelic(level);a.open=true;p.celebrated=tick;rememberTreasure();addPoints(1000);
    sound('relic');burst(p.x,p.row-.33,'#ffea75',24);
-   popup(p.x,p.row,b.name+' ＋1000','#fff2ad',1.9);
+   popup(p.x,p.row,b.name+' ＋1000','#fff2ad',1.9);labels.at(-1).kind='relic';
    say(b.name+(preview?'　おためし中':found?' を手に入れた！':' をお宝図鑑に追加！'),2)
   }else if(!p.atBox){popup(p.x,p.row,'カギが必要だよ','#ffee9a',1);say('金のカギは'+(5-b.key[0])+'階にあるよ！',2)}
   p.atBox=true
@@ -2518,6 +2636,7 @@ function stepStage(){
  for(const p of [player,ally]){
   if(!p||!hpOf(p)||abs(p.x-s.x)>19||abs(p.y-s.y)>.41)continue;
   quest.meteor=s.id;addPoints(500);
+  if(chapter?.episode.task==='stars')chapter.stars++;
   const row=clamp(R(s.y),0,4);
   for(const d of [-1,1])fireWave(s.x,row,d,true);
   burst(s.x,s.y-.25,'#fff299',22);popup(s.x,s.y,'流れ星 ＋500','#fff3a8',1);
@@ -2584,10 +2703,13 @@ function updateRushHUD(){
  frame.classList.toggle('lastFive',tick>=25)
 }
 function rushResults(){
- const body='<div class="eyebrow">30秒 星あつめ</div><h2 id="heading">タイムアップ！</h2>'+
-  '<div class="points">★ '+done+' 個　'+fmt(score)+' 点</div><p>最高 '+rush.longest+' 連続　'+(record?'ベスト更新！':'BEST '+fmt(best))+'</p>'+
+ const rank=starTargets.filter(v=>done>=v).length;
+ const head=['タイムアップ！','星あつめ成功！','星あつめ名人！','星あつめマスター！'][rank];
+ const next=rank===3?'★　３つ星達成！　★':'あと'+(starTargets[rank]-done)+'個で'+(rank+1)+'つ星！';
+ const body=post('30秒 星あつめ',head)+
+  '<div class="roundFacts"><b>★ '+done+' 個</b><b>最高 '+rush.longest+' 連続</b></div><p class="trophy">'+next+'</p>'+scoreLine()+
   '<div class="line"><button class="action gold" id="go">もう一度</button><button class="action blue" id="home">タイトルへ</button></div>';
- dialog('result',body,{go:()=>{closeModal();startRush()},home})
+ dialog('result',body,{go:()=>{closeModal();startRush()},home});paintPrize(rank>0)
 }
 $('starPlay').onclick=startRush;
 
@@ -2635,7 +2757,7 @@ function titleTools(){
  albumCount();$('screenMode').onclick=viewMenu;$('album').onclick=()=>showAlbum(level)
 }
 function rushHelp(){
- dialog('help','<h2 id="heading">30秒 星あつめ</h2><p>左右で移動。バネで手をはなすと大ジャンプ！<br>落ちてくる星に触れるか、ドアの衝撃波を当てよう。<br>3.5秒以内に次の星を取ると最大５倍！<br>落ちても何度でも挑戦できるよ。</p><button class="action gold" id="back">もどる</button>',{back:()=>{closeModal();pauseMenu()}})
+ dialog('help','<h2 id="heading">30秒 星あつめ</h2><p>左右で移動。バネで手をはなすと大ジャンプ！<br>落ちてくる星に触れるか、ドアの衝撃波を当てよう。<br>3.5秒以内に次の星を取ると最大５倍！<br>10個、20個、30個で星が１つずつ増えるよ。</p><button class="action gold" id="back">もどる</button>',{back:()=>{closeModal();pauseMenu()}})
 }
 
 // Rendering-only poses. Timing follows simulated movement and works for either peer.
@@ -2943,6 +3065,465 @@ function stageAtmosphere(c){
  }
 }
 
+// Canvas feedback follows the simulated objects, so the same effects work
+// during a network replay and don't need their own wall-clock timers.
+const sunWave=['#ff8437','#ffdc42','#ffffdb'],poolWave=['#2185ea','#55f5ff','#f0ffff'];
+function aim(c,d){
+ const both=iceStage(),gold=strongDoor(d);
+ const pal=both||!gold?poolWave:sunWave;
+ const z=hunt?zoom():portrait?1.4:1;
+ c.save();c.translate(d.x,Y(d.row)-19*z);c.scale(z,z);
+ c.lineJoin='round';
+ const n=motion?1.2*Math.sin(tick*9):0;
+ for(const dir of both?[-1,1]:[doorDir(d)]){
+  c.save();c.scale(dir,1);c.translate(18+n,0);
+  for(let i=0;i<(gold||both?2:1);i++){
+   path(c,'M-1 -5 L5 0 L-1 5 H-4 L0 0 L-4 -5Z',i?pal[2]:pal[1],'#23123e',1.15);
+   c.translate(6.5,0)
+  }
+  c.restore()
+ }
+ c.restore()
+}
+function drawWave(c,w){
+ const z=zoom(),pal=iceStage()?poolWave:w.star?sunWave:poolWave;
+ const [outer,rim,core]=pal;
+ const len=Math.min(w.star?90:48,abs(w.x-w.origin)/z);
+ const beat=motion?Math.sin(w.t*19):0;
+ const h=w.star?1:.78;
+ c.save();c.translate(w.x,Y(w.row)-17*z);c.scale(w.dir*z,h*z);
+ if(len>1){
+  c.save();
+  c.scale(len/90,1);
+  path(c,'M-90 0Q-50 -4 -12 -19Q13 0 -12 19Q-50 4 -90 0Z',
+   hgrad(c,-90,92,[outer+'00',outer+'40',rim+'b0',core+'d0']));
+  c.restore()
+ }
+ c.lineCap='round';
+ if(motion&&len>6){
+  for(let j=0;j<7;j++){
+   const y=(j-3)*4.3,phase=(j*.43+w.t*2.35)%1,dist=len*phase;
+   c.globalAlpha=(1-phase)*.93;
+   c.beginPath();c.moveTo(-dist,y);c.lineTo(-Math.max(dist-8-j%3*4,0),y);
+   c.strokeStyle=j%2?core:rim;c.lineWidth=j%2?1.25:1.9;c.stroke();
+   if(j%3===0)star(c,-dist,y,1.8,core)
+  }
+  c.globalAlpha=1
+ }
+ glow(c,-1,0,24,outer+'88');
+ for(let k=w.star?2:0;k>=0;k--){
+  if(k*12>len+1)continue;
+  c.save();c.translate(-k*12,0);
+  const q=(1-k*.15)*(1+.032*beat);
+  c.scale(q,q);c.globalAlpha=1-k*.19;
+  path(c,'M-10 -22C15 -13 15 13 -10 22C1 11 1 -11 -10 -22Z',outer);
+  path(c,'M-10 -22C12 -13 12 13 -10 22C4 10 4 -10 -10 -22Z',rim);
+  line(c,'M-9 -20Q18 0 -9 20',core,1.8);c.restore()
+ }
+ if(w.star){glow(c,5,0,11,core+'9c');star5(c,5,0,7+beat,core,rim)}
+ c.restore()
+}
+function strike(c,f){
+ const s=f.sky;
+ if(!s||!motion||s.t>.32)return;
+ const t=s.t/.32,r=8+22*t*(2-t),z=zoom();
+ const [edge,light]=s.big&&!iceStage()?sunWave:poolWave;
+ c.save();c.translate(s.x,Y(s.hitY??s.row)-14*z);c.scale(z/deckScale,z);
+ c.globalAlpha=(1-t)*.9;
+ c.beginPath();c.arc(0,0,r*.76,0,Math.PI*2);
+ c.lineWidth=1+3*(1-t);c.strokeStyle=light;c.stroke();
+ for(let i=0;i<9;i++){
+  c.rotate(Math.PI*2/9);
+  const a=r+(i%2?4:0);
+  c.beginPath();c.moveTo(a-8,0);c.lineTo(a+3,0);
+  c.strokeStyle=i%2?edge:'#fffef5';c.lineWidth=1+2*(1-t);c.stroke();
+  if(i%3===0)star(c,a+5,0,3*(1-t),light)
+ }
+ c.restore()
+}
+// Show the repair time inside a broken trampoline, away from both platforms.
+function padRepair(c,m){
+ const t=1-m.broken/7,last=m.broken<=1,col=last?'#85ffce':'#ffbe99';
+ c.save();c.translate(0,1);c.scale((portrait?1.25:1)/deckScale,portrait?1.25:1);
+ dot(c,0,0,6.6,'#160d34e8');
+ c.lineWidth=1.35;c.strokeStyle='#743d63';
+ c.beginPath();c.arc(0,0,5.9,0,Math.PI*2);c.stroke();c.strokeStyle=col;
+ c.beginPath();c.arc(0,0,5.9,-Math.PI*.5,Math.PI*(t*2-.5));c.stroke();
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff4d9';c.font='bold 8px Arial';
+ c.fillText(Math.ceil(m.broken),0,.4);c.restore()
+}
+
+// Streak feedback fits inside the existing score block, even in a two-player room.
+function showChain(){
+ const active=!hunt&&!rush&&chainTimer>0&&mode==='run';
+ const note=$('multiplier'),meter=$('chainTrack');
+ const tier=active?'×'+chain:'';
+ if(note.textContent!==tier)note.textContent=tier;
+ if(meter.hidden===active)meter.hidden=!active;
+ if(active){
+  const left=R(chainTimer*25);
+  if(meter.dataset.left!=left){
+   meter.dataset.left=left;
+   meter.firstChild.style.transform='scaleX('+left/100+')'
+  }
+  if(meter.dataset.tier!=chain)meter.dataset.tier=chain
+ }
+}
+function findRibbon(c,s){
+ const win=s.kind==='relic',z=portrait?1.35:.9,age=s.dur-s.t;
+ const y=Y(s.y)-(portrait?82:49)-(motion?Math.min(1,age)*5:0);
+ const x=clamp(s.x,-48+88*z/deckScale,560-88*z/deckScale);
+ c.save();c.translate(x,y);c.scale(z/deckScale,z);
+ c.globalAlpha=clamp(s.t*3.8,0,1);
+ if(motion&&age<.28){
+  const t=age/.28,scale=.78+.22*t+.16*Math.sin(t*Math.PI);c.scale(scale,scale)
+ }
+ const label=win?themes[level].name:'カギ発見！',value=win?'+1000':'５階へ';
+ c.textBaseline='middle';c.font='10px Dela';
+ const tw=c.measureText(label).width,r=(tw+70)/2;
+ c.fillStyle=grad(c,-13,26,['#623462','#321a4a','#23153e']);
+ c.strokeStyle='#2b113e';c.lineWidth=3.4;
+ c.beginPath();c.roundRect(-r,-11,2*r,22,7);c.fill();c.stroke();
+ c.strokeStyle='#ffdd7f';c.lineWidth=1.2;c.stroke();
+ c.fillStyle='#fff6e4';c.textAlign='left';c.fillText(label,-r+26,.5);
+ c.fillStyle='#ffdf64';c.font='10px Dela';c.textAlign='right';c.fillText(value,r-6,.5);
+ c.translate(-r+9,0);dot(c,0,0,15,'#301539');dot(c,0,0,14,'#ffc355');dot(c,0,0,12.8,'#422364');
+ glow(c,0,0,15,'#ffd33988');c.scale(.69,.69);
+ if(win)jewel(c,level);else goldenKey(c);
+ star(c,13,-14,3,'#ffecb0');c.restore()
+}
+const starTargets=[10,20,30];
+function prizeStar(c,x,y,r,won){
+ c.save();c.translate(x,y);
+ if(won)glow(c,0,0,r*1.75,'#ffb8408a');
+ star5(c,0,1,r+1,'#391638','#531f53');
+ star5(c,0,0,r,won?grad(c,-r,2*r,['#fff9a3','#ffcf31','#ff7a2f']):'#372a57',won?'#fff6c2':'#a28dad');
+ if(won){star5(c,0,0,r*.56,'#ffeb63','#ffc54a');star(c,0,-r*.46,2,'#fffdf5')}
+ c.restore()
+}
+// A postcard for the current stage, rendered once on entry, not on every frame.
+function paintPrize(win){
+ const el=$('postcard');if(!el)return;
+ const c=el.getContext('2d');c.scale(4,4);
+ c.imageSmoothingQuality='high';
+ const bg=art['bg'+level];
+ c.drawImage(bg,0,bg.height*.22,bg.width,bg.height*.48,0,0,264,62);
+ rect(c,0,0,264,62,grad(c,0,62,['#1b134051','#200f437a','#160d39b0']));
+ c.save();c.translate(132,33);
+ if(win){
+  for(let i=0;i<18;i++){
+   c.rotate(Math.PI/9);
+   path(c,'M0 0L-9 -94H8Z','#ffe78a1a')
+  }
+  glow(c,0,0,59,'#ffce5054')
+ }
+ c.restore();
+ for(let x of [46,218]){
+  c.fillStyle='#190f38bb';c.beginPath();c.ellipse(x,58,24,3,0,0,Math.PI*2);c.fill()
+ }
+ const pose=(i,x,m)=>cast.draw(c,{who:i?'sol':'serena',motion:m,time:.17,x,y:60,maxRise:0,size:65});
+ pose(lead,46,win?'cheer':'surprise');
+ if(ally||rush||win&&level===4&&!hunt)pose(1-lead,218,win?'smile':'surprise');
+ else if(hunt)goldMouse(c,218,59,54);
+ else mouse(c,level,level===0?2:3,218,60,56);
+ if(rush){
+  for(let i=0;i<3;i++)prizeStar(c,132+(i-1)*30,i===1?24:35,i===1?19:14,done>=starTargets[i]);
+ }else if(quest?.open){
+  c.save();c.translate(132,30);c.scale(1.45,1.45);jewel(c,level);c.restore()
+ }else if(lesson){
+  const complete=lesson.words.reduce((a,w,j)=>a+(done>=lesson.words.slice(0,j+1).join('').length?1:0),0);
+  for(let i=0;i<3;i++)prizeStar(c,132+(i-1)*29,31,i===1?17:13,i<complete)
+ }else if(hunt)prizeStar(c,132,31,23,!!bonus);
+ else if(win)mouse(c,0,3,132,52,44);
+ else{
+  c.save();c.translate(132,32);c.scale(1.5,1.5);
+  if(quest?.key)goldenKey(c);else treasureBox(c);c.restore()
+ }
+ for(const [x,y] of [[15,19],[84,10],[93,46],[165,15],[178,51],[244,21]])star(c,x,y,3,'#fff7b1')
+}
+function post(title,head){
+ return '<div class="eyebrow">'+title+(preview?'　おためし':'')+'</div><h2 id="heading">'+head+'</h2><canvas id="postcard" width="1056" height="248" aria-hidden="true"></canvas>'
+}
+function scoreLine(){
+ const sub=preview?'おためし中は記録を保存しません':(record?'ベスト更新！　':'')+'BEST　'+fmt(best);
+ return '<div class="points">'+fmt(score)+' 点</div><p class="high">'+sub+'</p>'
+}
+function medalLine(){
+ if(!quest)return '';
+ if(quest.open)return '<p class="trophy">★ '+themes[level].name+'　＋1000点</p>';
+ if(quest.key)return '<p class="note">金のカギで５階の宝箱を開けよう！</p>';
+ return '<p class="note">金のカギは'+(5-themes[level].key[0])+'階にあるよ</p>'
+}
+
+// The story has its own chapter progress. Ordinary, co-op and spelling runs
+// keep their original maps, unlocks, best scores and single-round transitions.
+const bookTitle='夜明けの鈴';
+const chapters=[
+ {title:'二度目の流れ星',stage:0,bells:[7,5,3,4,1],goal:'迷路の鈴を５個集めよう',
+  guide:'左右を押したままバネに乗ると１階分上がるよ',
+  intro:[['セレナ','あっ、流れ星！　……あれ？　さっきもあの屋根に落ちたよ。'],['ソル','屋台のおじさんも、また同じりんごを落とした。'],['セレナ','星祭りの夜がくり返してる！　鈴を鳴らして、みんなを起こそう。']],
+  end:[['ソル','５つ鳴らしたのに、ひとつ多く聞こえたよ。'],['セレナ','ちりん、ちりん……こつん。最後の音は水路の中！']]},
+ {title:'小舟の手紙',stage:1,bells:[0,2,4,5,7,8],goal:'水路に散った鈴を６個集めよう',
+  guide:'左のベランダにも鈴があるよ。矢印の向きに走ると加速！',
+  intro:[['ソル','水が逆さに流れてる。ほら、紙の舟が滝を登っていく！'],['ネリネ','舟を呼び戻すなら、流れに沿って鈴を鳴らしてごらん。'],['セレナ','舟のへさきに小さな字。誰かのお手紙だよ。']],
+  end:[['セレナ','「おねがい。あしたを、とめて」……これ、楽譜の裏だ。'],['ソル','雪の形のはんこだね。氷の書庫で借りた紙だ！']]},
+ {title:'氷の招待状',stage:2,bells:[],task:'chest',goal:'金のカギで５階の宝箱を開けよう',
+  guide:'２階の左端でカギを取り、５階の右端へ',
+  intro:[['グリム','その楽譜を借りたのは、小ねずみのピコだよ。'],['セレナ','毎年、舞台のすみで木の実をたたいてる子？'],['グリム','そう。置き忘れた封筒を、上の宝箱にしまったんだ。']],
+  end:[['ソル','「ピコへ。お引っ越しの前に、３人で演奏しよう」'],['セレナ','わたしたちが書いた招待状だ。封も開いてない……。']]},
+ {title:'逆さに進む針',stage:3,bells:[],task:'gears',goal:'時計塔の金の歯車を２つ集めよう',
+  guide:'２階と４階に１つずつ。歯車を取ると敵が止まるよ',
+  intro:[['指揮者','明け方の一分間に、もう百回も指揮棒を振ったよ。'],['ソル','時計の針に、紙の舟がはさまってる！'],['セレナ','わたしが舟を外すよ。歯車を止めてくれる？']],
+  end:[['指揮者','針は直った。だが、夜明けの鈴の中に鳴らす玉がない。'],['ソル','庭に小さな足あと。途中から、丸い跡も転がってるよ。']]},
+ {title:'明日がこわい',stage:4,bells:[],task:'stars',goal:'庭に落ちる流れ星を３つ拾おう',
+  guide:'着地した星にもさわれるよ。次の星は７秒ごと',
+  intro:[['セレナ','ピコ！　こんな所で、どうして空の鈴を抱いてるの？'],['ピコ','明日、ぼくは遠くの町へ行くんだ。だから、朝なんて……。'],['ソル','大丈夫、話を聞かせて。まず星の明かりで足元を照らすよ。']],
+  end:[['ピコ','玉を外したら、井戸に落ちちゃった。ぼく、もう帰れないよ。'],['セレナ','いっしょに探そう。ほら、これ。きみに渡したかったんだ。'],['ピコ','招待状……ぼくも、ふたりと同じ舞台に立っていいの？']]},
+ {title:'こつん、の返事',stage:0,bells:[],task:'echo',echo:[[4,279],[3,343]],goal:'ドアの波で青い鈴を２つ鳴らそう',
+  guide:'１階と２階の青い鈴に、星のドアから波を送ろう',
+  intro:[['ピコ','井戸の底は、月の迷路とつながってるんだ。'],['ソル','どの道に転がったかな。青い鈴はさわっても鳴らないし……。'],['セレナ','ドアを思いっきり開けよう！　風で鈴を鳴らすんだ。']],
+  end:[['ピコ','ちりん、ちりん……こつん！　玉の音だ！'],['ソル','水の向こうからだね。今度はぼくらの舟を浮かべよう。']]},
+ {title:'三人乗りの舟',stage:1,bells:[0,3,4,6,7,8],task:'chest',goal:'鈴６個と、５階の宝箱を探そう',
+  guide:'カギは３階の左側。５階の宝箱を開けよう',
+  intro:[['ネリネ','玉は向こう岸の宝箱に流れついたよ。舟は二人乗りだけどね。'],['ピコ','じゃあ、ぼくはここで待ってる。'],['セレナ','舟を二そう、鈴のひもで結べばいいよ。３人で行こう！']],
+  end:[['ピコ','あった！　でも、玉が氷に包まれてカチカチだ。'],['ソル','くっついた氷を見て。楽譜と同じ、雪のはんこがあるよ。']]},
+ {title:'氷の三重奏',stage:2,bells:[],task:'echo',echo:[[4,237],[2,84],[0,275]],goal:'ドアの波で青い鈴を３つ鳴らそう',
+  guide:'１・３・５階の青い鈴へ。氷のドアの波は両方向！',
+  intro:[['グリム','この氷は、最後まで演奏すると解けるんだ。さあ、楽譜を開いて。'],['ソル','ぼくが高い音、セレナが低い音。あれ、最後に空白がある。'],['ピコ','そこ、ぼくが入っていい？　いち、にの、さん！']],
+  end:[['セレナ','ちりん、ちりん、こつん。……氷が解けた！'],['ピコ','ずっと余計な音だと思ってた。あの空白は、ぼくの番だったんだ。']]},
+ {title:'夜の最後の一分',stage:3,bells:[0,1,3,4,6,8,9,10],task:'gears',goal:'歯車２つと鈴８個を集めよう',
+  guide:'歯車は２階と４階。屋根裏の鈴も忘れずに',
+  intro:[['指揮者','玉を戻すには、塔の針をもう一度だけ止めないと。'],['ピコ','朝が来たら、ぼくの席、片づけちゃう？'],['ソル','まさか。お祭りのたびに出すよ。今年も、来年も！']],
+  end:[['ピコ','カチッ。玉がはまったよ。……うん、もう動かしていいよ。'],['指揮者','では、最後の一分を始めよう。３人とも、庭の舞台へ！']]},
+ {title:'夜明けの鈴',stage:4,bells:'all',task:'chest',goal:'鈴14個を集めて宝箱を開けよう',
+  guide:'２階でカギを拾おう。流れ星の衝撃波が味方だよ',
+  intro:[['ソル','星のティアラをかぶるのは、最後の音を鳴らす人だよ。'],['ピコ','ぼく、手がふるえて、木の実を落としそう。'],['セレナ','落としても拾うよ。何度だって。さあ、夜明けの曲を！']],
+  end:[['ピコ','ちりん、ちりん……こつん！　見て、屋根が金色だ！'],['セレナ','おはよう、ピコ。やっと言えた。'],['ソル','次はきみの町で演奏しよう。もう舟は３人乗りだよ。']],
+  last:[['その春','新しい町から、小さな紙の舟が届いた。'],['ピコの手紙','「星祭りの舞台を作ったよ。席はちゃんと、３つあるよ」'],['ふたり','ちりん、ちりん。遠い岸から、こつん。']]}
+];
+let chapter=null,finished=0;
+const chapterKey=SAVE+'.dawn';
+try{finished=clamp(Number(localStorage.getItem(chapterKey))|0,0,chapters.length)}catch{}
+function setBookmark(){
+ $('bookmark').textContent=finished===chapters.length?'読了':'第'+(finished+1)+'話';
+ $('storyPlay').setAttribute('aria-label','おはなし　'+bookTitle+'　全10話　'+$('bookmark').textContent)
+}
+function saveChapter(){
+ finished=Math.max(finished,chapter.index+1);
+ try{
+  finished=Math.max(finished,clamp(Number(localStorage.getItem(chapterKey))|0,0,chapters.length));
+  localStorage.setItem(chapterKey,String(finished))
+ }catch{}
+ setBookmark()
+}
+function beginEpisode(i){
+ if(i<0||i>=chapters.length||i>finished)return;
+ closeModal();switchRules(false);
+ chapter={index:i,episode:chapters[i],back:level};
+ level=chapter.episode.stage;
+ start()
+}
+function leaveEpisode(){
+ if(!chapter)return;
+ level=chapter.back;chapter=null;best=classicRecord;
+ frame.classList.remove('inStory')
+}
+function setupEpisode(){
+ const e=chapter.episode;
+ chapter.stars=0;
+ chapter.echo=(e.echo||[]).map(([row,x])=>({row,x,rung:false}));
+ if(e.bells!=='all')items=e.bells.map(n=>items[n]);
+ // The opening chapters let new players practice before the full cast joins.
+ if(chapter.index<5)foes=foes.slice(0,[1,2,2,3,2][chapter.index])
+}
+function progress(){
+ const kind=chapter.episode.task;
+ if(kind==='chest')return [Number(quest.key)+Number(quest.open),2,'宝箱'];
+ if(kind==='gears')return [Number(!!(quest.gears&1))+Number(!!(quest.gears&2)),2,'歯車'];
+ if(kind==='stars')return [chapter.stars,3,'流れ星'];
+ if(kind==='echo')return [chapter.echo.filter(b=>b.rung).length,chapter.echo.length,'青い鈴'];
+ return [0,0,'']
+}
+function storyIcon(el,kind){
+ const b=canvas(136,136),g=b.getContext('2d');g.scale(4,4);g.translate(17,17);
+ if(kind==='echo')blueBell(g);
+ if(kind==='stars')prizeStar(g,0,0,14,true);
+ if(kind==='gears')gearArt(g,0,0,15,0,true);
+ if(kind==='chest')treasureBox(g);
+ el.replaceChildren(b)
+}
+function chapterHint(){
+ const e=chapter.episode;
+ const [n,total]=progress();
+ if(total&&n>=total&&done<items.length)return '残りの鈴をあと'+(items.length-done)+'個集めよう！';
+ if(e.task==='chest'&&!quest.open)return quest.key?'カギを持って５階の宝箱へ！':e.guide;
+ if(e.task==='gears'&&n===1)return '残りの歯車は'+(quest.gears&1?'４階':'２階')+'だよ';
+ if(e.task==='echo')return '青い鈴は'+chapter.echo.filter(b=>!b.rung).map(b=>5-b.row).join('・')+'階。ドアの波で鳴らそう！';
+ return e.guide
+}
+function updateChapter(){
+ const [n,total,label]=progress();
+ const text=items.length?done+' / '+items.length:n+' / '+total;
+ const name=label==='宝箱'?(n===2?'宝箱 ✓':n?'５階へ':'金のカギ'):!total?worlds[level]:label+(items.length?' '+n+'/'+total:'');
+ if($('count').textContent!==text)$('count').textContent=text;
+ if($('place').textContent!==name)$('place').textContent=name
+}
+function chapterStep(){
+ const [n,total]=progress();
+ if(done===items.length&&n>=total){updateChapter();completeRun()}
+}
+function ringEcho(w,a){
+ for(const b of chapter.echo){
+  if(b.rung||b.row!==w.row||(b.x-a)*w.dir< -12||(b.x-w.x)*w.dir>12)continue;
+  b.rung=true;burst(b.x,b.row-.36,'#7cf6ff',14);sound('take',progress()[0]+1);
+  addPoints(300);popup(b.x,b.row,'♪ ＋300','#a5f9ff');
+  say('ちりん！　青い鈴が鳴ったよ！',1.1)
+ }
+}
+function blueBell(g){
+   glow(g,0,0,25,'#39e5ff99');
+   path(g,'M-11 8Q-7 4 -7 -3A7 7 0 0 1 7 -3Q7 4 11 8Z',hgrad(g,-10,20,['#3674d4','#87faff','#28aeef','#2d52c6']),'#caffff',1.5);
+   dot(g,0,-11,2.3,'#ffffd4');dot(g,0,9,3.3,'#fff28e');
+   line(g,'M-10 7H10','#ffffff',2);star(g,-4,-4,2,'white')
+}
+function echoArt(c){
+ const z=zoom();
+ for(const b of chapter.echo){
+  if(b.rung)continue;
+  c.save();c.translate(b.x,Y(b.row)-16*z);c.scale(z/deckScale,z);
+  tile(c,'echo',0,0,26,blueBell);
+  for(const dir of [-1,1]){
+   c.save();c.scale(dir,1);c.translate(motion?1.6*Math.sin(tick*6):0,0);
+   line(c,'M11 -8Q16 -4 13 2','#a8ffff',1.6);line(c,'M14 -12Q21 -6 17 4','#62e9ff',1.4);
+   c.restore()
+  }
+  c.restore()
+ }
+}
+
+// Reading the book never starts a round or changes the saved chapter.
+function episodeArt(i,after,last){
+ const el=$('chapterArt'),start=performance.now();
+ if(!motion){drawEpisode(el,i,after,last,1);return}
+ // Stop once the cast has greeted the reader. Don't animate a closed page.
+ function enter(now){
+  if(!el.isConnected||$('shade').hidden)return;
+  const t=clamp((now-start)/840,0,1);
+  drawEpisode(el,i,after,last,t);
+  if(t<1)requestAnimationFrame(enter)
+ }
+ enter(start)
+}
+function drawEpisode(el,i,after,last,t){
+ const e=chapters[i],c=el.getContext('2d'),a=last?art.town:art['bg'+e.stage];
+ c.setTransform(4,0,0,4,0,0);c.imageSmoothingQuality='high';
+ const w=248,h=121,cut=Math.min(a.height,a.width*h/w);
+ c.drawImage(a,0,(a.height-cut)*.35,a.width,cut,0,0,w,h);
+ rect(c,0,0,w,h,grad(c,0,h,last?['#ffc07125','#ff967470','#89245490']:['#0b113b3c','#24124366','#191033e0']));
+ if(last){
+  glow(c,128,44,76,'#ffbc42dd');dot(c,128,44,21,'#ffeaac');
+  for(let j=0;j<5;j++)line(c,'M57 '+(66+j*4)+'h142','#ffedb966',.7)
+ }
+ for(let j=0;j<22;j++){
+  const x=9+j*61%231,y=7+j*37%74;
+  if(j%4===0)star(c,x,y,2,'#ffe79f');else dot(c,x,y,.76,'#fff9e3')
+ }
+ const shelf=hgrad(c,0,w,['#904041','#f1bc6b','#fff4a7','#efac59','#88413b']);
+ rect(c,0,107,w,14,grad(c,107,14,['#a35249','#531f44','#24153e']));rect(c,0,107,w,2,shelf);
+ for(let x=4;x<w;x+=15)path(c,'M'+x+' 112l3 3 -3 3 -3 -3Z','#e9ac6b');
+ const happy=after||last;
+ const mid=last||i===9&&after,mouseHere=i>=4;
+ let pose=happy?'smile':i===0||i===4?'surprise':'idle';
+ const drawPerson=(who,x,m,later=0)=>{
+  c.fillStyle='#0f0b2988';c.beginPath();c.ellipse(x,106,29,4,0,0,Math.PI*2);c.fill();
+  const u=clamp((t-later)/(1-later),0,1);
+  const greet=u<1&&m==='smile'&&!mid;
+  cast.draw(c,{who,x,y:107,size:94,motion:greet?'wave':m,time:greet?u*1.16:m==='cheer'?u*.49:u*.66,maxRise:mid?8:3,reduced:!motion})
+ };
+ drawPerson('serena',48,mid?'cheer':pose);
+ drawPerson('sol',200,mid?'cheer':happy?'wave':i===1||i===3?'surprise':'smile',.18);
+ if(mouseHere)mouse(c,0,0,124,107-abs(Math.sin(t*Math.PI*2))*5,50,1);
+ else if(i===1||i===2||i===3)mouse(c,e.stage,3,124,107,51);
+ const cy=mouseHere||i?33:61;
+ if(!last){
+  c.save();c.translate(124,cy-6*Math.sin(t*Math.PI));
+  const size=i===0?1.78:1.05;c.scale(size,size);
+  glow(c,0,0,25,'#ffe24ea7');
+  if(i===0||i===9&&after)mouse(c,0,3,0,16,31);
+  else if(i===9)jewel(c,4);
+  else if(i===5||i===7)blueBell(c);
+  else if(i===1||i===6){
+   path(c,'M-16 0L-6 10H8L17 0L6 2L0 -12L-6 2Z','#fff0bd','#783e55',1);
+   line(c,'M-14 1L5 6 16 0M-7 3L1 -11 5 5','#b47069',1)
+  }else if(i===3||i===8)gearArt(c,0,0,15,0,true);
+  else if(i===4)prizeStar(c,0,0,14,true);
+  else jewel(c,e.stage);
+  star(c,-15,-11,3,'#fffade');c.restore()
+ }
+}
+function scriptRows(lines){
+ return '<div class="speech">'+lines.map(([name,str])=>{
+  const k=name==='ソル'?'boy':name==='セレナ'?'girl':'other';
+  return '<p><b class="'+k+'">'+name+'</b><span>'+str+'</span></p>'
+ }).join('')+'</div>'
+}
+function bookFace(i,part){
+ const e=chapters[i],end=part==='end',last=part==='last';
+ const name=last?'それから':e.title;
+ return '<div class="chapterName"><span>'+bookTitle+'　✦　'+(last?'終章':'第'+(i+1)+'話')+'</span><h2 id="heading">'+name+'</h2></div>'+
+  '<div class="bookPage"><div class="artMount"><canvas width="992" height="484" id="chapterArt" aria-hidden="true"></canvas><b>'+(last?'春の便り':end?'第'+(i+1)+'話　クリア！':worlds[e.stage])+'</b></div>'+
+  scriptRows(last?e.last:end?e.end:e.intro)+'</div>'
+}
+function openBook(n=finished,part='intro'){
+ const i=clamp(n,0,Math.min(finished,chapters.length-1)),e=chapters[i];
+ const cleared=i<finished;
+ if(!cleared||part==='last'&&!e.last)part='intro';
+ const tabs=chapters.map((ep,j)=>'<button data-chapter="'+j+'" aria-label="第'+(j+1)+'話'+(j<=finished?' '+ep.title:' 未開放')+'" aria-pressed="'+(j===i)+'" class="'+(j<finished?'read':'')+'" '+(j>finished?'disabled':'')+'>'+(j+1)+'</button>').join('');
+ const replayLabel=part==='intro'?'結末を読む':part==='end'&&e.last?'終章を読む':'はじめに';
+ const block=bookFace(i,part)+'<div id="bookTabs" role="group" aria-label="話を選ぶ">'+tabs+'</div>'+
+ '<p class="taskText">'+e.goal+'</p>'+
+ '<div class="bookButtons"><button id="readPlay" class="action gold">'+(cleared?'もう一度遊ぶ':'この話で遊ぶ')+'</button>'+
+ (cleared?'<button id="readEnd" class="action teal">'+replayLabel+'</button>':'')+
+ '<button id="closeBook" class="action blue">とじる</button></div>';
+ dialog('book',block,{readPlay:()=>beginEpisode(i),closeBook:closeModal});
+ for(const b of $('bookTabs').children)b.onclick=()=>{sound('select');openBook(Number(b.dataset.chapter))};
+ if(cleared)$('readEnd').onclick=()=>{sound('select');openBook(i,part==='intro'?'end':part==='end'&&e.last?'last':'intro')};
+ episodeArt(i,part!=='intro',part==='last');
+ $('readPlay').focus({preventScroll:true})
+}
+function twoBells(){
+ if(muted)return;
+ for(const offset of [0,.22]){
+  tone(1046,.27,'triangle',.142,offset);
+  tone(2093,.15,'sine',.052,offset+.01);
+ }
+ tone(314,.1,'triangle',.21,.49,93);tone(176,.07,'square',.025,.5,80)
+}
+function finishTale(){
+ dialog('result',bookFace(9,'last')+'<p class="taskText">全10話　おしまい</p>'+
+ '<div class="bookButtons"><button class="action gold" id="go">おはなし一覧</button><button class="action blue" id="home">タイトルへ</button></div>',{
+  go:()=>{home();openBook(9)},home
+ });
+ episodeArt(9,true,true);
+ if(!muted){tune([784,784,392,0,988,988,494,0,1046,1175,1318,1568],.16,.035);tone(261,.12,'triangle',.09,2.12,125)}
+}
+function episodeResult(won){
+ const i=chapter.index,e=chapter.episode;
+ if(!won){
+  sound('over');
+  dialog('result',post('第'+(i+1)+'話　'+e.title,'もうひといき！')+'<p>'+e.goal+'</p><p class="note">'+chapterHint()+'</p>'+
+   '<div class="line"><button class="action gold" id="go">もう一度</button><button class="action blue" id="home">おはなしへ</button></div>',{go:()=>{closeModal();start()},home:()=>{home();openBook(i)}});
+  paintPrize(false);return
+ }
+ const last=i===chapters.length-1;
+ dialog('result',bookFace(i,'end')+
+  '<p class="taskText">'+fmt(score)+' 点　'+(last?'夜明けの曲が完成！':'次は「'+chapters[i+1].title+'」')+'</p>'+
+  '<div class="bookButtons"><button class="action gold" id="go">'+(last?'終章を読む':'次の話へ')+'</button><button class="action blue" id="home">タイトルへ</button></div>',
+  {go:()=>{if(last)finishTale();else{home();openBook(i+1)}},home});
+ episodeArt(i,true,false);twoBells()
+}
+$('storyPlay').onclick=()=>{twoBells();openBook()}
+
 // The invitation is a short-lived PeerJS address. Only the two peers see the game stream.
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const roomPattern=/^[A-HJ-NP-Z2-9]{8}$/;
@@ -3160,7 +3741,7 @@ function packet(){
  const n=net;
  return {at:performance.now(),tick,mode,ack:n.ack,dir:n.remoteDir,player,ally,hearts,power,
   quest:quest?[quest.key,quest.open,quest.gears,quest.until,quest.meteor]:null,
-  foes,doors,springs,items:items.map(i=>i.taken),charms:charms.map(i=>i.taken),hunt,score,done,bonus,
+  foes,doors,springs,items:items.map(i=>i.taken),charms:charms.map(i=>i.taken),hunt,score,done,bonus,chain,chainTimer,
   waves:waves.map(({x,row,dir,star,origin,t})=>({x,row,dir,star,origin,t})),whips,labels,impact,
   sounds:n.sounds.splice(0,16),bursts:n.bursts.splice(0,18)}
 }
@@ -3181,6 +3762,7 @@ function receiveState(f,reset=false){
  player=f.ally;ally=f.player;hearts=player.hp;power=player.power;ally.hp=f.hearts;ally.power=f.power;
  tick=f.tick;foes=f.foes;springs=f.springs;doors=f.doors;waves=f.waves;whips=f.whips;hunt=f.hunt;syncQuest(f.quest);
  items.forEach((i,j)=>i.taken=f.items[j]);charms.forEach((i,j)=>i.taken=f.charms[j]);
+ chain=clamp(f.chain|0,0,5);chainTimer=Number.isFinite(f.chainTimer)?clamp(f.chainTimer,0,4):0;
  score=f.score;done=f.done;bonus=f.bonus;labels=f.labels;impact=f.impact;
  if(score>best){best=score;record=true;save()}
  if(reset||oldDone!==done||oldHP!==hearts||otherHP!==ally.hp)updateHUD();
@@ -3205,7 +3787,7 @@ function guestFrame(dt){
  const n=net;
  if(mode==='run'){
   n.replayDir=direction();predict(dt);
-  tick+=dt;hintTime-=dt;
+  tick+=dt;hintTime-=dt;chainTimer=Math.max(0,chainTimer-dt);
   for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt/48;s.vy+=94*dt;s.t-=dt}
   sparks=sparks.filter(s=>s.t>0);
   updateHint()
@@ -3334,7 +3916,7 @@ function resize(){
  frame.style.setProperty('--wordHeight',band+'em');
  $('wordBar').hidden=!band;
  frame.style.width=512*z+'px';frame.style.height=(H+band)*z+'px';frame.style.setProperty('--u',z+'px');
- document.body.className=[portrait?'portrait':'',touch?'touch':'',sidePad?'sidePad':'',title?'':'inGame'].join(' ');
+ document.body.className=[portrait?'portrait':'',portrait&&H<748?'shortBook':'',touch?'touch':'',sidePad?'sidePad':'',title?'':'inGame'].join(' ');
  scale=clamp(Math.ceil(z*devicePixelRatio),2,4);
  scene.width=512*scale;scene.height=worldH*scale;ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingQuality='high';
  tiles.clear();background=title?night():hunt?huntArt():stageArt();
@@ -3387,7 +3969,7 @@ function sound(k,v=0){
  if(k==='jump'){tone(172+v*24,.17,'square',.045,0,760+v*70);tone(390,.19,'triangle',.08,.03,1250)}
  if(k==='step')tone(292,.06,'triangle',.03,0,171);
  if(k==='door'){tone(240,.09,'square',.07,0,60);tone(123,.11,'triangle',.13,.045,52)}
- if(k==='wave'){tone(125,.16,'sawtooth',.038,0,910);for(let i=0;i<6;i++)tone(970-i*92,.17,'square',.024,i*.078,155+i*57)}
+ if(k==='wave'){tone(174,.18,'triangle',.21,0,49);tone(125,.15,'sawtooth',.04,0,910);for(let i=0;i<5;i++)tone(980-i*94,.18,'square',.021,i*.075,155+i*57)}
  if(k==='fly'){tone(283*v,.24,'triangle',.12,0,1380);tune([523,659,784,1046].slice(0,v+1),.05)}
  if(k==='take'){let f=[0,660,784,880,988,1175][v];tone(f,.13,'square',.038);tone(f*1.5,.22,'triangle',.1,.062)}
  if(k==='hit')tune([415,311,262,207,156,132],.072);
@@ -3423,12 +4005,13 @@ function choose(i,chime=true){
 }
 function setLevel(n){level=(n+unlocked+1)%(unlocked+1);$('levels').hidden=!unlocked;$('pickHint').hidden=$('chooseRules').hidden;
  $('levelName').textContent='B'+(level+1)+'　'+worlds[level]}
-function resetControls(){keys.clear();padTouches.clear();for(let id of ['left','right','ring'])$(id).classList.remove('pressed')}
+function resetControls(){keys.clear();requests.clear();padTouches.clear();for(let id of ['left','right','ring'])$(id).classList.remove('pressed')}
 function visibility(){
  $('titleScreen').hidden=!title;$('hud').hidden=title;$('pause').hidden=title;$('pad').hidden=title||!touch;$('ready').hidden=true;
  $('shade').hidden=true;resetControls();$('tools').inert=false;document.activeElement?.blur()
 }
 function home(){
+ leaveEpisode();
  stopReading();lesson=null;clearPair();quest=null;
  if(rush){
   level=rush.back;rush=null;switchRules(false);
@@ -3443,16 +4026,17 @@ function home(){
  modeMenu();resize()
 }
 function showPlay(){
+ frame.classList.toggle('inStory',!!chapter);
  frame.classList.toggle('rushing',!!rush);frame.classList.remove('lastFive');
  visibility();beat=0;resize();$('ready').hidden=false;
  frame.classList.toggle('bonus',!!hunt);
- const goal=$('goal').firstElementChild;goal.dataset.art=hunt?'goldMouse':lesson?'book':'bell';icon(goal,goal.dataset.art);
- $('number').textContent=hunt?'20秒':'B'+(level+1);$('place').textContent=hunt?'ボーナス':worlds[level];$('score').textContent=fmt(score);
+ const goal=$('goal').firstElementChild;goal.dataset.art=chapter&&!items.length?'mission-'+chapter.episode.task:hunt?'goldMouse':lesson?'book':'bell';icon(goal,goal.dataset.art);
+ $('number').textContent=chapter?'第'+(chapter.index+1)+'話':hunt?'20秒':'B'+(level+1);$('place').textContent=hunt?'ボーナス':worlds[level];$('score').textContent=fmt(score);
  readyMessage(); updateHUD();updateHint()
 }
 function readyMessage(){
- const tip=rush?'30秒！　ジャンプとドアで星あつめ':hunt?'星のドアで金のネズミを狙おう！':lesson?(lesson.hints?'金色の文字を集めて３つの単語を作ろう！':'お手本を見て、左から順に文字を取ろう！'):'鈴を'+items.length+'個集めるとクリア！';
- $('ready').firstChild.innerHTML=tip+(rush?'<small>続けて取れば最大５倍！</small>':hunt?'':'<small>'+themes[level].hint+'</small>')+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+' でスタート'+(hunt?'　制限時間 20秒':'')+'</small>';
+ const tip=chapter?chapter.episode.goal:rush?'30秒！　ジャンプとドアで星あつめ':hunt?'星のドアで金のネズミを狙おう！':lesson?(lesson.hints?'金色の文字を集めて３つの単語を作ろう！':'お手本を見て、左から順に文字を取ろう！'):'鈴を'+items.length+'個集めるとクリア！';
+ $('ready').firstChild.innerHTML=tip+(chapter?'<small>'+chapter.episode.guide+'</small>':rush?'<small>10個で１つ星　20個で２つ星　30個で３つ星！</small>':hunt?'':'<small>'+themes[level].hint+'</small>')+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+' でスタート'+(hunt?'　制限時間 20秒':'')+'</small>';
  $('tip').textContent=tip;$('announce').textContent=(hunt?'金のネズミを追え！':worlds[level])+'。'+tip;
 }
 function updateHUD(){
@@ -3468,6 +4052,7 @@ function updateHUD(){
  $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length);spellHUD();if(rush)updateRushHUD()
 }
 function updateHint(){
+ showChain();
  if($('area').hidden!==(power>0)){$('area').hidden=power>0;$('power').hidden=power<=0}
  if(hunt){
   const left=Math.max(0,Math.ceil(hunt.limit-tick))+'秒';
@@ -3478,6 +4063,7 @@ function updateHint(){
   $('powerBar').style.transform='scaleX('+(power/8)+')'
  }
  if(rush)updateRushHUD();
+ if(chapter)updateChapter();
  let d=closeDoor(),s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
@@ -3486,6 +4072,7 @@ function updateHint(){
  player.air?'大ジャンプ中は左右で着地　落下中は１段下にも行けるよ':
  frozenTime()?stageTip():
  d?(d.cool>0?'光ったらもう一度開くよ':iceStage()?'氷のドアで左右に波！':strongDoor(d)?'星のドアで衝撃波！':'ドアで吹っ飛ばそう！'):
+ chapter?chapterHint():
  stageTip()?stageTip():
  iceStage()&&tick<7?'氷の床は少し手前で指をはなそう！':
  lesson?(lesson.hints?'金色の「'+nextLetter()+'」を取ろう！':'お手本の左から順に集めよう！')+'　音のボタンで発音を聞けるよ':
@@ -3499,12 +4086,14 @@ function updateHint(){
  }
  if(touch){
   const kind=!d?'away':d.cool>0?'charging':strongDoor(d)?'star':'near';
+  const faceDir=d&&d.cool<=0?(iceStage()?'both':doorDir(d)>0?'right':'left'):'';
+  if($('ring').dataset.aim!==faceDir)$('ring').dataset.aim=faceDir;
   if($('ring').dataset.state!==kind){
    $('ring').dataset.state=kind;
    const face=$('ring').firstElementChild,art=kind==='star'?'starDoor':'door';
    if(face.dataset.art!==art){face.dataset.art=art;icon(face,art)}
-   $('doorName').textContent=kind==='star'?'衝撃波':kind==='charging'?'回復中':'ドア';
-   $('ring').setAttribute('aria-label',kind==='star'?'星のドアで衝撃波':kind==='charging'?'ドアは回復中':'ドア')
+   $('doorName').textContent=iceStage()&&(kind==='near'||kind==='star')?'両方向':kind==='star'?'衝撃波':kind==='charging'?'回復中':'ドア';
+   $('ring').setAttribute('aria-label',iceStage()&&(kind==='near'||kind==='star')?'氷のドアで左右に衝撃波':kind==='star'?'星のドアで衝撃波':kind==='charging'?'ドアは回復中':'ドア')
   }
  }
  let pct=d?R((1-d.cool/recharge(d))*100):0;
@@ -3524,7 +4113,7 @@ function closeModal(){
 function help(){
  if(rush){rushHelp();return}
  let play=mode!=='title';
- const first=english?
+ const first=chapter?'<i class="icon" data-art="book"></i><p><strong>'+chapter.episode.goal+'</strong><br>'+chapterHint()+'<br>クリアすると次のお話が読めるよ。</p>':english?
   '<i class="icon" data-art="book"></i><p><strong>英語のつづりを左から順に集めて３問クリア！</strong><br>'+(hintsEnabled()?'取れる文字が金色に光るよ。':'ヒントなし。集めた文字は緑になるよ。')+'音のボタンで発音を聞こう。屋根裏は穴まで歩くと下へ。</p>':
   '<i class="icon" data-art="bell"></i><p><strong>５フロアと屋根裏の鈴を全部集めよう！</strong><br>左右で移動。ベランダのつたで２階と４階を自動で行き来。屋根裏は左右に歩くと穴から落ちるよ。</p>';
  const operation=touch?'右のドアボタン':'スペースキー';
@@ -3536,10 +4125,10 @@ function help(){
  '<i class="icon" data-art="goldMouse"></i><p><strong>２面と４面のあとにボーナスステージ！</strong><br>20秒で金のネズミを狙おう。ハートは減らないよ。</p></div>'+
  '<button id="back" class="action gold">もどる</button>',{back:()=>{closeModal();if(play)pauseMenu()}})
 }
-function stageName(){return rush?'30秒 星あつめ':hunt?'ボーナス　金の屋根裏':'B'+(level+1)+'　'+worlds[level]}
+function stageName(){return chapter?'第'+(chapter.index+1)+'話　'+chapter.episode.title:rush?'30秒 星あつめ':hunt?'ボーナス　金の屋根裏':'B'+(level+1)+'　'+worlds[level]}
 function pauseMenu(){
  const toggle=lesson&&!duo()?'<button id="toggleHints" class="short">'+(lesson.hints?'ヒントを消す':'ヒントをつける')+'</button>':'';
- dialog('pause','<div class="eyebrow">'+stageName()+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button>'+toggle+'<button id="home" class="short">タイトルへ戻る</button>'+(quest?'<p class="note">'+themes[level].hint+'<br>'+(quest.open?'★ '+themes[level].name:quest.key?'カギ入手！　５階の宝箱を探そう':'金のカギは'+(5-themes[level].key[0])+'階　宝箱は５階')+'</p>':''),{resume,learn:help,home});
+ dialog('pause','<div class="eyebrow">'+stageName()+(preview?'　おためし':'')+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button>'+toggle+'<button id="home" class="short">タイトルへ戻る</button>'+(chapter?'<p class="note">'+chapter.episode.goal+'<br>'+chapterHint()+'</p>':quest?'<p class="note">'+themes[level].hint+'<br>'+(quest.open?'★ '+themes[level].name:quest.key?'カギ入手！　５階の宝箱を探そう':'金のカギは'+(5-themes[level].key[0])+'階　宝箱は５階')+'</p>':''),{resume,learn:help,home});
  if(toggle)$('toggleHints').onclick=()=>{
   chooseHints(!lesson.hints);lesson.hints=showHints;hintTime=0;player.wrong=null;
   labels=labels.filter(s=>!s.txt.startsWith('次は '));
@@ -3556,27 +4145,29 @@ function pause(){
 function resume(){if(duo()){pairResume();return}closeModal();last=0;mode=returnMode;if(mode==='run')playMusic()}
 function results(won){
  mode='result';
+ if(chapter){episodeResult(won);return}
  if(rush){rushResults();return}
  if(lesson&&won&&!preview){sets[level]=(lesson.set+1)%wordSets[level].length;save()}
  if(duo()&&net.host)sendPair({t:'result',round:net.round,won,state:packet()});
  if(hunt){
   $('number').textContent=Math.max(0,Math.ceil(hunt.limit-tick))+'秒';
-  dialog('result','<div class="eyebrow">ボーナス　金の屋根裏</div><h2 id="heading">'+(bonus?'パーフェクト！':'タイムアップ！')+'</h2>'+
-  '<div class="story"><canvas id="boss" width="240" height="240"></canvas><p><strong>金のネズミ</strong><br>'+done+' / '+hunt.total+' 匹'+(bonus?'<br>全員ボーナス ＋2000点':'')+'</p></div>'+
+  dialog('result',post('ボーナス　金の屋根裏',bonus?'パーフェクト！':'タイムアップ！')+
+  '<div class="story"><p><strong>金のネズミ　</strong>'+done+' / '+hunt.total+' 匹'+(bonus?'<br>全員ボーナス ＋2000点':'')+'</p></div>'+
   '<p>獲得スコア　＋'+(score-hunt.start)+' 点</p><div class="points">合計　'+fmt(score)+' 点</div>'+
   '<div class="line"><button id="go" class="action gold">次の面へ</button><button id="home" class="action blue">タイトルへ</button></div>',{go:()=>{level++;closeModal();start(false)},home});
-  goldMouse($('boss').getContext('2d'),120,235,226);if(guest())guestResults();return
+  paintPrize(!!done);if(guest())guestResults();return
  }
  let ending=won&&level===4;if(!won)sound('over');
  let head=won?ending?'全５面クリア！':'ステージクリア！':'ゲームオーバー';
  let line=['「見事な跳びっぷりだ！<br>次は水鏡の洞窟で会おう。」','「鈴の音が波に乗って、<br>氷晶の書庫まで届いたわ。」','「氷がとけて本が開いたぞ。<br>続きは時計塔にあるよ。」','「さあ、夜明けの前に<br>星降る庭へ！」','「今夜の星祭りは、<br>ふたりの鈴で始めましょう！」'][level];
- dialog('result','<div class="eyebrow">'+stageName()+'</div><h2 id="heading">'+head+'</h2>'+
- (lesson?lessonResult()+'<p>'+(won?'３問クリア　＋'+bonus+' 点':'集めた文字　'+done+' / '+items.length)+'</p>':won?'<div class="story"><canvas id="boss" width="240" height="240"></canvas><p><strong>'+lords[level]+'</strong><br>'+line+'</p></div><p>クリアボーナス　+'+bonus+'</p>':'<p>'+(duo()?'ふたり':names[lead])+'が集めた鈴　'+done+' / '+items.length+'</p>')+
- (quest?.open?'<p class="trophy">★ '+themes[level].name+'　＋1000点</p>':'')+
- '<div class="points">'+fmt(score)+' 点</div><p>'+(record?'ベスト更新！　':'')+'BEST　'+fmt(best)+'</p>'+
+ const seconds=String(Math.floor(tick/60)).padStart(2,'0')+'分'+String(Math.floor(tick%60)).padStart(2,'0')+'秒';
+ const pass='<div class="roundFacts"><b>'+seconds+'</b><b>クリア ＋'+bonus+'点</b></div>';
+ dialog('result',post(stageName(),head)+
+ (lesson?lessonResult()+(won?pass:'<p>集めた文字　'+done+' / '+items.length+'</p>'):won?'<div class="story"><p><strong>'+lords[level]+'</strong><br>'+line+'</p></div>'+pass:'<p>'+(duo()?'ふたり':names[lead])+'が集めた鈴　'+done+' / '+items.length+'</p>')+
+ medalLine()+scoreLine()+
  '<div class="line"><button id="go" class="action gold">'+(won?ending?'もう１周':hasHunt()?'ボーナスへ':'次の面へ':'もう一度')+'</button><button id="home" class="action blue">タイトルへ</button></div>',{go:()=>{closeModal();if(won&&hasHunt()){startHunt();return}if(won)level=(level+1)%5;start(!won||ending)},home});
  if(guest())guestResults();
- if(won&&!lesson)mouse($('boss').getContext('2d'),level,level===0?2:3,120,237,226)
+ paintPrize(won)
 }
 function expand(){
  if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
@@ -3606,7 +4197,7 @@ document.addEventListener('keydown',ev=>{
  ev.preventDefault();if(ev.repeat)return;unlockAudio();
  if(k==='KeyM'){changeSound();return}if(k==='KeyF'){expand();return}
  if(!$('shade').hidden){
-  if(['Escape','KeyP'].includes(k)){if(modalType==='pair'||modalType==='lobby')leaveRoom();else if(['help','view','album'].includes(modalType))$('back').click();else if(mode==='pause')resume();else if(mode==='result')home()}
+  if(['Escape','KeyP'].includes(k)){if(modalType==='pair'||modalType==='lobby')leaveRoom();else if(modalType==='book')$('closeBook').click();else if(['help','view','album'].includes(modalType))$('back').click();else if(mode==='pause')resume();else if(mode==='result')home()}
   if(enter)$('dialog').querySelector('button:not([data-audio])')?.click();
   return
  }
@@ -3659,10 +4250,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&['run','co
 document.addEventListener('fullscreenchange',()=>{const b=$('expand');b.title=document.fullscreenElement?'全画面をやめる（F）':'全画面（F）';b.setAttribute('aria-label',b.title);resize()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 await init();choose(lead,false);titleTools();syncSound();setLevel(0);$('hiscore').textContent=fmt(best);
-modeMenu();checkInvite();
+modeMenu();setBookmark();checkInvite();
 if($('shade').hidden&&new URLSearchParams(location.search).get('mode')==='english')selectRules(true);
 const trial=new URLSearchParams(location.search).get('try');
-if($('shade').hidden&&params.get('play')==='stars')startRush();
+if($('shade').hidden&&params.has('story')){
+ const index=Number(params.get('story'));openBook(index>0?clamp(Math.floor(index)-1,0,finished):finished);
+ if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
+}
+else if($('shade').hidden&&params.get('play')==='stars')startRush();
 else if($('shade').hidden&&(/^[1-5]$/.test(trial)||trial==='bonus'||trial==='english')){
  if(trial==='english')selectRules(true);
  preview={best,unlocked,level,showHints};
