@@ -201,13 +201,14 @@ function results(){
  setScene('results')
  let {history,score,deck}=match,vs=mode==='tower'?!match.coop:mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
  let again=history.filter(x=>x.review).length;
- let head=mode==='tower'&&match.coop?(deck.length===5?'ことばタワー制覇！':'復習クリア！'):vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
+ let head=mode==='tower'&&match.coop?(match.rush?'ボスラッシュ制覇！':deck.length===5?'ことばタワー制覇！':'復習クリア！'):vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
  let sum=mode==='tower'?towerSummary(match):vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
- ${title(head,sum)}${mode==='tower'?towerBadges(match):''}
+ ${title(head,sum)}${match.rush?rushReport(match):mode==='tower'?towerBadges(match):''}
  <div class="reviewList">${history.map(x=>'<div><b class="'+(x.review?'repeat':'')+'">'+(x.review?'復習':'★')+'</b><strong lang="'+(jp()?'ja':'en')+'">'+(jp()?x.word.ja:x.word.en)+'</strong><span>'+(jp()?x.word.en:x.word.ja)+'</span>'+voiceButton(x.word)+'</div>').join('')}</div>
  <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${again?'<button class="soft" data-do="retry">復習 '+again+'問</button>':''}
  <button class="soft" data-do="settings">設定へ</button></div></section>`
+ if(match.rush)drawPortraits()
  fx(win||tie?'end':'point')
 }
 function doAction(button){
@@ -216,6 +217,8 @@ function doAction(button){
  if(!['voice','audio','block','control','land','hint','pause','start','next'].includes(action))fx('tap')
  if(action.startsWith('tale'))return storyAction(d)
  switch(action){
+ case 'rushInfo':rushIntro();break
+ case 'rushStart':startRush();break
  case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">塔のしかけ</h2><div class="rules">'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
  case 'tPortal':case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
  case 'tower':case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
@@ -232,6 +235,7 @@ function doAction(button){
  case 'practice':practice(shuffle(bookWords().filter(w=>stats[w.en]?.review)));break
  case 'returnBook':book();break
  case 'start':case 'again':
+ if(action==='again'&&match.rush){startRush();break}
  if(action==='again'&&match.practice){practice(match.deck);break}
  mode==='tower'?startTower(deal()):special()?startArcade():startMatch(deal());break
  case 'solve':if(mode==='puzzle'&&match.phase==='running')endPuzzle(false);break
@@ -277,5 +281,5 @@ async function boot(){
  arcadeControls();hookControls();requestAnimationFrame(loop)
  const direct=location.hash.match(/^#story-(10|[1-9])$/)
  if(direct)showChapters(Number(direct[1])-1)
- if(location.hash==='#tower'){mode='tower';setup()}
+ if(['#tower','#rush'].includes(location.hash)){mode='tower';setup();if(location.hash==='#rush')rushIntro()}
 }

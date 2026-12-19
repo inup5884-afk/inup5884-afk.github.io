@@ -6,6 +6,7 @@ const towerAbility=id=>id?'空中ダッシュ':'二段ジャンプ'
 const towerControls=()=>settings.players===1?'← → で走る　↑ ジャンプ　↓ 降りる　F で盾<br>文字をタップしても遊べるよ。':'1P　移動 A・D・W・S　盾 F<br>2P　移動 矢印キー　盾 スラッシュ<br>自分のキャラを文字までドラッグしても遊べるよ。'
 const towerRules=()=>'<p><strong>星の盾</strong>盾が光ったらボタンを押そう！ キーは１人目が F、２人目が ／。それぞれの側の Shift でも出せるよ。盾は少しの間だけ有効で、次に使えるまで約２秒。</p><p>協力では別の階の相棒も守れるよ。相棒が正しい文字へ向かっている間に、その次の文字をドラッグで予約できるよ。対戦では雲を一度だけ打ち返せるよ。最後の雷も盾で反撃しよう！</p><p>第２問と第４問には２階と４階をつなぐ光の門があるよ。門の前でジャンプするか、門をタップしよう。</p><p>空中でもう一度ジャンプすると、ソルは二段ジャンプ、セレナは空中ダッシュ！ ピンクのバネから跳ぶと２階分上がれるよ。</p><p>コウモリが運ぶ文字は追いかけて取ろう。氷の精が残す氷の上は足が遅くなるよ。敵は上から踏んで倒せるよ。</p><p>協力では２階のスイッチで３階の宝箱への道が開くよ。ふたりで３文字連続正解すると「ツインスター」が発動！ 対戦では１文字取ると相手に雲を送れるよ。</p>'
 function towerSetup(keep){
+ towerArtLoad()
  const s=settings,scroll=$('#panel').scrollTop
  if(!keep)setScene('setup')
  $('#panel').innerHTML=`<section class="card menu choices towerMenu">${backButton}
@@ -18,13 +19,15 @@ function towerSetup(keep){
  <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
  <h3>ヒントの量</h3><div class="pick">${levels.map((t,i)=>pill('level',i,t)).join('')}</div>
  <div class="rulebook">${s.towerPair?'ふたりで３文字連続正解すると合体技が発動！':'先に言葉を完成させたら星１つ。星の数で勝負！'}<br>空中でもう一度ジャンプで特技！ 盾が光ったらガード！</div>
- <button class="primary red" data-do="start">${icon('play')}スタート<small>全５問</small></button>
+ ${rushChoices()}
  <div class="keyNote">${towerControls()}</div><button class="lineBtn" data-do="towerGuide">塔のしかけを見る</button></section>`
+ drawPortraits()
  if(keep)$('#panel').scrollTop=scroll
 }
-function startTower(deck){
+function startTower(deck,rush=false){
+ towerArtLoad()
  stopVoice();releaseAll()
- match={deck,history:[],score:[0,0],players:[],coop:!!settings.towerPair,used:new Set(),twin:0,chain:[],combos:0,deflect:0,kills:0,boxes:0,seconds:0}
+ match={deck,rush,history:[],score:[0,0],players:[],coop:!!settings.towerPair,used:new Set(),twin:0,chain:[],combos:0,deflect:0,kills:0,boxes:0,seconds:0}
  setScene('play');beat=tickMusic=0
  towerRound()
 }
@@ -51,30 +54,31 @@ function towerRound(){
   final:idx===m.deck.length-1&&m.deck.length>=5,boltDelay:3,warning:null})
  m.gates=towerGates(m)
  m.level=towerLevels[idx%5]
+ bossSetup(m)
  if(idx===2){m.enemies[1].speed=13;m.enemies[1].spread=.55}
- arcSky(towerArenas[idx%5])
+ arcSky(m.rush?m.boss.arena:towerArenas[idx%5])
  const turns=m.players.map((p,i)=>'<div class="tStat side'+p.id+'"><div><b>'+towerRole(i)+' '+names[p.id]+'</b><small>'+towerAbility(p.id)+'</small><strong>'+icon('star')+' '+m.score[towerSide(p)]+'</strong></div>'+(m.coop?'':'<div id="tSlots'+i+'" class="slots"></div>')+'</div>')
  $('#playfield').innerHTML=`<div class="matchBoard towerGame ${m.coop?'tLink':'tDuel'} ${settings.players===1?'tSolo':'tDuo'}" style="--slotScale:${Math.min(1,7/letters.length)}">
  <div class="towerHeader"><div class="tCounter">${keepPic}<div><b>${m.level[0]}</b><small>${m.coop?'協力':'対戦'}　${idx+1} / ${m.deck.length}</small></div></div>
  <div class="tPrompt${w.ja.length>7?' lengthy':''}">${w.ja}${jp()&&w.ja==='一日'?'（期間）':''}${voiceButton(w)}</div>
  <div class="tTools"><button class="hint" data-do="towerHint" aria-label="次の文字を光らせる">${icon('bulb')}<span>ヒント</span></button><button class="round" data-do="pause" aria-label="ひとやすみ">${icon('pause')}</button></div></div>
  <div class="towerStatus">${turns[0]}${m.coop?'<div class="tShared"><div class="slots" id="tSlots0"></div><div class="tPower"></div></div>':''}${turns[1]}</div>
- <div class="towerField towerMap${idx}">
+ <div class="towerField towerMap${m.rush?[1,3,4][idx]:idx}${m.boss?' withBoss':''}">
  ${gateMarkup(m)}
  ${[0,1,2,3].map(j=>'<div class="tDeck d'+j+'" style="top:'+towerY(j)+'%"><i></i><span>'+ (j+1)+'F</span><i></i></div>').join('')}
  ${[0,1,2].map(j=>'<button class="tStairs" style="top:'+towerY(j+1)+'%;left:'+(j===1?62:38)+'%" data-do="tSteps" data-rung="'+j+'" aria-label="'+(j+2)+'階への階段"></button>').join('')}
  ${[7,93].map(x=>'<button class="tSpring" data-do="tSpring" data-x="'+x+'" style="left:'+x+'%" aria-label="トランポリン">'+springPic+'</button>').join('')}
  ${m.coop?'<button data-do="tSwitch" class="tSwitch" aria-label="宝箱のスイッチ">'+icon('paw')+'</button><span class="tBridge"></span>':''}
  <button class="tBox" data-do="tBox" aria-label="宝箱">${chestPic}</button>
- ${m.final?'<div class="tKing">'+kingArt+'</div><div class="tBolt" hidden>'+bolt+'</div>':''}
+ ${towerBossMarkup(m)}
  <div class="tMob bat">${batPic}</div><div class="tMob frost">${frostPic}</div>
- ${m.players.map(p=>'<div class="tHero side'+p.id+'"><i></i>'+hero(p.id)+'<b>'+towerRole(p.i)+'</b></div>').join('')}
- <div class="tReady"><small>第${idx+1}問</small> ${m.level[0]}</div></div>
+ ${m.players.map(p=>'<div class="tHero side'+p.id+'"><i></i>'+hero(p.id)+'<canvas hidden class="tPowerPose" width="240" height="240"></canvas><b>'+(m.royal?rushCrown:'')+'<span>'+towerRole(p.i)+'</span></b></div>').join('')}
+ <div class="tReady"><small>第${idx+1}${m.rush?'戦':'問'}</small> ${m.rush?m.boss.name:m.level[0]}</div></div>
  <div class="towerFoot">${towerPad(m.players[0])}<div class="tMemo" role="status"></div>${isCPU(1)?'':towerPad(m.players[1])}</div></div>`
  m.arena=$('.towerField');m.box=$('.tBox');m.bar=$('.tPower');m.memo=$('.tMemo')
- m.players.forEach((p,i)=>{p.el=$$('.tHero')[i];p.spr=p.el.querySelector('.sprite');p.stat=$$('.tStat')[i];p.guardBtn=$('.towerPad [data-key=guard][data-id="'+i+'"]')})
+ m.players.forEach((p,i)=>{p.el=$$('.tHero')[i];p.powerEl=p.el.querySelector('canvas');p.spr=p.el.querySelector('.sprite');p.stat=$$('.tStat')[i];p.guardBtn=$('.towerPad [data-key=guard][data-id="'+i+'"]')})
  m.gates.forEach((g,i)=>g.el=$$('.tPortal')[i])
- towerDrag(m)
+ bossAttach(m);towerDrag(m)
  m.enemies.forEach(e=>e.el=$('.tMob.'+e.kind))
  towerDeal(m);towerHud(m);drawTower()
  if(!jp())pronounce(w)
@@ -86,7 +90,7 @@ function towerSay(s,sec=2){
 function towerTip(m){
  if(m.twin>0)return 'ツインスター！　ふたりとも無敵！'
  if(m.gates.length&&m.players.some(p=>!isCPU(p.i)&&p.ground&&guardGateIndex(m,p)>=0))return '門の前でジャンプしてワープ！'
- if(m.idx&&m.elapsed<4)return m.level[1]
+ if((m.idx||m.rush)&&m.elapsed<4)return m.level[1]
  if(m.coop&&isCPU(1)&&m.helper)return 'つぎは相棒が取りに行くよ！'
  if(m.coop&&m.chain.length>=2&&m.chain[0]===m.chain[1])return names[1-m.chain[0]]+' が取ると合体技！'
  if(!m.opened&&m.switched)return '３階の宝箱で無敵になろう！'
@@ -376,7 +380,7 @@ function towerTake(m,p,d){
   p.brain=[1.84,1.18,.72][settings.level]
   if(p.done<m.letters.length)towerCloud(m,p)
  }
- if(m.final)sparkShot(p.el,$('.tKing'),colors[p.id])
+ bossStrike(m,p)
  towerSay(names[p.id]+' が「'+got+'」を取った！',.85);fx('coin',Math.min(6,k))
  if(m.coop){
   towerLink(m,p)
@@ -410,8 +414,12 @@ function towerTake(m,p,d){
    q.walk=0;q.dash=0
    if(q.win)stardust(q.el,q.id,true)
   }
-  if(m.final){$('.tBolt').hidden=true;$('.tKing').classList.add('clearedKing')}
-  fx(m.final?'victory':'point');towerSay(m.msg)
+  if(m.boss)bossDown(m)
+  if(m.rush){
+   rushRecord(m,m.history.at(-1))
+   if(m.coop)m.msg=m.boss.name+'を倒した！'
+  }
+  fx(m.boss?'victory':'point');towerSay(m.msg)
  }
 }
 function towerContact(m,p){
@@ -466,7 +474,7 @@ function towerTick(m,dt){
 }
 function drawTower(){
  const m=match
- towerFlair(m);drawTowerDefense(m)
+ towerFlair(m);drawTowerDefense(m);drawTowerBoss(m)
  for(const d of m.tokens){
   d.el.style.left=d.x+'%';d.el.style.top=(towerY(d.y)-10)+'%'
   towerTileView(m,d)
@@ -482,7 +490,7 @@ function drawTower(){
  if(m.twin&&m.bar)m.bar.querySelector('span').style.setProperty('--time',100*m.twin/6+'%')
  for(const p of m.players){
   towerPos(p.el,p.screenX,p.y)
-  const tag=p.el.querySelector('b'),status=p.go&&p.waiting===p.go?'待機':towerRole(p.i)
+  const tag=p.el.querySelector('b span'),status=p.go&&p.waiting===p.go?'待機':towerRole(p.i)
   if(tag.textContent!==status)tag.textContent=status
   p.el.classList.toggle('striding',p.ground&&!!p.walk)
   p.el.classList.toggle('guard',!!(m.twin||p.shield))
@@ -491,7 +499,7 @@ function drawTower(){
   p.el.classList.toggle('tDizzy',!!p.ghost&&!p.dash)
   const leap=p.ground||p.dash||p.win?0:m.elapsed-p.jumped<.055?.41:p.vy< -1?.11:.28
   const state=p.win?'wave':p.block&&p.ground&&!p.walk?'place':p.stun?'surprise':p.dash||p.walk?'run':p.poseUntil>m.elapsed?'smile':'idle'
-  pose(p.spr,leap,p.face<0?1:3,state)
+  towerPose(p,leap,state)
  }
 }
 function towerLoop(dt){

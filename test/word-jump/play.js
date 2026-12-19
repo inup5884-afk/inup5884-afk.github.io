@@ -251,7 +251,7 @@ function answer(){
  $('#playfield').insertAdjacentHTML('beforeend',`<div class="answerLayer"><section class="card answerCard">
  ${storyArt(w,m.idx)}
  <div class="solution">
- <h2>${m.msg}</h2><div class="note">${line}</div>
+ <h2>${m.msg}</h2><div class="note">${line}</div>${m.rush?rushAnswer(m):''}
  <div class="spelling">${jp()?w.ja:m.letters}</div><div class="answerWord"><b lang="${jp()?'ja':'en'}" style="--size:${jp()?Math.min(2.05,17/w.en.length):Math.min(3,30/w.en.length)}em">${w.en}</b>${voiceButton(w)}</div><div class="answerJa">${jp()?w.translation:w.ja}</div>
  <div class="phrase"><div><span lang="${jp()?'ja':'en'}">${example(w)}</span>${voiceButton(w,1)}</div>${jp()?'':'<small>'+w.translation+'</small>'}</div>
  <button class="primary blue" data-do="next">${next?'結果を見る':'つぎの問題へ'}${icon('play')}</button>

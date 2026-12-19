@@ -35,6 +35,7 @@ function guardPrize(m,p,protector){
  protector.block=0
  protector.shield=Math.max(protector.shield,1.25)
  p.shield=Math.max(p.shield,1.25)
+ protector.castUntil=m.elapsed+.43
  m.deflect++
  if(p!==protector)sparkShot(protector.el,p.el,colors[protector.id])
  fx('smash');stardust(p.el,protector.id,true)
@@ -73,43 +74,11 @@ function towerAttacks(m,dt){
    towerSay(names[c.victim.id]+' が雲を打ち返した！',1.5)
   }
  }
- if(!m.final)return
- if(!m.warning){
-  if((m.boltDelay-=dt)<=0){
-   const target=m.players[(m.volley||0)%2]
-   m.volley=(m.volley||0)+1
-   const band=$('.tBolt')
-   band.hidden=false;band.classList.remove('hit')
-   const x=range(target.x,6,94)
-   band.style.left=x+'%'
-   m.warning={x,left:1.62,band};fx('warn')
-   $('.tKing').classList.add('windup')
-   towerSay('赤い帯をよけるか、盾が光ったら反撃！',1.5)
-  }
- }else{
-  const b=m.warning;b.left-=dt
-  if(b.left<=0&&!b.hit){
-   b.hit=true;b.band.classList.add('hit');fx('thunder')
-   const king=$('.tKing')
-   king.classList.remove('windup')
-   const targets=m.players.filter(p=>Math.abs(p.x-b.x)<=6)
-   for(const p of targets){
-    const guard=rescue(m,p)
-    if(!guard){towerHurt(m,p,'大王の雷！');continue}
-    guardPrize(m,p,guard)
-    sparkShot(p.el,king,colors[guard.id]);stardust(king,guard.id,true)
-    if(!reduced.matches)king.animate([{rotate:'8deg'},{rotate:'-12deg',scale:'.78'},{rotate:'0deg'}],{duration:490})
-    m.boltDelay=4.3;b.reflected=true
-    towerSay('雷をはね返した！　３秒間バリア！',2)
-    for(const q of (m.coop?m.players:[p]))q.shield=Math.max(q.shield,3)
-   }
-  }
-  if(b.left<-.24){b.band.hidden=true;m.warning=null;if(!b.reflected)m.boltDelay=2.2}
- }
+ bossAim(m,dt)
 }
 function towerThreat(m,p){
  const near=q=>Math.abs(q.x-p.x)<5&&Math.abs(q.y-p.y)<.45
- if(m.warning?.left>0&&m.warning.left<.59&&Math.abs(p.x-m.warning.x)<=6)return true
+ if(m.warning?.left>0&&m.warning.left<.59&&bossInRange(m.warning,p))return true
  if(m.clouds.some(c=>c.victim===p&&c.life<.59&&Math.abs(c.tx-p.x)<5&&Math.abs(c.ty-p.y)<.4))return true
  return m.enemies.some(e=>!e.down&&Math.abs(e.y-p.y)<.35&&Math.abs(e.x-p.x)<9&&((p.x-e.x)*e.dir>0||near(e)))
 }
@@ -119,8 +88,7 @@ function drawTowerDefense(m){
   towerPos(c.el,c.x+(c.tx-c.x)*t,c.y+(c.ty-c.y)*t+1.4*t*(1-t))
   c.mark.style.setProperty('--charge',t)
  }
- if(m.warning)m.warning.band.style.setProperty('--charge',range(1-m.warning.left/1.62,0,1))
- const risk=m.players.map(p=>!towerSafe(m,p)&&towerThreat(m,p))
+ const risk=m.players.map(p=>(!!m.warning||!towerSafe(m,p))&&towerThreat(m,p))
  for(const p of m.players){
   const defend=rescue(m,p)
   p.el.classList.toggle('defending',!!defend)
