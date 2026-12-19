@@ -125,10 +125,10 @@ function help(){
  [pic('chest'),'宝箱をタップして３択クイズ','金のカギ穴の壁をこわすと宝箱が出現。正解で得点やハートをゲット！ 間違えた言葉は単語帳の「復習」へ。'],
  [pic('open'),'単語を完成させて月の扉へ','「扉へ」で星印に近づこう。扉が見えたら「敵を探す」で敵に接近。ボムを置くと「起爆」に変わるよ。'],
  [hero(1),'単語ができたら上の「必殺技」！','ソルは６秒間、爆風に無敵。セレナは６秒間、敵の動きとボスの攻撃を止めるよ。'],
- [pic('lord2'),'第３・６・10話はボス戦！','合言葉で弱点が出現。「ボスへ」で近づいて、星に爆風を当てよう。紫の予告マスから離れてね。'],
+ [pic('lord2'),'第３・６・10話はボス戦！','合言葉で弱点が出現。「ボスへ」で近づいて、星に爆風を当てよう。紫の予告マスは「よける」で脱出。よけたあとの一撃は＋200点。'],
  [pic('fire'),'５秒以内につなぐとコンボ！','正しい文字を取るか、ボムでブロックや敵を倒すと得点が最大５倍に。']
  ];
- panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、F で必殺技、T で宝箱、Esc で一時停止</div>`)
+ panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、F で必殺技、E で回避、T で宝箱、Esc で一時停止</div>`)
 }
 function wordRow(w,select=false){
  return `<div class="entry">${select===true?`<button class="choose" data-act="choose" data-i="${w.id}" aria-label="出題する単語　${w.en}"></button>`:''}<div class="info"><b>${w.en}${opts.words[w.id]?'<i class="learn">✓</i>':''}</b><small>${w.ja}</small></div><button class="circle" data-act="listen" aria-label="${w.en} を聞く" data-i="${w.id}">${icon('sound')}</button><div class="enLine">${emphasize(w)}<small>${w.meaning}</small></div><button class="circle" data-act="sentence" aria-label="${w.en} の例文を聞く" data-i="${w.id}">${icon('sound')}</button></div>`
@@ -267,6 +267,7 @@ function clickAction(a,i){
  case 'chapter':if((chapter===-1)!==(i===-1))choices=[];chapter=i;bookScroll=0;book();break;
  case 'word':speak(game.word.id);break;
  case 'skill':useSkill();break;
+ case 'evade':evade();break;
  case 'treasureAnswer':answerTreasure(i);break;
  case 'target':nextTarget();break;
  case 'slow':speak(i,0,true,.75);break;

@@ -760,3 +760,19 @@ canvas.hero{height:auto}
  .treasurePrompt strong{font-size:1.75em}
 }
 @media(prefers-reduced-motion:reduce){#charge:before{transition:none}}
+
+/* Only expose the dodge action while the current floor is under attack. */
+#evade{pointer-events:auto;position:absolute;bottom:0;width:95%;height:53%;min-height:3.28em;flex-direction:column;gap:.04em;line-height:1.2;border:.14em solid #fff5ae;border-radius:.76em;color:white;background:linear-gradient(#109074,#046757);box-shadow:inset 0 .14em #87ffe86b,0 .2em #0d163a,0 0 .52em #47ffd6ab;text-shadow:0 .12em #034751}
+#coach.evade #note{visibility:hidden}
+#evade small{font:800 .77em/1.4 'Yu Gothic UI',sans-serif;color:#fff5ae}
+#evade strong{display:flex;align-items:center;gap:.22em;font-size:1.19em}
+#evade [data-icon]{width:1em;height:1em;color:#fff695}
+#evade:active{transform:scale(.97)}
+#panel.treasureResult .prize{margin:.65em auto}
+#panel.treasureResult .example{font-size:.94em}
+@media (max-height:325px) and (orientation:landscape),(orientation:portrait){
+ #evade{height:100%;max-height:3.65em;min-height:0;font-size:.9em}
+}
+@media (orientation:portrait) and (min-aspect-ratio:52/100){
+ #evade{height:3.15em;font-size:.82em}
+}

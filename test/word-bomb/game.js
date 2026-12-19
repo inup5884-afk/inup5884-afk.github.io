@@ -80,7 +80,7 @@ function presentStage(){
  $('#stageName').textContent=episodeLabel(g);
  const field=$('#field');
  field.classList.toggle('storyField',isStory(g));
- if(isStory(g))field.style.cssText=sceneArt(g.episode);
+ if(isStory(g)){field.style.cssText=sceneArt(g.episode);if(g.boss)loadHall(g.episode)}
  else field.removeAttribute('style');
  $('#buddy').innerHTML=hero(1-g.player,'buddy');
  $('#buddy').style.setProperty('--accent',colors[1-g.player]);
@@ -90,12 +90,12 @@ function presentStage(){
  $('#jp').textContent=w.ja;
  $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / 3';
  syncHelper();
- restartTune();syncCombo();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
+ restartTune();syncEvade();syncCombo();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
 }
 function showTime(){
  const s=Math.ceil(game.remaining);
  $('#clock').textContent=opts.peace?'∞':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
- $('#clock').classList.toggle('urgent',s<=30&&!opts.peace)
+ $('#clock').classList.toggle('urgent',s<=30&&!opts.peace&&game.boss?.phase!=='won')
 }
 function updateStats(){
  const g=game;$('#score').innerHTML=icon('star')+String(g.score).padStart(5,'0');
@@ -139,7 +139,8 @@ function objective(){
   if(opts.guide||g.hint>g.time)return '次の文字は\n「'+g.word.en[g.next]+'」だよ';
   return '発音を聞いて\nつづってみよう'
  }
- if(dueling()&&g.boss.attacks.length&&!frozen())return bossInfo[g.episode].tip;
+ if(dueling()&&g.boss.attacks.length&&!empowered())return warningCells().has(g.hero.p)?bossInfo[g.episode].tip:'そこなら安心！\n紫の外で待とう';
+ if(dueling()&&g.boss.counter)return bossInRange(g.hero.p)?'ここでボム！\n反撃 ＋200':'「ボスへ」で反撃\n命中で ＋200';
  if(dueling())return bossInRange(g.hero.p)?'星に当たるよ！\nここでボム！':'「ボスへ」で接近\n星に爆風を！';
  if(g.grid[g.door])return '「扉へ」で\n星印を目指そう';
  if(g.mobs.length)return 'あと '+g.mobs.length+' 匹！\n「敵を探す」で接近';
@@ -180,7 +181,10 @@ function checkExit(){
  if(!completed()||g.grid[g.door]||g.mobs.length)return;
  if(g.boss?.phase==='sealed'){startDuel();return}
  if(dueling())return;
- if(!g.unlocked){g.unlocked=true;syncHelper();react('cheer','smile');chime([784,988,1175]);notice(g.boss?.phase==='won'?'ボス撃破！\n出口へ進もう':objective(),4)}
+ if(!g.unlocked){
+  g.unlocked=true;syncHelper();
+  if(g.boss?.phase!=='won'){react('cheer','smile');chime([784,988,1175]);notice(objective(),4)}
+ }
  if(g.hero.p===g.door&&g.hero.progress===1&&!popup){
   if(!opts.peace)g.score+=Math.ceil(g.remaining);
   updateStats();solved()
@@ -230,6 +234,10 @@ function nextTarget(){
 function selectDestination(p){
  const g=game;
  if(!g||popup||p<0)return;
+ if(dueling()){
+  const route=evadeRoute();
+  if(route?.at(-1)===p){evade(route);return}
+ }
  if(g.chest?.p===p&&!g.grid[p]){treasureQuiz();return}
  if(g.grid[p]==='altar'){
   if(dueling())approachBoss();else selectDestination(g.door);
@@ -363,10 +371,12 @@ function explode(b){
   if(g.grid[p]!=='stone')burst(p,'#ffda61',4);
   for(const other of g.bombs)if(other.p===p)other.t=0
  }
+ if(hit&&g.boss.phase==='won')finishDuel();
  updateStats();syncHelper();
 }
 function hurt(){
  const g=game;if(g.inv>0||opts.peace||popup)return;
+ if(dueling())g.boss.struck=true;
  react('hurt','surprise');g.inv=2.8;
  if(g.shield){g.shield=false;notice('シールドで\nガード！');tone(900,.25,'triangle');return}
  stopTrip();g.flee=false;g.lives--;g.damage++;g.ouch=.42;g.shake=.26;updateStats();tone(422,.37,'triangle',0,.14,90);
@@ -427,11 +437,11 @@ function collect(p){
 function walk(dt){
  const g=game,a=g.hero;
  if(a.progress<1){
-  a.progress=Math.min(1,a.progress+dt/((g.power.boots?.125:.157)*(g.player?1:.88)));
+  a.progress=Math.min(1,a.progress+dt/(g.trip?.evade ? .10 : (g.power.boots?.125:.157)*(g.player?1:.88)));
   if(a.progress===1){
    a.arrived=g.time;
    if(g.warnEscape&&g.bombs.length&&!blastTimes().has(a.p))notice('爆風の外だよ！',.8);
-   if(g.trip?.p===a.p){if(g.trip.boss)notice(objective(),1.5);stopTrip()}
+   if(g.trip?.p===a.p){if(g.trip.boss||g.trip.evade)notice(objective(),1.4);stopTrip()}
    collect(a.p);
    if(a.p===g.door&&g.unlocked){checkExit();return}
    if(!g.route.length&&g.blockGoal&&!popup)atWall();
@@ -468,7 +478,7 @@ function walk(dt){
   else{a.dir=d;if(next>=0&&g.grid[next]==='box')notice('ボムで壁を\nこわそう！',1.6)}
  }else if(g.route.length){
   const q=g.route[0];d=step.indexOf(q-a.p);
-  if(g.trip&&!opts.peace){
+  if(g.trip&&!g.trip.evade&&!opts.peace){
    if(g.mobs.some(m=>m.p===q||currentCell(m)===q)){
     stopTrip();notice('敵がいるよ！\nボムで倒そう',1.25);return
    }
@@ -506,8 +516,9 @@ function tick(dt){
  if(g.hint&&g.time>=g.hint){g.hint=0;updateSpelling();notice(objective(),1)}
  if(g.noteUntil&&g.time>g.noteUntil){g.noteUntil=0;$('#note').textContent=objective()}
  walk(dt);if(popup)return;
+ if(dueling())syncEvade();
  if(!g.running)return;
- if(!opts.peace){
+ if(!opts.peace&&g.boss?.phase!=='won'){
   const prev=Math.ceil(g.remaining);g.remaining=Math.max(0,g.remaining-dt);
   if(prev!==Math.ceil(g.remaining)){showTime();if(g.remaining<10)tone(440,.12)}
   if(!g.remaining){g.timeout=true;over();return}

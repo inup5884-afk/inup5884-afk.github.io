@@ -76,6 +76,7 @@ function answerTreasure(id){
  save();updateStats();notice(objective());draw();
  panel('treasureResult',ok?'大当たり！':'もう一度、聞いてみよう',`<div class="treasurePrompt">${ok?pic('treasure'):hero(1-g.player)}<div>
  <strong>${w.en}</strong>${btn('listen',icon('sound'),'circle',w.id)}<div>${w.ja}</div></div></div>
+ <div class="example"><div class="en">${emphasize(w)} <button data-act="sentence" data-i="${w.id}" aria-label="例文を聞く" class="listen">${icon('sound')}</button></div><div class="jpLine">${w.meaning}</div></div>
  <div class="prize">${reward}</div>${btn('close','迷路に戻る'+icon('play'),'primary')}`,false);
  checkpoint();speak(w.id,0,false)
 }
@@ -123,9 +124,9 @@ function useSkill(){
   // A free immediate cross, using the same wall and chain rules as a regular bomb.
   const b={p:g.hero.p,radius:Math.max(3,g.power.radius),t:0};
   g.bombs.push(b);explode(b);
-  chime([392,523,659,988]);notice('６秒間は\n爆風に無敵！')
+  if(g.boss?.phase!=='won'){chime([392,523,659,988]);notice('６秒間は\n爆風に無敵！')}
  }
- syncSkill()
+ syncSkill();syncEvade()
 }
 function updateChallenge(dt){
  const g=game;
@@ -143,10 +144,12 @@ function startDuel(){
  g.duelStart={score:g.score,shield:g.shield,remaining:g.remaining,bricks:g.bricks,bestChain:g.bestChain,
   chest:g.chest?{...g.chest}:null};
  releaseInputs();clearEffects();
- Object.assign(b,{phase:'duel',x:5,from:5,slide:0,hurt:0,turn:0,growth:0,delay:2.1,attacks:[]});
+ Object.assign(b,{phase:'duel',x:5,from:5,slide:0,hurt:0,turn:0,struck:false,counter:false,counters:0,growth:0,delay:2.1,attacks:[]});
  g.grid=Array.from({length:N},(_,p)=>p<33?'altar':'');
  for(const p of [46,52,68,74,81,83])g.grid[p]='stone';
- for(const p of [44,54,56,64,66,76,78,86,89,97])g.grid[p]='box';
+ // Two open side lanes remain available even before any bricks are removed.
+ const edges=[[67,75,78,86],[67,75,90,96],[79,85,90,96]][g.round];
+ for(const p of [45,53,56,64,57,63,...edges])g.grid[p]='box';
  g.door=93;g.items={};g.hero=actor(82);g.hero.dir=0;
  if(g.chest){g.chest.p=88}
  g.items[56]='heart';g.items[64]='shield';
@@ -154,7 +157,7 @@ function startDuel(){
  Object.assign(g,{bombs:[],flames:[],particles:[],pops:[],inv:0,ouch:0,shake:0,running:false,
   skillUntil:0,skillUsed:false,chain:0,chainUntil:0,warnEscape:false});
  g.lives=Math.min(3,g.lives+1);
- resetFloor();syncHelper();syncCombo();syncSkill();updateStats();updateBombButton();
+ restartTune();resetFloor();syncHelper();syncEvade();syncCombo();syncSkill();updateStats();updateBombButton();
  react('surprise','surprise');notice('弱点は星！\n「ボスへ」で接近',3.4);
  chime([294,392,494,587]);speak(g.word.id,0,false);
  checkpoint()
@@ -194,6 +197,10 @@ function hitBoss(cells){
  const g=game,b=g.boss;
  if(b.hurt>0||!cells.some(p=>bossZone().includes(p)))return false;
  const p=22+b.x;
+ if(b.counter){
+  b.counter=false;b.counters=(b.counters||0)+1;g.score+=200;
+  popText(p+W,'+200','#81ffde');chime([659,988,1319])
+ }
  b.hp--;b.hurt=.55;
  burst(p,'#ffed7a',24);chime([880,1175]);react('cheer','jump');
  if(!b.hp){
@@ -211,12 +218,12 @@ function strikeCells(p){
 }
 function warningCells(){
  const set=new Set();
- if(dueling())for(const a of game.boss.attacks)for(const p of a.cells)set.add(p);
+ if(dueling())for(const a of game.boss.attacks)for(const p of a.cells)if(threatened(a,p))set.add(p);
  return set
 }
 function launchAttack(){
  const g=game,b=g.boss,target=g.hero.p,row=yof(target);
- b.turn++;
+ b.turn++;b.struck=g.inv>0||fireproof();
  const add=(kind,p,cells,wait)=>b.attacks.push({kind,p,cells,wait,age:0});
  if(g.episode===2){
   const beam=Array.from({length:W},(_,x)=>row*W+x).filter(p=>g.grid[p]!=='stone');
@@ -235,7 +242,8 @@ function launchAttack(){
   const side=xof(target)>5?-1:1;
   for(const [i,dx] of [0,2,4].entries()){
    const p=target+dx*side;
-   add('shadow',p,strikeCells(p),1.35+i*.53)
+   add('shadow',p,strikeCells(p),1.35+i*.53);
+   b.attacks.at(-1).order=i+1
   }
  }
  notice(bossInfo[g.episode].tip,1.4);tone(275,.38,'triangle',0,.085,412)
@@ -245,6 +253,7 @@ function bossTick(dt){
  b.hurt=Math.max(0,b.hurt-dt);
  b.slide=Math.max(0,b.slide-dt);
  if(frozen())return;
+ if(fireproof()&&b.attacks.length)b.struck=true;
  if(!b.attacks.length){if((b.delay-=dt)<=0)launchAttack();return}
  for(const a of b.attacks){
   a.age+=dt;
@@ -270,153 +279,78 @@ function bossTick(dt){
   if(popup)return
  }
  b.attacks=b.attacks.filter(a=>a.age<a.wait+.42);
- if(!b.attacks.length)b.delay=g.episode===9?1.6:2.05
+ if(!b.attacks.length)clearAttack()
 }
 function gearCell(a){
- return a.route[Math.min(a.route.length-1,Math.max(0,Math.round((a.age-1.2)/.14)))]
+ return a.route[gearIndex(a)]
 }
 
-// Rendering never determines which cells are hit.
-function paintChest(t){
- const g=game,p=g.chest.p,x=X(p),y=Y(p);
- if(g.grid[p]){
-  oval(x,y,24,24,'#522534');oval(x,y,20,20,'#ffdf6f');
-  oval(x,y-4,8,8,'#582541');rounded(x-4,y,8,12,2,'#582541');
-  starburst(x+17,y-17,11+3*Math.sin(4*t),4,'#fffddd',0)
- }else{
-  const lift=Math.sin(t*4)*4;
-  ctx.save();ctx.shadowBlur=22;ctx.shadowColor='#ffde35';
-  oval(x,y+27,38,10,'#392138bb');imageAt('chest',x,y+lift,92,78);ctx.restore();
-  for(let k=0;k<3;k++)starburst(x+(k-1)*39,y-37+lift+(k%2?0:10),9,4,'#fff8ac',t+k)
- }
+// Estimate danger at each step. The gear's trail is walkable once its teeth pass.
+function gearIndex(a){
+ return Math.min(a.route.length-1,Math.max(0,Math.round((a.age-1.2)/.14)))
 }
-function frost(x,y,r){
- ctx.save();ctx.translate(x,y);
- rounded(-r,-r,r*2,r*2,16,'#72eaff69','#d1feff',5);
- ctx.lineWidth=5;ctx.strokeStyle='#baffff';ctx.lineCap='round';
- ctx.translate(.58*r,-r*.55);
- for(let k=0;k<6;k++){
-  ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-16);ctx.stroke()
- }
- ctx.restore()
+function threatened(a,p){
+ return a.cells.includes(p)&&(a.kind!=='gear'||a.fired||dist(p,a.p)<=1||a.route.indexOf(p)>=gearIndex(a))
 }
-function powerAura(x,y,t){
- const color=game.player?'#83f8ff':'#ffbd46';
- oval(x,y,54,54,game.player?'#68fff74f':'#ffb83f5c');
- ctx.save();ctx.translate(x,y);ctx.rotate(t*2);
- ctx.strokeStyle=color;ctx.lineWidth=5;ctx.lineCap='round';
- for(let k=0;k<4;k++){
-  ctx.rotate(Math.PI*.5);ctx.beginPath();ctx.arc(0,0,52,.08,1.24);ctx.stroke();
-  starburst(52,0,13,4,'#fff9a8',t)
+function evadeRoute(){
+ const g=game;
+ if(!dueling()||!g.boss.attacks.length||g.flee||g.trip?.evade||empowered())return null;
+ const start=g.hero.p,threat=warningCells();
+ if(!threat.has(start))return null;
+ const hot=new Set(g.flames.flatMap(f=>f.cells));
+ for(const a of g.boss.attacks){
+  if(a.fired)for(const p of a.cells)hot.add(p);
+  if(a.kind==='gear'&&!a.fired&&a.age>=1.2)hot.add(gearCell(a))
  }
- ctx.restore()
+ const bombs=blastTimes(),seen=new Set([start]),queue=[[start]];
+ // Prefer leaving the rolling gear's lane, even if following it is equally short.
+ const rail=g.boss.attacks.find(a=>a.kind==='gear'&&!a.fired)?.route;
+ const search=rail?.length>1&&xof(rail[0])===xof(rail[1])?[1,3,0,2]:[0,2,1,3];
+ for(const route of queue){
+  const p=route.at(-1);
+  if(!threat.has(p)&&!bombs.has(p)&&p!==g.chest?.p)return route;
+  if(route.length>=7)continue;
+  for(const d of search){
+   const q=neighbor(p,d);
+   if(seen.has(q)||!free(q)||hot.has(q))continue;
+   if(bombs.has(q)&&bombs.get(q)<.16*(route.length+1))continue;
+   seen.add(q);queue.push([...route,q])
+  }
+ }
+ return null
 }
-function paintAttack(a,t){
- const live=a.fired,color=live?'#fff5ca':frozen()?'#8cfaff':'#f898ff';
- ctx.save();
- for(const p of a.cells){
-  const x=X(p),y=Y(p);
-  rounded(x-46,y-46,92,92,12,live?'#b22effc9':frozen()?'#65eaff44':'#ba1bc671',color,5);
-  if(live){
-   starburst(x,y,46,8,'#ff8dff',-t);starburst(x,y,34,6,'#fffccd',t)
-  }else{
-   ctx.strokeStyle=color;ctx.lineWidth=6;ctx.beginPath();
-   ctx.arc(x,y,32,-Math.PI/2,Math.PI*(2*a.age/a.wait-.5));ctx.stroke();
-   rounded(x-5,y-18,10,22,4,'#fff0cf');oval(x,y+14,5,5,'#fff0cf')
-  }
+function syncEvade(){
+ const route=evadeRoute(),el=$('#evade');
+ const visible=!!route;
+ if(el.hidden===visible){
+  el.hidden=!visible;
+  $('#coach').classList.toggle('evade',visible);
+  if(route)el.querySelector('small').textContent=['本の波','歯車','連鎖爆発'][game.round]+'が来る！'
  }
- if(a.kind==='gear'&&!live){
-  const travel=Math.max(0,(a.age-1.2)/.14),n=Math.min(a.route.length-1,Math.floor(travel)),p=a.route[n];
-  const x=X(p)+(X(a.route[n+1]??p)-X(p))*(travel-n);
-  const y=Y(p)+(Y(a.route[n+1]??p)-Y(p))*(travel-n);
-  imageAt('gear',x,y,94,94,false,reduced.matches?0:travel*1.3)
- }
- if(a.food!=null&&!reduced.matches){
-  const u=Math.min(1,(a.age-a.wait)/.4);
-  imageAt('library0',X(a.food)*(1-u)+u*(game.boss.x*100+50),Y(a.food)*(1-u)+u*181,80-u*36,80-u*36,false,u*4)
- }
- ctx.restore()
+ return route
 }
-function paintArena(t){
- const g=game,b=g.boss,info=bossInfo[g.episode],won=b.phase==='won';
- const shift=reduced.matches?0:Math.pow(b.slide/.55,2),x=50+100*(b.x+(b.from-b.x)*shift);
- const ink=info.ink,beat=Math.sin(t*3);
- ctx.save();
- const halo=ctx.createRadialGradient(x,208,5,x,208,720);
- halo.addColorStop(0,ink+'cf');halo.addColorStop(.27,['#235881','#874456','#653293'][g.round]);halo.addColorStop(1,'#0f0b35');
- ctx.fillStyle=halo;ctx.fillRect(0,0,1100,300);
- // The three arches mark the places the boss can land.
- for(const xx of [250,550,850]){
-  ctx.save();ctx.translate(xx,255);
-  ctx.lineWidth=5;ctx.strokeStyle=ink+'70';
-  for(const r of [134,148]){
-   ctx.beginPath();ctx.arc(0,0,r,Math.PI,2*Math.PI);ctx.lineTo(r,40);ctx.lineTo(-r,40);ctx.closePath();
-   ctx.fillStyle='#15104144';ctx.fill();ctx.stroke()
-  }
-  for(let i=0;i<9;i++){
-   const a=Math.PI*i/8;
-   starburst(-141*Math.cos(a),-141*Math.sin(a),i===4?15:8,4,'#ffe298',a)
-  }
-  ctx.restore()
- }
- for(let n=0;n<34;n++){
-  const sx=(n*887)%1090+5,sy=(n*23)%191+85;
-  starburst(sx,sy,4+2*Math.cos(n+t*3),4,n%3?ink:'#ffea9a',0)
- }
- rounded(0,277,1100,23,0,'#171034','#c18665',4);
- for(let i=0;i<11;i++){
-  const hot=!won&&Math.abs(i-b.x)<2;
-  rounded(i*100+3,281,94,16,5,hot?'#ffd24f':'#635489',hot?'#fff8be':'#9288bb',2)
- }
- if(!won&&g.episode===9){
-  for(const sx of [250,550,850]){
-   if(Math.abs(sx-x)<190)continue;
-   ctx.globalAlpha=b.attacks.length?.87:.42;
-   imageAt('lord1',sx,201-Math.sin(t*3+sx)*5,145,141,false,.04*beat)
-  }
-  ctx.globalAlpha=1
- }
- const down=won?Math.min(1,(g.time-b.wonAt)/.8):0;
- if(down<1){
-  const attack=b.attacks.length>0,pose=b.hurt>0||won?2:attack?1:0;
-  const size=(220+(b.growth*12))*(1-down*.75),y=290-size*.5+(reduced.matches||frozen()?0:beat*6-52*shift*(1-shift));
-  const tilt=reduced.matches||frozen()?0:b.hurt>0?Math.sin(t*41)*.095:Math.sin(t*2.4)*.035;
-  ctx.save();ctx.globalAlpha=1-down;
-  ctx.shadowColor=b.hurt>0?'#fff7d7':ink;ctx.shadowBlur=18;
-  imageAt(info.key+pose,x,y,size*1.04,size,false,tilt+down*.8);
-  ctx.restore();
-  if(!won&&pose!==2){
-   const cy=y+size*.175;
-   starburst(x,cy,34,5,'#8c4017',-Math.PI/2);
-   starburst(x,cy,29,5,'#ffde34',-Math.PI/2);
-   starburst(x,cy,18+2*beat,5,'#fffede',-Math.PI/2)
-  }
-  if(frozen()&&!won)frost(x,y,96)
- }
- // Boss name and hit points stay entirely above the playable floor.
- rounded(0,0,1100,68,0,'#140c36eb','#b29473',3);
- rounded(14,10,141,48,12,won?'#1a9e9a':'#ae2052','#ffe69c',3);
- ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle='#fff0aa';ctx.font='34px Dela,sans-serif';
- ctx.fillText(won?'WIN':'BOSS',84,33);
- ctx.fillStyle='#fff5d4';ctx.textAlign='left';ctx.font='37px Dela,sans-serif';ctx.fillText(info.name,175,32,376);
- const width=417/info.hp;
- for(let k=0;k<info.hp;k++){
-  const xx=560+k*width;
-  rounded(xx,17,width-6,34,8,k<b.hp?ink:'#3a2851',k<b.hp?'#fff3d5':'#77668f',3);
-  if(k<b.hp)rounded(xx+6,21,width-18,7,3,'#ffffff93')
- }
- ctx.fillStyle='#fff4d7';ctx.textAlign='right';ctx.font='32px Dela,sans-serif';ctx.fillText(b.hp+' / '+info.hp,1082,32);
- if(won&&down===1){
-  ctx.textAlign='center';ctx.fillStyle='#fff3aa';ctx.font='56px Dela,sans-serif';ctx.fillText('ボス撃破！',550,186)
- }
- ctx.restore();
- if(!won){
-  for(const a of b.attacks)paintAttack(a,t);
-  if(!g.bombs.length){
-   const y=348+5*beat;
-   for(const p of bossZone())if(!g.boss.attacks.some(a=>a.cells.includes(p+W))){
-    starburst(X(p),y,22,5,'#ffce44',-Math.PI/2);starburst(X(p),y,13,5,'#fffad6',-Math.PI/2)
-   }
-  }
- }
+function evade(route=evadeRoute()){
+ if(popup||!route)return;
+ releaseInputs();
+ const g=game;
+ g.route=route.slice(1);g.trip={p:route.at(-1),phase:'walk',evade:true};
+ g.running=true;syncEvade();
+ tone(480,.2,'sine',0,.075,1120);notice('緑のマスへ！',.65)
+}
+function clearAttack(){
+ const g=game,b=g.boss;
+ b.delay=g.episode===9?1.6:2.05;
+ if(!b.struck&&g.inv<=0&&!empowered()){
+  b.counter=true;
+  notice('反撃チャンス！\n次の命中 ＋200',1.65);
+  react('smile','cheer');chime([740,988])
+ }else if(!g.noteUntil||$('#note').textContent===bossInfo[g.episode].tip)notice(objective(),1)
+}
+function finishDuel(){
+ const g=game;
+ // The last blast is a victory effect. Do not lose a cleared encounter to the same blast.
+ g.inv=Math.max(g.inv,.65);g.bombs=[];g.flee=false;stopTrip();g.skillUntil=0;g.skillUsed=true;
+ syncSkill();syncEvade();restartTune();updateBombButton();syncHelper();
+ react('jump','cheer');chime([523,659,784,1047,1318]);
+ notice('ボス撃破！\n出口へ進もう',3)
 }

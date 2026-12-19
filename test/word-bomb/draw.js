@@ -307,6 +307,7 @@ function drawDanger(spots){
  }
  const route=safestRoute(spots);
  updateBombButton(route);
+ if(!$('#evade').hidden)return;
  if(!route.length)return;
  let q=route.at(-1);
  rounded(X(q)-45,Y(q)-45,90,90,12,'#18fcb43d','#6effc5',6);
@@ -408,6 +409,8 @@ function draw(){
  highlightPath();
  const danger=g.bombs.length?blastTimes():null;
  if(danger)drawDanger(danger);
+ if(dueling()&&g.boss.attacks.length)drawEvade(t);
+ if(empowered())skillWave(t);
  for(const b of g.bombs)paintBomb(b);
  for(const m of g.mobs){drawFoe(m,danger);if(frozen())frost(X(currentCell(m)),Y(currentCell(m)),45)}
  for(const f of g.flames)paintBlast(f);
@@ -426,7 +429,7 @@ function draw(){
  cast.draw(ctx,{who:g.player,motion,direction:dir,x,y:feet,size,
   phase:moving?((a.was%2)+a.progress)/2:undefined,time:reacting?age:t,
   maxRise:Math.max(0,feet-size),reduced:reduced.matches});
- if(moving&&!reduced.matches&&(g.power.boots||g.flee)){
+ if(moving&&!reduced.matches&&(g.power.boots||g.flee||g.trip?.evade)){
   const dx=xx-xof(a.was),dy=yy-yof(a.was);
   oval(x-40*dx,y+33-40*dy,7,5,'#fff7de91');
   oval(x-54*dx+7,y+26-54*dy,4,4,'#fff8de80')

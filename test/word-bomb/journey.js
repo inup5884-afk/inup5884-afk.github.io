@@ -89,7 +89,8 @@ function restartTune(){beat=0;beatAt=0}
 function playTune(){
  if(!opts.music||!opts.sound||!ac||ac.state!=='running'||!game.running)return;
  const t=ac.currentTime;if(t<beatAt)return;
- const k=game.round,[bass,melody]=songs[k],b=beat%64,offset=[0,-3,2][k];
+ const k=game.round,battle=dueling(),b=beat%64,offset=[0,-3,2][k];
+ const [bass,melody]=battle?[[45,45,41,43,45,48,47,40],[9,12,16,21,17,16,14,19,21,24,23,21,19,17,16,11]]:songs[k];
  const hz=n=>440*2**((n-69)/12);
  const low=bass[b>>3],level=voice.paused?.029:.007;
  if(b%4===0)tone(hz(low+(b%8===4?7:0)),.39,'triangle',0,level);
@@ -99,7 +100,8 @@ function playTune(){
   tone(hz(n),.31,'sine',0,level*.45);
   tone(hz(n+12),.15,'triangle',0,level*.13)
  }
- beat++;beatAt=t+[.18,.192,.166][k]
+ if(battle&&b%4===1)tone(hz(low+19),.1,'triangle',0,level*.42);
+ beat++;beatAt=t+(battle?(frozen()?.235:game.boss.hp===1?.128:.149):[.18,.192,.166][k])
 }
 function medals(report){
  const labels=['脱出','ヒントなし','無傷'];
