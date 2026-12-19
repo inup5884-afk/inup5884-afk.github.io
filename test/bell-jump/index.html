@@ -757,7 +757,7 @@ body.touch.inGame:not(.portrait) #touchTip{font-size:11em;letter-spacing:.05em}
 'use strict';
 (async()=>{
 const $=id=>document.getElementById(id);
-const art={pace:"pace.webp",stride:"stride.webp",flight:"flight.webp",tricks:"tricks.webp",greetings:"greetings.webp",walk:"pose-walk.webp",run:"pose-run.webp",jump:"pose-jump.webp",emote:"pose-emote.webp",town:"town.webp",bg0:"moonHall.webp",bg1:"arena2.webp",bg2:"frostLibrary.webp",bg3:"arena4.webp",bg4:"arena5.webp",cats:"heroes.webp",mice:"mice.webp",s2:"foes2.webp",s3:"foes3.webp",s4:"foes4.webp",s5:"foes5.webp"};
+const art={moonRun:"chase-moon.webp",tideRun:"chase-tide.webp",iceRun:"chase-ice.webp",clockRun:"chase-clock.webp",starsRun:"chase-stars.webp",pace:"pace.webp",stride:"stride.webp",flight:"flight.webp",tricks:"tricks.webp",greetings:"greetings.webp",walk:"pose-walk.webp",run:"pose-run.webp",jump:"pose-jump.webp",emote:"pose-emote.webp",town:"town.webp",bg0:"moonHall.webp",bg1:"arena2.webp",bg2:"frostLibrary.webp",bg3:"arena4.webp",bg4:"arena5.webp",cats:"heroes.webp",mice:"mice.webp",s2:"foes2.webp",s3:"foes3.webp",s4:"foes4.webp",s5:"foes5.webp"};
 await Promise.all(Object.keys(art).map(async key=>{const im=new Image();im.src=art[key];art[key]=im;await im.decode()}));
 $('frame').style.setProperty('--cats','url('+art.cats.src+')');
 const cast=SolSerena.create({heroes:art.cats,walk:art.walk,run:art.run,jump:art.jump,emote:art.emote});
@@ -932,7 +932,7 @@ function paintTitle(c){
  const y=H-(portrait?22:15);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(!portrait||H>860){for(let [id,x,h,face] of portrait?[[0,171,48,1],[2,256,60,1],[1,341,48,-1]]:[[0,205,29,1],[2,256,37,1],[1,307,29,-1]]){
-  mouse(c,0,id,x,y-abs(Math.sin(t*2.6+id*1.7))*3,h,face)
+  titleMouse(c,id,x,y,h,face,t)
  }}
  for(let side of [0,1]){
   const u=side?1:-1,bx=portrait?256+u*110:256+u*182,by=portrait?206+titleRise:90;
@@ -1389,8 +1389,8 @@ function doorDir(d,p=player){
 }
 function drawActor(c,e){
  if(e.gone)return;
- let mine=e===player||e===ally,flying=e.air||e.sky,walking=e.run&&!flying,angle=walking?Math.sin(e.step):0;
- let z=zoom(),h=(mine?(portrait&&!hunt?43:35.5):e.id===(level===0?2:3)?33:27)*z,dy=motion&&!mine?angle*angle*1.25:0,x=e.x,y=Y(e.y)-dy;
+ let mine=e===player||e===ally,flying=e.air||e.sky;
+ let z=zoom(),h=(mine?(portrait&&!hunt?43:35.5):e.id===(level===0?2:3)?33:27)*z,x=e.x,y=Y(e.y);
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(e.y<-.5){c.beginPath();c.rect(-48,Y(-1)-(portrait?45:33),608,worldH);c.clip()}
  if(!flying){c.fillStyle='#10092795';c.beginPath();c.ellipse(x,Y(e.y)-.4,10*z,1.8*z,0,0,Math.PI*2);c.fill()}
@@ -1412,14 +1412,9 @@ function drawActor(c,e){
    }
   }
  if(!mine&&e.stun>0){
-  for(let j=0;j<3;j++){let a=tick*6+j*2.1;star(c,x+Math.cos(a)*10,y-h+Math.sin(a)*3,2,'#ffe868')}
+  for(let j=0;j<3;j++){let a=(motion?mechanismTime()*6:0)+j*2.1;star(c,x+Math.cos(a)*10,y-h*.91+Math.sin(a)*3,2,'#ffe868')}
  }
  c.translate(x,y-h/2);c.scale(1/deckScale,1);
- if(motion&&!mine){
-  if(e.sky)c.rotate(e.sky.dir*e.sky.t*12);
-  else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(walking)c.rotate(angle*.027);
-  else if(e.air)c.rotate(e.air.climb?Math.sin(tick*17)*.048:e.face*.12*clamp((e.air.v||0)/3,-1,1));
- }
  if(mine){
   const hero=e===ally?1-lead:lead;
   const pose=actorPose(e,hero);
@@ -1434,10 +1429,7 @@ function drawActor(c,e){
    drawHero(c,pose,h)
   }
  }else{
-  let face=e.face; if(level&&([0,1,3,4,5,7,9].includes((level-1)*4+e.id+3)))face*=-1;
-  if(hunt){glow(c,0,0,h*.82,'#ffbd386e');star(c,h*.4,-h*.33,2,'#ffe681')}
-  c.scale(face,1);
-  tile(c,'mouse'+e.id,0,0,Math.ceil(h*.62),g=>hunt?goldMouse(g,0,h/2,h):mouse(g,level,e.id,0,h/2,h))
+  drawChaser(c,level,e.id,mousePose(e),h,!!hunt)
  }
  c.restore()
 }
@@ -1513,17 +1505,25 @@ function paint(c){
 
 
 // The moonlit attic gallery is a separate, risk-free bonus room.
-function goldMouse(c,x,y,h){
+function goldMouse(c,x,y,h,pose=-1,beat=0){
  c.save();c.translate(x,y);c.scale(h/100,h/100);
  const gold=grad(c,-98,91,['#fffbd0','#fff3a5','#ffbf30','#de6e22','#fff288']);
- const edge='#6b2f27';
+ const edge='#6b2f27',run=pose>=0&&pose<=2,hop=pose===3,hit=pose===4;
+ const swing=run?Math.sin(beat*pi/4):0;
+ c.save();c.translate(16,-13);c.rotate(swing*.45);c.translate(-16,13);
  line(c,'M16 -13 Q47 0 45 -24 Q44 -34 38 -27',edge,5);
- line(c,'M16 -13 Q47 0 45 -24 Q44 -34 38 -27','#ffcd57',2.5);
+ line(c,'M16 -13 Q47 0 45 -24 Q44 -34 38 -27','#ffcd57',2.5);c.restore();
  for(let s of [-1,1]){
   c.save();c.scale(s,1);
-  dot(c,26,-71,22,edge);dot(c,26,-71,20,gold);dot(c,26,-71,15,'#dc632c');
+  c.save();c.translate(0,s*swing*4);dot(c,26,-71,22,edge);dot(c,26,-71,20,gold);dot(c,26,-71,15,'#dc632c');
   dot(c,25,-69,13,grad(c,-83,24,['#ea772f','#ffc17a']));
-  dot(c,32,-85,3,'#fff8c1');dot(c,17,-8,7.6,edge);dot(c,17,-8,5.6,'#ffd262');
+  dot(c,32,-85,3,'#fff8c1');c.restore();
+  const px=17+swing*8,py=-8-(hit?13:run?Math.max(0,swing*s)*9:0);
+  if(run||hit){
+   const shin='M11 -15L'+px+' '+py;
+   line(c,shin,edge,9);line(c,shin,'#ffd262',5)
+  }
+  dot(c,px,py,7.6,edge);dot(c,px,py,5.6,'#ffd262');
   c.restore()
  }
  path(c,'M-14 -39Q-30 -3 0 -5Q30 -3 14 -39Z',gold,edge,2.4);
@@ -1532,15 +1532,21 @@ function goldMouse(c,x,y,h){
  path(c,'M-25 -60Q-13 -82 9 -74Q-4 -72 -9 -65L-9 -71Q-17 -71 -25 -60Z','#fff9bc');
  for(let s of [-1,1]){
   c.save();c.scale(s,1);
-  dot(c,13,-48,6.7,'#452033');dot(c,15,-51,2.4,'white');
+  dot(c,hit?13:15,-48,hit?9:6.7,'#452033');dot(c,hit?15:17,-51,2.4,'white');
   dot(c,24,-40,4.3,'#ff9861');dot(c,7,-37,8,'#fff0c8');
   line(c,'M25 -42l17 -3 M26 -38l15 2',edge,1.5);
   path(c,'M1 -27Q23 -40 17 -16Q16 -11 1 -22Z','#da2650','#651e43',2);
-  dot(c,19,-19,5,edge);dot(c,19,-19,4,'#ffea93');
+  const hand=19-swing*6,arm=-19-(hit||hop?11:Math.max(0,-s*swing)*7);
+  if(run||hit){
+   const reach='M15 -21L'+hand+' '+arm;
+   line(c,reach,edge,8);line(c,reach,'#ffea96',4)
+  }
+  dot(c,hand,arm,5,edge);dot(c,hand,arm,4,'#ffea93');
   c.restore()
  }
  dot(c,0,-42,4.1,'#6b2933');dot(c,-1,-44,1.35,'white');
- line(c,'M-5 -36Q0 -32 5 -36',edge,1.7);dot(c,0,-24,4,'#ffdf47');
+ if(hit)dot(c,0,-34,4,edge);else line(c,'M-5 -36Q0 -32 5 -36',edge,1.7);dot(c,0,-24,4,'#ffdf47');
+ c.translate(swing*2,hit?-8:-abs(swing)*3);
  path(c,'M-13 -82L-18 -94L-6 -88L0 -99L6 -88L18 -94L13 -82Z','#ffd847',edge,2);
  dot(c,0,-87,3,'#f1315a');c.restore()
 }
@@ -2074,7 +2080,7 @@ function stepHunt(dt){
   if(f.gone)continue;
   if(f.sky){advanceFoe(f,0,dt);continue}
   f.x+=dt*f.pace*f.face;f.step+=dt*17;
-  if(f.x<11||f.x>501){f.x=clamp(f.x,11,501);f.face*=-1}
+  if(f.x<11||f.x>501){f.x=clamp(f.x,11,501);f.face*=-1;f.turnStep=f.step}
  }
  if(done===hunt.total||tick>=hunt.limit-1e-8){
   if(done<hunt.total)tick=hunt.limit;
@@ -2259,6 +2265,7 @@ function walkPlayer(p,dt){
 }
 function walk(e,d,spd,dt,goal){
  e.run=d!==0;if(!d)return;
+ if(e.id>=0&&e.face!==d&&e.step>0)e.turnStep=e.step;
  e.face=d;e.step+=spd*dt*.23;
  if(e.row===-1&&e.id>=0){e.x=clamp(e.x+spd*d*dt,12,500);if(e.x===12||e.x===500)e.run=false;return}
  let col=colOf(e.x),[a,b]=bounds(col,e.row);
@@ -3063,6 +3070,159 @@ function drawHero(c,p,h){
  c.translate(p.shift*size,-p.rise*size);
  c.rotate(p.tilt);c.scale((p.flip?-1:1)*(1+(1-p.stretch)*.4),p.stretch);
  tile(c,key,0,-h/2,r,g=>heroCell(g,p,0,h/2,size))
+}
+
+// Source rectangles with space for ears, crowns, flying capes and tails.
+const mouseCells=[
+ [
+  [[5,4,181,169],[205,20,178,160],[399,7,172,175],[594,3,158,182],[784,7,174,172],[976,25,162,151]],
+  [[7,196,186,169],[207,212,172,158],[401,196,175,175],[595,193,170,178],[780,197,182,175],[976,224,158,148]],
+  [[2,377,184,189],[206,397,176,163],[391,377,176,189],[586,377,169,194],[777,383,186,185],[973,404,173,164]]
+ ],
+ [
+  [[10,5,178,174],[210,34,176,152],[409,5,157,178],[592,3,158,182],[768,11,186,162],[969,58,168,129]],
+  [[12,196,179,173],[209,213,181,160],[400,196,169,176],[588,193,160,174],[766,198,190,170],[971,230,171,145]],
+  [[9,385,183,169],[211,397,173,167],[398,385,167,179],[594,384,155,176],[773,389,178,161],[969,416,174,150]],
+  [[5,572,184,185],[200,591,184,168],[395,574,172,184],[583,567,172,188],[766,581,189,169],[966,612,181,149]]
+ ],
+ [
+  [[7,6,173,174],[204,18,178,166],[401,4,159,179],[592,0,154,166],[774,0,173,170],[963,28,178,151]],
+  [[3,195,180,176],[199,206,182,171],[394,193,173,176],[587,187,163,174],[766,194,187,167],[961,222,183,152]],
+  [[6,389,188,170],[206,402,176,161],[399,390,169,177],[589,384,168,158],[765,389,175,170],[961,414,183,152]],
+  [[3,579,180,176],[196,602,185,160],[394,576,175,185],[589,574,164,170],[768,582,184,174],[962,615,186,148]]
+ ],
+ [
+  [[8,6,181,164],[211,23,179,159],[404,9,171,172],[597,4,153,164],[772,10,180,163],[970,33,163,149]],
+  [[4,199,187,159],[213,222,177,155],[400,199,175,176],[599,192,155,165],[771,203,182,161],[969,223,159,154]],
+  [[3,387,183,167],[214,399,176,166],[401,387,175,173],[603,380,152,170],[774,392,180,172],[969,410,172,154]],
+  [[9,573,185,186],[210,594,191,168],[402,570,177,191],[591,569,167,173],[768,579,187,172],[964,592,180,172]]
+ ],
+ [
+  [[9,3,179,159],[210,17,174,155],[398,3,175,169],[597,1,155,183],[780,15,172,163],[971,25,165,149]],
+  [[3,195,183,158],[203,210,181,154],[395,194,176,172],[596,189,154,185],[776,198,181,169],[974,226,161,144]],
+  [[2,387,186,156],[208,408,178,150],[393,386,177,170],[590,384,159,183],[768,395,182,162],[966,419,171,144]],
+  [[3,574,183,173],[197,608,184,146],[392,572,182,186],[589,570,165,197],[767,583,190,177],[966,603,173,160]]
+ ]
+];
+
+// The same six drawings work for all 19 mice. The bell in the original
+// moon sheet is still drawn exclusively as an item. All poses are foot anchored.
+const chaseArt=[art.moonRun,art.tideRun,art.iceRun,art.clockRun,art.starsRun];
+const MOUSE_REST=-1, MOUSE_REACH=0, MOUSE_LOW=1, MOUSE_PUSH=2, MOUSE_LEAP=3, MOUSE_HIT=4, MOUSE_DAZED=5;
+function mousePose(f,n=level,gold=!!hunt){
+ const boss=!gold&&f.id===(n?3:2);
+ const p={frame:MOUSE_REST,face:f.face,lift:0,lean:0,stretch:1,stride:-1,weight:boss?1.15:1,beat:0};
+ const a=f.air,s=f.sky;
+ if(s){
+  p.frame=MOUSE_HIT;p.face=-s.dir;
+  if(motion){
+   const t=clamp(s.t/.45,0,1);
+   // Show the expression for an instant before tumbling once on a short hit.
+   const roll=s.big?Math.max(0,s.t-.065)*15:2*pi*Math.max(0,(t-.12)/.88);
+   p.lean=s.dir*(roll+.26*Math.sin(t*pi));
+   p.stretch=1-.12*Math.max(0,1-s.t*10)
+  }
+ }else if(f.stun>0){
+  p.frame=MOUSE_DAZED;
+  if(motion){
+   const t=f.stun;
+   p.lean=.14*Math.sin(11*t)*Math.min(1,t*3);
+   p.stretch=.98+.045*Math.sin(t*13);
+   if(t<.21){p.frame=MOUSE_LOW;p.stretch=.94+.12*(1-t/.21)}
+  }
+ }else if(a){
+  const exit=a.exit?.t||0;
+  p.frame=MOUSE_LEAP;
+  if(motion){
+   const v=a.v??exit*12;
+   if(a.exit&&exit>(a.balcony?.32:.099))p.frame=MOUSE_REACH;
+   else if(!a.exit&&a.t<.085)p.frame=MOUSE_PUSH;
+   else if(!a.exit&&a.mode&&f.y>bed-.47)p.frame=MOUSE_LOW;
+   p.lean=f.face*.18*clamp(v/7,-1,1);
+   p.stretch=1+.055*clamp(abs(v)/8,0,1);
+   if(p.frame===MOUSE_LOW)p.stretch=.93
+  }
+ }else if(f.wait>0&&f.inv>0&&f.wait<.25){
+  p.frame=MOUSE_LOW;
+  if(motion)p.stretch=1-.09*Math.sin(f.wait/.25*pi)
+ }else if(f.run&&f.wait<=0){
+  p.frame=MOUSE_REACH;
+  if(!motion)return p;
+  // step advances with distance. A half-cycle is one footfall.
+  const phase=cycle(f.step/(gold?7.7:boss?4.35:3.74)+.137*f.id);
+  const stride=cycle(phase*2),wave=Math.sin(phase*2*pi);
+  const turn=f.step-(f.turnStep??-10);
+  p.stride=stride;p.beat=phase;
+  p.frame=stride<.36?MOUSE_LOW:phase<.5?MOUSE_REACH:MOUSE_PUSH;
+  p.lift=.071*Math.sin(pi*clamp((stride-.33)/.67,0,1))**2/p.weight;
+  p.lean=f.face*(.074*wave+.025);
+  p.stretch=1-.022*Math.cos(2*pi*(stride-.18));
+  if(turn>=0&&turn<(gold?1.65:.86)){
+   const u=turn/(gold?1.65:.86);
+   p.frame=MOUSE_LOW;p.lean=-f.face*(1-u)*.21;
+   p.stretch=1-.1*Math.sin(pi*u);p.lift=0
+  }
+ }else if(motion){
+  const u=mechanismTime()*4.7+f.id*1.9;
+  p.lean=.038*Math.sin(u)*f.face;p.stretch=1+.026*Math.cos(u)
+ }
+ return p
+}
+function mouseFrame(c,n,id,index,h,gold=false,beat=0){
+ if(gold){goldMouse(c,0,h/2,h,index,beat);return}
+ if(index===MOUSE_REST){
+  const left=n>=3||n===2&&id%2===1||n===1&&id===3;
+  mouse(c,n,id,0,h/2,h,left?-1:1);return
+ }
+ const rect=mouseCells[n][id][index],w=rect[2],v=rect[3];
+ const size=Math.min(h*[.96,.89,.96,1,.94,.81][index]/v,h*1.1/w);
+ const anchor=index<3?.55:.5;
+ c.drawImage(chaseArt[n],...rect,-w*size*anchor,h/2-v*size,w*size,v*size)
+}
+// A tiny mark at the rear paw dissipates within one step. No objects are
+// created in the simulation, and the effect stops with the clock tower.
+function mouseFootfall(c,n,p,h){
+ if(p.stride<0||p.stride>.84)return;
+ const t=p.stride/.84;
+ c.save();c.scale(p.face,1);c.translate(-h*(.31+t*.31),h*(.44-.17*t));
+ c.globalAlpha*=.74*(1-t);
+ const r=h*(.036+.027*t);
+ if(n===1){
+  c.strokeStyle='#aef9ff';c.lineWidth=.7;c.beginPath();c.arc(0,0,r,0,2*pi);c.stroke()
+ }else if(n===2){
+  c.fillStyle='#dafaff';c.beginPath();c.moveTo(r,r);c.lineTo(-r*3,-r*2);c.lineTo(-r,r);c.fill()
+ }else if(n>=3){
+  star(c,0,0,r,n===4?'#ffdd96':'#fff3c3')
+ }else{
+  c.fillStyle='#ffe0ba';c.beginPath();c.ellipse(0,0,r*1.55,r,0,0,2*pi);c.fill()
+ }
+ c.restore()
+}
+function drawChaser(c,n,id,p,h,gold=false){
+ if(gold){glow(c,0,0,h*.82,'#ffbd386e');star(c,h*.4,-h*.33,2,'#ffe681')}
+ mouseFootfall(c,gold?5:n,p,h);
+ c.translate(0,-p.lift*h);c.rotate(p.lean);
+ c.scale(p.face*(1+.38*(1-p.stretch)),p.stretch);
+ const beat=gold?floor(p.beat*8):0;
+ const key=['chase',gold?'gold':n,id,p.frame,beat,h].join('/');
+ tile(c,key,0,0,Math.ceil(h*.73),g=>mouseFrame(g,n,id,p.frame,h,gold,beat))
+}
+function titleMouse(c,id,x,y,h,face,t){
+ if(!motion){mouse(c,0,id,x,y,h,face);return}
+ const boss=id===2,phase=cycle((t+id*.57)/3.4);
+ const p=mousePose({id,face,run:!boss,wait:0,step:t*4.1},0,false);
+ p.stride=-1;
+ if(boss){
+  p.lean=.04*Math.sin(phase*2*pi);p.stretch=1+.022*Math.sin(phase*4*pi);
+  if(phase<.07||phase>.23&&phase<.29)p.frame=MOUSE_LOW;
+  else if(phase<=.23){p.frame=MOUSE_LEAP;p.lift=.23*Math.sin(pi*(phase-.07)/.16)}
+ }
+ c.save();c.translate(x,y-h/2);drawChaser(c,0,id,p,h);c.restore()
+}
+function storyMouse(c,n,id,x,y,h,beat){
+ if(!motion||beat<.02){mouse(c,n,id,x,y,h);return}
+ c.save();c.translate(x,y-h/2);c.scale(n?-1:1,1);c.rotate(.1*beat);
+ mouseFrame(c,n,id,beat<.28?MOUSE_LOW:MOUSE_LEAP,h);c.restore()
 }
 
 function gearArt(c,x,y,r,angle,gold){
@@ -4020,11 +4180,11 @@ function drawEpisode(el,i,after,last,t,note,ensemble){
  drawPerson('sol',200,morning?'cheer':happy?'wave':i===1||i===3?'surprise':'smile',intro?.18:0);
  if(mouseHere){
   const y=107-(note===1||ensemble?beat*11:abs(Math.sin(turn*Math.PI*2))*5);
-  mouse(c,0,0,124,y,50,1);
+  storyMouse(c,0,0,124,y,50,note===1||ensemble?beat:0);
   if(morning){
    c.save();c.translate(124,y-44);c.scale(.76,.76);c.rotate(-.19);jewel(c,4);c.restore()
   }
- }else if(i>0)mouse(c,e.stage,3,124,107-(note===1?beat*8:0),51);
+ }else if(i>0)storyMouse(c,e.stage,e.stage?3:2,124,107-(note===1?beat*8:0),51,note===1?beat:0);
  if(note!==-1){
   for(let j=0;j<3;j++)if(ensemble||note===j){
    const a=[76,124,173][j],b=j===1?43:29;
