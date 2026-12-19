@@ -851,3 +851,53 @@ canvas.hero{height:auto}
  .cutout:last-child .storyMark{left:0}
 }
 @media(prefers-reduced-motion:reduce){.storyMark{animation:none}}
+/* Larger mazes use the clear space between the existing touch controls. */
+#field.wideMap{
+ --room:max(calc(11 * var(--tile)),calc(var(--area) - var(--side) - 1.12 * var(--wing) - .6 * var(--tile)));
+ --cell:min(calc(var(--room) / var(--cols)),calc(9 * var(--tile) / var(--rows)))
+}
+#field.wideMap .arena{height:calc(var(--cell) * var(--rows) + 2 * var(--tile));width:max(calc(11.26 * var(--tile)),calc(var(--cols) * var(--cell) + .24 * var(--tile)))}
+#field.wideMap #frame{width:calc(var(--cols) * var(--cell));height:calc(var(--rows) * var(--cell))}
+#lens{color:#fff0a7;border-color:#ffdc8a}
+#lens[aria-pressed=true]{background:#087b72;color:white}
+.playing .tools:has(#lens:not([hidden])){gap:.44em;font-size:min(4dvh,2.7vw)}
+.hud #count{white-space:nowrap}
+#panel .stageLink{font:400 1.03em/1.3 Dela;color:#ffe891;padding:.42em .82em;border:1px solid #ffda7f;border-radius:1.8em;background:linear-gradient(#544297,#33266c);box-shadow:0 .15em #170f37;gap:.44em;margin-left:.55em}
+.stageLink .ico{width:.9em;height:.9em}
+#panel.set:has(.stageLink) .body{padding-top:.06em}
+#panel.set:has(.stageLink) .pickers{margin-top:.54em}
+#panel.stageSelect{width:min(96%,45em);padding:.72em 1.1em .66em}
+#panel.stageSelect .body{overflow:auto;padding:.12em .36em .1em}
+.stageGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.56em;margin:.24em 0 .64em}
+.stagePick{isolation:isolate;overflow:hidden;height:5.56em;font-size:1em;border:.106em solid #989bea;border-radius:.77em;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:.18em;padding:.36em .51em;box-shadow:0 .18em .04em #100827}
+.stagePick:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#1f123544 0%,#1d114255 28%,#130e37e6 68%,#140e37)}
+.stagePick[aria-pressed=true]{border-color:#ffe374;box-shadow:0 .19em #975126,0 0 .56em #ffb63f8a}
+.stagePick[aria-pressed=true]:before{background:linear-gradient(#ffc47722,#310f27aa 60%,#6c2a23)}
+.stagePick b,.stagePick .army{position:absolute;top:.24em;line-height:1.35;padding:.14em .54em;border-radius:2em;background:#191138e8;color:#fff2b4}
+.stagePick b{left:.32em;font-size:1.02em;color:#2b1640;background:linear-gradient(#fff9b2,#ffbd53);box-shadow:0 .09em #ad5827}
+.stagePick b small{font-size:.71em;padding-left:.17em}
+.stagePick .army{right:.36em;font-size:.82em;display:flex;align-items:center;gap:.24em;top:.3em}
+.army canvas{width:1.55em;height:1.55em}
+.stagePick strong{font-size:.93em;line-height:1.42;text-shadow:0 .1em .13em #0b092e}
+.stagePick .extent{font:800 .92em/1.1 'Trebuchet MS',Arial,sans-serif;color:#a1ecef;width:100%;text-align:left}
+.stagePick em{color:#ffdc64;float:right;letter-spacing:.04em}
+#panel.finish .body,#panel.recap .body{display:flex;flex-direction:column;min-height:0}
+.reviewList{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a99def #211745;min-height:0}
+#panel.finish .btns,#panel.recap .btns{flex:none}
+@media(orientation:landscape) and (max-height:450px){
+ #panel.stageSelect{font-size:min(2.42vw,3.63dvh)}
+ #panel.set:has(.stageLink) .pickers{margin:.34em auto .58em}
+ #panel.set:has(.stageLink) .pick .hero{width:6.94em;height:6.94em}
+}
+@media(orientation:portrait){
+ #field.wideMap{--room:calc(11 * var(--tile))}
+ .playing .tools:has(#lens:not([hidden])){font-size:min(4.15vw,2.36dvh);gap:.26em}
+ .stageGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.44em}
+ #panel.stageSelect{padding:.85em .44em}
+ .stagePick{font-size:.91em;height:6.44em;padding:.46em}
+ .stagePick .army{right:.2em;font-size:.78em}
+ .stagePick b{left:.2em;font-size:.94em}
+ .stagePick strong{font-size:.9em}
+ .stagePick .extent{font-size:.83em}
+ #panel .stageLink{padding:.4em .46em;margin:0;font-size:.98em}
+}

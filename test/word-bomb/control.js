@@ -24,22 +24,22 @@ pad.addEventListener('pointerdown',e=>{
 });
 pad.addEventListener('pointermove',dragPad);
 function tapPoint(e){
- const r=board.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);
+ const r=board.getBoundingClientRect();let x=Math.floor((view.x+(e.clientX-r.left)/r.width*board.width)/100),y=Math.floor((view.y+(e.clientY-r.top)/r.height*board.height)/100);
  return x<0||x>=W||y<0||y>=H?-1:x+y*W
 }
 board.addEventListener('pointerdown',e=>{
  if(!game||popup||inputs.swipe||e.button!==0)return;
  e.preventDefault();capture(board,e);
- const p=tapPoint(e);
+ const marker=bearingAt(e),p=marker?.p??tapPoint(e);
  // A tap on the escape marker keeps the selected letter until the fire is gone.
  // Dragging instead still cancels it in setDir, just like a manual move.
  const escape=game.bombs.length&&$('#evade').hidden&&safestRoute(blastTimes()).at(-1)===p&&!warningCells().has(p);
- inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape};
+ inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape,hunt:marker?.enemy};
  if(!escape){stopTrip();game.flee=false;game.corner=null}
 });
 board.addEventListener('pointermove',e=>{
  let o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
- const dx=e.clientX-o.x,dy=e.clientY-o.y,r=Math.hypot(dx,dy),range=Math.max(10,board.getBoundingClientRect().width/W*.4);
+ const dx=e.clientX-o.x,dy=e.clientY-o.y,r=Math.hypot(dx,dy),range=Math.max(10,board.getBoundingClientRect().width/view.cols*.4);
  if(!o.moved&&r<Math.min(10,range*.63))return;
  o.moved=true;
  if(r<range*.26){o.dir=undefined;inputs.buffer=undefined;setDir();return}
@@ -61,7 +61,8 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
    if(o.escape){
     // Recalculate when the finger lifts. A mouse may have entered the path.
     if(game.bombs.length&&safestRoute(blastTimes()).length)beginFlee()
-   }else selectDestination(o.p)
+   }else if(o.hunt)approachEnemy();
+   else selectDestination(o.p)
   }
   if(ev!=='pointerup')inputs.buffer=undefined;
  });
@@ -94,6 +95,7 @@ document.addEventListener('keydown',e=>{
  if(e.code in keyDir){
   e.preventDefault();if(!e.repeat){inputs.keys.push(e.code);setDir(keyDir[e.code])}
  }else if(e.code==='Space'){e.preventDefault();if(!e.repeat){unlock();pressBomb();bombBtn.classList.add('held')}}
+ else if(e.code==='KeyZ'&&!e.repeat&&!$('#lens').hidden)toggleView();
  else if(e.code==='KeyE'&&!e.repeat){unlock();evade()}
  else if(e.code==='KeyF'&&!e.repeat){unlock();useSkill()}
  else if(e.code==='KeyT'&&!e.repeat){unlock();treasureQuiz()}

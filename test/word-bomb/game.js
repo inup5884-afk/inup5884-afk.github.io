@@ -1,36 +1,49 @@
 // All movement and damage use grid coordinates. Rendering interpolates between cells.
-const W=11,H=9,N=W*H,step=[-W,1,W,-1],dirs=[0,1,2,3],xof=p=>p%W,yof=p=>Math.floor(p/W);
+const dirs=[0,1,2,3],xof=p=>p%W,yof=p=>Math.floor(p/W);
 function neighbor(p,d){let q=p+step[d];return q<0||q>=N||Math.abs(xof(q)-xof(p))>1?-1:q}
 const dist=(a,b)=>Math.abs(xof(a)-xof(b))+Math.abs(yof(a)-yof(b));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function plan(){
+function plan(count=3){
  const words=mix(data.filter(w=>w.level===opts.level)).sort((a,b)=>(opts.words[a.id]||0)-(opts.words[b.id]||0));
  const set=[];
- for(const max of (opts.level?[6,8,10]:[3,4,6])){
+ for(let i=0;i<count;i++){
+  const max=(opts.level?[6,8,10]:[3,4,6])[Math.min(i,2)];
   const candidates=words.filter(w=>!set.includes(w));
   set.push(candidates.find(w=>w.en.length<=max&&(opts.words[w.id]||0)===(opts.words[candidates[0].id]||0))||candidates[0]);
  }
  return set
 }
-function start(player,set=plan(),episode=null){
+function start(player,set=plan(stages.length),episode=null,first=0){
  clearCheckpoint(Number.isInteger(episode));
  if(Number.isInteger(episode)){delete opts.reading;save()}
- game={player,set,episode,score:0,lives:3,results:[],power:{capacity:1,radius:1,boots:false}};
+ game={player,set,episode,first,score:0,lives:3,results:[],power:{capacity:1,radius:1,boots:false}};
  if(isStory(game)){
   if(episode>=3)game.power.radius=2;
   if(episode>=5)game.power.capacity=2;
   if(episode>=7)game.power.boots=true
  }
  mode='play';$('#app').classList.add('playing');$('#home').hidden=true;$('#field').hidden=false;
- syncTools();newRound(isStory(game)?episode<3?0:episode<7?1:2:0)
+ syncTools();newRound(isStory(game)?episode<3?0:episode<7?1:2:first)
 }
 function actor(p){return {p,was:p,dir:2,face:2,progress:1}}
 function newRound(round){
  closePanel();releaseInputs();
- const g=game,w=g.set[isStory(g)?0:round];
+ const g=game,w=g.set[isStory(g)?0:round],s=stages[round];
+ setGeometry(round);
  Object.assign(g,{round,word:w,previous:g.score,hero:actor(0),time:0,next:0,grid:[],items:{},tiles:{},mobs:[],bombs:[],flames:[],particles:[],inv:0,shield:false,hint:0,route:[],noteUntil:0,shake:0,ouch:0,blockGoal:false,running:false,flashWrong:-1,wrongEnd:0});
- Object.assign(g,{remaining:180,reaction:null,timeout:false,initial:{...g.power},door:-1,unlocked:false,usedHint:false,damage:0,bricks:0,pops:[],marker:-1,markerUntil:0,corner:null});
+ prepareEquipment(g,round);
+ Object.assign(g,{remaining:s.seconds,reaction:null,timeout:false,initial:{...g.power},door:-1,unlocked:false,usedHint:false,damage:0,bricks:0,pops:[],marker:-1,markerUntil:0,corner:null});
+ if(s.layout)buildLargeMaze(g,s);
+ else buildCourtyard(g,w,round);
+ if(isStory(g))arrangeEpisode(g);
+ newChallenge(g);
+ presentStage();
+ notice(opts.guide?'金の文字を\nタップしよう！':'発音を聞いて\n文字を選ぼう',3.3);
+ draw();speak(g.word.id,0,false);
+ if(isTour(g))checkpoint()
+}
+function buildCourtyard(g,w,round){
  const slots=[];
  for(let p=0;p<N;p++){
   const x=xof(p),y=yof(p);g.grid[p]=x%2&&y%2?'stone':'';
@@ -68,20 +81,18 @@ function newRound(round){
  if(!opts.peace){
   for(const [i,p] of spawns.slice(0,2+round).entries())g.mobs.push({...actor(p),kind:i%2?'mouse':'ghost',face:i%2?3:1,wait:.5+i*.45});
  }
- if(isStory(g))arrangeEpisode(g);
- newChallenge(g);
- presentStage();
- notice(opts.guide?'金の文字を\nタップしよう！':'発音を聞いて\n文字を選ぼう',3.3);
- draw();speak(g.word.id,0,false);
 }
 function presentStage(){
  const g=game,w=g.word,round=g.round;
- $('#field').dataset.stage=round;
+ setGeometry(round);
+ $('#field').dataset.stage=themeOf(g);
  $('#stageName').textContent=episodeLabel(g);
  const field=$('#field');
- field.classList.toggle('storyField',isStory(g));
- if(isStory(g)){field.style.cssText=sceneArt(g.episode);if(g.boss)loadHall(g.episode)}
- else field.removeAttribute('style');
+ const sceneIndex=isStory(g)?g.episode:stages[round].art;
+ field.classList.toggle('storyField',sceneIndex!=null);
+ field.style.cssText=sceneIndex!=null?sceneArt(sceneIndex):'';
+ if(g.boss)loadHall(g.episode);
+ setView(!!g.zoom);
  activeCall='';
  $('#buddy').removeAttribute('data-tone');
  $('#coach').classList.remove('near');
@@ -91,7 +102,7 @@ function presentStage(){
  $('#avatar').innerHTML=hero(g.player,'avatar');
  $('#avatar').style.borderColor=colors[g.player];
  $('#jp').textContent=w.ja;
- $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / 3';
+ $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / '+g.set.length;
  syncHelper();
  restartTune();syncEvade();syncCombo();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
 }
@@ -394,8 +405,8 @@ function celebrateLetter(p,letter){
  if(completed())slots.forEach((el,i)=>{el.style.setProperty('--delay',(.18+i*.048)+'s');el.classList.add('shimmer')});
  else slot.classList.add('earn');
  if(!slot.animate)return;
- const r=board.getBoundingClientRect(),dst=slot.getBoundingClientRect(),s=r.width/W*.78;
- const x=r.x+X(p)*r.width/1100-s/2,y=r.y+Y(p)*r.height/900-s/2;
+ const r=board.getBoundingClientRect(),dst=slot.getBoundingClientRect(),s=r.width/view.cols*.78;
+ const x=r.x+(X(p)-view.x)*r.width/board.width-s/2,y=r.y+(Y(p)-view.y)*r.height/board.height-s/2;
  const dx=dst.x+dst.width/2-s/2-x,dy=dst.y+dst.height/2-s/2-y;
  const flying=document.createElement('i');
  flying.className='flyingLetter';flying.textContent=letter;flying.setAttribute('aria-hidden','true');

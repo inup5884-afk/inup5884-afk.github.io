@@ -144,7 +144,7 @@ function bellTone(n,delay=0){
 function sceneArt(i){
  return `--scenery:var(--chapter${i<6?1:2});--column:${i%2*100}%;--row:${Math.floor(i%6/2)*50}%`
 }
-function episodeLabel(g){return isStory(g)?stories[g.episode].place:zones[g.round]}
+function episodeLabel(g){return isStory(g)?stories[g.episode].place:stages[g.round].name}
 function markPage(i,outro,page){
  opts.reading={i,outro,page,level:opts.level,player:opts.storyHero,guide:opts.guide,peace:opts.peace}
 }
@@ -163,8 +163,8 @@ function resumeChoices(){
  for(const [id,slot] of saves.entries()){
   if(!slot)continue;
   const {state:g,level}=slot;
-  rows.push({id,level,player:g.player,short:id?chapterNo(g.episode):grades[level]+' '+(g.round+1)+'/3',
-   title:id?chapterNo(g.episode)+'　'+stories[g.episode].title:'通常コース　'+(g.round+1)+' / 3',
+  rows.push({id,level,player:g.player,short:id?chapterNo(g.episode):grades[level]+' '+(g.round+1)+'/'+g.set.length,
+   title:id?chapterNo(g.episode)+'　'+stories[g.episode].title:episodeLabel(g)+'　'+(g.round+1)+' / '+g.set.length,
    label:g.word.ja+'　'+g.next+' / '+g.word.en.length+' 文字',episode:g.episode})
  }
  const r=reading();

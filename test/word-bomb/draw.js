@@ -148,13 +148,13 @@ function tile(p,l){
 }
 // Cached stonework and masonry keep mobile frames light during explosions.
 const floorLayer=document.createElement('canvas');
-floorLayer.width=1100;floorLayer.height=900;
+
 let floorDirty=true;
 function resetFloor(){floorDirty=true}
 function drawFloor(){
  const c=floorLayer.getContext('2d'),g=game;
- const tones=[['#434e96','#343977','#161643'],['#7f516e','#523353','#281a47'],['#316d9d','#244d80','#142452']][g.round];
- c.fillStyle=tones[2];c.fillRect(0,0,1100,900);
+ const tones=[['#434e96','#343977','#161643'],['#7f516e','#523353','#281a47'],['#316d9d','#244d80','#142452']][themeOf(g)];
+ c.fillStyle=tones[2];c.fillRect(0,0,floorLayer.width,floorLayer.height);
  for(let p=0;p<N;p++){
   c.save();c.translate(X(p),Y(p));
   const z=c.createLinearGradient(-44,-49,37,48);
@@ -182,7 +182,7 @@ function drawFloor(){
  floorDirty=false;
 }
 function blockSprite(p){
- return ['brick','library','moon'][game.episode===2?1:game.round]+Math.floor((p*137+game.round*73)%227/76)
+ return ['brick','library','moon'][game.episode===2?1:themeOf(game)]+Math.floor((p*137+game.round*73)%227/76)
 }
 // Short-lived visual events are never part of a save or a collision test.
 const effects=[];
@@ -191,7 +191,7 @@ function crumble(p){
  if(!reduced.matches)effects.push({p,at:game.time,key:blockSprite(p),duration:.52})
 }
 function foeSprite(m){
- return m.kind==='ghost'?'ghost':['mouse','lantern','royal'][game.round]
+ return m.kind==='ghost'?'ghost':['mouse','lantern','royal'][themeOf(game)]
 }
 function vanish(m){
  if(reduced.matches)return;
@@ -249,7 +249,7 @@ function drawFoe(m,danger){
  const drawn=drawPose(ctx,key,gesture,x,Math.max(size*.92,y+size*.43-rise),size,flip,tilt);
  if(!drawn)imageAt(key,x,y-1-rise,size,key==='royal'?size:size-3,flip,tilt);
  if(threat&&!drawn){
-  const side=x>1000?-1:x<100?1:flip?1:-1,bx=x+side*36,by=Math.max(21,y-38-rise);
+  const side=x>W*100-100?-1:x<100?1:flip?1:-1,bx=x+side*36,by=Math.max(21,y-38-rise);
   rounded(bx-14,by-19,28,38,12,'#b41b42','#fff6ad',4);
   rounded(bx-3,by-12,6,15,3,'#fff7ce');oval(bx,by+10,3.4,3.4,'#fff7ce')
  }
@@ -267,7 +267,7 @@ function paintPops(){
  game.pops=game.pops.filter(a=>game.time-a.at<.7);
  for(const a of game.pops){
   const t=(game.time-a.at)/.7;ctx.globalAlpha=Math.min(1,(1-t)*3);
-  const x=Math.max(57,Math.min(1043,a.x)),y=a.y<100?a.y+45+49*t:a.y-26-53*t;
+  const x=Math.max(57,Math.min(W*100-57,a.x)),y=a.y<100?a.y+45+49*t:a.y-26-53*t;
   ctx.fillStyle=a.color;ctx.strokeText(a.value,x,y);ctx.fillText(a.value,x,y)
  }
  ctx.restore()
@@ -372,7 +372,8 @@ function bombClocks(){
 function draw(){
  if(!game||!loaded)return;
  const g=game,t=reduced.matches?0:g.time;
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#140f3c';ctx.fillRect(0,0,1100,900);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#140f3c';ctx.fillRect(0,0,board.width,board.height);
+ followHero();ctx.translate(-view.x,-view.y);
  if(g.shake&&!reduced.matches)ctx.translate(Math.sin(t*78)*g.shake*19,Math.cos(t*96)*g.shake*17);
  if(floorDirty)drawFloor();
  ctx.drawImage(floorLayer,0,0);
@@ -446,7 +447,9 @@ function draw(){
  paintPops();
  for(const r of g.particles){ctx.globalAlpha=Math.min(1,r.life*4);starburst(r.x*100,r.y*100,12,5,r.color,t*7+r.x)}
  ctx.globalAlpha=1;
- if(g.ouch>0){ctx.strokeStyle='rgba(255,54,87,'+g.ouch*2+')';ctx.lineWidth=30;ctx.strokeRect(0,0,1100,900)}
+ ctx.setTransform(1,0,0,1,0,0);
+ if(view.zoom)drawBearing();
+ if(g.ouch>0){ctx.strokeStyle='rgba(255,54,87,'+g.ouch*2+')';ctx.lineWidth=30;ctx.strokeRect(0,0,board.width,board.height)}
 }
 // Portraits share the same sprite renderer as the player. Draw only the active layer.
 let lastPortrait=0;

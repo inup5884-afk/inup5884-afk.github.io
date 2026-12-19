@@ -1,5 +1,4 @@
 // Local progress, synthesized music and end-of-stage activities.
-const zones=['星降る街','紅葉の図書館','月の天文台'];
 const saveKey='word-bomb-checkpoint-v2';
 // Keep both courses in one atomic record. The primary slot can still be read
 // by the single-save version. Old records go into their original course.
@@ -9,7 +8,9 @@ function restoreSlot(trial){
  if(!trial)return;
  const {other,...record}=trial,saved=record.state;
  const story=Number.isInteger(saved?.episode)&&saved.episode>=0&&saved.episode<10;
- if(saved?.grid?.length===99&&saved.set?.length===(story?1:3)&&saved.round>=0&&saved.round<3){
+ const s=stages[saved?.round],size=saved?.set?.length;
+ const valid=story?size===1&&saved.round<3:(size===3||size===stages.length)&&saved.round<size;
+ if(s&&valid&&Number.isInteger(saved.round)&&saved.grid?.length===s.cols*s.rows){
   saves[+story]=record;bookmark=record
  }
 }
@@ -89,7 +90,7 @@ function restartTune(){beat=0;beatAt=0}
 function playTune(){
  if(!opts.music||!opts.sound||!ac||ac.state!=='running'||!game.running)return;
  const t=ac.currentTime;if(t<beatAt)return;
- const k=game.round,battle=dueling(),b=beat%64,offset=[0,-3,2][k];
+ const k=themeOf(game),battle=dueling(),b=beat%64,offset=[0,-3,2][k];
  const [bass,melody]=battle?[[45,45,41,43,45,48,47,40],[9,12,16,21,17,16,14,19,21,24,23,21,19,17,16,11]]:songs[k];
  const hz=n=>440*2**((n-69)/12);
  const low=bass[b>>3],level=voice.paused?.029:.007;
@@ -109,7 +110,7 @@ function medals(report){
 }
 function scoreStage(){
  const g=game,marks=[true,!g.usedHint,!g.damage];
- g.results[g.round]={marks,bricks:g.bricks,points:g.score-g.previous,seconds:Math.ceil(180+(g.bonusTime||0)-g.remaining)};
+ g.results[g.round]={marks,bricks:g.bricks,points:g.score-g.previous,seconds:Math.ceil(stages[g.round].seconds+(g.bonusTime||0)-g.remaining)};
  return g.results[g.round]
 }
 function emphasize(w){
@@ -117,15 +118,20 @@ function emphasize(w){
  return k<0?w.phrase:w.phrase.slice(0,k)+'<mark>'+w.phrase.slice(k,k+w.en.length)+'</mark>'+w.phrase.slice(k+w.en.length)
 }
 let quiz=null;
-function quizStart(words=game.set,study=false){
+function quizStart(words=tourWords(game),study=false){
  quiz={study,deck:mix(words),index:0,hits:0,wrong:[],answered:false};
  askWord()
 }
 function askWord(){
  const q=quiz,w=q.deck[q.index];
  q.answered=false;
- const variants=mix(q.deck);
- panel('listenQuiz','耳だめし　'+(q.index+1)+' / 3',`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p>どの意味かな？</p><div class="listenTools">${btn('listen',icon('sound')+'もう一度','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div></div>
+ const answers=[w];
+ for(const other of [...mix(q.deck),...mix(data.filter(d=>d.level===w.level))]){
+  if(!answers.some(x=>x.ja===other.ja))answers.push(other);
+  if(answers.length===3)break
+ }
+ const variants=mix(answers);
+ panel('listenQuiz','耳だめし　'+(q.index+1)+' / '+q.deck.length,`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p>どの意味かな？</p><div class="listenTools">${btn('listen',icon('sound')+'もう一度','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div></div>
  <div class="choices">${variants.map(x=>btn('answer',x.ja,'choice',x.id)).join('')}</div><div id="verdict" role="status"></div>`);
  speak(w.id,0,true)
 }
@@ -141,15 +147,15 @@ function answerWord(id){
   if(target===w.id){el.classList.add('rightChoice');el.innerHTML=icon('check')+el.textContent}
   else if(target===id)el.classList.add('wrongChoice')
  }
- $('#verdict').innerHTML=`<div><b>${w.en}</b>　${w.ja}</div>${btn('quizNext',q.index===2?'結果を見る':'次の問題へ','primary')}`;
+ $('#verdict').innerHTML=`<div><b>${w.en}</b>　${w.ja}</div>${btn('quizNext',q.index===q.deck.length-1?'結果を見る':'次の問題へ','primary')}`;
  $('#verdict button').focus({preventScroll:true})
 }
 function nextWord(){
  if(!quiz?.answered)return;
- if(++quiz.index<3){askWord();return}
+ if(++quiz.index<quiz.deck.length){askWord();return}
  const q=quiz;
- chime(q.hits===3?[523,659,784,1047]:[523,784]);
- panel('recap','耳だめし　'+q.hits+'問正解！',`<div class="caption">${q.wrong.length?'まちがえた単語を単語帳の「復習」に入れたよ':'３つとも聞き取れたね！'}</div>
- <div>${(q.wrong.length?q.wrong:q.deck).map(w=>wordRow(w)).join('')}</div>
+ chime(q.hits===q.deck.length?[523,659,784,1047]:[523,784]);
+ panel('recap','耳だめし　'+q.hits+'問正解！',`<div class="caption">${q.wrong.length?'まちがえた単語を単語帳の「復習」に入れたよ':'全部聞き取れたね！'}</div>
+ <div class="reviewList">${(q.wrong.length?q.wrong:q.deck).map(w=>wordRow(w)).join('')}</div>
  <div class="btns">${btn('result',q.study?'単語帳に戻る':'結果に戻る')}${btn('replayQuiz','もう一度挑戦','primary')}</div>`)
 }

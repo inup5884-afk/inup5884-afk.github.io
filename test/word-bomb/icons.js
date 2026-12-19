@@ -1,6 +1,8 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const names=['ソル','セレナ'],colors=['#57f3ee','#ff8eb9'];
 const icons={
+magnify:'<g stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M8 13h10M13 8v10"/></g>',
+overview:'<g stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M8 13h10"/></g>',
 battle:'<g fill="#ecfbff" stroke="#633051" stroke-width="1.2"><path d="M4 3l6 2 16 17-4 4L5 9Z"/><path d="M28 3l-6 2L6 22l4 4L27 9Z"/></g><path d="M6 6l17 18M26 6L9 24" stroke="#73c7ff" stroke-width="2"/><path d="M5 19l8 8m6 0 8-8M8 24l-5 5m21-5 5 5" stroke="#74374e" stroke-width="6"/><path d="M8 24l-5 5m21-5 5 5" stroke="#efac59" stroke-width="3"/><path d="M5 19l8 8m6 0 8-8" stroke="#ffea81" stroke-width="3.5"/>',
 team:'<path fill="#ff668c" stroke="#682754" stroke-width="1.5" d="M13 27 3.7 17Q-3 9 4 5.5q5-3 9 2 5-6 10-2 6 5-1 13Z"/><path fill="#ffe284" stroke="#76425c" stroke-width="1.5" d="M21 29 12 20C6 13 15 6 21 13 29 5 35 15 29 21Z"/><path d="M4 11q0-3 3-3m6 9q0-3 3-3" stroke="white" stroke-width="2.3"/>',
 play:'<path d="M8 4 26 16 8 28Z" stroke="currentColor" stroke-width="3" fill="currentColor"/>',
