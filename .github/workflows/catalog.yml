@@ -1,0 +1,34 @@
+name: ひだまり広場に公開アプリを反映
+on:
+  page_build:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: hidamari-catalog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.repository == 'inup5884-afk/inup5884-afk.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: 広場の登録処理だけを取得
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in .github/catalog.py .github/test_catalog.py index.html collector.json; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" \
+              -H 'Accept: application/vnd.github.raw+json' > "${file##*/}"
+          done
+          python -m unittest test_catalog
+      - name: 公開URLを確認して集計と広場を同期
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SQUARE_CATALOG_KEY: ${{ secrets.SQUARE_CATALOG_KEY }}
+        run: python catalog.py
