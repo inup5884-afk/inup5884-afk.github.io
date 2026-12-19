@@ -1184,3 +1184,232 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .stairGame .stairHeader .hint{position:relative}
 .cliff .gate::before{content:"";position:absolute;inset:0 -8px;min-width:43px}
 .cliff .rightGate::before{left:auto;right:0}
+/* ことばタワー */
+.towerChoices{display:grid;grid-template-columns:1fr 1fr;gap:.9em}
+.towerChoices .feature{padding:0;gap:.13em;height:4em;font-size:1.17em}
+.towerChoices .feature svg{position:absolute;width:2.55em;left:-.65em;top:-.43em;rotate:-11deg;filter:drop-shadow(0 .11em .05em #311338)}
+.towerChoices .feature .stormArt{left:auto;right:-.8em;top:-.21em;rotate:6deg}
+.towerChoices .feature span{font-size:1em;gap:.2em}
+.towerChoices .feature small{font-size:.64em;letter-spacing:.03em}
+.towerChoices .skyMode{--hi:#a685ff;--mid:#8045d6;--lo:#582791;--shade:#391a64}
+.towerChoices .skyMode span{font-size:.92em}
+.towerMenu h2>svg{width:1.4em;vertical-align:middle;margin-right:.44em;rotate:-7deg}
+.towerMenu .person small{font-size:.81em;color:#ffe49c}
+.towerMenu .lineBtn{font-size:.9em;margin-top:.36em;text-decoration:underline;text-underline-offset:.21em}
+.towerMenu .rulebook{margin-top:.52em}
+.towerMenu .primary{margin:.61em 0 .43em}
+.towerGame{
+ --tone:var(--mint);--edge:#288bcc;--lo:#214997;
+ width:min(99.4vw,180dvh);height:100dvh;grid-template-rows:3.35em 3.67em minmax(0,1fr) 3.72em;
+ padding:max(.45em,env(safe-area-inset-top)) max(2.3%,env(safe-area-inset-right)) max(.57em,env(safe-area-inset-bottom)) max(2.3%,env(safe-area-inset-left));gap:.46em;
+ text-shadow:0 .1em .17em #100923;isolation:isolate
+}
+.towerHeader,.towerStatus{display:grid;grid-template-columns:1fr 1.9fr 1fr;align-items:center;gap:.5em}
+.tCounter,.tPrompt,.tTools,.tStat>div:first-child,.tStat strong,.tPower,.towerFoot,.towerPad,.tSuper{display:flex;align-items:center}
+.tCounter{text-align:left;gap:.53em;font-size:1.03em;color:#ffe490;line-height:1.32}
+.tCounter>svg{width:2.46em;filter:drop-shadow(0 .1em .1em #351733)}
+.tCounter b{font:1em var(--display)}.tCounter small{display:block;font-size:.76em;color:#fff8db}
+.tPrompt{font-weight:950;line-height:1.12;justify-content:center;font-size:1.7em;gap:.35em}
+.tPrompt .voice{font-size:.57em;flex:none}
+.tTools{justify-content:flex-end;gap:.64em}
+.tTools .round{width:2.26em;font-size:1em}
+.tTools .hint{font-size:.84em;min-height:2.55em}
+.towerStatus{background:linear-gradient(110deg,#27204ce8,#170f33df,#352451f0);border-radius:.85em;border:1px solid #e7c9868f;box-shadow:0 3px #170e34;padding:0 .95em}
+.tStat{color:var(--tone)}
+.tStat>div:first-child{gap:.48em;line-height:1.18;flex-wrap:wrap;justify-content:flex-start}
+.tStat b{white-space:nowrap}
+.tStat strong{margin-left:auto;gap:.28em;color:#fff4bb}
+.tStat strong .ico{color:#ffda5d;width:1em;height:1em;filter:drop-shadow(0 .1em #b46622)}
+.tStat small{font-size:.78em;color:#e5dffb;order:3;flex-basis:100%;text-align:left}
+.tStat:last-child>div:first-child{flex-direction:row-reverse}
+.tStat:last-child strong{margin:0 auto 0 0}
+.tStat:last-child small{text-align:right}
+.tShared{display:flex;justify-content:center;gap:.83em;align-items:center;min-width:0}
+.tShared .slot{font-size:1.54em}
+.tPower{border-radius:.8em;background:#100e2ca3;gap:.18em;color:#ffecbf;font-size:.86em;padding:.27em .54em;justify-content:center;line-height:1.3}
+.tPower i{display:flex}.tPower .ico{width:1.1em;height:1.1em}
+.tPower:has(b){flex-direction:column;color:#ffdf78;font-size:.78em}
+.tPower span{height:.38em;background:linear-gradient(90deg,#67f2ee,#ff8cbe var(--time),#372d57 var(--time));width:100%;border-radius:1em}
+.tDuel .towerStatus{grid-template-columns:1fr 1fr}
+.tDuel .tStat{display:flex;align-items:center;gap:.8em}
+.tDuel .tStat:last-child{flex-direction:row-reverse;border-left:1px solid #8e83b9}
+.tDuel .tStat small{display:none}
+.tDuel .tStat .slot{font-size:1.32em}
+.towerField{position:relative;container-type:size;border:2px solid #d6a966;box-shadow:inset 0 0 2em #161037,0 .14em #160b39;border-radius:1.15em;overflow:hidden;isolation:isolate;background:linear-gradient(90deg,#140e36ab,transparent 22% 78%,#140e3688),linear-gradient(0deg,#1b12423b,#190e395c);touch-action:none}
+.towerField:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#24144150 0 2%,#fdcf7412 2.1% 2.32%,#2d154027 2.42% 3%,transparent 3.06% 19%);mask-image:linear-gradient(#0009,#0002)}
+.tDeck{position:absolute;inset-inline:0;display:flex;justify-content:space-between;height:4.5cqh;pointer-events:none;align-items:center;z-index:1}
+.tDeck:before{position:absolute;content:"";left:0;top:0;width:100%;height:78%;background:linear-gradient(#fffada 0 9%,#ffcd78 12% 23%,#a15559 24% 32%,transparent 33% 83%,#432055 86% 95%,#cea056 98%),repeating-linear-gradient(110deg,#2a2049 0 .22em,#4a3366 .22em .45em,#624274 .45em .52em,#2b214c .53em 2.7em);box-shadow:0 -.2cqh 0 #9e754c,0 .53cqh .5cqh #12082f}
+.tDeck:after{position:absolute;content:"";inset:0;background:radial-gradient(closest-side,#fff9b7 10%,#ffd24f 22%,#ffaa4644 66%,transparent) 0 .15cqh / 12.5% 70% repeat-x}
+.tDeck>i{position:relative;width:4%;height:100%;border:1px solid #ffc989;background:linear-gradient(120deg,#b88777,#633961 60%);box-shadow:0 .23em #261438}
+.tDeck span{margin:auto;position:relative;color:#ffe3a0;font:900 min(2.74cqh,2.5cqw) Arial;line-height:1.16;border:1px solid #dc9b54;background:linear-gradient(#523356,#261d45);padding:.04em .97em;border-radius:1em;z-index:1}
+.tStairs{position:absolute;translate:-50% 0;width:8%;height:23%;opacity:.8;transform:skewX(-19deg);border-inline:.2cqw solid #e5b272;box-shadow:0 0 .16em #120b2e;background:repeating-linear-gradient(#c2a47e1a 0 13%,#fad387 13.4% 15%,#714a6a 15.1% 16.67%)}
+.tStairs:nth-child(even){transform:skewX(19deg)}
+.towerField button:enabled:is(:active,:hover){translate:var(--move,-50% -100%)}
+.towerField .tStairs{--move:-50% 0}
+.tCoin{--move:-50% -50%;--gem1:#fffbd9;--gem2:#ffd67d;--shadow:#a15944;
+ position:absolute;translate:var(--move);width:1.42em;aspect-ratio:1;z-index:3;font:900 min(9.15cqh,5cqw)/1 Arial,var(--base);color:#2c1647;background:linear-gradient(150deg,var(--gem1),var(--gem2) 86%);border:.061em solid #fff9e6;border-radius:.39em;box-shadow:0 0 0 .047em #411b44,0 .11em 0 .045em var(--shadow),0 .22em .23em #170e3b,inset .02em .065em #ffffff80}
+.tCoin.coin1{--gem1:#fff0fb;--gem2:#ff9ac3;--shadow:#b24377}
+.tCoin.coin2{--gem1:#ecf7ff;--gem2:#85e7ff;--shadow:#276ba9}
+.tCoin.coin3{--gem1:#fff2f7;--gem2:#c9adff;--shadow:#7349b9}
+.tCoin.tWanted{box-shadow:0 0 0 .05em #2b163d,0 .15em var(--shadow),0 0 .75em var(--shine);outline:.09em solid var(--shine);outline-offset:.09em;z-index:4}
+.tCoin.tWanted:before,.tCoin.tWanted:after{position:absolute;content:"";width:.63em;height:.67em;right:-.49em;top:-.37em;background:#fffea8;clip-path:polygon(49% 0,61% 37%,100% 51%,63% 62%,50% 100%,38% 64%,0 51%,36% 36%);animation:gleam .9s infinite alternate}
+.tCoin.tWanted:after{left:-.4em;top:70%;scale:.82}
+.tCoin.aimed{outline-color:#fff;filter:drop-shadow(0 0 .18em #fff)}
+.tCoin.aimed:after{content:"";position:absolute;top:28%;left:-.81em;width:.55em;height:.8em;background:white;clip-path:polygon(0 0,100% 50%,0 100%);animation:none}
+.tCoin.stolen{rotate:10deg}
+.tSpring,.tSwitch,.tBox,.tHero,.tMob,.tMist,.tKing{position:absolute;translate:-50% -100%;z-index:2}
+.tSpring{top:95%;width:min(8.4cqw,14.8cqh);transform-origin:bottom}
+.tSwitch{left:50%;top:72%;width:min(8cqw,16cqh);aspect-ratio:2;border:.45cqh solid #ffe596;border-radius:.82em .82em .16em .16em;background:linear-gradient(#ff7599,#c82a5b);box-shadow:inset 0 -.26em #481f53,0 0 .75em #ff647eaa}
+.tSwitch svg{width:57%;height:82%;color:#fff6c9;margin-bottom:.2em}
+.tSwitch.on{background:#41e9c4;box-shadow:0 0 1.1em #64fff6;scale:1 .76;transform-origin:bottom}
+.tBridge{position:absolute;top:49%;left:50%;translate:-50%;width:7%;height:23%;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 14%,#fff 14% 16.5%),linear-gradient(90deg,#3afbe7a1,#7c76ea45,#52edd581);box-shadow:0 0 1.2em #62ffe999}
+.tBridge.on{opacity:.83}
+.tBox{left:50%;top:49%;width:min(9cqw,14.4cqh);filter:saturate(.56)}
+.tBox:not(.openPath):after{content:"";position:absolute;top:14%;width:129%;height:68%;border-block:.52cqh dotted #ffdfa7;rotate:20deg}
+.tBox.openPath{filter:drop-shadow(0 0 1.1cqh #fff479)}.tBox.openPath:not(.opened) svg{animation:tBoxReady .62s infinite alternate}
+@keyframes tBoxReady{to{transform:translateY(-9%)}}
+.tBox.opened{animation:none;filter:none;opacity:.69}.tBox.opened .lid{transform:translateY(-10px) rotate(-14deg);transform-origin:8px 36px}
+.towerField button svg:not(.ico),.tMob svg,.tMist svg,.tKing svg{width:100%;display:block;overflow:visible}
+.tHero,.tMob,.tMist,.tKing{line-height:0;pointer-events:none}
+.tHero{width:min(13.3cqw,17cqh);z-index:7;translate:-50% -95%}
+.tHero .sprite{position:relative;display:block;width:100%;filter:drop-shadow(0 .42cqh .12cqh #20142d) drop-shadow(0 0 .6cqh var(--tone))}
+.tHero i{position:absolute;bottom:-1%;left:8%;width:84%;height:13%;border-radius:50%;background:#1c10309c;border:1.6px solid var(--tone)}
+.tHero>b{position:absolute;top:96%;left:50%;translate:-50% 0;font:950 min(3.17cqh,3.33cqw)/1.16 Arial;color:#221531;text-shadow:none;padding:.1em .46em;border-radius:2em;background:var(--tone);box-shadow:0 .13em #22123f;border:1px solid #fffbce}
+.tHero.guard:before{content:"";inset:-11%;position:absolute;border:.48cqh solid #ffffc9;background:#fff7b12e;border-radius:50%;box-shadow:0 0 1.42cqh #fff493,inset 0 0 2.2cqh var(--tone)}
+.tHero.tDashing .sprite{filter:drop-shadow(0 0 .25em #fff9aa)}
+.tHero.tDizzy{animation:tJolt .18s infinite alternate}
+.tHero.frosted i{background:#b3fdff;box-shadow:0 0 1em #6afaff}
+.tTrail{position:absolute;z-index:5;translate:-50% -50%;width:12%;height:5%;border-radius:100%;background:linear-gradient(#ff72b5,#ffebf9,#f854ac);animation:tJet .24s both;pointer-events:none}
+@keyframes tJolt{to{opacity:.56}}
+@keyframes tJet{to{opacity:0;scale:.5}}
+.tMob{width:min(11cqw,17.6cqh);filter:drop-shadow(0 .5cqh .12cqh #241439);z-index:5}
+.tMob.bat{margin-top:-1.1cqh;animation:batBob .59s ease-in-out infinite alternate}
+.tMob.carrying{margin-top:-13.8cqh;scale:.81}
+.tMob.bat.carrying svg{transform:scale(.77);transform-origin:bottom}
+.tMob.bat .wing{animation:batWing .24s infinite alternate ease-in-out;transform-origin:50px 45px}
+@keyframes batBob{to{transform:translateY(-1.25cqh)}}
+@keyframes batWing{to{transform:rotate(21deg)}}
+.tMob.frost{width:min(9.5cqw,12.5cqh);animation:iceBob .61s ease-in-out alternate infinite;transform-origin:bottom}
+@keyframes iceBob{to{transform:scale(1.06,.91) rotate(-3deg)}}
+.tIce{position:absolute;z-index:2;pointer-events:none;height:4.9cqh;width:15%;background:linear-gradient(#6ddafe80,#e8ffff 61%,#80ccff);translate:-50% -72%;clip-path:polygon(0 60%,9% 38%,14% 56%,27% 43%,32% 0,38% 49%,63% 50%,76% 13%,77% 50%,88% 29%,100% 58%,97% 87%,3% 89%)}
+.tMist{width:min(8cqw,11cqh);z-index:9;filter:drop-shadow(0 0 .3em #ed52a8)}
+.tKing{top:26%;left:50%;width:min(17cqw,30cqh);filter:drop-shadow(0 0 1.5cqh #ffda66)}
+.tKing.clearedKing{opacity:.14;transform:scale(.32) rotate(18deg);transition:all .68s}
+.tBolt{position:absolute;inset-block:0;translate:-50%;width:12%;color:#ff928d;background:repeating-linear-gradient(135deg,#e4345333 0 13px,#ef32504f 14px 25px);border-inline:2px dashed #ff917d;pointer-events:none}
+.tBolt .bolt{width:min(6cqw,8cqh);height:12%;color:#ffe785}
+.tBolt.hit{background:linear-gradient(90deg,#ff426c66,#fffacc,#ff426c66);box-shadow:0 0 1em #ff8690}
+.tReady,.tSuper{position:absolute;top:46%;left:50%;translate:-50% -50%;background:linear-gradient(90deg,transparent,#250e4deb 14% 86%,transparent);padding:.48em 2em;font:1.6em var(--display);color:#ffec9a;text-shadow:0 .12em #8d384c;white-space:nowrap;z-index:10;pointer-events:none}
+.tSuper{font-size:min(5cqw,7cqh);text-shadow:0 .1em #8c3759;gap:.5em}
+.twinned{border-color:#fff6ae;box-shadow:0 0 .7em #ffdf80,inset 0 0 2em #fcb84580}
+.towerFoot{gap:1.16em;justify-content:space-between}
+.towerPad{width:34%;gap:.42em;height:100%}
+.towerPad b{color:var(--tone);font:900 .94em Arial}
+.towerPad .padkey{min-width:0;flex:1;height:92%;border:1.6px solid var(--tone);font-size:1.05em}
+.towerPad .padkey[data-key=jump]{flex:1.38}
+.towerPad [data-key=down] svg{rotate:180deg}
+.tMemo{flex:1;line-height:1.42;color:#fff6be;text-wrap:balance;font-size:.95em}
+.tSolo .towerPad{width:43%}
+
+/* Touch and narrow playfields */
+.towerChoices .feature:first-child svg{width:2.13em;left:-.54em;top:-.42em}
+.towerChoices .feature .stormArt{width:2.25em;right:-.58em;top:-.3em}
+.towerChoices .feature span{margin-top:.5em}
+.towerGame{grid-template-columns:minmax(0,1fr)}
+.towerGame *{min-width:0}
+.towerHeader{grid-template-columns:1fr minmax(0,2.1fr) 1fr}
+.towerGame .tPower{flex:none;white-space:nowrap}
+.towerField .tCoin.tFaded{opacity:.08}
+.tDuel .towerStatus{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tHero .sprite{pointer-events:none}
+.tCoin{font-size:min(9.15cqh,6.75cqw)}
+.tCoin:before,.tCoin:after{pointer-events:none}
+.tCoin.stolen{z-index:6}
+.tGameInfo{font-size:.88em}
+.tCounter svg,.tTools button,.tPrompt button,.tStat svg,.towerPad svg{flex:none}
+.tStat>div:first-child{flex-shrink:0}
+.towerField button{touch-action:manipulation}
+.towerGame .tPrompt{padding-block:.14em;line-break:strict;text-wrap:balance;overflow-wrap:anywhere}
+.towerGame .tPrompt.lengthy{font-size:1.19em}
+.towerGame .tPrompt.lengthy .voice{font-size:.78em}
+.towerField .tHero{transition:filter .16s}
+@media(min-aspect-ratio:6/5) and (max-height:540px){
+ .towerGame{width:min(99vw,210dvh);grid-template-rows:3.35em 3.6em minmax(0,1fr) 4.12em}
+ .towerGame .towerPad .padkey{max-height:4em}
+ .towerMenu .duet .person .sprite{width:3.8em}
+ .towerMenu .sub{display:none}
+ .towerMenu .duet{margin-top:.28em}
+ .towerMenu .lineBtn{margin-top:.22em}
+}
+@media(max-aspect-ratio:6/5){
+ .towerGame{width:100%;height:min(100dvh,222vw);font-size:clamp(10px,min(3.7vw,1.95dvh),22px);gap:.46em;grid-template-rows:3.7em 4.45em minmax(0,1fr) 5.82em;padding:var(--padT) 2.4% var(--padB)}
+ .towerHeader{grid-template-columns:23% minmax(0,1fr) 22%;gap:.15em}
+ .towerGame .tCounter{font-size:.86em;white-space:nowrap}
+ .tCounter>svg{display:none}
+ .tCounter small{margin-top:.32em;font-size:.95em}
+ .towerGame .tPrompt{font-size:1.4em;gap:.22em}
+ .towerGame .tPrompt.lengthy{font-size:1em}
+ .towerGame .tPrompt .voice{font-size:.78em}
+ .tTools{gap:.33em}
+ .tTools .hint{width:2.34em;height:2.34em;padding:0;font-size:.99em}
+ .tTools .hint span{display:none}
+ .tTools .round{width:2.4em}
+ .towerGame .towerStatus{gap:.23em;padding:.34em .27em}
+ .tLink .towerStatus{grid-template-columns:20% minmax(0,1fr) 20%}
+ .tStat>div:first-child{gap:.27em;justify-content:center}
+ .towerGame .tStat b{font-size:.8em}
+ .towerGame .tStat strong{margin:0;justify-content:center;font-size:.8em}
+ .tLink .tStat strong{flex-basis:100%}
+ .tLink .tStat small{display:none}
+ .tLink .tShared{flex-direction:column;gap:.32em}
+ .tLink .slots{gap:.17em}
+ .tLink .slot{font-size:1.39em}
+ .tLink .tPower{font-size:.81em;padding:.07em .7em;gap:.38em}
+ .tLink .tPower:has(b){font-size:.81em;flex-direction:row}
+ .tPower span{width:5em}
+ .tDuel .tStat,.tDuel .tStat:last-child{flex-direction:column;gap:.35em}
+ .tDuel .tStat>div:first-child{gap:.59em;flex-direction:row}
+ .tDuel .tStat .slots{gap:.17em}
+ .tDuel .tStat .slot{font-size:1.22em}
+ .towerField .tDeck{height:min(3.7cqh,5.8cqw)}
+ .towerField .tDeck span{font-size:min(2.74cqh,3.68cqw)}
+ .towerField .tHero{width:min(20cqw,16cqh)}
+ .towerField .tHero b{font-size:min(3.25cqh,3.6cqw)}
+ .towerField .tCoin{font-size:min(8.65cqw,9.6cqh)}
+ .towerField .tMob.bat{width:min(17cqw,17.2cqh)}
+ .towerField .tMob.frost{width:min(12.6cqw,13cqh)}
+ .towerField .tSpring{width:min(13cqw,17cqh)}
+ .towerField .tSwitch{width:min(14cqw,18cqh)}
+ .towerField .tBox{width:min(14cqw,15cqh)}
+ .towerField .tKing{width:min(24cqw,29cqh)}
+ .towerField .tStairs{width:10%;transform:skewX(-8deg);border-inline-width:1.6px}
+ .towerFoot{display:grid;grid-template-rows:1.8em minmax(0,1fr);grid-template-columns:1fr 1fr;gap:.25em .83em}
+ .tMemo{grid-area:1/1/2/-1;font-size:.86em}
+ .towerGame .towerPad{width:100%;height:100%;gap:.25em}
+ .tSolo .towerPad{grid-column:1/-1;justify-self:center;width:88%}
+ .towerPad .padkey{height:97%;padding:0;flex-basis:0;border-radius:.72em;border-width:1.7px}
+ .towerPad .padkey[data-key=jump]{flex:1.19}
+ .towerPad small,.towerPad b{display:none}
+ .towerPad .padkey .ico{font-size:1em}
+ .towerField .tIce{height:3cqh}
+}
+@media(max-aspect-ratio:4/5){
+ .towerGame .tCounter{font-size:.83em}
+ .towerGame .tPrompt{font-size:1.23em}
+ .towerGame .tPrompt.lengthy{font-size:.96em}
+ .towerField .tCoin{font-size:min(9cqw,10cqh)}
+ .towerGame .towerPad .padkey{min-height:40px}
+}
+@media(min-aspect-ratio:801/1000) and (max-aspect-ratio:6/5){
+ .towerChoices .feature{font-size:1em}
+ .towerGame .tCounter>svg{display:block}
+ .towerGame .tStat b{font-size:1em}
+ .towerGame .towerPad b,.towerGame .towerPad small{display:block}
+ .tLink .tStat small{display:block;text-align:center}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .towerMenu .sub{margin:.3em 0}
+ .towerMenu .duet{margin:.36em auto}
+ .towerMenu .duetControls .pick button{padding:.41em}
+ .towerMenu .rulebook,.towerMenu .keyNote{font-size:.83em}
+ .towerMenu .duet .person .sprite{width:4.6em}
+}

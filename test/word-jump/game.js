@@ -2,7 +2,7 @@ const categories=['どうぶつ','食べもの','学校','くらし','自然','�
 
 const levels=['おてほん','穴うめ','ちょうせん'],notes=['うすい文字を お手本にしよう','最初の１文字だけが 見えるよ','日本語と音から つづりを考えよう'];
 const memoryKey='SolSerenaWordJump-v1',reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let settings={blind:0,pair:0,subject:0,grade:1,players:1,first:0,level:0,group:6,clock:1,music:true,fx:true,voice:true},stats={};
+let settings={towerPair:1,blind:0,pair:0,subject:0,grade:1,players:1,first:0,level:0,group:6,clock:1,music:true,fx:true,voice:true},stats={};
 try{const saved=JSON.parse(localStorage.getItem(memoryKey));if(saved){Object.assign(settings,saved.settings);stats=saved.stats||{}}}catch{}
 function save(){try{localStorage.setItem(memoryKey,JSON.stringify({settings,stats}))}catch{}}
 let gradeFilter=1;
@@ -106,6 +106,7 @@ const backButton='<button class="round back" data-do="home" aria-label="タイ�
 const title=(s,k='')=>'<h2>'+icon('star')+s+icon('star')+'</h2>'+(k?'<div class="sub">'+k+'</div>':'');
 const pill=(key,value,label)=>'<button data-do="pick" data-key="'+key+'" data-value="'+value+'" aria-pressed="'+(settings[key]===value)+'">'+label+'</button>';
 function setup(keep=false){
+ if(mode==='tower')return towerSetup(keep)
  if(special())return arcadeSetup(keep);
  let oldScroll=$('#panel').scrollTop
  if(!keep)setScene('setup');
@@ -130,6 +131,7 @@ function help(){
  openModal('help',`${xButton}<h2 id="popupHeading">あそびかた</h2>
  <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
  <div class="rules">
+ <p><strong>ことばタワー</strong>塔の中を走って順番に文字を集めよう。５問の協力か対戦。文字をタップすると１人目がそこまで自動で移動するよ。</p>${towerRules()}
  <p><strong>ストーリー「星降る夜の手紙」</strong>子猫のベルと手紙を届ける全10話。好きな話から遊べるよ。クリアで１文字ずつ手紙が完成！ 教科ごとに進み具合を記録するよ。</p>
  <p><strong>金の鈴</strong>ステージごとのお題に挑戦！ 鈴を集めると「ベルの日記」が読めるよ。鈴を取らなくても次の話に進めるよ。</p>
  <p><strong>星の階段・光の門</strong>第４話と第７話では文字をタップするか、左右に動いて上キーで跳ぼう。正解に鈴がついている間にジャンプすると鈴が取れるよ。ふたりなら次の段も先に選べるよ。</p>
@@ -151,7 +153,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。敵は上から踏もう！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
@@ -197,10 +199,10 @@ function results(){
  if(match.episode!=null)return chapterResults()
  if(special())return arcadeResults();
  setScene('results')
- let {history,score,deck}=match,vs=mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
+ let {history,score,deck}=match,vs=mode==='tower'?!match.coop:mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
  let again=history.filter(x=>x.review).length;
- let head=vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
- let sum=vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
+ let head=mode==='tower'&&match.coop?(deck.length===5?'ことばタワー制覇！':'復習クリア！'):vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
+ let sum=mode==='tower'?towerSummary(match):vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
  ${title(head,sum)}
  <div class="reviewList">${history.map(x=>'<div><b class="'+(x.review?'repeat':'')+'">'+(x.review?'復習':'★')+'</b><strong lang="'+(jp()?'ja':'en')+'">'+(jp()?x.word.ja:x.word.en)+'</strong><span>'+(jp()?x.word.en:x.word.ja)+'</span>'+voiceButton(x.word)+'</div>').join('')}</div>
@@ -214,7 +216,9 @@ function doAction(button){
  if(!['voice','audio','block','control','land','hint','pause','start','next'].includes(action))fx('tap')
  if(action.startsWith('tale'))return storyAction(d)
  switch(action){
- case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
+ case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">塔のしかけ</h2><div class="rules">'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
+ case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
+ case 'tower':case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
  case 'subject':{
  const n=+d.value;
  if(settings.subject!==n){settings.subject=n;settings.group=6;settings.level=settings['level'+n]??(n?1:0);save();syncSubject()}break
@@ -229,13 +233,13 @@ function doAction(button){
  case 'returnBook':book();break
  case 'start':case 'again':
  if(action==='again'&&match.practice){practice(match.deck);break}
- special()?startArcade():startMatch(deal());break
+ mode==='tower'?startTower(deal()):special()?startArcade():startMatch(deal());break
  case 'solve':if(mode==='puzzle'&&match.phase==='running')endPuzzle(false);break
  case 'gate':stairGate(+d.to);break
  case 'land':stairTarget(+d.floor,+d.col);break
  case 'stairHint':stairHint();break
  case 'cell':puzzleGo(+d.cell);break
- case 'retry':if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
+ case 'retry':if(mode==='tower'){startTower(match.history.filter(h=>h.review).map(h=>h.word));break}if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
  case 'help':help();break
  case 'book':gradeFilter=settings.grade;groupFilter=-1;filter='all';book();break
  case 'sound':pause(true);break
@@ -251,7 +255,7 @@ function doAction(button){
  case 'block':target(+d.id,+d.pos);break
  case 'control':control(+d.id,d.key);break
  case 'hint':hint(+d.id);break
- case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else if(mode==='stairs')stairRound();else if(mode==='puzzle')puzzleRound();else beginRound()}break
+ case 'next':if(match.phase==='answer'){if(match.history.length>=match.deck.length)results();else if(mode==='tower')towerRound();else if(mode==='stairs')stairRound();else if(mode==='puzzle')puzzleRound();else beginRound()}break
  }
 }
 async function boot(){
@@ -263,7 +267,7 @@ async function boot(){
  for(const n of ['town','heroes','mice','jump','walk','run','emote'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
  await document.fonts.load('40px Dela','あそび').catch(()=>{});
  for(let n of ['town','heroes']){let a=new Image();a.src=ART[n];artPreload[n]=a;await a.decode().catch(()=>{})}
- paintHome();$('#modes [data-do="catch"] .ico').outerHTML=stormArt;soundSymbol();setScene('home');
+ paintHome();$('#modes [data-do=tower] .ico').outerHTML=keepPic;$('#modes [data-do="catch"] .ico').outerHTML=stormArt;soundSymbol();setScene('home');
  for(const n of ['jump','run','emote','walk']){
   artPreload[n]=new Image();artPreload[n].src=ART[n]
  }
@@ -273,4 +277,5 @@ async function boot(){
  arcadeControls();hookControls();requestAnimationFrame(loop)
  const direct=location.hash.match(/^#story-(10|[1-9])$/)
  if(direct)showChapters(Number(direct[1])-1)
+ if(location.hash==='#tower'){mode='tower';setup()}
 }

@@ -110,6 +110,7 @@ function target(id,k){
  if(match.phase==='ready')signal(allowed(p)?'スタートで ジャンプ！':'つぎの番を待とう')
 }
 function control(i,key){
+ if(mode==='tower')return towerInput(i,key)
  if(mode==='stairs')return stairControl(i,key)
  const p=match?.players[i]
  if(!canAct(p))return
@@ -242,6 +243,7 @@ function answer(){
  const m=match,w=m.w;
  m.phase='answer'
  let line=m.coop?'ふたりの星　★ '+m.score[0]+' / '+Math.ceil(m.deck.length*.6):playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1);
+ if(mode==='tower')line=m.coop?'完成 '+m.score[0]+' / '+m.deck.length+'　合体技 '+m.combos+' 回':line
  if(mode==='stairs')line='完成 '+m.score[0]+' / '+m.deck.length+' 問　✦　鈴 '+m.bells+' 個'
  if(mode==='puzzle')line='正解 '+m.score[0]+' / '+m.deck.length+'　✦　'+m.points+' 点';
  let next=m.history.length===m.deck.length;
@@ -302,6 +304,7 @@ function loop(now){
   if(scene==='tale'&&reading)taleMotion()
  }
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
+  if(mode==='tower'){towerLoop(diff);musicStep();requestAnimationFrame(loop);return}
   if(mode==='stairs'){
    let remaining=diff
    while(remaining>0&&match.phase!=='answer'){const amount=Math.min(.014,remaining);stepStairs(amount);remaining-=amount}
@@ -318,7 +321,7 @@ function loop(now){
 }
 function keyMap(code){
  const rightHand=code.startsWith('Arrow')||code==='Enter'||code==='NumpadEnter'
- const key=({KeyA:'left',KeyD:'right',KeyW:'jump',Space:'jump',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Enter:'jump',NumpadEnter:'jump'})[code];
+ const key=mode==='tower'&&['KeyS','ArrowDown'].includes(code)?'down':({KeyA:'left',KeyD:'right',KeyW:'jump',Space:'jump',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Enter:'jump',NumpadEnter:'jump'})[code];
  return key?{i:settings.players===1?0:+rightHand,key}:null
 }
 function press(token,a){
@@ -357,7 +360,7 @@ function hookControls(){
    const items=$$(scene==='home'?'#modes button, #subject button':'#panel button').filter(x=>!x.disabled)
    if(items.length){ev.preventDefault();const cur=items.indexOf(document.activeElement);items[cur<0?0:(cur+(k==='ArrowDown'||k==='ArrowRight'?1:-1)+items.length)%items.length].focus()}
   }else if(k==='Enter'&&document.activeElement.tagName!=='BUTTON'&&!ev.repeat){
-   const item=$(scene==='home'?'[data-do="catch"]':scene==='setup'?'[data-do="start"]':scene==='results'?'[data-do="again"]':'#panel .back')
+   const item=$(scene==='home'?'[data-do="tower"]':scene==='setup'?'[data-do="start"]':scene==='results'?'[data-do="again"]':'#panel .back')
    if(item){ev.preventDefault();item.click()}
   }
  })

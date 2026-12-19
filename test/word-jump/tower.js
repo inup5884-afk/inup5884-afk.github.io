@@ -1,0 +1,516 @@
+// ことばタワー. x is in hundredths of a floor, y in storeys above the ground.
+// World simulation uses a fixed clock. Visible character poses have no hit boxes.
+const towerArenas=['arena5','moonHall','frostLibrary','arena3','arena4']
+const towerRole=i=>isCPU(i)?'CPU':(i+1)+'P'
+const towerAbility=id=>id?'空中ダッシュ':'二段ジャンプ'
+const towerControls=()=>settings.players===1?'← → で走る　↑ ジャンプ　↓ 降りる　／　文字をタップしても遊べるよ':'1P は A・D で走る、W でジャンプ、S で降りる<br>2P は ← → で走る、↑ でジャンプ、↓ で降りる'
+const towerRules=()=>'<p>空中でもう一度ジャンプすると、ソルは二段ジャンプ、セレナは空中ダッシュ！ ピンクのバネから跳ぶと２階分上がれるよ。</p><p>コウモリが運ぶ文字は追いかけて取ろう。氷の精が残す氷の上は足が遅くなるよ。敵は上から踏んで倒せるよ。</p><p>協力では２階のスイッチで３階の宝箱への道が開くよ。ふたりで３文字連続正解すると「ツインスター」が発動！ 対戦では１文字取ると相手に雲を送れるよ。</p>'
+function towerSetup(keep){
+ const s=settings,scroll=$('#panel').scrollTop
+ if(!keep)setScene('setup')
+ $('#panel').innerHTML=`<section class="card menu choices towerMenu">${backButton}
+ <h2>${keepPic}ことばタワー</h2>
+ <div class="sub">塔を駆けのぼって、文字を順番に集めよう！</div>
+ <div class="duet">${[0,1].map(id=>'<button class="person" data-do="pick" data-key="first" data-value="'+id+'" aria-pressed="'+(id===s.first)+'">'+hero(id)+'<span>'+towerRole(+(id!==s.first))+' '+names[id]+'</span><small>'+towerAbility(id)+'</small></button>').join('')}
+ <div class="duetControls"><div class="pick">${pill('players',1,'ひとり＋CPU')+pill('players',2,'ふたり')}</div>
+ <div class="pick">${pill('towerPair',1,'協力')+pill('towerPair',0,'対戦')}</div></div></div>
+ <div class="gradeRow"><b>${subjectName()}のレベル</b><div class="pick grades">${grades.map((t,i)=>pill('grade',i,t)).join('')}</div></div>
+ <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
+ <h3>ヒントの量</h3><div class="pick">${levels.map((t,i)=>pill('level',i,t)).join('')}</div>
+ <div class="rulebook">${s.towerPair?'ふたりで３文字連続正解すると合体技が発動！':'先に言葉を完成させたら星１つ。星の数で勝負！'}<br>空中でもう一度ジャンプで特技！ 敵は踏んで倒そう。</div>
+ <button class="primary red" data-do="start">${icon('play')}スタート<small>全５問</small></button>
+ <div class="keyNote">${towerControls()}</div><button class="lineBtn" data-do="towerGuide">塔のしかけを見る</button></section>`
+ if(keep)$('#panel').scrollTop=scroll
+}
+function startTower(deck){
+ stopVoice();releaseAll()
+ match={deck,history:[],score:[0,0],players:[],coop:!!settings.towerPair,used:new Set(),twin:0,chain:[],combos:0,kills:0,boxes:0,seconds:0}
+ setScene('play');beat=tickMusic=0
+ towerRound()
+}
+function towerPilot(i){
+ return {i,id:i?1-settings.first:settings.first,x:i?65:35,y:0,vy:0,face:i?-1:1,ground:true,airUsed:false,done:0,go:null,brain:.85,
+  ghost:0,stun:0,dash:0,delay:0,errors:0,walk:0,shield:0,poseUntil:0,buffer:0,exit:0,heldTime:0,collect:0}
+}
+const towerY=y=>95-23*(y>3?3+Math.min(.32,(y-3)*.35):y)
+const towerPos=(el,x,y)=>{el.style.left=x+'%';el.style.top=towerY(y)+'%'}
+const towerSide=p=>match.coop?0:p.i
+const towerAt=p=>match.coop?match.progress:p.done
+const towerNeed=p=>match.letters[towerAt(p)]
+function towerPad(p){
+ return '<div class="towerPad side'+p.id+'"><b>'+towerRole(p.i)+'</b>'+['left','right','down','jump'].map((key,j)=>
+ '<button class="padkey" data-do="control" data-id="'+p.i+'" data-key="'+key+'" aria-label="'+towerRole(p.i)+' '+['左','右','降りる','ジャンプ'][j]+'">'+icon(['left','right','jump','jump'][j])+'<small>'+(p.i?['←','→','↓','↑']:['A','D','S','W'])[j]+'</small></button>').join('')+'</div>'
+}
+function towerRound(){
+ stopVoice();releaseAll()
+ const m=match,idx=m.history.length,w=m.deck[idx],letters=capWord(w)
+ Object.assign(m,{idx,w,letters,players:[towerPilot(0),towerPilot(1)],progress:0,elapsed:0,accum:0,phase:'ready',wait:1.12,
+  tokens:[],usedHint:false,assisted:false,heard:false,blurb:0,switched:!m.coop,opened:false,helper:false,ice:[],clouds:[],log:[],
+  enemies:[{kind:'bat',x:48,y:idx%2?2:1,dir:-1,speed:12,down:0,grab:null,until:0,seek:1.5},
+   {kind:'frost',x:75,y:idx%2?1:2,dir:-1,speed:9,down:0,spread:1.2}],
+  final:idx===m.deck.length-1&&m.deck.length>=5,boltDelay:3,warning:null})
+ arcSky(towerArenas[idx%5])
+ const turns=m.players.map((p,i)=>'<div class="tStat side'+p.id+'"><div><b>'+towerRole(i)+' '+names[p.id]+'</b><small>'+towerAbility(p.id)+'</small><strong>'+icon('star')+' '+m.score[towerSide(p)]+'</strong></div>'+(m.coop?'':'<div id="tSlots'+i+'" class="slots"></div>')+'</div>')
+ $('#playfield').innerHTML=`<div class="matchBoard towerGame ${m.coop?'tLink':'tDuel'} ${settings.players===1?'tSolo':'tDuo'}" style="--slotScale:${Math.min(1,7/letters.length)}">
+ <div class="towerHeader"><div class="tCounter">${keepPic}<div><b>${m.final?'大王の塔':'ことばタワー'}</b><small>${m.coop?'協力':'対戦'}　${idx+1} / ${m.deck.length}</small></div></div>
+ <div class="tPrompt${w.ja.length>7?' lengthy':''}">${w.ja}${jp()&&w.ja==='一日'?'（期間）':''}${voiceButton(w)}</div>
+ <div class="tTools"><button class="hint" data-do="towerHint" aria-label="次の文字を光らせる">${icon('bulb')}<span>ヒント</span></button><button class="round" data-do="pause" aria-label="ひとやすみ">${icon('pause')}</button></div></div>
+ <div class="towerStatus">${turns[0]}${m.coop?'<div class="tShared"><div class="slots" id="tSlots0"></div><div class="tPower"></div></div>':''}${turns[1]}</div>
+ <div class="towerField">
+ ${[0,1,2,3].map(j=>'<div class="tDeck d'+j+'" style="top:'+towerY(j)+'%"><i></i><span>'+ (j+1)+'F</span><i></i></div>').join('')}
+ ${[0,1,2].map(j=>'<button class="tStairs" style="top:'+towerY(j+1)+'%;left:'+(j===1?62:38)+'%" data-do="tSteps" data-rung="'+j+'" aria-label="'+(j+2)+'階への階段"></button>').join('')}
+ ${[7,93].map(x=>'<button class="tSpring" data-do="tSpring" data-x="'+x+'" style="left:'+x+'%" aria-label="トランポリン">'+springPic+'</button>').join('')}
+ ${m.coop?'<button data-do="tSwitch" class="tSwitch" aria-label="宝箱のスイッチ">'+icon('paw')+'</button><span class="tBridge"></span>':''}
+ <button class="tBox" data-do="tBox" aria-label="宝箱">${chestPic}</button>
+ ${m.final?'<div class="tKing">'+kingArt+'</div><div class="tBolt" hidden>'+bolt+'</div>':''}
+ <div class="tMob bat">${batPic}</div><div class="tMob frost">${frostPic}</div>
+ ${m.players.map(p=>'<div class="tHero side'+p.id+'"><i></i>'+hero(p.id)+'<b>'+towerRole(p.i)+'</b></div>').join('')}
+ <div class="tReady">よーい！</div></div>
+ <div class="towerFoot">${towerPad(m.players[0])}<div class="tMemo" role="status"></div>${isCPU(1)?'':towerPad(m.players[1])}</div></div>`
+ m.arena=$('.towerField');m.box=$('.tBox');m.bar=$('.tPower');m.memo=$('.tMemo')
+ m.players.forEach((p,i)=>{p.el=$$('.tHero')[i];p.spr=p.el.querySelector('.sprite');p.stat=$$('.tStat')[i]})
+ m.enemies.forEach(e=>e.el=$('.tMob.'+e.kind))
+ towerDeal(m);towerHud(m);drawTower()
+ if(!jp())pronounce(w)
+}
+function towerSay(s,sec=2){
+ const m=match
+ m.blurb=sec;m.memo.textContent=s
+}
+function towerTip(m){
+ if(m.twin>0)return 'ツインスター！　ふたりとも無敵！'
+ if(m.coop&&isCPU(1)&&m.helper)return 'つぎは相棒が取りに行くよ！'
+ if(m.coop&&m.chain.length>=2&&m.chain[0]===m.chain[1])return names[1-m.chain[0]]+' が取ると合体技！'
+ if(!m.opened&&m.switched)return '３階の宝箱で無敵になろう！'
+ if(m.coop&&!m.switched&&m.elapsed>8)return '２階の肉球スイッチで宝箱を開けよう！'
+ return isCPU(1)?'文字をタップ！　空中でもう一度 ↑ で特技':'ジャンプ２回で特技！　↓ で下の階へ'
+}
+function towerDeal(m){
+ const pool=shuffle([...new Set(m.letters)])
+ const chars=[...new Set([m.letters[0],...pool,...shuffle([...(jp()?kana:abc)])])].slice(0,8)
+ // The first target is never on the starting floor.
+ const seats=shuffle([[22,0],[78,0],[16,1],[72,1],[28,2],[84,2],[14,3],[71,3]])
+ const lead=seats.findIndex(a=>a[1]===1)
+ ;[seats[0],seats[lead]]=[seats[lead],seats[0]]
+ m.tokens=chars.map((c,i)=>{
+  const [x,y]=seats[i]
+  const el=document.createElement('button')
+  el.className='tCoin coin'+(i%4);el.dataset.do='tLetter';el.dataset.slot=i
+  el.textContent=c;m.arena.append(el)
+  return {x,y,c,home:x,el,i}
+ })
+}
+function towerHud(m){
+ const needs=m.players.map(towerNeed)
+ // Only recycle a decoy. Existing goals and both sides of a race stay valid.
+ for(const c of needs){
+  if(!c||m.tokens.some(d=>d.c===c))continue
+  const d=m.tokens.find(d=>!needs.includes(d.c)&&!m.players.some(p=>p.go===d)&&m.enemies[0].grab!==d)
+  d.c=c;d.el.textContent=c
+ }
+ for(const d of m.tokens){
+  const guide=settings.level===0||m.usedHint
+  const a=guide&&needs[0]===d.c,b=guide&&needs[1]===d.c&&!m.coop&&!isCPU(1)
+  d.el.classList.toggle('tWanted',a||b)
+  d.el.style.setProperty('--shine',m.coop||a&&b?'#ffe279':colors[m.players[a?0:1].id])
+ }
+ for(const p of m.players){
+  if(m.coop&&p.i)continue
+  const at=towerAt(p)
+  $('#tSlots'+p.i).innerHTML=[...m.letters].map((c,k)=>{
+   const known=k<at||!settings.level||settings.level===1&&!k||m.usedHint&&k===at
+   const owner=m.coop?m.log[k]??p.id:p.id
+   return '<span class="slot '+(k<at?'filled':k===at?'now':'')+'" style="--tone:'+colors[owner]+'">'+(known?c:'')+'</span>'
+  }).join('')
+ }
+ $('.tTools .hint').disabled=!settings.level||m.usedHint
+ m.box.classList.toggle('openPath',m.switched)
+ if(m.coop){
+  $('.tSwitch').classList.toggle('on',m.switched)
+  $('.tBridge').classList.toggle('on',m.switched)
+  m.bar.innerHTML=m.twin>0?'<b>ツインスター</b><span></span>':'合体 '+[0,1,2].map(j=>'<i style="color:'+(m.chain[j]!=null?colors[m.chain[j]]:'#796491')+'">'+icon('star')+'</i>').join('')
+ }
+}
+
+function towerAction(d){
+ const m=match,p=m.players[0]
+ if(!['ready','running'].includes(m.phase))return
+ if(d.do==='towerHint'){
+  m.usedHint=m.assisted=true;fx('hint');towerHud(m);return
+ }
+ let goal
+ if(d.do==='tLetter')goal=m.tokens[+d.slot]
+ if(d.do==='tBox'){
+  if(!m.switched){towerSay('先に２階の肉球スイッチへ！');goal={x:50,y:1}}
+  else if(!m.opened)goal={x:50,y:2}
+ }
+ if(d.do==='tSwitch')goal={x:50,y:1}
+ if(d.do==='tSpring')goal={x:+d.x,y:0,spring:true}
+ if(d.do==='tSteps')goal={x:+d.rung===1?62:38,y:+d.rung+1}
+ if(goal){
+  p.go=goal;p.buffer=0;p.exit=0;p.valid=goal.c===towerNeed(p)
+  if(!isCPU(1)&&!m.tapHelp){towerSay('タップは 1P の移動。2P は右のボタンで！',1.5);m.tapHelp=true}
+ }
+}
+function towerInput(i,key){
+ const m=match,p=m.players[i]
+ if(modal||isCPU(i)||!['ready','running'].includes(m.phase))return
+ p.go=null;p.valid=false
+ if(key==='jump')p.buffer=.19
+ else if(key==='down')p.exit=.17
+ else{p.face=key==='left'?-1:1;p.heldTime=.082}
+}
+function towerJump(m,p,spring=false){
+ p.launch=p.y;p.ground=false;p.airUsed=false;p.buffer=p.exit=0;p.vy=spring?9.72:7.16
+ p.jumped=m.elapsed;p.poseUntil=0
+ if(spring){
+  const pad=$$('.tSpring')[p.x<50?0:1]
+  if(!reduced.matches)pad.animate([{scale:'1 .35'},{scale:'1 1.42'},{scale:'1 1'}],{duration:330})
+  fx('link')
+ }else fx('jump')
+}
+function towerSkill(m,p,dir){
+ p.buffer=0;p.airUsed=true;p.jumped=m.elapsed
+ if(p.id===0){
+  // Early second taps should still clear the second landing.
+  p.vy=Math.sqrt(40*Math.max(1.31,(p.launch??p.y)+2.18-p.y));fx('link');stardust(p.el,p.id)
+ }else{
+  p.face=dir||p.face;p.dash=.195;p.vy=Math.max(1.5,p.vy)
+  p.ghost=Math.max(p.ghost,.32);fx('sprint')
+ }
+}
+function towerFall(m,p){
+ if(p.y>0){p.ground=false;p.y-=.025;p.vy=-2.2;p.airUsed=true;p.jumped=m.elapsed-.2}
+ p.exit=p.buffer=0
+}
+function towerBrain(m,p){
+ if(p.go)return
+ if(m.coop){
+  if(m.switched&&!m.opened&&!m.players[0].go?.c){p.go={x:50,y:2};return}
+  if(!m.helper||m.players[0].go?.c)return
+ }
+ if(p.brain>0)return
+ p.go=m.tokens.find(d=>d.c===towerNeed(p))
+ p.valid=true
+}
+function towerMove(m,p,dt){
+ const cpu=isCPU(p.i)
+ for(const key of ['ghost','shield','stun','dash','brain','collect','heldTime','delay'])p[key]=Math.max(0,p[key]-dt)
+ if(p.go?.c&&p.valid&&p.go.c!==towerNeed(p))p.go=null
+ if(cpu)towerBrain(m,p)
+ let dir=0
+ for(const a of held.values())if(a.i===p.i&&(a.key==='left'||a.key==='right'))dir=a.key==='left'?-1:1
+ if(!dir&&p.heldTime&&!p.go)dir=p.face
+ const auto=p.go
+ if(auto){
+  dir=Math.abs(p.x-auto.x)<.12?0:Math.sign(auto.x-p.x)
+  if(p.ground&&!p.stun&&!p.delay){
+   if(p.y<auto.y){
+    towerJump(m,p,p.y===0&&auto.y>=2&&(p.x<=10||p.x>=90))
+   }else if(p.y>auto.y)towerFall(m,p)
+   else if(!dir&&!auto.c){
+    if(auto.spring)towerJump(m,p,true)
+    p.go=null
+   }
+  }
+ }
+ if(p.stun)dir=0
+ else if(p.exit>0&&p.ground)towerFall(m,p)
+ else if(p.buffer>0){
+  if(p.ground)towerJump(m,p,p.y===0&&(p.x<=10||p.x>=90))
+  else if(!p.airUsed)towerSkill(m,p,dir)
+ }
+ p.buffer-=dt;p.exit-=dt
+ if(dir&&!p.dash)p.face=dir
+ p.slow=!towerSafe(m,p)&&m.ice.some(a=>a.y===p.y&&Math.abs(p.x-a.x)<7.5)
+ const base=cpu?(m.coop?34:[19,27,36][settings.level]):47
+ const speed=base*(p.slow?.56:1)*(m.twin>0?1.22:1)
+ const move=auto?Math.min(Math.abs(p.x-auto.x),speed*dt):speed*dt
+ p.x=range(p.x+(p.dash?p.face*dt*132:dir*move),3,97)
+ p.walk=dir
+ if(!p.ground){
+  const old=p.y
+  if(!p.dash){p.vy-=20*dt;p.y+=p.vy*dt}
+  const floor=Math.min(3,Math.floor(old))
+  if(p.vy<0&&p.y<=floor){
+   p.y=floor;p.vy=0;p.ground=true;p.airUsed=false;p.delay=.055
+   if(cpu&&p.go?.c&&p.go.y!==p.y)p.delay=.14
+  }
+ }
+ if(p.dash&&!reduced.matches&&m.elapsed>=(p.jet||0)){
+  p.jet=m.elapsed+.032
+  const ray=document.createElement('div');ray.className='tTrail side'+p.id
+  m.arena.append(ray);towerPos(ray,p.x,p.y+.26)
+  setTimeout(()=>ray.remove(),240)
+ }
+}
+function towerSafe(m,p){return !!(m.twin||p.ghost||p.dash||p.shield)}
+function towerHurt(m,p,text){
+ if(towerSafe(m,p))return
+ p.stun=.36;p.ghost=1.65;p.poseUntil=m.elapsed+.59
+ p.x=range(p.x-p.face*4,3,97)
+ wobble(p.el);fx('zap')
+ if(!isCPU(p.i))towerSay(text,1.25)
+}
+function towerSmash(m,e,p){
+ if(e.grab)towerReturn(e)
+ stardust(e.el,p?.id||0,true);e.down=5;m.kills++
+ if(e.kind==='frost'){for(const f of m.ice)f.el.remove();m.ice=[]}
+ if(p){
+  fx('smash');towerSay(names[p.id]+' が敵を倒した！',1.25)
+  if(p.vy<0){p.launch=e.y;p.y=e.y+.54;p.vy=3.67;p.airUsed=false;p.jumped=m.elapsed}
+ }
+}
+function towerReturn(e){
+ e.grab.x=e.grab.home;e.grab.el.classList.remove('stolen')
+ e.grab=null;e.seek=2.45
+}
+function towerFoes(m,dt){
+ for(const a of m.ice)a.time-=dt
+ m.ice=m.ice.filter(a=>{if(a.time>0)return true;a.el.remove();return false})
+ for(const e of m.enemies){
+  if(m.twin&&!e.down){e.down=1;continue}
+  if(e.down>0){if(!m.twin)e.down=Math.max(0,e.down-dt);continue}
+  e.x+=dt*e.dir*e.speed
+  if(e.x<9||e.x>91)e.dir*=-1
+  e.x=range(e.x,9,91)
+  if(e.kind==='bat'){
+   e.seek-=dt
+   if(e.grab){
+    e.grab.x=e.x
+    if(m.elapsed>e.until)towerReturn(e)
+   }else if(e.seek<=0){
+    e.grab=m.tokens.find(d=>d.y===e.y&&Math.abs(d.x-e.x)<1.7)
+    if(e.grab){e.grab.el.classList.add('stolen');e.until=m.elapsed+2.1;fx('warn')}
+   }
+  }else{
+   e.spread-=dt
+   if(e.spread<=0){
+    const tile=document.createElement('i')
+    tile.className='tIce';m.arena.append(tile);towerPos(tile,e.x,e.y)
+    m.ice.push({el:tile,x:e.x,y:e.y,time:3.6});e.spread=1.6
+   }
+  }
+  for(const p of m.players){
+   if(Math.abs(e.x-p.x)>4.2)continue
+   const dy=p.y-e.y
+   if(dy<-.17||dy>.54)continue
+   if((p.vy<0&&dy>.16)||p.dash||p.shield||m.twin){towerSmash(m,e,p);break}
+   if(dy<.33&&p.vy<=0)towerHurt(m,p,e.kind==='frost'?'氷の精にご用心！':'コウモリは上から踏もう！')
+  }
+ }
+}
+function towerTrick(m,p){
+ if(!p.ground||p.stun)return
+ if(!m.switched&&p.y===1&&Math.abs(p.x-50)<4){
+  m.switched=true;fx('bell');towerHud(m)
+  towerSay('星の橋が出た！　３階の宝箱へ')
+ }
+ if(m.switched&&!m.opened&&p.y===2&&Math.abs(p.x-50)<4.5){
+  m.opened=true;m.box.classList.add('opened');m.box.disabled=true;m.box.setAttribute('aria-label','開いた宝箱')
+  m.boxes++;stardust(m.box,p.id,true);fx('fever')
+  for(const q of (m.coop?m.players:[p]))q.shield=5
+  towerSay((m.coop?'ふたり':names[p.id])+'に５秒間のバリア！',2)
+ }
+}
+function towerCloud(m,p){
+ const el=document.createElement('div')
+ el.className='tMist';el.innerHTML=stormArt;m.arena.append(el)
+ const q=m.players[1-p.i]
+ m.clouds.push({el,x:p.x,y:p.y,tx:q.x,ty:q.y,victim:q,life:1.05})
+}
+function towerAttacks(m,dt){
+ for(const c of m.clouds){
+  c.life-=dt
+  const t=1-Math.max(0,c.life/1.05)
+  towerPos(c.el,c.x+(c.tx-c.x)*t,c.y+(c.ty-c.y)*t+.8*t*(1-t))
+  if(c.life<=0){
+   c.el.remove()
+   const p=c.victim
+   if(Math.abs(c.tx-p.x)<5&&Math.abs(c.ty-p.y)<.4)towerHurt(m,p,'おじゃま雲に当たった！')
+  }
+ }
+ m.clouds=m.clouds.filter(c=>c.life>0)
+ if(!m.final)return
+ if(!m.warning){
+  if((m.boltDelay-=dt)<=0){
+   const target=m.players[(m.volley||0)%2]
+   m.volley=(m.volley||0)+1
+   const band=$('.tBolt')
+   band.hidden=false;band.classList.remove('hit')
+   band.style.left=target.x+'%'
+   m.warning={x:target.x,left:1.52,band};fx('warn')
+   towerSay('赤い帯から離れよう！',1.45)
+  }
+ }else{
+  const b=m.warning;b.left-=dt
+  if(b.left<=0&&!b.hit){
+   b.hit=true;b.band.classList.add('hit');fx('thunder')
+   for(const p of m.players)if(Math.abs(p.x-b.x)<6)towerHurt(m,p,'大王の雷！')
+  }
+  if(b.left<-.24){b.band.hidden=true;m.warning=null;m.boltDelay=2.2}
+ }
+}
+function towerLink(m,p){
+ if(m.twin)return
+ m.chain.push(p.id)
+ if(m.chain.length>3)m.chain.shift()
+ if(m.chain.length<3||!m.chain.some(id=>id!==p.id))return
+ m.twin=6;m.combos++;m.chain=[]
+ for(const e of m.enemies)if(!e.down)towerSmash(m,e)
+ for(const q of m.players){
+  q.stun=0;stardust(q.el,q.id,true)
+  sparkShot(q.el,m.players[1-q.i].el,colors[q.id])
+ }
+ fx('fever');towerSay('合体技！　ツインスター！',2)
+ if(!reduced.matches){
+  const ring=document.createElement('div')
+  ring.className='tSuper';ring.innerHTML=icon('star')+' ツインスター！ '+icon('star')
+  m.arena.append(ring)
+  ring.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.26},{transform:'scale(1)',opacity:1,offset:.72},{transform:'translateY(-65%)',opacity:0}],{duration:1050}).onfinish=()=>ring.remove()
+ }
+}
+function towerTake(m,p,d){
+ const k=towerAt(p)
+ p.go=null;p.collect=.29;p.poseUntil=m.elapsed+.48
+ if(d.c!==towerNeed(p)){
+  p.errors++;m.chain=[];fx('bad');wobble(d.el)
+  towerSay('「'+d.c+'」は違うよ。'+(p.errors>=2?'次の文字を光らせたよ！':'もう一度！'))
+  if(p.errors>=2)m.usedHint=true
+  towerHud(m);return
+ }
+ const bat=m.enemies[0]
+ flyLetter(p,d.el,$('#tSlots'+towerSide(p)).children[k],d.c)
+ stardust(d.el,p.id)
+ if(bat.grab===d)towerReturn(bat)
+ const got=d.c
+ d.taken=m.elapsed+.52
+ p.done++
+ if(m.coop){
+  m.log.push(p.id);m.progress++;m.helper=p.i===0;m.players[1].brain=.95
+  if(p.i===0)m.players[1].go=null
+  else if(m.players[0].go?.c)m.players[0].go=null
+ }else{
+  p.brain=[1.84,1.18,.72][settings.level]
+  if(p.done<m.letters.length)towerCloud(m,p)
+ }
+ if(m.final)sparkShot(p.el,$('.tKing'),colors[p.id])
+ towerSay(names[p.id]+' が「'+got+'」を取った！',.85);fx('coin',Math.min(6,k))
+ if(m.coop){
+  towerLink(m,p)
+  if(isCPU(1)&&m.helper&&!m.twin)towerSay('つぎは '+names[m.players[1].id]+' にまかせて！',1.4)
+ }
+ const done=towerAt(p)===m.letters.length
+ if(!done){
+  // Repeated letters have to be collected again. Move the token to a new
+  // platform, unless the other player is already heading for that token.
+  const other=m.players[1-p.i]
+  const need=m.players.map(towerNeed)
+  if(m.coop||towerNeed(other)!==got&&other.go!==d){
+   const replacement=shuffle(m.tokens).find(a=>a.y!==d.y&&!need.includes(a.c)&&a!==bat.grab&&a!==other.go)
+   if(replacement){
+    const upcoming=[...m.letters.slice(k+1)].find(l=>!m.tokens.some(t=>t.c===l))
+    d.c=replacement.c;replacement.c=upcoming&&!need.includes(got)?upcoming:got
+    replacement.el.textContent=replacement.c;d.el.textContent=d.c
+   }
+  }
+ }
+ m.usedHint=false
+ towerHud(m)
+ if(done){
+  m.phase='celebrate';m.wait=1.18;releaseAll();m.score[towerSide(p)]++
+  for(const q of m.players)q.stat.querySelector('strong').innerHTML=icon('star')+' '+m.score[towerSide(q)]
+  m.msg=m.coop?(m.final?'大王の塔を制覇！':'ふたりで完成！'):names[p.id]+' が先に完成！'
+  const review=!!(m.heard||m.assisted||m.players.some(q=>q.errors)||!m.coop&&isCPU(p.i))
+  m.history.push({word:m.w,review,winner:p.i});markStudy(m.w,review)
+  for(const q of m.players){
+   q.win=m.coop||q===p
+   q.walk=0;q.dash=0
+   if(q.win)stardust(q.el,q.id,true)
+  }
+  if(m.final){$('.tBolt').hidden=true;$('.tKing').classList.add('clearedKing')}
+  fx(m.final?'victory':'point');towerSay(m.msg)
+ }
+}
+function towerContact(m,p){
+ if(!p.ground||p.stun||p.collect)return
+ const d=m.tokens.find(token=>token.y===p.y&&Math.abs(token.x-p.x)<3.25)
+ // Unrelated tiles are safe to cross on the way to another floor.
+ if(!d||p.go&&p.go!==d)return
+ if(isCPU(p.i)&&p.go!==d)return
+ if(!p.go&&(!p.walk&&p.delay===0||d.c!==towerNeed(p)))return
+
+ if(d.c!==towerNeed(p)&&p.valid){p.go=null;return}
+ towerTake(m,p,d)
+}
+function towerTick(m,dt){
+ if(m.phase==='ready'){
+  m.wait-=dt
+  if(m.wait<=0){
+   $('.tReady').remove();m.phase='running';fx('go')
+   towerSay(towerTip(m))
+  }
+  return
+ }
+ if(m.phase==='celebrate'){
+  m.wait-=dt
+  if(m.wait<=0)answer()
+  return
+ }
+ m.elapsed+=dt;m.seconds+=dt;m.blurb-=dt
+ if(m.twin>0){
+  m.twin=Math.max(0,m.twin-dt)
+  if(!m.twin)towerHud(m)
+ }
+ if(m.blurb<=0)towerSay(towerTip(m),1)
+ for(const p of m.players)towerMove(m,p,dt)
+ towerFoes(m,dt);towerAttacks(m,dt)
+ // Alternate priority on simultaneous approaches in versus.
+ const order=!m.coop&&m.idx%2?[m.players[1],m.players[0]]:m.players
+ for(const p of order){
+  towerTrick(m,p)
+  const before=m.progress
+  towerContact(m,p)
+  if(m.phase!=='running'||m.progress!==before)break
+ }
+}
+function drawTower(){
+ const m=match
+ for(const d of m.tokens){
+  d.el.style.left=d.x+'%';d.el.style.top=(towerY(d.y)-10)+'%'
+  d.el.classList.toggle('aimed',d===m.players[0].go)
+  d.el.classList.toggle('tFaded',m.elapsed<d.taken&&(!m.players.some(p=>towerNeed(p)===d.c)||m.phase==='celebrate'))
+ }
+ for(const e of m.enemies){
+  e.el.hidden=!!e.down
+  if(e.down)continue
+  towerPos(e.el,e.x,e.y)
+  e.el.style.scale=e.dir+' 1'
+  e.el.classList.toggle('carrying',!!e.grab)
+ }
+ m.arena.classList.toggle('twinned',!!m.twin)
+ if(m.twin&&m.bar)m.bar.querySelector('span').style.setProperty('--time',100*m.twin/6+'%')
+ for(const p of m.players){
+  const other=m.players[1-p.i]
+  const together=Math.abs(p.x-other.x)<5&&Math.abs(p.y-other.y)<.4
+  towerPos(p.el,together?range(p.x+(p.i?3:-3),4,96):p.x,p.y)
+  p.el.classList.toggle('striding',p.ground&&!!p.walk)
+  p.el.classList.toggle('guard',!!(m.twin||p.shield))
+  p.el.classList.toggle('frosted',!!p.slow)
+  p.el.classList.toggle('tDashing',!!p.dash)
+  p.el.classList.toggle('tDizzy',!!p.ghost&&!p.dash)
+  const leap=p.ground||p.dash||p.win?0:m.elapsed-p.jumped<.055?.41:p.vy< -1?.11:.28
+  const state=p.win?'wave':p.stun?'surprise':p.dash||p.walk?'run':p.poseUntil>m.elapsed?'smile':'idle'
+  pose(p.spr,leap,p.face<0?1:3,state)
+ }
+}
+function towerLoop(dt){
+ const m=match
+ m.accum+=dt
+ while(m.accum>=1/120&&m.phase!=='answer'){towerTick(m,1/120);m.accum-=1/120}
+ if(m.phase!=='answer')drawTower()
+}
+function towerSummary(m){
+ const head=m.coop?'合体技 '+m.combos+' 回':playerName(0)+' '+m.score[0]+' － '+m.score[1]+' '+playerName(1)
+ return head+'　敵 '+m.kills+' 体　宝箱 '+m.boxes+' 個'
+}
