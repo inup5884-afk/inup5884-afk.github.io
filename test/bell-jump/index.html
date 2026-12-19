@@ -653,6 +653,25 @@ body.portrait #scoutName{font-size:9em}
 #dialog .bookTitle small{margin-left:.8em;padding:.24em .68em;font:900 .62em var(--pixel);letter-spacing:0;background:#16112e;color:#ffefbb;border-radius:1em;vertical-align:middle}
 #dialog:has(#meetAlbum) .line .action:before,#dialog:has(#meetAlbum) .line .action:after{display:none}
 body.portrait #dialog .bookTitle small{margin-left:.42em}
+#relics.crew button{position:relative}
+#relics.crew canvas.badge{position:absolute;right:-1.8em;top:-2em;width:15em;height:15em;pointer-events:none}
+#dialog .practiceTools{display:flex;align-items:center;justify-content:space-between;width:100%;gap:3em}
+#dialog .practiceTools #back{font-size:9em}
+#medalTotal{font:900 9em var(--pixel);color:#ffdf89}
+#paceTry{gap:.45em;padding:.34em .73em;font:8.6em/1.3 var(--jp);background:#1c1639;box-shadow:inset 0 0 0 .1em #9084c5;color:#b5f4ff;border-radius:1em}
+#paceTry:before{content:'▶';font:900 .85em Arial}
+#paceTry[aria-pressed=true]{color:#ffe095;background:#51235d;box-shadow:inset 0 0 0 .1em #ffc783}
+#paceTry[aria-pressed=true]:before{content:'▶▶';letter-spacing:-.23em;padding-right:.2em}
+body.portrait #relics.crew canvas.badge{width:18em;height:18em}
+body.portrait #dialog .practiceTools #back{font-size:10em}
+body.portrait #medalTotal{font-size:10em}
+body.portrait #paceTry{font-size:9em;padding:.83em .7em}
+#dialog .roundFacts b{flex:1;min-width:0}
+#dialog .roundFacts:has(b:nth-child(3)) b:nth-child(2){color:#ffa4cd}
+#dialog .roundFacts:has(b:nth-child(3)) b:nth-child(3){flex:1.3}
+#dialog:has(#postcard) .trophy{font-size:8.6em;letter-spacing:0}
+#dialog:has(.crew){padding-bottom:8em}
+body:not(.portrait) #dialog:has(.crew){font-size:.91em}
 </style>
 </head>
 <body>
@@ -1563,11 +1582,13 @@ function paint(c){
  if(!hunt&&level===4&&!rush)starLanding(c);
  if(!hunt)drawFinds(c);
  if(chapter?.echo.length){echoArt(c);echoPath(c,near)}
+ if(mode==='run'&&near&&!near.cool&&near.row>=0&&!hunt&&!rush)doorRange(c,near);
  for(const w of waves)drawWave(c,w);
  for(const e of foes){if(e.id===4)scoutRoute(c,e);strike(c,e);drawActor(c,e);if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)}
  for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
+ counterMoment(c,player);if(ally)counterMoment(c,ally);
  if(near&&!near.cool&&near.row>=0)aim(c,near);
  landingMarks(c);
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
@@ -2256,21 +2277,23 @@ function openDoor(p=player){
  p.face=d.face;d.lunar=moonlit();d.swing=.58;d.cool=recharge(d);
  p.inv=Math.max(p.inv,.48);p.flash=.33;p.gesture={kind:"push",at:tick,dir:d.face};
  const strong=strongDoor(d);
- fireWave(d.x,d.row,d.face,strong);
- if(iceStage())fireWave(d.x,d.row,-d.face,strong);
+ fireWave(d.x,d.row,d.face,strong,false,p);
+ if(iceStage())fireWave(d.x,d.row,-d.face,strong,false,p);
  burst(d.x,d.row-.36,strong?'#ffd95d':'#57fff6');impact=strong?.14:.06;
  sound(strong?'wave':'door');say(iceStage()?'氷の波が左右に広がる！':rush?'星を集める衝撃波！':strong?'星の衝撃波！':'ドアが開いた！',.85)
 }
+const waveSpeed=star=>star?266:245;
+const waveTouches=(e,row,dir,start,end)=>abs(e.y-row)<=.51&&(e.x-start)*dir>=-17&&(e.x-end)*dir<=17;
 function stepWaves(dt){
  for(const w of waves){
-  let a=w.x;w.x+=w.dir*(w.star?266:245)*dt;w.t+=dt;
+  let a=w.x;w.x+=w.dir*waveSpeed(w.star)*dt;w.t+=dt;
   if(Math.random()<.7)sparks.push({x:w.x,y:w.row-Math.random()*.62,vx:-w.dir*48,vy:Math.random()*16-8,t:.26,c:w.star?'#ffd967':'#8bfaf9',s:1});
   if(chapter?.echo.length)ringEcho(w,a);
   if(rush)for(const s of rush.stars){
    if(s.age>=0&&abs(s.y-w.row)<.56&&(s.x-a)*w.dir>=-17&&(s.x-w.x)*w.dir<=17)awardStar(s)
   }
   for(const e of foes){
-   if(e.gone||e.sky||w.caught.has(e)||abs(e.y-w.row)>.51||((e.x-a)*w.dir < -17)||((e.x-w.x)*w.dir>17))continue;
+   if(e.gone||e.sky||w.caught.has(e)||!waveTouches(e,w.row,w.dir,a,w.x))continue;
    const counter=!w.meteor&&counterActive(e);
    w.caught.add(e);w.hits++;e.air=null;e.run=false;
    const pts=hunt?300*w.hits:(w.star?300:150)*Math.pow(2,w.hits-1);addPoints(pts+(counter?counterBonus:0));
@@ -2280,7 +2303,7 @@ function stepWaves(dt){
     if(w.label)labels=labels.filter(v=>v!==w.label);
     popup(clamp(e.x,64,448),e.y-.23,(w.hits>1?w.hits+'連！ ':'')+'+'+150*w.hits*(w.hits+1),'#ffe069');
     w.label=labels[labels.length-1]
-   }else if(counter)awardCounter(e,pts,w.hits);
+   }else if(counter)awardCounter(e,pts,w.hits,w.owner);
    else popup(e.x,e.y,(w.hits>1?w.hits+'連！ ':'')+'+'+pts,w.star?'#ffe069':'#adfffd');
    e.sky={x:e.x,row:w.row,hitY:e.y,t:0,dir:w.dir,big:w.star,num:w.hits};e.stun=0;
    if(w.hits>=2)say(w.hits+'匹まとめて吹っ飛ばした！',1.4);
@@ -2452,7 +2475,10 @@ function plan(e,i,prey){
 }
 function advanceFoe(e,i,dt){
  const prey=targetFor(e);
- if(e.id===4&&(e.sky||e.gone||e.stun>0)){e.skill=null;e.glide=0;e.cooldown=1}
+ if(e.id===4){
+  if(e.sky||e.gone||e.stun>0){e.skill=null;e.glide=0;e.cooldown=1;e.replyLeft=0}
+  else if(e.replyLeft>0)e.replyLeft=Math.max(0,e.replyLeft-dt)
+ }
  if(e.gone>0){e.gone=Math.max(0,e.gone-dt);if(e.gone===0){
   let x=abs(prey.x-e.home)<120?512-e.home:e.home;
   e.x=closestLand(x,1);e.y=e.row=e.homeRow;e.wait=.6;e.plan=0;e.inv=1;burst(e.x,e.row-.25,'#d9aaff')
@@ -2767,7 +2793,7 @@ function albumCount(){
  frame.classList.toggle('complete',collection===31)
 }
 function newQuest(){
- quest={mirrorUntil:0,key:false,open:false,gears:0,until:0,paused:0,meteor:-1,mooning:false}
+ quest={counters:0,newMedal:false,mirrorUntil:0,key:false,open:false,gears:0,until:0,paused:0,meteor:-1,mooning:false}
 }
 function syncQuest(q){
  if(!quest||!Array.isArray(q))return;
@@ -2778,6 +2804,7 @@ function syncQuest(q){
  quest.meteor=q[4]|0;
  quest.paused=Number.isFinite(q[5])?clamp(q[5],0,8):0;
  quest.mirrorUntil=Number.isFinite(q[6])?clamp(q[6],0,tick+mirrorSeconds+mirrorDelay):0;
+ countCounter(q[7]);
  if(quest.open)rememberTreasure()
 }
 const moonlit=()=>!!quest&&level===0&&tick%18>=12;
@@ -2816,8 +2843,8 @@ function stageContact(p){
  }
 }
 const waveReach=star=>star?615:94;
-function fireWave(x,row,dir,star,meteor=false){
- waves.push({x,origin:x,row,dir,star,meteor,range:waveReach(star),t:0,hits:0,caught:new Set()})
+function fireWave(x,row,dir,star,meteor=false,owner=player){
+ waves.push({x,origin:x,row,dir,star,meteor,owner,range:waveReach(star),t:0,hits:0,caught:new Set()})
 }
 // Each star descends on a visible diagonal and waits briefly on a platform.
 const showerPlaces=[[4,201],[2,93],[1,307],[3,26],[0,493],[2,413],[4,356],[1,91]];
@@ -3118,6 +3145,12 @@ function actorPose(e,hero){
   }
   return p
  }
+ const reply=tick-e.counterAt;
+ if(!e.run&&reply>=.09&&reply<.52){
+  const t=(reply-.09)/.43,p=sample('cheer',.12+t*.29);
+  if(motion){p.rise=.08*Math.sin(pi*t);p.tilt=.045*dir*Math.sin(pi*2*t)}
+  return p
+ }
  if(!e.run&&tick-e.picked<.37)return sample('place',tick-e.picked);
  const g=e.gesture;
  if(g){
@@ -3338,16 +3371,17 @@ const scouts=[
  {name:'ピカット',move:'いなずまダッシュ',color:'#ffdd50',spawn:[2,468],
   rule:'同じ足場で目が合うと、一直線に突進！',tip:'矢印が出たらドア！　遠いときはバネへ。'},
  {name:'アワマル',move:'しゃぼんリフト',color:'#6ffaff',spawn:[0,75],
-  rule:'泡に乗って、真上か真下の階に移るよ。',tip:'泡がふくらむ前にドア！　水色の輪は着地点。'},
+  rule:'泡に乗って、真上か真下の階に移るよ。',tip:'水色の輪が着地点。着いた直後も反撃できるよ。'},
  {name:'スベリン',move:'氷のターン',color:'#ff94df',spawn:[0,320],
   rule:'スケートで加速！ 急には止まれないよ。',tip:'スピードが上がって「◆」が出たら反撃！'},
  {name:'カチリ',move:'からくりドア',color:'#d5aaff',spawn:[4,362],
-  rule:'ドアをくぐって別の階へ先回りするよ。',tip:'紫の出口をふさぐか、移動する前に反撃！'},
+  rule:'ドアをくぐって別の階へ先回りするよ。',tip:'紫の出口をふさぐか、出てきたところに反撃！'},
  {name:'ホシカゲ',move:'ほうき星ジャンプ',color:'#ffe881',spawn:[4,354],
-  rule:'穴をひと跳びして、向こう岸まで追ってくるよ。',tip:'星の道が見えたら飛び上がる前にドア！'}
+  rule:'穴をひと跳びして、向こう岸まで追ってくるよ。',tip:'星の道が見えたら、踏み切りか着地をねらおう！'}
 ];
 const scoutWindup=[.74,.62,0,1.05,.48];
 const scoutFlightTime={bubble:1.05,vault:.62};
+const arrivalWindow=.95;
 function addScout(){
  const [row,x]=scouts[level].spawn;
  // In the two deepest halls replace the extra guard, keeping the five-enemy cap.
@@ -3364,6 +3398,7 @@ function prepareScout(e,kind,x,row,dir){
 }
 function scoutLanding(e,x,row){
  e.air=null;e.skill=null;e.row=e.y=row;e.x=x;e.wait=.32;e.inv=.65;
+ e.replyLeft=arrivalWindow;
  e.run=false;e.plan=0;e.target=null;
  burst(x,row-.22,scouts[level].color,7)
 }
@@ -3532,6 +3567,7 @@ function scoutNotice(){
  const f=foes[foes.length-1];
  if(f?.id!==4||f.sky||f.gone||f.stun>0||frozenTime())return '';
  if(counterActive(f)){
+  if(f.replyLeft>0)return '◆ が消える前にドアで反撃！';
   const v=scouts[level];return v.name+'の'+v.move+'！'
  }
  return ''
@@ -3541,40 +3577,61 @@ function scoutNotice(){
 // The guide and the in-game marker share this rule. A star shower is automatic.
 const counterBonus=300;
 function counterActive(f,n=level){
- return f?.id===4&&!f.sky&&!f.gone&&!f.stun&&!!(f.skill||f.air?.scout||
+ return f?.id===4&&!f.sky&&!f.gone&&!f.stun&&!!(f.skill||f.air?.scout||(!f.air&&f.replyLeft>0)||
   (n===2&&!f.air&&abs(f.glide)>=40))
 }
-function canAimCounter(d){
- if(!d||d.cool||!foes.length)return false;
+// Trace only while a special is running and a door is ready. Read the
+// moving target and the swept wave in the same order as stepWaves. Skating
+// assumes the present turn until the mouse chooses its next route.
+function counterIntercept(d){
+ if(!d||d.cool||!foes.length)return null;
  const f=foes[foes.length-1];
- if(!counterActive(f)||abs(f.y-d.row)>.51)return false;
- const dx=f.x-d.x,strong=strongDoor(d),dir=iceStage()?Math.sign(dx):doorDir(d);
- if(dx*dir < -17||abs(dx)>waveReach(strong)+17)return false;
- // Allow time for the wave to reach a winding-up or airborne mouse.
- if(frozenTime())return true;
- const eta=Math.max(0,abs(dx)-17)/(strong?266:245);
- const s=f.skill,a=f.air;
- if(s?.kind==='portal')return s.t+eta<s.duration;
- if(s?.kind==='charge'||s?.kind==='dash'){
-  const start=s.kind==='charge'?s.duration-s.t:0;
-  return eta<start+abs(s.x-f.x)/114
+ if(!counterActive(f))return null;
+ if(f.skill?.kind==='portal'&&d.row!==f.row)return null;
+ const strong=strongDoor(d),dir=iceStage()?Math.sign(f.x-d.x)||1:doorDir(d);
+ const dt=1/120,speed=waveSpeed(strong),distance=waveReach(strong);
+ const s=f.skill,delay=s&&s.kind!=='dash'?Math.max(0,s.duration-s.t):0;
+ const flight=f.air?.scout?{...f.air}:s&&(s.kind==='vault'||s.kind==='bubble')?
+   {scout:s.kind,from:f.x,x:s.x,row:s.row,t:-delay,duration:scoutFlightTime[s.kind]}:null;
+ const freeze=frozenTime(),sample={x:f.x,y:f.y,row:f.row};
+ const gliding=level===2,edge=gliding?bounds(colOf(f.x),f.row):null;
+ let speedX=f.glide,front=d.x,travel=0;
+ while(travel<distance){
+  const prev=front;
+  front+=dir*speed*dt;
+  if(waveTouches(sample,d.row,dir,prev,front))return sample.x;
+  travel+=speed*dt;
+  if((sample.x-front)*dir < -17)return null;
+  const t=travel/speed-freeze;
+  if(t<=0)continue;
+  if(f.replyLeft>0){
+   if(t>=f.replyLeft)return null;
+   if(t>=f.wait&&f.run)sample.x+=f.face*(f.pace||0)*dt
+  }else if(gliding){
+   const delta=(f.target?.x??f.x)-sample.x;
+   const aim=(abs(delta)<1?0:Math.sign(delta))*(f.pace+(done===items.length-1?5:0))*1.5;
+   speedX+=clamp(aim-speedX,-86*dt,86*dt);sample.x+=speedX*dt;
+   if(abs(speedX)<40||sample.x<=edge[0]||sample.x>=edge[1])return null
+  }else if(flight){
+   flight.t=(f.air?.t??-delay)+t;
+   if(flight.t>=flight.duration+arrivalWindow)return null;
+   if(flight.t>=flight.duration){sample.x=flight.x;sample.y=flight.row}
+   else if(flight.t>0)positionScout(sample,flight)
+  }else if(t>=delay){
+   if(s.kind==='portal'||(t-delay)*114>=abs(s.x-f.x))return null;
+   sample.x=f.x+s.dir*114*(t-delay)
+  }
  }
- if(a?.scout||s?.kind==='vault'||s?.kind==='bubble'){
-  const flight=a||{scout:s.kind,x:s.x,row:s.row,from:f.x,duration:scoutFlightTime[s.kind],t:s.t-s.duration};
-  const dt=flight.t+eta;
-  if(dt<0)return true;
-  if(dt>=flight.duration)return false;
-  const sample={row:f.row};
-  positionScout(sample,{...flight,t:dt});
-  return abs(sample.y-d.row)<=.51
- }
- if(level===2&&f.target&&(f.target.x-f.x)*f.glide<=0)return abs(f.glide)-86*eta>=40;
- return true
+ return null
 }
-function awardCounter(e,points,hits){
+const canAimCounter=d=>counterIntercept(d)!==null;
+let counterTarget=null;
+function awardCounter(e,points,hits,owner){
  if(simulating)return;
+ if(quest)countCounter(quest.counters+1);
+ if(owner)owner.counterAt=tick;
  const text=(hits>1?hits+'連　':'')+'カウンター';
- labels.push({x:e.x,y:e.y,txt:text,points,kind:'counter',t:1.14,dur:1.14});
+ labels.push({x:e.x,y:e.y,txt:text,points,kind:'counter',first:quest?.counters===1,t:1.14,dur:1.14});
  burst(e.x,e.y-.3,'#ffde66',9);
  say('カウンター！　ボーナス ＋'+counterBonus+'点',1.5);sound('counter')
 }
@@ -3613,10 +3670,105 @@ function counterRibbon(c,s){
  path(c,'M-62 0L-53 -10H62L53 10H-62L-57 3Z','#25143a','#281133',3.3);
  path(c,'M-62 0L-53 -10H62L53 10H-62L-57 3Z',grad(c,-10,20,['#b3446e','#823872','#482363']),'#ffe790',1.25);
  c.restore();
- star5(c,-w+2,-1,8.5,'#ffb535','#542143');star5(c,-w+2,-1,6.2,'#fff189','#ffda61');
+ if(s.first&&quest?.newMedal){
+  const size=motion?13+4*Math.sin(pi*clamp(age/.36,0,1)):13;
+  medalArt(c,level,-w-2,0,size)
+ }else{
+  star5(c,-w+2,-1,8.5,'#ffb535','#542143');star5(c,-w+2,-1,6.2,'#fff189','#ffda61')
+ }
  c.fillStyle='#fffada';c.fillText(s.txt,4-digits/2,.1);
  c.fillStyle='#fff081';c.fillText(points,w-11-digits/2,0);
  if(motion)star(c,-w+3+2*Math.sin(age*7),-6,2.5,'#fff');
+ c.restore()
+}
+
+// Medals are local to this device. Rooms send the round's hit count,
+// never the other player's saved collection.
+const medalKey=SAVE+'.counterMedals';
+const medalNames=['いなずま','しゃぼん','氷の花','時計','ほうき星'];
+const storedMedals=()=>{try{return (Number(localStorage.getItem(medalKey))|0)&31}catch{return 0}};
+let medals=storedMedals();
+const hasMedal=n=>!!(medals&(1<<n));
+const medalCount=()=>medalNames.filter((_,n)=>hasMedal(n)).length;
+function countCounter(count){
+ if(!quest||simulating||!Number.isInteger(count)||count<=quest.counters)return;
+ quest.counters=count;
+ if(preview||hasMedal(level))return;
+ medals|=storedMedals();
+ if(hasMedal(level))return;
+ medals|=1<<level;quest.newMedal=true;
+ try{localStorage.setItem(medalKey,String(medals))}catch{}
+}
+function medalNews(){
+ if(!quest?.newMedal)return '';
+ if(medals===31)return 'メダル５枚！　星のドアから虹の波！';
+ return medalNames[level]+'メダル獲得！　あと'+(5-medalCount())+'枚'
+}
+// Enamel relief drawn at a common radius for the journal and the playfield.
+function medalArt(c,n,x,y,r,won=true){
+ const tint=['#ff8539','#35d9d9','#87cafa','#c991ff','#8892ff'][n],
+       deep=['#a52e38','#12618e','#3264ac','#622669','#373787'][n];
+ c.save();c.translate(x,y);c.scale(r/24,r/24);c.lineJoin='round';c.lineCap='round';
+ const rim=won?grad(c,-23,46,['#fffbd0','#ffe26b','#af582a','#ffd951','#e98723']):'#8678aa';
+ dot(c,0,1,24,'#231330');dot(c,0,0,22.5,rim);
+ dot(c,0,0,19.6,won?'#883d35':'#352953');
+ dot(c,0,0,18.3,won?'#ffdc74':'#776493');
+ dot(c,0,0,16.8,won?grad(c,-17,34,[tint,deep,deep,tint]):'#292043');
+ if(!won){
+  path(c,'M0 -11L3 -3L11 0L3 3L0 11L-3 3L-11 0L-3 -3Z','#776698');
+  c.restore();return
+ }
+ for(let i=0;i<10;i++){
+  const a=i*pi/5;
+  dot(c,20.9*Math.cos(a),20.9*Math.sin(a),.87,'#fff7c0')
+ }
+ const gold=grad(c,-14,28,['#ffffdb','#ffff93','#ffae2c','#fff688']);
+ if(n===0){
+  path(c,'M2 -14L-11 1H-4L-7 14L11 -3H4L9 -14Z',gold,'#803225',1.4);
+  line(c,'M-7 -1L2 -11H5','#fffff2',1.6)
+ }else if(n===1){
+  for(const [x,y,r] of [[-3,3,9.5],[7,-8,4.6],[10,5,3.1]]){
+   dot(c,x,y,r,'#78ffff7c');c.strokeStyle='#f4ffe4';c.lineWidth=1.7;c.stroke();
+   c.beginPath();c.arc(x,y,r*.69,3.5,4.55);c.strokeStyle='#fff';c.stroke();
+   dot(c,x+r*.38,y+r*.4,r*.17,'#ffdbf1')
+  }
+ }else if(n===2){
+  for(let i=0;i<6;i++){c.rotate(pi/3);line(c,'M0 0V-13M-4 -10L0 -6L4 -10','#e1ffff',2.15)}
+  dot(c,0,0,3,'#fffcd6')
+ }else if(n===3){
+  dot(c,0,0,12.7,gold);dot(c,0,0,10.5,'#522666');
+  for(let j=0;j<12;j++){c.rotate(pi/6);dot(c,0,8.7,j%3?.64:1.06,'#ffeb91')}
+  line(c,'M0 -7V0L5.5 2.6','#fff6ad',2.4);dot(c,0,0,1.8,'#fff')
+ }else{
+  line(c,'M-13 6Q-4 5 2 -7','#ff97be',3);
+  line(c,'M-10 10Q-1 8 6 -3','#8cfaff',3);
+  star5(c,4,-4,10.5,gold,'#793638');star5(c,4,-4,5.6,'#fffbcf','#ffe078')
+ }
+ line(c,'M-15 -9Q-10 -18 2 -17','#ffffff9c',1.65);star(c,-13,-14,3.5,'#fff9d9');
+ c.restore()
+}
+function counterMoment(c,p){
+ const age=tick-p.counterAt;
+ if(!(age>=0&&age<.58)||!motion||!hpOf(p)||p.stun)return;
+ const k=age/.58,z=zoom();
+ c.save();c.translate(p.x,Y(p.y)-18*z);c.scale(z/deckScale,z);
+ c.globalAlpha=Math.min(1,(1-k)*2);
+ for(let i=0;i<5;i++){
+  const a=i*2*pi/5+k*1.9,d=16+10*Math.sin(k*pi*.7);
+  star(c,d*Math.cos(a),d*Math.sin(a)-k*12,1.35+1.5*Math.sin(k*pi),i%2?'#ffed7c':'#fffdef')
+ }
+ c.restore()
+}
+function prismTrail(c,len,t){
+ if(len<=5)return;
+ const colors=['#ff799f','#ffcb58','#fcff96','#73fbdc','#76bbff','#d496ff'];
+ c.save();c.scale(len/90,1);
+ for(let i=0;i<6;i++){
+  const y=(i-2.5)*3.55;
+  c.strokeStyle=hgrad(c,-90,90,[colors[i]+'00',colors[i]+'97',colors[i]]);
+  c.lineWidth=3.6;c.beginPath();c.moveTo(-90,y*.57+3*Math.sin(t*14));
+  c.bezierCurveTo(-51,y-6,-33,y+3,-6,y);c.stroke()
+ }
  c.restore()
 }
 
@@ -3647,11 +3799,13 @@ function sampleScout(n,t){
   if(f.x>to){f.skill={kind:'dash',x:to,row,dir:-1,t:age};f.run=true}
   else f.stun=.56
  }else if(n===3){
+  f.replyLeft=arrivalWindow-age;
   f.x=to-Math.max(0,age-.32)*35;f.row=f.y=row;f.run=age>.32
  }else if(age<scoutFlightTime[kind]){
   f.air={scout:kind,t:age,duration:scoutFlightTime[kind],from:x,x:to,row};
   positionScout(f,f.air)
  }else{
+  f.replyLeft=arrivalWindow+scoutFlightTime[kind]-age;
   f.x=to;f.row=f.y=row
  }
  return f
@@ -3709,7 +3863,7 @@ function drawPractice(c,back,n,t,shot,hit){
  drawDoor(c,{star:true,swing:motion&&waveAge>=0?Math.max(0,.58-waveAge):0,face:1,cool:0},waveAge<0,true);c.restore();
  if(hit?.touch){
   const u=motion?Math.min(1,age/.56):1;
-  f.skill=f.air=null;f.run=false;f.glide=0;f.x=Math.min(239,f.x+54*u);
+  f.skill=f.air=null;f.run=false;f.glide=0;f.replyLeft=0;f.x=Math.min(239,f.x+54*u);
   f.y=1-.74*Math.sin(pi*u);
   if(u<1)f.sky={dir:1,t:.45*u,big:false};else f.stun=1
  }else scoutRoute(c,f,n,practiceY,show);
@@ -3723,6 +3877,7 @@ function drawPractice(c,back,n,t,shot,hit){
  c.scale(pose.face*(1+.38*(1-pose.stretch)),pose.stretch);
  mouseFrame(c,n,4,pose.frame,h);c.restore();
  if(hit?.success){
+  medalArt(c,n,123,51,17*(motion?.72+.28*Math.min(1,age/.25)+.2*Math.sin(pi*Math.min(1,age/.32)):1));
   for(let j=0;j<4;j++)star(c,x+22*Math.cos(j*1.57+show*4),fy-19+17*Math.sin(j*1.57+show*4),2.2,v.color)
  }
  const action=hit?.success?'cheer':waveAge>=0&&waveAge<.34?'wave':'idle';
@@ -3732,20 +3887,28 @@ function drawPractice(c,back,n,t,shot,hit){
 
 function scoutBook(selected,album=false){
  dialog('scouts','<div class="bookTitle"><h2 id="heading">ネズミ図鑑<small>反撃の練習</small></h2><span id="scoutPlace"></span></div>'+
-  '<div id="relics" class="crew">'+scouts.map((v,i)=>'<button aria-label="B'+(i+1)+' '+v.name+'" data-zone="'+i+'"><canvas width="152" height="152"></canvas><span>'+v.name+'</span></button>').join('')+'</div>'+
+  '<div id="relics" class="crew">'+scouts.map((v,i)=>'<button aria-label="B'+(i+1)+' '+v.name+(hasMedal(i)?'　メダル獲得済み':'　メダル未獲得')+'" data-zone="'+i+'"><canvas width="152" height="152"></canvas><canvas class="badge" width="96" height="96"></canvas><span>'+v.name+'</span></button>').join('')+'</div>'+
   '<div class="lessonBoard"><canvas id="practice" width="1056" height="416" aria-label="ネズミの技を見てドアで反撃する練習"></canvas>'+
   '<span id="scoutName"></span></div>'+
   '<div class="scoutCard" aria-live="polite"><p id="scoutRule"></p><p id="zoneRelic"></p></div>'+
   '<div class="tryLine"><b id="tryHint" role="status"></b><button class="action gold" id="tryDoor"><i data-art="starDoor" class="icon"></i>ドア</button></div>'+
-  '<button class="short" id="back">'+(album?'お宝図鑑へ':'あそびかたへ')+'</button>',
+  '<div class="practiceTools">'+(motion?'<button id="paceTry" aria-pressed="false">ゆっくり</button>':'')+
+  '<span id="medalTotal">'+(medals===31?'虹の波　★ 5/5':'本編のメダル　'+medalCount()+'/5')+'</span>'+
+  '<button class="short" id="back">'+(album?'お宝図鑑へ':'あそびかたへ')+'</button></div>',
   {back:()=>album?showAlbum(selected):help()});
  const list=$('relics'),buttons=[...list.children],stage=$('practice'),button=$('tryDoor');
  const panel=$('tryHint'),c=stage.getContext('2d'),back=canvas(stage.width,stage.height),g=back.getContext('2d');
  for(const context of [g,c]){context.scale(4,4);context.imageSmoothingQuality='high'}
- let t=0,shot=null,hit=null,prev=0,painted=-1;
+ let t=0,shot=null,hit=null,prev=0,painted=-1,normal=false;
+ if(motion)$('paceTry').onclick=()=>{
+  normal=!normal;
+  $('paceTry').setAttribute('aria-pressed',String(normal));
+  $('paceTry').textContent=normal?'本番の速さ':'ゆっくり';
+  prev=0;reset()
+ };
  function refresh(){
   const active=shot===null&&(!motion||practiceChance(selected,t));
-  const text=hit?(hit.success?'カウンター成功！　＋'+counterBonus+'点':hit.early?'少し早いよ。合図を待とう！':'もう少し早く押してみよう！'):
+  const text=hit?.success&&!hasMedal(selected)&&t-hit.at>.47?'本編で決めてメダルをゲット！':hit?(hit.success?'カウンター成功！　＋'+counterBonus+'点':hit.early?'少し早いよ。合図を待とう！':'もう少し早く押してみよう！'):
    shot!==null?'衝撃波！':active?'今だ！　ドアで反撃！':t>1.2?'次のチャンスを待とう！':'合図に合わせてドアを押そう！';
   const state=hit?(hit.success?'win':'miss'):shot!==null?'shot':active?'go':'wait';
   if(panel.textContent!==text)panel.textContent=text;
@@ -3769,7 +3932,9 @@ function scoutBook(selected,album=false){
  for(const [i,b] of buttons.entries()){
   b.onclick=()=>{unlockAudio();inspect(i)};
   const p=b.firstElementChild.getContext('2d');p.translate(76,75);p.imageSmoothingQuality='high';
-  mouseFrame(p,i,4,i%2?3:0,137)
+  mouseFrame(p,i,4,i%2?3:0,137);
+  const badge=b.querySelector('.badge').getContext('2d');
+  medalArt(badge,i,48,48,45,hasMedal(i))
  }
  function finish(touch,f){
   const success=touch&&counterActive(f,selected);
@@ -3791,7 +3956,7 @@ function scoutBook(selected,album=false){
  button.onclick=attempt;
  function animate(now){
   if(!list.isConnected||$('shade').hidden||modalType!=='scouts')return;
-  const speed=shot===null&&t>.88&&t<1.56?.38:.60;
+  const speed=normal?1:shot===null&&t>.88&&t<1.56?.38:.60;
   let dt=prev?Math.min(.06,(now-prev)/1000)*speed:0;prev=now;
   while(dt>1e-7){
    const step=Math.min(dt,1/120);dt-=step;t+=step;
@@ -3800,7 +3965,7 @@ function scoutBook(selected,album=false){
     if(abs(f.y-1)<=.51&&abs(f.x-x)<=17)finish(true,f);
     else if(x>276)finish(false,f)
    }
-   if(hit?t-hit.at>.92:shot===null&&t>2.92){reset();break}
+   if(hit?t-hit.at>(normal?1.36:.92):shot===null&&t>2.92){reset();break}
   }
   if(t-painted>=.55/40)refresh();
   requestAnimationFrame(animate)
@@ -4204,13 +4369,14 @@ function stageAtmosphere(c){
 const sunWave=['#ff8437','#ffdc42','#ffffdb'],poolWave=['#2185ea','#55f5ff','#f0ffff'];
 function aim(c,d){
  const both=iceStage(),gold=strongDoor(d);
- const pal=both||!gold?poolWave:sunWave;
+ const pal=counterTarget!==null?['#ff659e','#ffe569','#fffde3']:both||!gold?poolWave:sunWave;
  const z=hunt?zoom():portrait?1.4:1;
  c.save();c.translate(d.x,Y(d.row)-19*z);c.scale(z,z);
  c.lineJoin='round';
  const n=motion?1.2*Math.sin(tick*9):0;
  for(const dir of both?[-1,1]:[doorDir(d)]){
-  c.save();c.scale(dir,1);c.translate(18+n,0);
+  const outsideHero=(player.x-d.x)*dir/z+(portrait?25:22);
+  c.save();c.scale(dir,1);c.translate(Math.max(20,outsideHero)+n,0);
   for(let i=0;i<(gold||both?2:1);i++){
    path(c,'M-1 -5 L5 0 L-1 5 H-4 L0 0 L-4 -5Z',i?pal[2]:pal[1],'#23123e',1.15);
    c.translate(6.5,0)
@@ -4234,6 +4400,7 @@ function drawWave(c,w,y=Y(w.row),z=zoom(),ice=iceStage()){
   c.restore()
  }
  c.lineCap='round';
+ if(w.star&&!w.meteor&&medals===31)prismTrail(c,len,motion?w.t:0);
  if(motion&&len>6){
   for(let j=0;j<7;j++){
    const y=(j-3)*4.3,phase=(j*.43+w.t*2.35)%1,dist=len*phase;
@@ -4373,6 +4540,9 @@ function paintPrize(win){
   c.save();c.translate(132,32);c.scale(1.5,1.5);
   if(quest?.key)goldenKey(c);else treasureBox(c);c.restore()
  }
+ if(quest?.counters&&!preview){
+  glow(c,179,33,26,'#ffd054a1');medalArt(c,level,179,33,15)
+ }
  for(const [x,y] of [[15,19],[84,10],[93,46],[165,15],[178,51],[244,21]])star(c,x,y,3,'#fff7b1')
 }
 function post(title,head){
@@ -4384,9 +4554,56 @@ function scoreLine(){
 }
 function medalLine(){
  if(!quest)return '';
+ if(quest.newMedal){
+  const reward=medals===31?'虹の波を獲得！':medalNames[level]+'メダル　'+medalCount()+'/5';
+  return '<p class="trophy">'+(quest.open?'★ '+themes[level].name+'　＋1000点　':'')+'◆ '+reward+'</p>'
+ }
  if(quest.open)return '<p class="trophy">★ '+themes[level].name+'　＋1000点</p>';
  if(quest.key)return '<p class="note">金のカギで５階の宝箱を開けよう！</p>';
  return '<p class="note">金のカギは'+(5-themes[level].key[0])+'階にあるよ</p>'
+}
+
+// A pool of light marks the end of a short wave. A pair of small
+// wings frames the moving mouse only when the current shot can counter.
+function doorRange(c,d){
+ const strong=strongDoor(d),ready=counterTarget!==null;
+ if(strong&&!ready)return;
+ const y=Y(d.row),z=zoom();
+ const t=motion?tick:0;
+ for(const dir of iceStage()?[-1,1]:[doorDir(d)]){
+  const hit=ready&&dir*(counterTarget-d.x)>=0;
+  const limit=dir>0?552-d.x:d.x+40;
+  const reach=Math.min(strong?abs(counterTarget-d.x):waveReach(false),limit);
+  if(reach<=12||strong&&!hit)continue;
+  const col=hit?'#ffe679':'#6cfaff',base=hit?'#8c284c':'#153b67';
+  c.save();c.translate(d.x,y+.85);c.scale(dir,1);
+  c.lineCap='round';
+  c.beginPath();c.moveTo(10,0);c.lineTo(reach,0);
+  c.strokeStyle=base+'b8';c.lineWidth=3.25;c.stroke();
+  c.strokeStyle=col;c.lineWidth=1.15;c.stroke();
+  for(let x=15+cycle(t*2.8)*19;x<reach-3;x+=19){
+   c.beginPath();c.moveTo(x-3,-2.7);c.lineTo(x,0);c.lineTo(x-3,2.7);
+   c.lineWidth=2.5;c.strokeStyle=base;c.stroke();
+   c.lineWidth=1.3;c.strokeStyle=hit?'#fff9c1':'#ebffff';c.stroke()
+  }
+  c.translate(reach,0);c.scale(1/deckScale,1);
+  if(!strong){
+   glow(c,0,0,10,col+'73');
+   path(c,'M0 -5L3.5 0L0 5L-3.5 0Z',col,base,1.4);dot(c,0,0,1.4,'#fff')
+  }
+  c.restore()
+ }
+ if(!ready)return;
+ const f=foes.at(-1);
+ if(!counterActive(f))return;
+ c.save();c.translate(f.x,Y(f.y)-14*z);c.scale(z/deckScale,z);
+ const radius=15.6+1.25*Math.sin(t*11);
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1);c.translate(radius,0);
+  path(c,'M0 -7L5 0L0 7L1 0Z','#ffdf61','#5f1841',1.4);
+  dot(c,3,0,1.4,'#fff9ce');c.restore()
+ }
+ c.restore()
 }
 
 // Paper boats, the lost invitation, and the three instruments from the story.
@@ -5292,9 +5509,9 @@ function packet(){
  // Send only the simulation state. The renderer generates spark particles locally.
  const n=net;
  return {at:performance.now(),tick,mode,ack:n.ack,dir:n.remoteDir,player,ally,hearts,power,
-  quest:quest?[quest.key,quest.open,quest.gears,quest.until,quest.meteor,quest.paused,quest.mirrorUntil]:null,
+  quest:quest?[quest.key,quest.open,quest.gears,quest.until,quest.meteor,quest.paused,quest.mirrorUntil,quest.counters]:null,
   foes,doors,springs,items:items.map(i=>i.taken),charms:charms.map(i=>i.taken),hunt,score,done,bonus,chain,chainTimer,
-  waves:waves.map(({x,row,dir,star,origin,t})=>({x,row,dir,star,origin,t})),whips,labels,impact,
+  waves:waves.map(({x,row,dir,star,origin,t,meteor})=>({x,row,dir,star,origin,t,meteor})),whips,labels,impact,
   sounds:n.sounds.splice(0,16),bursts:n.bursts.splice(0,18)}
 }
 function predict(dt){
@@ -5628,9 +5845,11 @@ function updateHint(){
  if(chapter)updateChapter();
  const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
  const notice=mirrorNotice(),warning=scoutNotice();
- const counter=mode==='run'&&canAimCounter(d);
+ const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
+ counterTarget=mode==='run'?counterIntercept(d):null;
+ const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
- let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':notice?notice:counter?'ドアでカウンター！　＋300点':hintTime>0?hint:
+ let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':notice?notice:counter?'ドアでカウンター！　＋300点':found?medalNews():hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
@@ -5733,7 +5952,7 @@ function results(won){
  let head=won?ending?'全５面クリア！':'ステージクリア！':'ゲームオーバー';
  let line=['「見事な跳びっぷりだ！<br>次は水鏡の洞窟で会おう。」','「鈴の音が波に乗って、<br>氷晶の書庫まで届いたわ。」','「氷がとけて本が開いたぞ。<br>続きは時計塔にあるよ。」','「さあ、夜明けの前に<br>星降る庭へ！」','「今夜の星祭りは、<br>ふたりの鈴で始めましょう！」'][level];
  const seconds=String(Math.floor(tick/60)).padStart(2,'0')+'分'+String(Math.floor(tick%60)).padStart(2,'0')+'秒';
- const pass='<div class="roundFacts"><b>'+seconds+'</b><b>クリア ＋'+bonus+'点</b></div>';
+ const pass='<div class="roundFacts"><b>'+seconds+'</b>'+(quest?.counters?'<b>反撃 ×'+quest.counters+'</b>':'')+'<b>クリア ＋'+bonus+'点</b></div>';
  dialog('result',post(stageName(),head)+
  (lesson?lessonResult()+(won?pass:'<p>集めた文字　'+done+' / '+items.length+'</p>'):won?'<div class="story"><p><strong>'+lords[level]+'</strong><br>'+line+'</p></div>'+pass:'<p>'+(duo()?'ふたり':names[lead])+'が集めた鈴　'+done+' / '+items.length+'</p>')+
  medalLine()+scoreLine()+
