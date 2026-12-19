@@ -757,7 +757,7 @@ body.touch.inGame:not(.portrait) #touchTip{font-size:11em;letter-spacing:.05em}
 'use strict';
 (async()=>{
 const $=id=>document.getElementById(id);
-const art={walk:"pose-walk.webp",run:"pose-run.webp",jump:"pose-jump.webp",emote:"pose-emote.webp",town:"town.webp",bg0:"moonHall.webp",bg1:"arena2.webp",bg2:"frostLibrary.webp",bg3:"arena4.webp",bg4:"arena5.webp",cats:"heroes.webp",mice:"mice.webp",s2:"foes2.webp",s3:"foes3.webp",s4:"foes4.webp",s5:"foes5.webp"};
+const art={pace:"pace.webp",stride:"stride.webp",flight:"flight.webp",tricks:"tricks.webp",greetings:"greetings.webp",walk:"pose-walk.webp",run:"pose-run.webp",jump:"pose-jump.webp",emote:"pose-emote.webp",town:"town.webp",bg0:"moonHall.webp",bg1:"arena2.webp",bg2:"frostLibrary.webp",bg3:"arena4.webp",bg4:"arena5.webp",cats:"heroes.webp",mice:"mice.webp",s2:"foes2.webp",s3:"foes3.webp",s4:"foes4.webp",s5:"foes5.webp"};
 await Promise.all(Object.keys(art).map(async key=>{const im=new Image();im.src=art[key];art[key]=im;await im.decode()}));
 $('frame').style.setProperty('--cats','url('+art.cats.src+')');
 const cast=SolSerena.create({heroes:art.cats,walk:art.walk,run:art.run,jump:art.jump,emote:art.emote});
@@ -1300,16 +1300,14 @@ function tailIcon(c,x,y,z){
 function tailSwirl(c,x,y,dir,t){
  c.save();c.translate(x,y);c.scale(dir*zoom(),zoom());
  c.globalAlpha=Math.min(1,(1-t)*3);c.lineCap='round';
- const a=-2.9+3.6*Math.min(1,t*1.45);
- c.rotate(a);
- glow(c,26,0,26,'#ff67b899');
+ const sweep=motion?Math.min(t*1.45,1):.65;
+ c.rotate(-1.23+1.68*sweep);
+ glow(c,26,0,23,'#ff67b899');
  for(let j=0;j<3;j++){
-  c.beginPath();c.arc(0,0,28+j*5,-1.94+j*.25,.17);
-  c.strokeStyle=['#ff8adaaa','#fff2da','#f38cde'][j];c.lineWidth=[7,2.2,1.1][j];c.stroke()
+  c.beginPath();c.arc(0,0,26+j*5,-1.64+j*.25,.17);
+  c.strokeStyle=['#ff8adaaa','#fff2da','#f38cde'][j];c.lineWidth=[5,2.2,1.1][j];c.stroke()
  }
- const f='M-5 3 Q9 4 16 -3 C30 -16 44 -8 39 1 Q35 5 30 2 C36 14 10 9 -5 6Z';
- path(c,f,grad(c,-9,17,['#fffbef','#ffd1e3','#fc82bc']),'#851b5f',1.1);
- line(c,'M4 5 C20 4 23 -10 35 -5','#fffaf5',2);star5(c,42,1,5,'#fff586','#ffb635');c.restore()
+ star5(c,35,1,4.2,'#fff586','#ffb635');c.restore()
 }
 function showPower(c,p=player){
  if(!energy(p)||p.air&&p.air.pad>4)return;
@@ -1392,7 +1390,7 @@ function doorDir(d,p=player){
 function drawActor(c,e){
  if(e.gone)return;
  let mine=e===player||e===ally,flying=e.air||e.sky,walking=e.run&&!flying,angle=walking?Math.sin(e.step):0;
- let z=zoom(),h=(mine?(portrait&&!hunt?43:35.5):e.id===(level===0?2:3)?33:27)*z,dy=motion?angle*angle*1.25:0,x=e.x,y=Y(e.y)-dy;
+ let z=zoom(),h=(mine?(portrait&&!hunt?43:35.5):e.id===(level===0?2:3)?33:27)*z,dy=motion&&!mine?angle*angle*1.25:0,x=e.x,y=Y(e.y)-dy;
  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(e.y<-.5){c.beginPath();c.rect(-48,Y(-1)-(portrait?45:33),608,worldH);c.clip()}
  if(!flying){c.fillStyle='#10092795';c.beginPath();c.ellipse(x,Y(e.y)-.4,10*z,1.8*z,0,0,Math.PI*2);c.fill()}
@@ -1417,24 +1415,23 @@ function drawActor(c,e){
   for(let j=0;j<3;j++){let a=tick*6+j*2.1;star(c,x+Math.cos(a)*10,y-h+Math.sin(a)*3,2,'#ffe868')}
  }
  c.translate(x,y-h/2);c.scale(1/deckScale,1);
- if(motion){
+ if(motion&&!mine){
   if(e.sky)c.rotate(e.sky.dir*e.sky.t*12);
-  else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(mine&&e.skid)c.rotate(-e.skid*.64);else if(walking)c.rotate(angle*.027);
+  else if(e.stun>0)c.rotate(Math.sin(tick*15)*.18);else if(walking)c.rotate(angle*.027);
   else if(e.air)c.rotate(e.air.climb?Math.sin(tick*17)*.048:e.face*.12*clamp((e.air.v||0)/3,-1,1));
  }
  if(mine){
   const hero=e===ally?1-lead:lead;
-  const opts=actorPose(e,hero),pose=SolSerena.frame(opts);
-  const u=h*1.1,r=Math.ceil(u*.76),key=['actor',hero,pose.sheet,pose.col,pose.flip].join('-');
+  const pose=actorPose(e,hero);
   if(!hpOf(e)){c.globalAlpha=.53;c.rotate(-.35);c.translate(0,2)}
-  if(motion&&walking)c.translate(0,-u*pose.rise*.7);
-  tile(c,key,0,0,r,g=>cast.draw(g,{...opts,x:0,y:h/2,size:u,maxRise:0}));
+  c.translate(0,h/2);
+  drawHero(c,pose,h);
   if(iceStage()&&!flying&&!outside(e)&&e.row>=0){
    c.restore();c.save();
    const [a,b]=bounds(colOf(x),e.row),surface=Y(e.row);
    c.beginPath();c.rect(a,surface+.7,b-a,e.row===4?13:6);c.clip();
-   c.translate(x,surface+dy*.3);c.scale(1/deckScale,-.62);
-   c.globalAlpha=.33;c.drawImage(tiles.get(key),-r,-r-h/2,2*r,2*r)
+   c.translate(x,surface);c.scale(1/deckScale,-.62);c.globalAlpha=.33;
+   drawHero(c,pose,h)
   }
  }else{
   let face=e.face; if(level&&([0,1,3,4,5,7,9].includes((level-1)*4+e.id+3)))face*=-1;
@@ -1489,10 +1486,10 @@ function paint(c){
  if(chapter?.echo.length){echoArt(c);echoPath(c,near)}
  for(const w of waves)drawWave(c,w);
  for(const e of foes){strike(c,e);drawActor(c,e);if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)}
+ for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
  if(near&&!near.cool&&near.row>=0)aim(c,near);
- for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  landingMarks(c);
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
@@ -2011,7 +2008,7 @@ function tailSpin(p){
    let dir=Math.sign(e.x-p.x)||p.face;
    e.sky={x:e.x,row:e.row,t:0,dir,big:true,num:1};e.stun=0;e.run=false;
    sides.add(dir);burst(e.x,e.y-.24,'#ff8fd0',10);addPoints(250);
-   popup(e.x,e.y,'+250','#ffd0ee');p.flash=.28;impact=.11
+   popup(e.x,e.y,'+250','#ffd0ee');p.flash=.28;p.gesture={kind:"tail",at:tick,dir};impact=.11
  }
  if(sides.size)sound('swish');
  for(const dir of sides)whips.push({dir,x:p.x,row:p.row,t:0})
@@ -2161,7 +2158,7 @@ function openDoor(p=player){
  if(d.cool>0){say('光ったらもう一度開くよ',1);sound('no');return}
  d.face=doorDir(d,p);
  p.face=d.face;d.lunar=moonlit();d.swing=.58;d.cool=recharge(d);
- p.inv=Math.max(p.inv,.48);p.flash=.33;
+ p.inv=Math.max(p.inv,.48);p.flash=.33;p.gesture={kind:"push",at:tick,dir:d.face};
  const strong=strongDoor(d);
  fireWave(d.x,d.row,d.face,strong);
  if(iceStage())fireWave(d.x,d.row,-d.face,strong);
@@ -2383,6 +2380,7 @@ function touching(e,p){
  return hpOf(p)>0&&!p.air&&energy(p)<=0&&p.inv<=0&&p.row===e.row&&abs(e.x-p.x)<17
 }
 function moveHero(p,dt){
+ if(p.gesture&&tick-p.gesture.at>.3)delete p.gesture;
  if(!hpOf(p))return;
  p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.stun=Math.max(0,p.stun-dt);
  if(hunt){moveHunt(p,dt);return}
@@ -2865,35 +2863,208 @@ function rushHelp(){
  dialog('help','<h2 id="heading">30秒 星あつめ</h2><p>左右で移動。バネで手をはなすと大ジャンプ！<br>落ちてくる星に触れるか、ドアの衝撃波を当てよう。<br>3.5秒以内に次の星を取ると最大５倍！<br>10個、20個、30個で星が１つずつ増えるよ。</p><button class="action gold" id="back">もどる</button>',{back:()=>{closeModal();pauseMenu()}})
 }
 
-// Rendering-only poses. Timing follows simulated movement and works for either peer.
+// All clips use the simulation's coordinates and clocks. Drawing never changes an actor.
+// Sheet pivots are measured from the top left of a cell, including the space under
+// a raised foot. The two runners' eyes stay level through each supporting step.
+const heroPivots={
+ run:[[[280,437],[266,438],[278,438],[270,438]],[[264,434],[255,435],[258,435],[255,435]]],
+ pace:[[[276,436],[269,444],[279,443],[273,443]],[[265,432],[258,437],[259,434],[257,437]]],
+ stride:[[[282,443],[264,440],[278,439],[269,444]],[[268,434],[254,432],[256,434],[253,436]]],
+ flight:[[[278,439],[269,439],[272,421],[258,441]],[[255,428],[248,431],[242,412],[240,431]]],
+ tricks:[[[228,428],[237,428],[223,432],[245,433]],[[201,426],[213,426],[204,431],[224,427]]],
+ greetings:[[[221,429],[219,429],[219,429],[214,429]],[[220,428],[218,428],[219,428],[214,428]]]
+};
+const runCycle=[['pace',1],['run',3],['pace',0],['run',0],['pace',2],
+                ['stride',0],['pace',3],['stride',1],['stride',2],['stride',3]];
+const cycle=x=>x-floor(x);
+const pi=Math.PI;
+
+// The regular cast supplies walking, expressions and celebration frames.
+// Additional art is registered only in this game, leaving the shared library intact.
+function heroCell(c,p,x,y,size){
+ const pivots=heroPivots[p.sheet];
+ if(!pivots){
+  cast.draw(c,{...p.source,x,y,size,maxRise:0});
+  return
+ }
+ const im=art[p.sheet],left=R(im.width*p.col/4),top=R(im.height*p.row/2);
+ const [ax,ay]=pivots[p.row][p.col];
+ const ratio=p.sheet==='greetings'?.966:p.sheet==='tricks'&&p.col===0?.888:.945;
+ const s=size*ratio/444;
+ c.save();c.translate(x,y);c.scale(s,s);c.translate(-ax-left,-ay-top);
+ let a=left,b=R(im.width*(p.col+1)/4);
+ // The tail arcs past the grid line below the next character's hair.
+ if(p.sheet==='tricks'){
+  a=[0,423,866,1300][p.col];b=[423,866,1367,1774][p.col];
+  if(p.col>=2){
+   const split=p.row?[[1333,444],[1333,668],[1374,705],[1374,887]]:
+                     [[1290,0],[1290,236],[1311,251],[1341,266],[1354,286],[1367,300],[1367,444]];
+   const edge=p.col===2?a:b;
+   c.beginPath();c.moveTo(edge,top);
+   for(const [x,y] of split)c.lineTo(x,y);
+   c.lineTo(edge,top+444);c.closePath();c.clip()
+  }
+ }
+ const height=R(im.height*(p.row+1)/2)-top;
+ c.drawImage(im,a,top,b-a,height,a,top,b-a,height);c.restore()
+}
+function sampleHero(source){
+ const base=SolSerena.frame(source);
+ return {...base,source,motion:source.motion,phase:source.phase,stretch:1,shift:0,
+  // Shared artwork already includes its tilt when drawn directly.
+  tilt:0}
+}
+function cell(p,sheet,col,dir=1){
+ p.sheet=sheet;p.col=col;p.flip=dir<0;p.rise=0;
+ return p
+}
+function facePose(who,action,t){
+ const p=sampleHero({who,motion:action,time:t,reduced:!motion});
+ if(!motion)return p;
+ if(action==='wave'){
+  const u=clamp(t/1.16,0,1);
+  // Raise an open palm, wave, wink, then lower the arm.
+  if(u<.08||u>.92)cell(p,'greetings',1);
+  else if(u<.16||u>.84||u>.39&&u<.50||u>.70&&u<.76)cell(p,'greetings',2);
+  else if(u>=.5&&u<.7)cell(p,'greetings',3);
+  else p.source.time=0;
+  p.tilt=.042*Math.sin(u*pi*5)*Math.sin(u*pi);
+  p.stretch=1+.018*Math.sin(u*pi*4);
+  p.rise=.013*Math.sin(u*pi*2)**2
+ }else{
+  const u=cycle(t/3.6+(who==='serena'?.25:0));
+  if(u>.938&&(u<.953||u>.985))cell(p,'greetings',0);
+  p.rise=0;p.stretch=1+.009*Math.sin(4*pi*u);
+  p.tilt=.009*Math.sin(2*pi*u)
+ }
+ return p
+}
+function drawPortrait(c,opts){
+ if(!['idle','wave'].includes(opts.motion)||!motion){cast.draw(c,opts);return}
+ const p=facePose(opts.who,opts.motion,opts.time);
+ c.save();c.translate(opts.x,opts.y-Math.min(p.rise*opts.size,opts.maxRise??Infinity));
+ c.rotate(p.tilt);c.scale(1,p.stretch);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ heroCell(c,p,0,0,opts.size);c.restore()
+}
 let greeted=-4,lastCast=-1;
 function paintCast(){
- const stamp=floor(time*24);
- if(stamp===lastCast)return;
- lastCast=stamp;
+ if(time===lastCast)return;
+ lastCast=time;
  for(const [i,id] of ['serena','sol'].entries()){
   const el=$(id).firstElementChild,g=el.getContext('2d');
   const turn=(time+4*i)%8,t=lead===i&&time-greeted<1.16?time-greeted:turn;
   const wave=motion&&t<1.16;
   if(!motion&&el.dataset.fixed)continue;
   g.clearRect(0,0,400,400);
-  cast.draw(g,{who:id,motion:wave?'wave':'idle',time:wave?t:time,x:200,y:382,size:398,reduced:!motion});
+  drawPortrait(g,{who:id,motion:wave?'wave':'idle',time:wave?t:time,x:200,y:382,size:398,reduced:!motion});
   el.dataset.fixed='1'
  }
 }
-function actorPose(e,hero){
- let action='idle',t=tick,dir='down',phase;
- if(!hpOf(e)||e.stun){action='hurt';t=.28-(e.stun||0)}
- else if(e.air?.climb){action='walk';dir=e.air.dir<0?'up':'down';t=e.air.t}
- else if(e.air){action='jump';t=e.air.exit?.t>.1?.8:(e.air.v||0)<0?.33:.62}
- else if(mode==='won'){action='cheer';t=(1.1-finish)%.66}
- else if(tick-e.celebrated<.62){action='cheer';t=tick-e.celebrated}
- else if(!e.run&&tick-e.picked<.37){action='place';t=tick-e.picked}
- else if(e.flash>0){action='wave';t=.33-e.flash}
- else if(e.skid||(!e.run&&tick-e.landed<.11)){action='jump';t=.81}
- else if(e.run){action='run';phase=e.step/8;dir=e.face===1?'right':'left'}
- return {who:hero?'sol':'serena',direction:dir,motion:action,phase,time:t,reduced:!motion}
+
+// A jump can last a fraction of a second or span the whole mansion. Follow
+// spring contact, velocity and the actual exit arc, never a fixed animation timer.
+function airbornePose(p,e){
+ const a=e.air,v=a.v||0,dir=e.face;
+ let col=3;
+ if(a.exit){
+  const u=a.exit.t/(a.balcony?.39:.154);
+  if(a.balcony)col=u<.18?2:3;
+  else col=u<.36&&v<0?1:u<.63?2:3;
+  p.tilt=dir*.052*Math.sin(pi*u);
+  p.stretch=1-.043*clamp((u-.72)/.28,0,1)
+ }else if(a.mode&&v<0){
+  const distance=padY(a.pad)-e.y;
+  if(distance<.036*-v)return cell(p,'tricks',0,dir);
+  col=distance<.125*-v?0:v< -1.5?1:2;
+  p.tilt=dir*.07*clamp(v/8,-1,0);
+  p.stretch=1+.026*clamp((-v-3)/6,0,1)
+ }else{
+  if(!a.mode&&!a.plunge&&a.t<.066)return cell(p,'run',2,dir);
+  col=a.mode&&v<1.45?2:3;
+  p.tilt=dir*.075*clamp(v/7,0,1);
+  p.stretch=1+.023*clamp((v-1.45)/6,0,1)
+ }
+ return cell(p,'flight',col,dir)
 }
+function actorPose(e,hero){
+ const who=hero?'sol':'serena',dir=e.face,side=dir===1?'right':'left';
+ const sample=(action,t,direction='down',phase)=>sampleHero({who,direction,motion:action,phase,time:t,reduced:!motion});
+ if(!hpOf(e)||e.stun){
+  const t=.28-(e.stun||0),p=sample('hurt',0);
+  if(motion&&e.stun){p.tilt=.11*Math.sin(t*28)*(1-t/.28);p.rise=.058*Math.sin(pi*t/.28)}
+  return p
+ }
+ if(e.air?.climb){
+  const p=sample('walk',e.air.t,e.air.dir<0?'up':'down');
+  if(motion)p.tilt=Math.sin(e.air.t*17)*.034;
+  return p
+ }
+ if(e.air){
+  const p=sample('jump',.33);
+  return motion?airbornePose(p,e):p
+ }
+ if(mode==='won'||tick-e.celebrated<.62){
+  const t=mode==='won'?(1.1-finish)%.66:tick-e.celebrated;
+  const p=sample('cheer',t);
+  if(motion){
+   if(t<.07||t>.59)return sample('jump',.81);
+   p.tilt=.052*dir*Math.sin(2*pi*t/.66);
+   p.rise=.126*Math.sin(pi*(t-.07)/.52)
+  }
+  return p
+ }
+ if(!e.run&&tick-e.picked<.37)return sample('place',tick-e.picked);
+ const g=e.gesture;
+ if(g){
+  const tail=g.kind==='tail',duration=tail?.28:.24;
+  const u=clamp((tick-g.at)/duration,0,1);
+  if(u<1){
+   if(tail&&motion&&u>.74)return sample('idle',0,'up');
+   const p=cell(sample(g.kind,u),'tricks',tail?2:1,g.dir);
+   if(motion){
+    const push=Math.sin(pi*Math.sqrt(u));
+    p.shift=g.dir*.042*push;p.tilt=g.dir*(tail?-.065:.048)*push;
+    p.stretch=1-.048*Math.sin(2*pi*u)
+   }
+   return p
+  }
+ }
+ if(e.skid){
+  const p=cell(sample('skid',0),'tricks',3,Math.sign(e.skid));
+  if(motion)p.tilt=-e.skid*.38;
+  return p
+ }
+ const landing=tick-e.landed;
+ if(motion&&landing<.115){
+  const p=sample('jump',.81);
+  if(e.run&&landing>.073)return cell(p,'run',1,dir);
+  p.stretch=1.025-.09*Math.sin(pi*clamp(landing/.115,0,1));
+  return cell(p,'tricks',0,dir)
+ }
+ if(e.run){
+  const phase=cycle(e.step/9.6),p=sample('run',tick,side,phase);
+  if(!motion)return p;
+  const [sheet,col]=runCycle[floor(phase*runCycle.length)];
+  cell(p,sheet,col,dir);
+  const beat=cycle(phase*2);
+  p.rise=.022*Math.sin(pi*beat)**2;
+  p.stretch=1-.018*Math.cos(2*pi*beat);
+  p.tilt=.017*dir*Math.sin(2*pi*beat);
+  return p
+ }
+ return facePose(who,'idle',mode==='ready'?time:tick)
+}
+function drawHero(c,p,h){
+ const size=h*1.1,r=Math.ceil(size*.76);
+ // Only rasterize each clean drawing once. Mirroring, lift, weight transfer
+ // and rotation are evaluated on every display frame, also in the reflection.
+ const key='hero-'+p.row+'-'+p.sheet+'-'+p.col;
+ c.translate(p.shift*size,-p.rise*size);
+ c.rotate(p.tilt);c.scale((p.flip?-1:1)*(1+(1-p.stretch)*.4),p.stretch);
+ tile(c,key,0,-h/2,r,g=>heroCell(g,p,0,h/2,size))
+}
+
 function gearArt(c,x,y,r,angle,gold){
  c.save();c.translate(x,y);c.rotate(angle);c.scale(r/16,r/16);
  const edge='#39233c',metal=grad(c,-16,32,gold?['#fff6a1','#ffb832','#e16a1c','#ffcf67']:['#f9cb86','#ad6039','#703646','#ce8240']);
@@ -3843,7 +4014,7 @@ function drawEpisode(el,i,after,last,t,note,ensemble){
   const u=clamp(((chosen?t:turn)-later)/(1-later),0,1);
   const greet=intro&&u<1&&m==='smile'&&!morning;
   if(chosen&&u<1)m='cheer';
-  cast.draw(c,{who,x,y:107,size:94,motion:greet?'wave':m,time:greet?u*1.16:m==='cheer'?u*.49:u*.66,maxRise:morning||chosen?9:3,reduced:!motion})
+  drawPortrait(c,{who,x,y:107,size:94,motion:greet?'wave':m,time:greet?u*1.16:m==='cheer'?u*.49:u*.66,maxRise:morning||chosen?9:3,reduced:!motion})
  };
  drawPerson('serena',48,morning?'cheer':happy?'smile':i===0||i===4?'surprise':'idle');
  drawPerson('sol',200,morning?'cheer':happy?'wave':i===1||i===3?'surprise':'smile',intro?.18:0);
