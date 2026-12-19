@@ -608,17 +608,51 @@ body.portrait #mirrorHero {top:calc(100% - var(--mirrorMargin)*.5);left:50%}
 body:not(.portrait) #dialog:has([data-art="mirror"]){font-size:.86em}
 body:not(.portrait):not(.inGame) #dialog:has([data-art="mirror"]){font-size:.78em}
 
-#dialog:has(.crew){padding:10em 17em;gap:7em}
-#relics.crew button{height:62em;justify-content:center;gap:2em}
-#relics.crew canvas{height:43em;width:43em;image-rendering:auto}
-#placeCard.scoutCard{padding:6em 2em}
-.scoutCard #scoutPlace{font-size:8.7em;margin-bottom:.2em}
-#placeCard.scoutCard strong{display:block;font-size:10.5em;line-height:1.8}
-#dialog .scoutCard p{letter-spacing:0;font-size:9.2em;line-height:1.65}
-#dialog:has(.crew) #back{font-size:9.6em}
-body.portrait #dialog:has(.crew){gap:12em}
-body.portrait #dialog .scoutCard p{font-size:10em}
-body.portrait #dialog:has(.crew) #back{font-size:12em}
+/* The gallery uses the same red door, floor and characters as the mansion. */
+#dialog:has(.crew){
+ --scout:#ffeb91;gap:5em;padding:9em 14em 6em;width:313em;
+ background:radial-gradient(ellipse at top,#493777,#241947 69%);border-radius:7em
+}
+#dialog:has(.crew) .bookTitle{display:flex;width:100%;align-items:center;justify-content:space-between;padding:0 2em}
+#dialog:has(.crew) h2{font-size:14em}
+#scoutPlace{font:9em var(--jp);color:var(--scout)}
+#relics.crew{width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:4em}
+#relics.crew button{width:100%;height:43em;gap:0;justify-content:center;border-radius:4em}
+#relics.crew canvas{height:31em;width:31em;image-rendering:auto}
+#relics.crew span{font-size:8.2em;line-height:1.2;color:#e2dafd}
+#relics.crew [aria-pressed=true]{border-color:var(--scout);box-shadow:inset 0 0 0 .65em var(--scout);background:linear-gradient(130deg,#605899,#402663)}
+#relics.crew [aria-pressed=true] span{color:var(--scout)}
+#dialog:has(.crew) .lessonBoard{width:100%;position:relative;overflow:hidden;border:1em solid #8474ac;border-radius:6em;box-shadow:0 1em 0 #150e31}
+#practice{width:100%;height:auto;display:block;image-rendering:auto}
+#scoutName{position:absolute;top:.5em;left:.6em;font:8.3em/1.7 var(--jp);color:var(--scout);padding:0 .85em;background:#160f33e8;border-radius:1em}
+#dialog:has(.crew) .lessonBoard:is([data-state=go],[data-state=win]){border-color:#ffda75}
+#dialog .scoutCard p{font-size:9.4em;line-height:1.48;letter-spacing:0}
+#dialog .scoutCard #zoneRelic{color:#a6fffa}
+#dialog .tryLine{display:flex;gap:4em;align-items:center;background:#160f35;width:100%;border-radius:5em;padding:4em 5em}
+#tryHint{flex:1;font:9.2em/1.55 var(--jp);color:#ffebb4}
+#dialog #tryDoor{font-size:10em;height:2.35em;min-width:8.2em;padding:0 1em}
+#tryDoor .icon{width:1.65em;height:1.65em}
+#dialog #tryDoor.go{box-shadow:0 0 0 .16em #fff7ac,0 0 1em #ffbb5599,inset 0 -.18em #ffbb4c;filter:brightness(1.09)}
+#dialog:has(.crew) #back{font-size:9em;line-height:1.35;color:#efddff}
+#dialog:has(#meetAlbum) .line .action{min-width:0;letter-spacing:0;padding:0 .86em}
+body:not(.portrait) #dialog:has(.crew){font-size:.93em}
+body.portrait #dialog:has(.crew){width:312em;gap:9em;padding:13em 9em 7em}
+body.portrait #dialog:has(.crew) h2{font-size:16em}
+body.portrait #relics.crew button{height:57em;gap:1em}
+body.portrait #relics.crew canvas{width:40em;height:40em}
+body.portrait #relics.crew span{font-size:9.3em}
+body.portrait #dialog .scoutCard p{font-size:10.6em;line-height:1.65}
+body.portrait #dialog #tryDoor{font-size:12em;height:2.95em}
+body.portrait #dialog:has(.crew) #back{font-size:11.5em;padding:.5em 1em}
+body.portrait #tryHint{font-size:10em}
+body.portrait #scoutName{font-size:9em}
+#frame.counterReady #ringKey kbd{background:#bc3e6d;border-color:#fff78c;color:#fff;box-shadow:0 0 .85em #ffbf5896}
+#frame.counterReady #pad #ring{border-color:#fff8aa;box-shadow:0 0 0 .18em #fff5a4,0 0 .9em .22em #ff879ecc,inset 0 -.15em #ff8f4b}
+@media(prefers-reduced-motion:reduce){#tryDoor{transition:none}}
+
+#dialog .bookTitle small{margin-left:.8em;padding:.24em .68em;font:900 .62em var(--pixel);letter-spacing:0;background:#16112e;color:#ffefbb;border-radius:1em;vertical-align:middle}
+#dialog:has(#meetAlbum) .line .action:before,#dialog:has(#meetAlbum) .line .action:after{display:none}
+body.portrait #dialog .bookTitle small{margin-left:.42em}
 </style>
 </head>
 <body>
@@ -1546,6 +1580,7 @@ function paint(c){
 
  if(outside(player)&&!player.ridden)balconyHint(c);
  for(let s of labels){
+  if(s.kind==='counter'){counterRibbon(c,s);continue}
   if(s.kind){findRibbon(c,s);continue}
   if(s.word&&Object.hasOwn(dictionary,s.word)){wordRibbon(c,s);continue}
   const safe=clamp(s.txt.length*5.4*zoom(),30,165);
@@ -1553,6 +1588,7 @@ function paint(c){
   c.globalAlpha=Math.min(1,s.t*4);c.font='bold '+11*zoom()+'px Dot';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#221335';c.strokeText(s.txt,x,y);c.fillStyle=s.col;c.fillText(s.txt,x,y)
  }
  if(ally){c.globalAlpha=1;personTag(c,ally);personTag(c,player)}
+ else if(mirrored&&tick>=2.6&&hpOf(player)&&player.y>-.5)mirrorPointer(c)
  c.restore()
 }
 
@@ -2235,18 +2271,21 @@ function stepWaves(dt){
   }
   for(const e of foes){
    if(e.gone||e.sky||w.caught.has(e)||abs(e.y-w.row)>.51||((e.x-a)*w.dir < -17)||((e.x-w.x)*w.dir>17))continue;
+   const counter=!w.meteor&&counterActive(e);
    w.caught.add(e);w.hits++;e.air=null;e.run=false;
-   let pts=hunt?300*w.hits:(w.star?300:150)*Math.pow(2,w.hits-1);addPoints(pts);
+   const pts=hunt?300*w.hits:(w.star?300:150)*Math.pow(2,w.hits-1);addPoints(pts+(counter?counterBonus:0));
    if(hunt){done++;updateHUD();}burst(e.x,e.y-.27,w.star?'#fff483':'#7efbff');
    if(hunt){
     // One running total stays legible when a wave catches a whole pack.
     if(w.label)labels=labels.filter(v=>v!==w.label);
     popup(clamp(e.x,64,448),e.y-.23,(w.hits>1?w.hits+'連！ ':'')+'+'+150*w.hits*(w.hits+1),'#ffe069');
     w.label=labels[labels.length-1]
-   }else popup(e.x,e.y,(w.hits>1?w.hits+'連！ ':'')+'+'+pts,w.star?'#ffe069':'#adfffd');
+   }else if(counter)awardCounter(e,pts,w.hits);
+   else popup(e.x,e.y,(w.hits>1?w.hits+'連！ ':'')+'+'+pts,w.star?'#ffe069':'#adfffd');
    e.sky={x:e.x,row:w.row,hitY:e.y,t:0,dir:w.dir,big:w.star,num:w.hits};e.stun=0;
    if(w.hits>=2)say(w.hits+'匹まとめて吹っ飛ばした！',1.4);
-   sound('fly',w.hits);impact=.13;spin=.05
+   if(!counter)sound('fly',w.hits);
+   impact=.13;spin=.05
   }
  }
  waves=waves.filter(w=>abs(w.x-w.origin)<w.range&&w.x>-58&&w.x<570)
@@ -2777,8 +2816,8 @@ function stageContact(p){
  }
 }
 const waveReach=star=>star?615:94;
-function fireWave(x,row,dir,star){
- waves.push({x,origin:x,row,dir,star,range:waveReach(star),t:0,hits:0,caught:new Set()})
+function fireWave(x,row,dir,star,meteor=false){
+ waves.push({x,origin:x,row,dir,star,meteor,range:waveReach(star),t:0,hits:0,caught:new Set()})
 }
 // Each star descends on a visible diagonal and waits briefly on a platform.
 const showerPlaces=[[4,201],[2,93],[1,307],[3,26],[0,493],[2,413],[4,356],[1,91]];
@@ -2806,7 +2845,7 @@ function stepStage(){
   quest.meteor=s.id;addPoints(500);
   if(chapter?.episode.task==='stars')chapter.stars++;
   const row=clamp(R(s.y),0,4);
-  for(const d of [-1,1])fireWave(s.x,row,d,true);
+  for(const d of [-1,1])fireWave(s.x,row,d,true,true);
   burst(s.x,s.y-.25,'#fff299',22);popup(s.x,s.y,'流れ星 ＋500','#fff3a8',1);
   p.inv=Math.max(.8,p.inv);sound('wave');say('流れ星キャッチ！　左右に衝撃波！',1.8);break
  }
@@ -2900,8 +2939,8 @@ function showAlbum(selected=0){
  '<p>金のカギを拾って、５階の宝箱を開けよう！</p>'+
  '<div id="relics">'+themes.map((v,i)=>'<button aria-label="B'+(i+1)+' '+worlds[i]+'" data-zone="'+i+'"><canvas width="156" height="156"></canvas><span>B'+(i+1)+'</span></button>').join('')+'</div>'+
  '<div id="placeCard"><strong id="zoneName"></strong><p id="zoneInfo"></p><p id="zoneRelic"></p></div>'+
- '<div class="line"><button class="action gold" id="visit">おためし</button><button class="action blue" id="back">もどる</button></div><p class="note">おためし中は記録とお宝を保存しません</p>',{
-  back:closeModal,visit:()=>{closeModal();switchRules($('chooseRules').hidden&&english);preview={best,unlocked,level,showHints};level=selected;start()}
+ '<div class="line"><button class="action gold" id="visit">おためし</button><button class="action blue" id="meetAlbum">ネズミ図鑑</button><button class="action blue" id="back">もどる</button></div><p class="note">おためし中は記録とお宝を保存しません</p>',{
+  back:closeModal,meetAlbum:()=>scoutBook(selected,true),visit:()=>{closeModal();switchRules($('chooseRules').hidden&&english);preview={best,unlocked,level,showHints};level=selected;start()}
  });
  function inspect(i){
   selected=i;
@@ -3297,16 +3336,18 @@ const scoutCells=[
 // small skill and air records also describe the tell for the second screen.
 const scouts=[
  {name:'ピカット',move:'いなずまダッシュ',color:'#ffdd50',spawn:[2,468],
-  rule:'同じ足場で目が合うと、一直線に突進！',tip:'「！」が出たらバネへ。止まったら反撃だ！'},
+  rule:'同じ足場で目が合うと、一直線に突進！',tip:'矢印が出たらドア！　遠いときはバネへ。'},
  {name:'アワマル',move:'しゃぼんリフト',color:'#6ffaff',spawn:[0,75],
-  rule:'泡に乗って、真上か真下の階に移るよ。',tip:'水色の輪から離れて、着地をねらおう！'},
+  rule:'泡に乗って、真上か真下の階に移るよ。',tip:'泡がふくらむ前にドア！　水色の輪は着地点。'},
  {name:'スベリン',move:'氷のターン',color:'#ff94df',spawn:[0,320],
-  rule:'スケートで加速！ 急には止まれないよ。',tip:'バネでかわそう。曲がる前に少し滑るよ。'},
+  rule:'スケートで加速！ 急には止まれないよ。',tip:'スピードが上がって「◆」が出たら反撃！'},
  {name:'カチリ',move:'からくりドア',color:'#d5aaff',spawn:[4,362],
-  rule:'ドアをくぐって別の階へ先回りするよ。',tip:'紫の輪が出口。近くで待つと出てこないよ！'},
+  rule:'ドアをくぐって別の階へ先回りするよ。',tip:'紫の出口をふさぐか、移動する前に反撃！'},
  {name:'ホシカゲ',move:'ほうき星ジャンプ',color:'#ffe881',spawn:[4,354],
-  rule:'穴をひと跳びして、向こう岸まで追ってくるよ。',tip:'星の道が見えたら、バネで別の階へ！'}
+  rule:'穴をひと跳びして、向こう岸まで追ってくるよ。',tip:'星の道が見えたら飛び上がる前にドア！'}
 ];
+const scoutWindup=[.74,.62,0,1.05,.48];
+const scoutFlightTime={bubble:1.05,vault:.62};
 function addScout(){
  const [row,x]=scouts[level].spawn;
  // In the two deepest halls replace the extra guard, keeping the five-enemy cap.
@@ -3317,25 +3358,27 @@ function addScout(){
 function clearExit(x,row){
  return ![player,ally].some(p=>p&&hpOf(p)&&abs(p.y-row)<.75&&abs(p.x-x)<58)
 }
-function prepareScout(e,kind,x,row,duration,dir){
+function prepareScout(e,kind,x,row,dir){
  e.face=dir||e.face;e.run=false;
- e.skill={kind,x,row,t:0,duration,dir:e.face}
+ e.skill={kind,x,row,t:0,duration:scoutWindup[level],dir:e.face};sound('windup',level)
 }
 function scoutLanding(e,x,row){
  e.air=null;e.skill=null;e.row=e.y=row;e.x=x;e.wait=.32;e.inv=.65;
  e.run=false;e.plan=0;e.target=null;
  burst(x,row-.22,scouts[level].color,7)
 }
-function scoutFlight(e,dt){
- const a=e.air;
- a.t+=dt;
- const u=Math.min(1,a.t/a.duration),arc=Math.sin(u*pi);
+function positionScout(e,a){
+ const u=Math.min(1,a.t/a.duration);
  if(a.scout==='bubble'){
   e.y=e.row+(a.row-e.row)*(.5-.5*Math.cos(u*pi));e.x=a.x+4*Math.sin(2*pi*u)
  }else{
-  e.x=a.from+(a.x-a.from)*u;e.y=e.row-.68*arc
+  e.x=a.from+(a.x-a.from)*u;e.y=e.row-.68*Math.sin(u*pi)
  }
- if(u===1)scoutLanding(e,a.x,a.row)
+}
+function scoutFlight(e,dt){
+ const a=e.air;
+ a.t+=dt;positionScout(e,a);
+ if(a.t>=a.duration)scoutLanding(e,a.x,a.row)
 }
 function useScoutSkill(e,dt){
  const s=e.skill;
@@ -3356,16 +3399,17 @@ function useScoutSkill(e,dt){
    burst(e.x,e.row-.28,scouts[level].color,9);scoutLanding(e,s.x,s.row);e.cooldown=6
   }else{e.wait=.28;e.cooldown=1.8}
  }else{
-  e.air={scout:s.kind,from:e.x,x:s.x,row:s.row,t:0,duration:s.kind==='bubble'?1.05:.62};
+  e.air={scout:s.kind,from:e.x,x:s.x,row:s.row,t:0,duration:scoutFlightTime[s.kind]};
   e.cooldown=s.kind==='bubble'?3.3:2
  }
 }
 // A skater can coast to the lip while turning, but only a deliberate
 // approach can enter a shaft with the current route as its destination.
 function skateScout(e,dir,pace,dt){
- const aim=dir*pace*1.5;
+ const aim=dir*pace*1.5,old=e.glide;
  e.glide+=clamp(aim-e.glide,-86*dt,86*dt);
  const d=Math.sign(e.glide),v=abs(e.glide);
+ if(v>=40&&abs(old)<40)sound('windup',2);
  if(d&&d===dir){walk(e,d,v,dt,e.target);if(e.air||!e.run)e.glide=0;return}
  e.run=v>1;e.step+=v*dt*.23;
  const [a,b]=bounds(colOf(e.x),e.row);
@@ -3382,9 +3426,9 @@ function scoutStep(e,prey,dir,pace,dt){
  const same=e.row===prey.row,dx=prey.x-e.x,d=Math.sign(dx),col=colOf(e.x);
  if(level===0&&same&&col===colOf(prey.x)&&abs(dx)>45&&abs(dx)<146){
   const [a,b]=bounds(col,e.row);
-  prepareScout(e,'charge',clamp(e.x+d*100,a+2,b-2),e.row,.74,d)
+  prepareScout(e,'charge',clamp(e.x+d*100,a+2,b-2),e.row,d)
  }else if(level===1&&!same&&e.x>24&&e.x<488&&gaps.every(x=>abs(x-e.x)>gap+9)){
-  prepareScout(e,'bubble',e.x,e.row+Math.sign(prey.row-e.row),.62,d)
+  prepareScout(e,'bubble',e.x,e.row+Math.sign(prey.row-e.row),d)
  }else if(level===3){
   const goal=clamp(R(prey.y),0,4);
   if(goal===e.row)return false;
@@ -3396,11 +3440,11 @@ function scoutStep(e,prey,dir,pace,dt){
   }
   const exit=doors.filter(v=>v.row===goal&&!v.cool&&clearExit(v.x,v.row))
    .sort((a,b)=>abs(a.x-prey.x)-abs(b.x-prey.x))[0];
-  if(exit)prepareScout(e,'portal',exit.x,exit.row,1.05,Math.sign(prey.x-exit.x));
+  if(exit)prepareScout(e,'portal',exit.x,exit.row,Math.sign(prey.x-exit.x));
   else e.cooldown=.65
  }else if(level===4&&col!==colOf(prey.x)&&dir===d){
   const lane=gaps[d>0?col:col-1];
-  if(abs(e.x-lane)<gap+16)prepareScout(e,'vault',lane+d*(gap+9),e.row,.48,d)
+  if(abs(e.x-lane)<gap+16)prepareScout(e,'vault',lane+d*(gap+9),e.row,d)
  }
  return !!e.skill
 }
@@ -3412,12 +3456,12 @@ function scoutBubble(c,x,y,r){
  c.beginPath();c.arc(x,y,r*.83,3.6,4.53);c.strokeStyle='#fff';c.lineWidth=r*.1;c.stroke();
  dot(c,x+r*.57,y+r*.53,r*.095,'#ffcefc')
 }
-function scoutRoute(c,e){
+function scoutRoute(c,e,n=level,yAt=Y,t=motion?mechanismTime():0){
  if(e.gone||e.sky||e.stun>0)return;
  const s=e.skill||e.air;
  if(!s||(!s.kind&&!s.scout))return;
- const kind=s.kind||s.scout,color=scouts[level].color;
- const y=Y(s.row)-1,x=s.x,t=motion?mechanismTime():0;
+ const kind=s.kind||s.scout,color=scouts[n].color;
+ const y=yAt(s.row)-1,x=s.x;
  c.save();c.lineCap='round';c.lineJoin='round';
  if(kind==='charge'||kind==='dash'){
   c.translate(e.x,y-4);c.scale(s.dir,1);
@@ -3432,7 +3476,7 @@ function scoutRoute(c,e){
    const x0=s.from??e.x;
    for(let i=1;i<9;i++){
     const u=i/9;
-    star(c,x0+(x-x0)*u,Y(e.row-.68*Math.sin(pi*u))-9,1.45+.5*Math.sin(t*10+i),color)
+    star(c,x0+(x-x0)*u,yAt(e.row-.68*Math.sin(pi*u))-9,1.45+.5*Math.sin(t*10+i),color)
    }
   }
   if(kind==='portal'){
@@ -3442,7 +3486,7 @@ function scoutRoute(c,e){
   }
   if(kind==='bubble'&&s.kind)for(let i=0;i<3;i++){
    const u=cycle(t*1.26+i/3);
-   scoutBubble(c,x+5*Math.sin(i*7+u*6),Y(e.row+(s.row-e.row)*u)-7,1.8+i*.52)
+   scoutBubble(c,x+5*Math.sin(i*7+u*6),yAt(e.row+(s.row-e.row)*u)-7,1.8+i*.52)
   }
   c.beginPath();c.ellipse(x,y,14+2*Math.sin(t*7),3,0,0,2*pi);
   c.strokeStyle='#351443';c.lineWidth=3.2;c.stroke();
@@ -3450,17 +3494,22 @@ function scoutRoute(c,e){
  }
  c.restore()
 }
-function scoutLook(c,e,p,h){
+function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
  if(e.sky||e.stun>0)return;
- const t=motion?mechanismTime():0,color=scouts[level].color;
+ const color=scouts[n].color;
  c.save();c.scale(h/30,h/30);
- if(e.skill&&e.skill.kind!=='dash'){
-  p.frame=MOUSE_LOW;p.stretch=motion?.94-.1*e.skill.t/e.skill.duration:1;
-  glow(c,0,0,23,color+'82');
-  const y=-16-(motion?Math.sin(t*12):0);
-  dot(c,0,y,5.9,'#311337');dot(c,0,y,5,color);
-  c.strokeStyle='#37152f';c.lineCap='round';c.lineWidth=1.85;
-  c.beginPath();c.moveTo(0,y-2.6);c.lineTo(0,y+.05);c.stroke();dot(c,0,y+2.5,1,'#37152f')
+ const warning=e.skill&&e.skill.kind!=='dash';
+ if(warning){
+  p.frame=MOUSE_LOW;
+  const u=e.skill.t/e.skill.duration;
+  p.stretch=motion?.98-.14*u:1;
+  if(motion)p.lean=-e.face*.11*u;
+  glow(c,0,0,23,color+'82')
+ }
+ if(counterActive(e,n)){
+  const y=warning?-17:-19;
+  const fraction=warning?clamp(e.skill.t/e.skill.duration,0,1):1;
+  counterMark(c,0,y,color,fraction,warning)
  }
  if(e.air?.scout==='bubble'){
   scoutBubble(c,0,-.6,17.5);
@@ -3470,7 +3519,7 @@ function scoutLook(c,e,p,h){
  if(e.skill?.kind==='dash'){
   if(motion)p.lean=e.face*.24;
   for(let i=0;i<3;i++)rect(c,-22-4*Math.sin(t*14+i),-3+i*6,11,1.3,i===1?'#ff7954':'#fff288')
- }else if(level===2&&e.run&&!e.air){
+ }else if(n===2&&e.run&&!e.air){
   if(motion)p.lean+=clamp(e.glide/400,-.16,.16);
   for(let i=0;i<3;i++)star(c,-8-i*4,12+2*Math.sin(t*9+i),1.4,'#aaf6ff')
  }else if(e.air?.scout==='vault'){
@@ -3482,45 +3531,282 @@ function scoutLook(c,e,p,h){
 function scoutNotice(){
  const f=foes[foes.length-1];
  if(f?.id!==4||f.sky||f.gone||f.stun>0||frozenTime())return '';
- if(f.skill||f.air?.scout||(level===2&&tick<6&&abs(f.glide)>40)){
+ if(counterActive(f)){
   const v=scouts[level];return v.name+'の'+v.move+'！'
  }
  return ''
 }
-function scoutBook(selected){
- dialog('scouts','<h2 id="heading">ネズミ図鑑</h2>'+
-  '<div id="relics" class="crew">'+scouts.map((v,i)=>'<button aria-label="B'+(i+1)+' '+v.name+'" data-zone="'+i+'"><canvas width="156" height="156"></canvas><span>B'+(i+1)+'</span></button>').join('')+'</div>'+
-  '<div id="placeCard" class="scoutCard" aria-live="polite"><div id="scoutPlace" class="eyebrow"></div><strong id="scoutName"></strong><p id="scoutRule"></p><p id="zoneRelic"></p></div>'+
-  '<button class="action gold" id="back">あそびかたへ</button>',{back:help});
- const list=$('relics'),buttons=[...list.children];
+
+// Use the actual contact frame, before the wave interrupts the movement.
+// The guide and the in-game marker share this rule. A star shower is automatic.
+const counterBonus=300;
+function counterActive(f,n=level){
+ return f?.id===4&&!f.sky&&!f.gone&&!f.stun&&!!(f.skill||f.air?.scout||
+  (n===2&&!f.air&&abs(f.glide)>=40))
+}
+function canAimCounter(d){
+ if(!d||d.cool||!foes.length)return false;
+ const f=foes[foes.length-1];
+ if(!counterActive(f)||abs(f.y-d.row)>.51)return false;
+ const dx=f.x-d.x,strong=strongDoor(d),dir=iceStage()?Math.sign(dx):doorDir(d);
+ if(dx*dir < -17||abs(dx)>waveReach(strong)+17)return false;
+ // Allow time for the wave to reach a winding-up or airborne mouse.
+ if(frozenTime())return true;
+ const eta=Math.max(0,abs(dx)-17)/(strong?266:245);
+ const s=f.skill,a=f.air;
+ if(s?.kind==='portal')return s.t+eta<s.duration;
+ if(s?.kind==='charge'||s?.kind==='dash'){
+  const start=s.kind==='charge'?s.duration-s.t:0;
+  return eta<start+abs(s.x-f.x)/114
+ }
+ if(a?.scout||s?.kind==='vault'||s?.kind==='bubble'){
+  const flight=a||{scout:s.kind,x:s.x,row:s.row,from:f.x,duration:scoutFlightTime[s.kind],t:s.t-s.duration};
+  const dt=flight.t+eta;
+  if(dt<0)return true;
+  if(dt>=flight.duration)return false;
+  const sample={row:f.row};
+  positionScout(sample,{...flight,t:dt});
+  return abs(sample.y-d.row)<=.51
+ }
+ if(level===2&&f.target&&(f.target.x-f.x)*f.glide<=0)return abs(f.glide)-86*eta>=40;
+ return true
+}
+function awardCounter(e,points,hits){
+ if(simulating)return;
+ const text=(hits>1?hits+'連　':'')+'カウンター';
+ labels.push({x:e.x,y:e.y,txt:text,points,kind:'counter',t:1.14,dur:1.14});
+ burst(e.x,e.y-.3,'#ffde66',9);
+ say('カウンター！　ボーナス ＋'+counterBonus+'点',1.5);sound('counter')
+}
+function scoutCue(n){
+ if(n===0){tone(440,.07,'square',.019,0,660);tone(660,.09,'square',.023,.105,880)}
+ if(n===1){tone(410,.08,'sine',.068,0,880);tone(660,.12,'sine',.058,.09,1240)}
+ if(n===2)tone(640,.14,'triangle',.038,0,1320);
+ if(n===3){tone(392,.055,'square',.019);tone(523,.058,'square',.019,.15)}
+ if(n===4)tune([659,988,1318],.052,.023)
+}
+function counterMark(c,x,y,color,fraction,warning){
+ c.save();c.translate(x,y);
+ const ink='#281338',r=warning?7.4:5.6;
+ dot(c,0,0,r,ink);dot(c,0,0,r-1.1,warning?'#62426d':'#ffdd68');
+ if(warning){
+  c.beginPath();c.arc(0,0,r-2,-pi*.5,2*pi*fraction-pi*.5);
+  c.strokeStyle='#fff0a2';c.lineWidth=1.7;c.stroke();
+  dot(c,0,0,4.1,color);
+  c.strokeStyle=ink;c.lineWidth=1.8;c.lineCap='round';
+  c.beginPath();c.moveTo(0,-2.35);c.lineTo(0,.12);c.stroke();dot(c,0,2.2,.94,ink)
+ }else path(c,'M0 -3.8L1.15 -1.15L3.8 0L1.15 1.15L0 3.8L-1.15 1.15L-3.8 0L-1.15 -1.15Z',ink);
+ c.restore()
+}
+function counterRibbon(c,s){
+ const age=s.dur-s.t,z=portrait?1.23:.91;
+ const x=clamp(s.x,-48+92*z/deckScale,560-92*z/deckScale);
+ const y=Y(s.y)-(ally?61:portrait?67:51)*zoom()-(motion?6*Math.min(age*2,1):0);
+ c.save();c.translate(x,Math.max(portrait?87:51,y));
+ const k=motion&&age<.23?.86+.14*(age/.23)+.15*Math.sin(age/.23*pi):1;
+ c.scale(z*k/deckScale,z*k);c.globalAlpha=clamp(s.t*4.5,0,1);
+ c.textBaseline='middle';c.textAlign='center';c.font='10px Dela';
+ const points=s.points+'＋'+counterBonus;
+ const digits=c.measureText(points).width;
+ const w=(c.measureText(s.txt).width+digits+30)*.5;
+ c.save();c.scale(w/62,1);
+ path(c,'M-62 0L-53 -10H62L53 10H-62L-57 3Z','#25143a','#281133',3.3);
+ path(c,'M-62 0L-53 -10H62L53 10H-62L-57 3Z',grad(c,-10,20,['#b3446e','#823872','#482363']),'#ffe790',1.25);
+ c.restore();
+ star5(c,-w+2,-1,8.5,'#ffb535','#542143');star5(c,-w+2,-1,6.2,'#fff189','#ffda61');
+ c.fillStyle='#fffada';c.fillText(s.txt,4-digits/2,.1);
+ c.fillStyle='#fff081';c.fillText(points,w-11-digits/2,0);
+ if(motion)star(c,-w+3+2*Math.sin(age*7),-6,2.5,'#fff');
+ c.restore()
+}
+
+// A self-contained slow-motion encounter. Local drawing and audio only.
+// No changes to the paused run, remote input stream or the high score.
+const practiceY=row=>44+43*row,practiceDoor=69;
+function sampleScout(n,t){
+ const a=t-.92,duration=scoutWindup[n],age=a-duration;
+ const x=n===4?182:177;
+ const f=createActor(x+Math.max(0,-a)*46,1,4);
+ f.face=-1;f.step=t*9.8;f.run=a<0;
+ if(n===2){
+  // Accelerate onto the ice, coast through the turn, then skate back.
+  const u=t-2.28;
+  f.glide=clamp(86*u,-Math.min(t*43,48),48);
+  f.x=109+Math.min(abs(u),.56)**2*43+Math.max(0,abs(u)-.56)*48;
+  if(t<1.1){const b=1.1-t;f.x-=b*b*21.5}
+  f.face=u<0?-1:1;f.run=abs(f.glide)>1;
+  return f
+ }
+ if(a<0)return f;
+ const kind=['charge','bubble','','portal','vault'][n];
+ const to=[x-100,x,0,237,x-62][n],row=n===1||n===3?0:1;
+ if(age<0){
+  f.skill={kind,x:to,row,t:a,duration,dir:-1}
+ }else if(n===0){
+  f.x=Math.max(to,x-age*114);f.step+=age*15;
+  if(f.x>to){f.skill={kind:'dash',x:to,row,dir:-1,t:age};f.run=true}
+  else f.stun=.56
+ }else if(n===3){
+  f.x=to-Math.max(0,age-.32)*35;f.row=f.y=row;f.run=age>.32
+ }else if(age<scoutFlightTime[kind]){
+  f.air={scout:kind,t:age,duration:scoutFlightTime[kind],from:x,x:to,row};
+  positionScout(f,f.air)
+ }else{
+  f.x=to;f.row=f.y=row
+ }
+ return f
+}
+// The invitation to press the button accounts for the wave's flight.
+function practiceChance(n,t){
+ if(!counterActive(sampleScout(n,t),n))return false;
+ for(let i=1;i<=96;i++){
+  const dt=i/120,f=sampleScout(n,t+dt);
+  if(abs(f.y-1)<=.51&&abs(f.x-practiceDoor-dt*266)<=17)return counterActive(f,n)
+ }
+ return false
+}
+function practiceSet(c,n){
+ const backdrop=art['bg'+n],v=scouts[n];
+ c.drawImage(backdrop,0,backdrop.height*.22,backdrop.width,backdrop.height*.53,0,0,264,104);
+ c.fillStyle=grad(c,0,104,['#130f3355','#16133488','#130f33ec']);c.fillRect(0,0,264,104);
+ function ledge(x,y,w){
+  const edge=['#ffc099','#80f5ef','#acf5ff','#ffd786','#fbcfff'][n];
+  c.fillStyle=grad(c,y,10,[edge,'#523761','#201239']);c.fillRect(x,y,w,9);
+  rect(c,x,y,w,1.5,'#fff6cf');rect(c,x,y+2,w,2,edge);
+  rect(c,x,y+7,w,2,'#201231');
+  for(let j=9;j<w-1;j+=18){
+   c.save();c.translate(x+j,y+6);path(c,'M-2 0L0 -2L2 0L0 2Z',edge,'#321738',.65);c.restore()
+  }
+ }
+ function door(x,y,sp){
+  c.save();c.translate(x,y);c.scale(1.18,1.18);
+  drawDoor(c,{star:sp,cool:0,swing:0},false,true);c.restore()
+ }
+ if(n===4){
+  ledge(0,87,132);ledge(170,87,94);
+  line(c,'M132 87Q150 100 170 87','#1b143f',5);
+  line(c,'M132 87Q150 100 170 87','#70f5f8',2.6);
+  for(const p of [132,170])dot(c,p,87,2.4,'#fff8be')
+ }else ledge(0,87,264);
+ if(n===1||n===3)ledge(147,44,117);
+ if(n===3){door(177,87,false);door(237,44,false)}
+ if(n===2){
+  for(let x=0;x<270;x+=24)line(c,'M'+x+' 88l13 -1','#c2fdff',1.7)
+ }
+ for(let x of [10,254]){
+  glow(c,x,28,17,v.color+'80');rect(c,x-.65,0,1.3,22,'#ffd478');
+  path(c,'M'+x+' 18l4 9l-4 9l-4 -9Z',v.color,'#653e68',.8);
+  dot(c,x,27,1.7,'#fffec2')
+ }
+}
+function drawPractice(c,back,n,t,shot,hit){
+ const y=practiceY(1),v=scouts[n],waveAge=shot===null?-1:t-shot;
+ const show=motion?t:0;
+ const age=hit?Math.max(0,t-hit.at):0;
+ const f=sampleScout(n,hit?.at??t);
+ c.drawImage(back,0,0,264,104);
+ c.save();c.translate(practiceDoor,y);c.scale(1.23,1.23);
+ drawDoor(c,{star:true,swing:motion&&waveAge>=0?Math.max(0,.58-waveAge):0,face:1,cool:0},waveAge<0,true);c.restore();
+ if(hit?.touch){
+  const u=motion?Math.min(1,age/.56):1;
+  f.skill=f.air=null;f.run=false;f.glide=0;f.x=Math.min(239,f.x+54*u);
+  f.y=1-.74*Math.sin(pi*u);
+  if(u<1)f.sky={dir:1,t:.45*u,big:false};else f.stun=1
+ }else scoutRoute(c,f,n,practiceY,show);
+ if(motion&&waveAge>=0&&waveAge<.95)drawWave(c,{origin:practiceDoor,x:practiceDoor+waveAge*266,t:waveAge,dir:1,star:true},y,1,n===2);
+ const h=36,pose=mousePose(f,n,false),x=f.x,fy=practiceY(f.y);
+ if(!f.sky&&!f.air){
+  c.fillStyle='#100927a1';c.beginPath();c.ellipse(x,fy,15,2.5,0,0,2*pi);c.fill()
+ }
+ c.save();c.translate(x,fy-h/2);scoutLook(c,f,pose,h,n,show);
+ c.translate(0,-pose.lift*h);c.rotate(pose.lean);
+ c.scale(pose.face*(1+.38*(1-pose.stretch)),pose.stretch);
+ mouseFrame(c,n,4,pose.frame,h);c.restore();
+ if(hit?.success){
+  for(let j=0;j<4;j++)star(c,x+22*Math.cos(j*1.57+show*4),fy-19+17*Math.sin(j*1.57+show*4),2.2,v.color)
+ }
+ const action=hit?.success?'cheer':waveAge>=0&&waveAge<.34?'wave':'idle';
+ drawPortrait(c,{who:lead?'sol':'serena',x:30,y,size:46,direction:'right',motion:action,
+   time:motion?(hit?.success?age:waveAge>=0?waveAge:t):0,maxRise:4,reduced:!motion})
+}
+
+function scoutBook(selected,album=false){
+ dialog('scouts','<div class="bookTitle"><h2 id="heading">ネズミ図鑑<small>反撃の練習</small></h2><span id="scoutPlace"></span></div>'+
+  '<div id="relics" class="crew">'+scouts.map((v,i)=>'<button aria-label="B'+(i+1)+' '+v.name+'" data-zone="'+i+'"><canvas width="152" height="152"></canvas><span>'+v.name+'</span></button>').join('')+'</div>'+
+  '<div class="lessonBoard"><canvas id="practice" width="1056" height="416" aria-label="ネズミの技を見てドアで反撃する練習"></canvas>'+
+  '<span id="scoutName"></span></div>'+
+  '<div class="scoutCard" aria-live="polite"><p id="scoutRule"></p><p id="zoneRelic"></p></div>'+
+  '<div class="tryLine"><b id="tryHint" role="status"></b><button class="action gold" id="tryDoor"><i data-art="starDoor" class="icon"></i>ドア</button></div>'+
+  '<button class="short" id="back">'+(album?'お宝図鑑へ':'あそびかたへ')+'</button>',
+  {back:()=>album?showAlbum(selected):help()});
+ const list=$('relics'),buttons=[...list.children],stage=$('practice'),button=$('tryDoor');
+ const panel=$('tryHint'),c=stage.getContext('2d'),back=canvas(stage.width,stage.height),g=back.getContext('2d');
+ for(const context of [g,c]){context.scale(4,4);context.imageSmoothingQuality='high'}
+ let t=0,shot=null,hit=null,prev=0,painted=-1;
+ function refresh(){
+  const active=shot===null&&(!motion||practiceChance(selected,t));
+  const text=hit?(hit.success?'カウンター成功！　＋'+counterBonus+'点':hit.early?'少し早いよ。合図を待とう！':'もう少し早く押してみよう！'):
+   shot!==null?'衝撃波！':active?'今だ！　ドアで反撃！':t>1.2?'次のチャンスを待とう！':'合図に合わせてドアを押そう！';
+  const state=hit?(hit.success?'win':'miss'):shot!==null?'shot':active?'go':'wait';
+  if(panel.textContent!==text)panel.textContent=text;
+  if(stage.parentNode.dataset.state!==state){
+   stage.parentNode.dataset.state=state;button.classList.toggle('go',state==='go')
+  }
+  drawPractice(c,back,selected,t,shot,hit);painted=t
+ }
+ function reset(){
+  t=motion?0:1.07;shot=hit=null;refresh()
+ }
  function inspect(i){
   selected=i;const v=scouts[i];
-  for(const [n,b] of buttons.entries())b.setAttribute('aria-pressed',n===i?'true':'false');
+  for(const [n,b] of buttons.entries())b.setAttribute('aria-pressed',String(n===i));
+  $('dialog').style.setProperty('--scout',v.color);
   $('scoutPlace').textContent='B'+(i+1)+'　'+worlds[i];
   $('scoutName').textContent=v.name+'　◆　'+v.move;
-  $('scoutName').style.color=v.color;
-  $('scoutRule').textContent=v.rule;$('zoneRelic').textContent=v.tip
+  $('scoutRule').textContent=v.rule;$('zoneRelic').textContent=v.tip;
+  g.clearRect(0,0,264,104);practiceSet(g,i);reset()
  }
- const drawings=buttons.map((button,i)=>{
-  button.onclick=()=>inspect(i);
-  const c=button.firstElementChild.getContext('2d');c.translate(78,77);c.imageSmoothingQuality='high';
-  return c
- });
- let lastFrame=-1;
- function previewFrame(now){
-  if(!list.isConnected)return;
-  const frame=motion?floor(now/117):0;
-  if(lastFrame!==frame){
-   lastFrame=frame;
-   for(const [n,g] of drawings.entries()){
-    const k=motion?(frame+n*2)%24:0;
-    const pose=k<16?[0,1,2,1][k%4]:k<19?3:k<21?4:5;
-    g.clearRect(-78,-77,156,156);mouseFrame(g,n,4,pose,137)
-   }
+ for(const [i,b] of buttons.entries()){
+  b.onclick=()=>{unlockAudio();inspect(i)};
+  const p=b.firstElementChild.getContext('2d');p.translate(76,75);p.imageSmoothingQuality='high';
+  mouseFrame(p,i,4,i%2?3:0,137)
+ }
+ function finish(touch,f){
+  const success=touch&&counterActive(f,selected);
+  hit={success,touch,at:t,early:t<.93};
+  if(success)tune([784,1175,1568,2093],.067,.028);else tone(262,.1,'triangle',.045,0,165)
+ }
+ function attempt(){
+  if(hit){reset();return}
+  if(shot!==null)return;
+  unlockAudio();shot=t;
+  tone(193,.12,'triangle',.11,0,75);
+  if(!motion){
+   finish(true,sampleScout(selected,t));
+   const shown=hit;
+   setTimeout(()=>{if(list.isConnected&&hit===shown&&!$('shade').hidden)reset()},1800)
   }
-  if(motion)requestAnimationFrame(previewFrame)
+  refresh()
  }
- inspect(selected);previewFrame(performance.now())
+ button.onclick=attempt;
+ function animate(now){
+  if(!list.isConnected||$('shade').hidden||modalType!=='scouts')return;
+  const speed=shot===null&&t>.88&&t<1.56?.38:.60;
+  let dt=prev?Math.min(.06,(now-prev)/1000)*speed:0;prev=now;
+  while(dt>1e-7){
+   const step=Math.min(dt,1/120);dt-=step;t+=step;
+   if(shot!==null&&!hit){
+    const f=sampleScout(selected,t),x=practiceDoor+(t-shot)*266;
+    if(abs(f.y-1)<=.51&&abs(f.x-x)<=17)finish(true,f);
+    else if(x>276)finish(false,f)
+   }
+   if(hit?t-hit.at>.92:shot===null&&t>2.92){reset();break}
+  }
+  if(t-painted>=.55/40)refresh();
+  requestAnimationFrame(animate)
+ }
+ inspect(selected);
+ if(motion)requestAnimationFrame(animate)
 }
 
 // The item belongs to the current round. Both peers share the deadline but
@@ -3623,6 +3909,15 @@ function paintMirror(){
  c.save();c.translate(p.shift*96,-p.rise*96-(player.air&&motion?7:0));
  c.rotate(p.tilt);c.scale(p.flip?-1:1,p.stretch);
  heroCell(c,p,0,0,96);c.restore()
+}
+
+function mirrorPointer(c){
+ // A fixed shape above the runner keeps them easy to find on the smaller board.
+ const y=Y(player.y)-zoom()*(portrait?45:38);
+ c.save();c.globalAlpha=1;c.translate(player.x,y);
+ const z=portrait?1.25:1;c.scale(z/deckScale,z);
+ path(c,'M-6 -5L0 -2L6 -5L0 2Z','#ffeb79','#331638',1.5);
+ c.restore()
 }
 
 function gearArt(c,x,y,r,angle,gold){
@@ -3924,13 +4219,13 @@ function aim(c,d){
  }
  c.restore()
 }
-function drawWave(c,w){
- const z=zoom(),pal=iceStage()?poolWave:w.star?sunWave:poolWave;
+function drawWave(c,w,y=Y(w.row),z=zoom(),ice=iceStage()){
+ const pal=ice?poolWave:w.star?sunWave:poolWave;
  const [outer,rim,core]=pal;
  const len=Math.min(w.star?90:48,abs(w.x-w.origin)/z);
  const beat=motion?Math.sin(w.t*19):0;
  const h=w.star?1:.78;
- c.save();c.translate(w.x,Y(w.row)-17*z);c.scale(w.dir*z,h*z);
+ c.save();c.translate(w.x,y-17*z);c.scale(w.dir*z,h*z);
  if(len>1){
   c.save();
   c.scale(len/90,1);
@@ -5219,6 +5514,8 @@ function sound(k,v=0){
  if(simulating)return;
  if(duo()&&net.host&&mode!=='count'&&net.sounds.length<12)net.sounds.push([k,v]);
  if(muted)return;
+ if(k==='windup')scoutCue(v);
+ if(k==='counter'){tone(330,.18,'triangle',.12,0,1320);tune([784,1175,1568,2093],.063,.031)}
  if(k==='mirror')tune([523,784,1046,1568,1318,1568],.075,.035);
  if(k==='climb')tune([392,494,587],.1,.03);
  if(k==='swish'){tone(262,.17,'triangle',.14,0,1200);tone(640,.22,'square',.028,.06,1820)}
@@ -5331,7 +5628,9 @@ function updateHint(){
  if(chapter)updateChapter();
  const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
  const notice=mirrorNotice(),warning=scoutNotice();
- let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':notice?notice:hintTime>0?hint:
+ const counter=mode==='run'&&canAimCounter(d);
+ frame.classList.toggle('counterReady',counter);
+ let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':notice?notice:counter?'ドアでカウンター！　＋300点':hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
@@ -5465,6 +5764,16 @@ document.addEventListener('keydown',ev=>{
   return
  }
  if(!['ArrowLeft','ArrowRight','KeyA','KeyD','KeyZ','KeyX','KeyM','KeyP','KeyF','Escape','Enter','Space'].includes(k))return;
+ if(!$('shade').hidden&&modalType==='scouts'&&['ArrowLeft','ArrowRight','KeyA','KeyD','Space','KeyZ','KeyX'].includes(k)){
+  ev.preventDefault();if(ev.repeat)return;
+  const dir=k==='ArrowLeft'||k==='KeyA'?-1:k==='ArrowRight'||k==='KeyD'?1:0;
+  if(!dir)$('tryDoor').click();
+  else{
+   const i=Number($('relics').querySelector('[aria-pressed=true]').dataset.zone);
+   const b=$('relics').children[(i+dir+5)%5];b.focus({preventScroll:true});b.click()
+  }
+  return
+ }
  let enter=k==='Enter'||k==='Space';
  if(enter&&document.activeElement?.tagName==='BUTTON'&&(!$('shade').hidden||title||k==='Enter')){if(ev.repeat)ev.preventDefault();return}
  ev.preventDefault();if(ev.repeat)return;unlockAudio();
@@ -5528,6 +5837,10 @@ if($('shade').hidden&&new URLSearchParams(location.search).get('mode')==='englis
 const trial=new URLSearchParams(location.search).get('try');
 if($('shade').hidden&&params.has('story')){
  const index=Number(params.get('story'));openBook(index>0?clamp(Math.floor(index)-1,0,finished):finished);
+ if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
+}
+else if($('shade').hidden&&/^[1-5]$/.test(params.get('guide'))){
+ scoutBook(Number(params.get('guide'))-1,true);
  if(/^https?:$/.test(location.protocol))history.replaceState(null,'',location.pathname)
 }
 else if($('shade').hidden&&params.get('play')==='stars')startRush();
