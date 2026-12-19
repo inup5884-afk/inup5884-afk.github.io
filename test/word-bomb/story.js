@@ -216,6 +216,15 @@ function storyHero(){
 function openChapter(i,outro=false){
  scene={i,outro,page:0};showScene()
 }
+function storyMark(kind){
+ const signs={
+  worry:'<path d="M27 7C24 18 13 26 13 34a13 13 0 1 0 26 0c0-9-9-16-12-27Z" fill="#62dfff"/><path d="M21 30q-4 8 3 10" stroke="white" stroke-width="4" fill="none"/>',
+  question:'<path fill="#fff09a" d="M10 17Q10 4 27 4Q44 4 44 16Q44 24 35 28Q30 30 30 35H19Q19 26 25 22Q32 18 31 15Q30 10 24 13Q21 14 21 18Z"/><circle cx="24" cy="45" r="6" fill="#ffe26c"/>',
+  joy:'<path d="M21 4Q24 21 38 23Q24 28 21 44Q18 28 4 23Q18 20 21 4ZM43 28Q45 37 53 39Q45 41 43 51Q41 41 33 39Q41 37 43 28Z" fill="#ffe34a"/>',
+  surprise:'<path d="M8 5 19 3 20 26 15 27ZM29 29 26 25 42 8 49 18ZM31 40 32 35 51 35 49 45Z" fill="#ffc739"/>'
+ };
+ return `<svg class="storyMark ${kind}" viewBox="0 0 56 56" stroke="#57213d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${signs[kind]}</svg>`
+}
 function showScene(){
  const {i,outro,page}=scene,s=stories[i],script=scriptFor(i,outro);
  const [who,line,motion,face]=script[page],last=page===script.length-1,final=i===9,ending=final&&outro&&page>=2;
@@ -224,7 +233,8 @@ function showScene(){
  const supporting=who===0?1:who===1?0:opts.storyHero;
  const left=who===1?supporting:who,right=who===1?1:supporting;
  const actorName=[...names,'チク','ポウ'][who],accent=[...colors,'#ffe695','#deb2ff'][who];
- const actorArt=a=>`<div class="cutout ${a===who?'talking':''}">${hero(a,'story')}</div>`;
+ const mark=face==='worry'?'worry':line.includes('？')?'question':motion==='cheer'||face==='hooray'?'joy':motion==='surprise'?'surprise':'';
+ const actorArt=a=>`<div class="cutout ${a===who?'talking':''}">${hero(a,'story')}${a===who&&mark?storyMark(mark):''}</div>`;
  const w=storyWord(i),boss=last&&!outro&&!opts.peace&&bossInfo[i];
  const listenKey=btn('listen',icon('sound')+(opts.guide?'合言葉　<strong>'+w.en+'</strong>':'合言葉を聞く'),'minor password',w.id);
  panel('tale',chapterNo(i)+'　'+s.title,`<div class="landscape artPanel" style="${sceneArt(ending?10:i)}" aria-hidden="true"></div>

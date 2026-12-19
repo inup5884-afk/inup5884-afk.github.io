@@ -82,7 +82,10 @@ function presentStage(){
  field.classList.toggle('storyField',isStory(g));
  if(isStory(g)){field.style.cssText=sceneArt(g.episode);if(g.boss)loadHall(g.episode)}
  else field.removeAttribute('style');
- $('#buddy').innerHTML=hero(1-g.player,'buddy');
+ activeCall='';
+ $('#buddy').removeAttribute('data-tone');
+ $('#coach').classList.remove('near');
+ $('#buddy').innerHTML=hero(1-g.player,'buddy')+'<span id="callout" hidden></span>';
  $('#buddy').style.setProperty('--accent',colors[1-g.player]);
  $('#buddy').setAttribute('aria-label',names[1-g.player]);
  $('#avatar').innerHTML=hero(g.player,'avatar');
@@ -324,15 +327,17 @@ function blastTimes(){
  }
  return seen
 }
+function beginFlee(){
+ releaseInputs(true);game.flee=true;
+ tone(430,.15,'sine',0,.06,840);notice('緑のマスへ！',.6)
+}
 function pressBomb(){
  const g=game;
  if(!g||popup||mode!=='play')return;
  if(!hasBomb(g.hero.p)&&g.bombs.length<g.power.capacity){placeBomb();return}
  const way=safestRoute(blastTimes());
- if(way.length){
-  releaseInputs(true);g.flee=true;
-  tone(430,.15,'sine',0,.06,840);notice('緑のマスへ！',.6)
- }else if(!opts.peace&&blastTimes().has(g.hero.p))notice('道がふさがって\nいるよ',.7)
+ if(way.length)beginFlee();
+ else if(!opts.peace&&blastTimes().has(g.hero.p))notice('道がふさがって\nいるよ',.7)
  else notice('爆発を待とう',.7)
 }
 function placeBomb(){
@@ -378,7 +383,7 @@ function hurt(){
  const g=game;if(g.inv>0||opts.peace||popup)return;
  if(dueling())g.boss.struck=true;
  react('hurt','surprise');g.inv=2.8;
- if(g.shield){g.shield=false;notice('シールドで\nガード！');tone(900,.25,'triangle');return}
+ if(g.shield){g.shield=false;react('hurt','cheer');notice('シールドで\nガード！');tone(900,.25,'triangle');return}
  stopTrip();g.flee=false;g.lives--;g.damage++;g.ouch=.42;g.shake=.26;updateStats();tone(422,.37,'triangle',0,.14,90);
  if(g.lives<=0){over();return}
  notice('少しの間\n無敵だよ')
@@ -440,7 +445,9 @@ function walk(dt){
   a.progress=Math.min(1,a.progress+dt/(g.trip?.evade ? .10 : (g.power.boots?.125:.157)*(g.player?1:.88)));
   if(a.progress===1){
    a.arrived=g.time;
-   if(g.warnEscape&&g.bombs.length&&!blastTimes().has(a.p))notice('爆風の外だよ！',.8);
+   if((g.warnEscape||g.flee)&&g.bombs.length&&!blastTimes().has(a.p)){
+    notice('爆風の外だよ！',.95);react('smile','cheer')
+   }
    if(g.trip?.p===a.p){if(g.trip.boss||g.trip.evade)notice(objective(),1.4);stopTrip()}
    collect(a.p);
    if(a.p===g.door&&g.unlocked){checkExit();return}

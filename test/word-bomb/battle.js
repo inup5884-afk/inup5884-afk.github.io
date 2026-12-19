@@ -105,7 +105,9 @@ function syncSkill(){
  const g=game,el=$('#skill'),active=empowered(),show=completed()&&(!g.skillUsed||active);
  const seconds=Math.ceil(g.skillUntil-g.time),k=[g.player,show,active?seconds:0].join('.');
  const bar=$('#charge');
- bar.style.setProperty('--fill',(active?seconds/6:g.skillUsed?0:g.next/g.word.en.length)*100+'%');
+ const fill=Math.ceil((active?(g.skillUntil-g.time)/6:g.skillUsed?0:g.next/g.word.en.length)*100)+'%';
+ if(bar.style.getPropertyValue('--fill')!==fill)bar.style.setProperty('--fill',fill);
+ bar.classList.toggle('active',active);
  bar.classList.toggle('ice',g.player===1);
  if(k===el.dataset.state)return;
  el.dataset.state=k;el.hidden=!show;$('#jp').hidden=show;
@@ -326,6 +328,20 @@ function syncEvade(){
   el.hidden=!visible;
   $('#coach').classList.toggle('evade',visible);
   if(route)el.querySelector('small').textContent=['本の波','歯車','連鎖爆発'][game.round]+'が来る！'
+ }
+ if(visible){
+  // Time until the first hit on this square, including a passing gear.
+  const p=game.hero.p;
+  let left=Infinity,whole=1;
+  for(const a of game.boss.attacks){
+   if(!threatened(a,p))continue;
+   const n=a.route?.indexOf(p)??-1;
+   const impact=n<0||n<gearIndex(a)||a.fired?a.wait:1.2+Math.max(0,n-.5)*.14;
+   if(impact-a.age<left){left=impact-a.age;whole=impact}
+  }
+  const fill=Math.max(0,Math.min(100,Math.ceil(100*left/whole)))+'%';
+  if(el.style.getPropertyValue('--limit')!==fill)el.style.setProperty('--limit',fill);
+  el.classList.toggle('urgent',left<.55)
  }
  return route
 }

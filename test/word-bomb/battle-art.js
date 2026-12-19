@@ -34,13 +34,23 @@ function powerAura(x,y,t){
  ctx.restore()
 }
 
+function drawSafeSpot(q,t){
+ const x=X(q),y=Y(q),k=2*Math.sin(t*6);
+ const occupied=game.tiles[q]||game.items[q]||game.chest?.p===q||q===game.door;
+ ctx.save();
+ rounded(x-44-k,y-44-k,88+2*k,88+2*k,15,occupied?'#00ce7544':'#087555ec','#91ffdc',6);
+ ctx.translate(x,y);
+ if(occupied){
+  ctx.translate(26,26);ctx.scale(.58,.58);oval(0,0,36,36,'#adffcf');oval(0,0,31,31,'#09745b')
+ }
+ ctx.lineWidth=13;ctx.strokeStyle='#ecfff1';ctx.lineJoin='round';ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-20,1);ctx.lineTo(-5,16);ctx.lineTo(23,-15);ctx.stroke();
+ ctx.restore()
+}
 function drawEvade(t){
  const route=evadeRoute();if(!route)return;
- const q=route.at(-1),x=X(q),y=Y(q),k=2*Math.sin(t*6);
+ drawSafeSpot(route.at(-1),t);
  ctx.save();
- rounded(x-44-k,y-44-k,88+2*k,88+2*k,15,'#0b8852cd','#91ffdc',6);
- ctx.lineWidth=13;ctx.strokeStyle='#d9ffe6';ctx.lineJoin='round';ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(x-20,y+1);ctx.lineTo(x-5,y+16);ctx.lineTo(x+23,y-15);ctx.stroke();
  for(let i=1;i<route.length;i++){
   const p=route[i-1],z=route[i],dir=step.indexOf(z-p),u=i===1?.61:.5;
   arrow(X(p)+(X(z)-X(p))*u,Y(p)+(Y(z)-Y(p))*u,dir,'#84ffcd',21)

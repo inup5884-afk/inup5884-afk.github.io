@@ -30,8 +30,12 @@ function tapPoint(e){
 board.addEventListener('pointerdown',e=>{
  if(!game||popup||inputs.swipe||e.button!==0)return;
  e.preventDefault();capture(board,e);
- inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p:tapPoint(e),moved:false};
- game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.corner=null;game.marker=-1;
+ const p=tapPoint(e);
+ // A tap on the escape marker keeps the selected letter until the fire is gone.
+ // Dragging instead still cancels it in setDir, just like a manual move.
+ const escape=game.bombs.length&&$('#evade').hidden&&safestRoute(blastTimes()).at(-1)===p&&!warningCells().has(p);
+ inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape};
+ if(!escape){stopTrip();game.flee=false;game.corner=null}
 });
 board.addEventListener('pointermove',e=>{
  let o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
@@ -53,7 +57,12 @@ board.addEventListener('pointermove',e=>{
 for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  board.addEventListener(ev,e=>{
   const o=inputs.swipe;if(!o||o.id!==e.pointerId)return;inputs.swipe=null;setDir();
-  if(ev==='pointerup'&&!o.moved)selectDestination(o.p);
+  if(ev==='pointerup'&&!o.moved){
+   if(o.escape){
+    // Recalculate when the finger lifts. A mouse may have entered the path.
+    if(game.bombs.length&&safestRoute(blastTimes()).length)beginFlee()
+   }else selectDestination(o.p)
+  }
   if(ev!=='pointerup')inputs.buffer=undefined;
  });
  pad.addEventListener(ev,e=>{if(inputs.pad?.id===e.pointerId){inputs.pad=null;setDir();if(ev!=='pointerup')inputs.buffer=undefined}});

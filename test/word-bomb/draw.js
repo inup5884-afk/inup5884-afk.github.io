@@ -228,11 +228,11 @@ function drawEffects(){
  }
 }
 // Distinguish floating, scurrying and waiting without changing movement speeds.
-function foePose(m,time,threat){
+function foePose(m,time,threat,a,b){
  const ghost=m.kind==='ghost',moving=m.progress<1;
  const key=foeSprite(m),flip=m.face===3;
  if(reduced.matches)return {key,flip,rise:0,tilt:0};
- const bob=Math.sin(time*4+m.p*.3),stride=Math.sin(Math.PI*m.progress);
+ const bob=Math.sin(time*4+a*.32+b*.56),stride=Math.sin(Math.PI*m.progress);
  const rise=ghost?6+5*bob:moving?9*stride:2+2*bob;
  let tilt=ghost?bob*.07:moving?Math.sin(m.progress*Math.PI*2)*.1:-.055;
  if(threat)tilt+=.075*Math.sin(time*28);
@@ -240,7 +240,7 @@ function foePose(m,time,threat){
 }
 function drawFoe(m,danger){
  const [a,b]=locationOf(m),x=50+a*100,y=50+b*100;
- const threat=danger?.has(currentCell(m)),pose=foePose(m,game.time,threat);
+ const threat=danger?.has(currentCell(m)),pose=foePose(m,game.time,threat,a,b);
  if(frozen()){pose.rise=0;pose.tilt=0}
  const {key,flip,rise,tilt}=pose,size=m.kind==='ghost'?85:94;
  oval(x,y+34,36-rise*.6,9,'#0b093e9c');
@@ -253,6 +253,10 @@ function drawFoe(m,danger){
   rounded(bx-14,by-19,28,38,12,'#b41b42','#fff6ad',4);
   rounded(bx-3,by-12,6,15,3,'#fff7ce');oval(bx,by+10,3.4,3.4,'#fff7ce')
  }
+ if(frozen())frost(x,y,45);
+ const closing=closingIn(m,a,b);
+ if(closing)drawApproach(x,y-rise*.4,m.dir,game.time);
+ return closing
 }
 function popText(p,value,color){
  if(reduced.matches)return;
@@ -308,8 +312,7 @@ function drawDanger(spots){
  updateBombButton(route);
  if(!$('#evade').hidden)return;
  if(!route.length)return;
- let q=route.at(-1);
- rounded(X(q)-45,Y(q)-45,90,90,12,'#18fcb43d','#6effc5',6);
+ if(!warningCells().has(route.at(-1)))drawSafeSpot(route.at(-1),reduced.matches?0:g.time);
  for(let i=1;i<route.length;i++){
   const p=route[i-1],q=route[i],d=step.indexOf(q-p);
   // Keep the first arrow clear of the character's ears and the fuse.
@@ -351,7 +354,8 @@ function highlightPath(){
 function paintBomb(b){
  const x=X(b.p),y=Y(b.p),t=reduced.matches?0:game.time;
  const r=81+Math.sin(t*15)*6;
- imageAt('bomb',x,y-3,r*.93,r);
+ // The compact bomb badge is drawn at the hero's feet while sharing a cell.
+ if(currentCell(game.hero)!==b.p)imageAt('bomb',x,y-3,r*.93,r);
  ctx.save();ctx.strokeStyle=b.t<.8?'#ff3a46':'#ffda61';ctx.lineWidth=7;
  ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,43,-Math.PI/2,Math.PI*(b.t/1.05-.5));ctx.stroke();ctx.restore()
 }
@@ -411,7 +415,9 @@ function draw(){
  if(dueling()&&g.boss.attacks.length)drawEvade(t);
  if(empowered())skillWave(t);
  for(const b of g.bombs)paintBomb(b);
- for(const m of g.mobs){drawFoe(m,danger);if(frozen())frost(X(currentCell(m)),Y(currentCell(m)),45)}
+ let approach=false;
+ for(const m of g.mobs)if(drawFoe(m,danger))approach=true;
+ syncCall(g,danger,approach);
  for(const f of g.flames)paintBlast(f);
  drawEffects();
  const a=g.hero,[xx,yy]=locationOf(a);let x=50+xx*100,y=yy*100+50;
@@ -419,22 +425,19 @@ function draw(){
  const age=action?g.time-action.at:Infinity;
  const reacting=action&&age<SolSerena.durations[action.main]&&age>=0;
  const motion=moving?'run':reacting?action.main:'idle';
+ drawRush(g,x,y);
  oval(x,y+38,39,11,'#0c0c39a8');
  if(empowered())powerAura(x,y,t);
  if(g.shield||g.inv>0){ctx.beginPath();ctx.arc(x,y-6,49,0,Math.PI*2);ctx.strokeStyle='#8afaff';ctx.lineWidth=4;ctx.fillStyle='#a0faff42';ctx.fill();ctx.stroke()}
  if(g.inv>0&&!reduced.matches)ctx.globalAlpha=.58+.38*Math.cos(t*16);
- const size=Math.min(112,y+44),feet=y+(motion==='place'?28:44);
+ const size=Math.min(112,y+49),feet=y+(motion==='place'?39:44);
  const dir=moving||(motion==='idle'&&t-(a.arrived??-2)<.42)?a.dir:2;
  if(!drawPlayerPose(g,x,y))cast.draw(ctx,{who:g.player,motion,direction:dir,x,y:feet,size,
   phase:moving?((a.was%2)+a.progress)/2:undefined,time:reacting?age:t,
   maxRise:Math.max(0,feet-size),reduced:reduced.matches});
- if(moving&&!reduced.matches&&(g.power.boots||g.flee||g.trip?.evade)){
-  const dx=xx-xof(a.was),dy=yy-yof(a.was);
-  oval(x-40*dx,y+33-40*dy,7,5,'#fff7de91');
-  oval(x-54*dx+7,y+26-54*dy,4,4,'#fff8de80')
- }
  ctx.globalAlpha=1;
- if(hasBomb(a.p)&&a.progress>.55)imageAt('bomb',x-27,y+25,39,43);
+ const here=currentCell(a);
+ if(hasBomb(here))imageAt('bomb',X(here)-24,Y(here)+24,44,47);
  bombClocks();
  for(const actor of [a,...g.mobs]){
   const k=currentCell(actor);if(!g.tiles[k])continue;
@@ -486,8 +489,8 @@ function portraits(now){
   }else if(popup==='chapters'){
    if(time<1.15)motion='wave'
   }else if(popup==='set'){
-   time=(time+(who?3.5:0))%5.4;
-   if(time<1.26||el.parentElement.matches(':hover,:focus-visible'))motion='wave'
+   time=Math.max(0,(time+who*.13)%6.4-3.12-who*.55);
+   motion=time<1.16?'wave':'smile'
   }else if(popup==='solved'){
    time=(time+who*.57)%2.35;size=207;
    motion=time<.84?'jump':time<1.32?'smile':'wave'
@@ -498,13 +501,14 @@ function portraits(now){
    }else if(time<1.15)motion='wave'
   }else if(popup==='over')motion=time<.58?'surprise':'smile';
   else if(popup==='help')motion='walk';
-  const pose=portraitExpression(who,role,elapsed);
-  const key=(pose||motion)+':'+(reduced.matches?0:Math.floor((pose?elapsed:time)*20));
+  const clock=role==='buddy'||role==='avatar'?game.time:elapsed;
+  const pose=portraitExpression(who,role,clock);
+  const key=(pose||motion)+':'+(reduced.matches?0:Math.floor((pose?clock:time)*20));
   if(el.lastPose===key)continue;
   el.lastPose=key;
   const c=el.getContext('2d');c.clearRect(0,0,256,256);
   el.style.backgroundImage='none';
-  if(pose&&drawExpression(c,who,role,pose,elapsed,size))continue;
+  if(pose&&drawExpression(c,who,role,pose,clock,size))continue;
   cast.draw(c,{who,motion,time,x:128,y:250,size,maxRise:Math.max(0,250-size*.88),reduced:reduced.matches})
  }
 }
