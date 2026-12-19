@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 198" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#c8eb83"/><stop offset="1" stop-color="#96d876"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fffeea"/><stop offset="1" stop-color="#ffe8af"/>
+    </linearGradient>
+    <g id="cloud" fill="#fff">
+      <path d="M0 31C-1 20 12 13 23 16 29-5 56-5 64 10 78 6 90 12 92 24c17-3 26 5 26 11H5Q0 35 0 31"/>
+    </g>
+    <g id="oak">
+      <ellipse cy="1" rx="16" ry="3" fill="#368d69" opacity=".28"/>
+      <path d="M0-8c-24-1-24-21-16-29-1-11 7-20 16-20 10 0 17 9 16 20 10 13 3 29-16 29" fill="#43aa80"/>
+      <path d="M-18-21q-5-8 2-16C-16-57 4-65 12-50q6 32-30 29" fill="#7acc78"/>
+      <path d="M-11-40q1-7 7-10" stroke="#bceb89" stroke-width="4"/>
+      <path d="M0 0v-27m0 14-7-7m7-1 5-4" fill="none" stroke="#93663b" stroke-width="3"/>
+      <circle cx="-13" cy="-29" r="3.4" fill="#ff985c"/><circle cx="6" cy="-39" r="3.5" fill="#ffcc4d"/>
+    </g>
+    <g id="poplar">
+      <path d="M0-5q-14 0-12-20c2-19 6-34 12-34 8 0 12 25 12 34Q13-5 0-5" fill="#3bada0"/>
+      <path d="M0-59c-7 0-14 36-11 42q17-3 14-40" fill="#69c894"/>
+      <path d="M0 1v-24m0 10-5-5" stroke="#7d613e" stroke-width="3" fill="none"/>
+    </g>
+    <g id="bush">
+      <path d="M-38 0q0-18 17-15c1-25 36-25 39-4q19-4 21 19" fill="#71c575"/>
+      <path d="M-38 0q1-13 20-10 7-21 29-9c18-2 17 15 30 19" fill="#4bb482"/>
+      <path d="M-17-21q3-7 10-7m-13 24 2-2M1-11l3-2" stroke="#ace377" stroke-width="4" fill="none"/>
+    </g>
+    <g id="flower">
+      <path d="M0 6v5l5-4" fill="none" stroke="#499b62" stroke-width="2.4"/>
+      <path d="M0-4c1-8 10-5 6 2 7-1 7 9-1 6 2 7-9 7-6-1-9 3-9-8 1-7" fill="currentColor"/>
+      <circle cx="2" cy="0" r="2.7" fill="#ffc337"/>
+    </g>
+    <g id="daisies">
+      <use xlink:href="#flower" color="#fffdf6"/>
+      <use xlink:href="#flower" transform="translate(18 3) scale(.72)" color="#ff856c"/>
+      <use xlink:href="#flower" transform="translate(41 -4) scale(.89)" color="#fffdf6"/>
+      <path d="M-12 6l-3-4m65 4 3-6m4 5 5-4" stroke="#5eb976" stroke-width="3"/>
+    </g>
+    <g id="cottage">
+      <path d="M-23 0v-31l23-16 23 16V0" fill="#fff1cb"/>
+      <path d="M10-35v-15h7v21" fill="#ba6850"/>
+      <path d="M-22-26 0-43l22 17v7L0-35l-22 16" fill="#f7d294"/>
+      <path d="M-27-28 0-51l27 23" fill="none" stroke="#dc6551" stroke-width="9"/>
+      <path d="M-26-31 0-53l26 22" stroke="#ff946a" stroke-width="6" fill="none"/>
+      <path d="M-5 0v-11a5 5 0 0 1 10 0V0" fill="#bf7547"/>
+      <path d="M-14-16v6m28-6v6" stroke="#78bdca" stroke-width="6"/>
+      <circle cy="-29" r="4" fill="#68afc4"/>
+    </g>
+    <g id="school">
+      <path d="M0-87v-30" stroke="#9c7455" stroke-width="3"/>
+      <path d="M1-117q12-4 24 3l-7 4 5 6q-10-4-22-1" fill="#ff6859"/>
+      <path d="M-54-48H54V0H-54z" fill="url(#light)"/>
+      <path d="M-60-45l11-18h98l11 18" fill="#ff9567"/>
+      <path d="M-59-45H59" stroke="#da6952" stroke-width="6"/>
+      <path d="M-51-58H50M-52-53H52" stroke="#ffbc85" stroke-width="2"/>
+      <path d="M-44-33v5m12-5v5m64-5v5m12-5v5m-88 12v5m12-5v5m64-5v5m12-5v5" stroke="#74b7c6" stroke-width="7"/>
+      <path d="M-20 0v-73L0-91l20 18V0" fill="url(#light)" stroke="#e7b678" stroke-width="2"/>
+      <path d="M-24-72 0-94l24 22" fill="none" stroke="#d55d4a" stroke-width="9"/>
+      <path d="M-23-75 0-96l23 21" stroke="#ff946d" stroke-width="6" fill="none"/>
+      <circle cy="-60" r="13" stroke="#ce8054" stroke-width="3" fill="white"/>
+      <path d="M-6-64 0-60l5-8" stroke="#465474" stroke-width="3" fill="none"/>
+      <path d="M-10 0v-21a10 10 0 0 1 20 0V0" fill="#b77648"/>
+      <path d="M-18-40h36M0-16V0" stroke="#ffd48c" stroke-width="3"/>
+      <path d="M-10-16h20" stroke="#fba058" stroke-width="3"/>
+    </g>
+    <g id="fence" stroke="#fff8d7">
+      <path d="M0-12h108M0-5h108" stroke-width="4"/>
+      <path d="M8 0v-18M26 0v-18M44 0v-18M62 0v-18M80 0v-18M98 0v-18" stroke-width="7"/>
+    </g>
+    <g id="bird" fill="none" stroke="#5eb4bb" stroke-width="3"><path d="M0 0q6 0 9 6 3-6 10-6"/></g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g opacity=".83">
+      <use xlink:href="#cloud" transform="translate(-64 23) scale(1.5)"/>
+      <use xlink:href="#cloud" transform="translate(135 78) scale(1.4)"/>
+      <use xlink:href="#cloud" transform="translate(479 62) scale(.84)"/>
+      <use xlink:href="#cloud" transform="translate(620 15) scale(.75)"/>
+      <use xlink:href="#cloud" transform="translate(824 47) scale(1.35)"/>
+      <use xlink:href="#cloud" transform="translate(1120 60) scale(.97)"/>
+      <use xlink:href="#cloud" transform="translate(1290 45) scale(1.78)"/>
+    </g>
+    <use xlink:href="#bird" transform="translate(580 62) rotate(-14)"/>
+    <use xlink:href="#bird" transform="translate(610 50) scale(.7)"/>
+    <use xlink:href="#bird" transform="translate(990 78) rotate(11) scale(.8)"/>
+    <use xlink:href="#bird" transform="translate(1248 80) rotate(-14)"/>
+    <path d="M0 114Q95 86 194 123Q347 84 470 130Q635 76 810 125Q955 61 1142 119Q1278 72 1440 110v86H0" fill="#a6e3cb"/>
+    <path d="M0 125Q86 119 174 145Q365 95 549 137Q701 127 822 147Q996 85 1133 141Q1303 91 1440 131V198H0" fill="#83d3ae"/>
+    <path d="M0 145Q261 102 612 153Q849 120 960 142Q1181 117 1440 140V198H0" fill="#c8ee98"/>
+    <use xlink:href="#cottage" transform="translate(80 146) scale(1.28)"/>
+    <use xlink:href="#poplar" transform="translate(45 152) scale(1.3)"/>
+    <use xlink:href="#oak" transform="translate(135 149) scale(1.2)"/>
+    <use xlink:href="#poplar" transform="translate(158 149) scale(.81)"/>
+    <use xlink:href="#fence" transform="translate(187 152) rotate(1)"/>
+    <use xlink:href="#poplar" transform="translate(598 150) scale(.91)"/>
+    <use xlink:href="#oak" transform="translate(634 147) scale(1.17)"/>
+    <use xlink:href="#school" transform="translate(701 149) scale(.83)"/>
+    <use xlink:href="#poplar" transform="translate(773 155) scale(1.27)"/>
+    <use xlink:href="#fence" transform="translate(859 157) rotate(-3)"/>
+    <use xlink:href="#bush" transform="translate(1133 147)"/>
+    <use xlink:href="#poplar" transform="translate(1166 140) scale(.95)"/>
+    <use xlink:href="#cottage" transform="translate(1229 147) scale(1.28)"/>
+    <use xlink:href="#oak" transform="translate(1307 150) scale(1.31)"/>
+    <use xlink:href="#poplar" transform="translate(1339 149) scale(.88)"/>
+    <path d="M0 160Q260 125 462 161Q566 132 749 146Q927 169 1146 141Q1307 127 1440 150V198H0" fill="url(#grass)"/>
+    <path d="M1229 139q-59 15-116 17t-102 38h78q7-21 55-28t91-27" fill="#ffe897"/>
+    <use xlink:href="#fence" transform="translate(1304 164) rotate(3)"/>
+    <use xlink:href="#bush" transform="translate(4 173) scale(1.45)"/>
+    <use xlink:href="#bush" transform="translate(48 179) scale(.89)"/>
+    <use xlink:href="#bush" transform="translate(343 176) scale(.88)"/>
+    <use xlink:href="#bush" transform="translate(627 161)"/>
+    <use xlink:href="#bush" transform="translate(829 176) scale(1.28)"/>
+    <use xlink:href="#bush" transform="translate(874 179) scale(.79)"/>
+    <use xlink:href="#bush" transform="translate(1266 170) scale(1.03)"/>
+    <use xlink:href="#bush" transform="translate(1441 174) scale(1.43)"/>
+    <use xlink:href="#daisies" transform="translate(60 161)"/>
+    <use xlink:href="#daisies" transform="translate(277 164) scale(.8)"/>
+    <use xlink:href="#daisies" transform="translate(506 159) scale(.77)"/>
+    <use xlink:href="#daisies" transform="translate(679 154)"/>
+    <use xlink:href="#daisies" transform="translate(813 159)"/>
+    <use xlink:href="#daisies" transform="translate(1009 161) scale(.88)"/>
+    <use xlink:href="#daisies" transform="translate(1186 157) scale(.86)"/>
+    <use xlink:href="#daisies" transform="translate(1351 162)"/>
+  </g>
+  <path d="M0 166Q125 159 253 170T509 169T791 170T1077 171T1440 166V198H0" fill="#fffaf0"/>
+</svg>

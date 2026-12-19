@@ -14,14 +14,14 @@
     ['walk',    '0.3.6',  '2026-12-13'],
     ['run',     '0.8.1',  '2026-12-13'],
     ['quiz',    '2.9.1',  '2026-12-13'],
-    ['study',   '2.7.0',  '2026-12-13', 'version.json'],
+    ['study',   '2.11.4', '2026-12-19', 'version.json'],
     ['dash',    '0.18.0', '2026-12-13', 'version.json'],
-    ['books',   '1.6.0',  '2026-12-13', 'README.md'],
-    ['types',   '2.4.1',  '2026-12-13', 'index.html'],
-    ['mystery', '1.2.0',  '2026-12-13', 'README.md']
+    ['books',   '1.13.0', '2026-12-19', 'README.md'],
+    ['types',   '2.6.2',  '2026-12-19', 'index.html'],
+    ['mystery', '2.3.0',  '2026-12-19', 'README.md']
   ].map(([id, version, day, file]) => {
     const link = document.querySelector('a[data-app="'+id+'"]');
-    return { version, day, file, url:link.href, title:link.querySelector('h3').textContent };
+    return { version, day, file, icon:link.querySelector('.appicon'), url:link.href, title:link.querySelector('h3').textContent };
   });
   const updates = document.getElementById('updates');
   const history = document.getElementById('history');
@@ -32,7 +32,7 @@
     const body = document.createElement('span');
     const version = document.createElement('strong');
     version.textContent = entry.version ? 'バージョン ' + entry.version : 'テスト版';
-    body.append(entry.title + 'を',version,' に更新');
+    body.append(entry.title + 'を',version,'に更新');
     target.replaceChildren(date, body);
   }
   function show() {
@@ -41,6 +41,7 @@
     history.replaceChildren(...entries.map(item=>{
       const row = document.createElement('li');
       format(item,row);
+      row.prepend(item.icon.cloneNode(true));
       return row;
     }));
     updates.hidden = false;

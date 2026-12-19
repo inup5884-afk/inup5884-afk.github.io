@@ -36,9 +36,11 @@
   let player;
   function showName() {
     const saved = load(playerKey);
+    const old = player;
     player = valid(saved) ? saved : guest;
     byId('player').textContent = player;
     byId('change').setAttribute('aria-label', 'プレイヤーを変更　現在は' + player);
+    if (old !== player) document.dispatchEvent(new Event('hidamari:player'));
   }
   function choose(name) {
     save(playerKey, name === guest ? null : name);

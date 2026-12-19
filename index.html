@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fffaf0">
+  <meta name="theme-color" content="#b1e9ff">
   <meta name="description" content="英語や国語のゲームで学んだり、物語や猫の冒険、車のレースを楽しんだり。ブラウザで遊べる17本のアプリが集まる広場です。">
   <title>ひだまりアプリ広場</title>
   <link rel="icon" href="media/icon.png">
@@ -12,12 +12,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="media/icon.png">
-  <link rel="preload" href="media/maru.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/maru.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=7">
-  <script defer src="home.js?v=5"></script>
-  <script defer src="launcher.js?v=3"></script>
-  <script defer src="versions.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script defer src="home.js?v=6"></script>
+  <script defer src="launcher.js?v=4"></script>
+  <script defer src="shelf.js?v=1"></script>
+  <script defer src="versions.js?v=8"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -31,17 +32,30 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 16v-5M12 7.5v.1"/></symbol>
     <symbol id="paw" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="5" cy="13" rx="3.3" ry="4.5" transform="rotate(-24 5 13)"/><ellipse cx="12" cy="7" rx="3.4" ry="4.6"/><ellipse cx="20" cy="7" rx="3.4" ry="4.6"/><ellipse cx="27" cy="13" rx="3.3" ry="4.5" transform="rotate(24 27 13)"/><path d="M6 24c0-4 6-11 10-11s10 7 10 11c0 7-7 4-10 4S6 31 6 24"/></g></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10.8 3.5q1.2-2.4 2.4 0l2.4 4.8 5.2.8q2.5.4.7 2.2L17.7 15l.9 5.2q.4 2.5-1.8 1.3L12 19l-4.8 2.5q-2.2 1.2-1.8-1.3l.9-5.2-3.8-3.7q-1.8-1.8.7-2.2l5.2-.8Z"/></symbol>
+    <symbol id="squares" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 7h17m-5-5 5 5-5 5m6 5H4m5-5-5 5 5 5"/></symbol>
   </svg>
   <div class="page">
+    <div class="sky">
     <header>
       <h1><span class="appicon brand" aria-hidden="true"></span><span><em>ひだまり</em>アプリ広場</span></h1>
-      <button id="install" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加</button>
       <button id="change" aria-haspopup="dialog" hidden>
         <svg class="person" aria-hidden="true"><use href="#user"/></svg>
-        <span><small>プレイヤーを変更</small><strong id="player">名前を設定</strong></span>
+        <span><small>プレイヤー</small><strong id="player">名前を設定</strong></span>
         <svg class="pencil" aria-hidden="true"><use href="#pen"/></svg>
       </button>
+      <div class="options">
+        <button id="menu" aria-controls="tools" aria-expanded="false" aria-label="広場のメニュー" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+        </button>
+        <div class="tools" id="tools">
+          <button id="install" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加</button>
+          <a href="transfer.html" class="transfer-link"><svg aria-hidden="true"><use href="#swap"/></svg>データ引き継ぎ</a>
+        </div>
+      </div>
     </header>
+    </div>
     <main>
       <details id="updates" hidden>
         <summary>
@@ -51,105 +65,118 @@
         </summary>
         <ul id="history"></ul>
       </details>
-      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>表示名・アプリ名・日時・表示時間を記録します。<br>履歴を見られるのは管理者だけです。</span></p>
-      <a href="transfer.html" class="transfer-link"><svg aria-hidden="true"><use href="#share"/></svg>データ引き継ぎ<svg aria-hidden="true"><use href="#go"/></svg></a>
+      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>表示名・アプリ名・日時・表示時間を管理者だけに送信</span></p>
+      <nav class="filters" aria-label="アプリの絞り込み" hidden>
+        <button data-filter="all" aria-pressed="true"><svg aria-hidden="true"><use href="#squares"/></svg>すべて</button>
+        <button data-filter="study" aria-pressed="false"><svg aria-hidden="true"><use href="#book"/></svg>勉強用</button>
+        <button data-filter="play" aria-pressed="false"><svg aria-hidden="true"><use href="#game"/></svg>その他</button>
+        <button data-filter="stars" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg>お気に入り</button>
+      </nav>
+      <div id="empty" hidden>
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <h2>お気に入りはまだありません</h2>
+        <p>アプリの右上の☆を押すと、ここに並びます。</p>
+        <button id="browse">すべてのアプリを見る</button>
+      </div>
+      <p id="star-status" role="status" class="sr-only"></p>
       <section class="study" aria-labelledby="study">
-        <h2 id="study"><svg aria-hidden="true"><use href="#book"/></svg>勉強用</h2>
+        <h2 id="study"><svg aria-hidden="true"><use href="#book"/></svg>勉強用<small>6本</small></h2>
         <div class="grid">
           <a data-app="study" href="/hidamari-study-lab/">
             <span class="appicon school" aria-hidden="true"></span>
-            <div><h3>ひだまり学園</h3><p>リズムに合わせて問題に挑戦！ 英語や数学、国語などを楽しく学ぼう。</p></div>
+            <div><h3>ひだまり学園</h3><p><span>英語・数学・国語を</span><span>リズムに乗って学ぼう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="quiz" href="quiz/">
             <span class="appicon quiz" aria-hidden="true"></span>
-            <div><h3>クイズ対決</h3><p>教科や雑学の早押しクイズ。ひとりで挑戦したり、家族と対決したり。</p></div>
+            <div><h3>クイズ対決</h3><p><span>ひとりでも家族でも</span><span>早押しクイズで勝負！</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="jump" href="test/word-jump/">
             <span class="appicon jump" aria-hidden="true"></span>
-            <div><h3>WORD JUMP</h3><p>ソルとセレナがジャンプ！ 文字を集めて英語や国語の問題に挑戦。</p></div>
+            <div><h3>WORD JUMP</h3><p><span>ジャンプで文字集め！</span><span>英語と国語で対戦</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="bomb" href="test/word-bomb/">
             <span class="appicon bomb" aria-hidden="true"></span>
-            <div><h3>WORD BOMB!</h3><p>ボムでレンガをこわそう！ 隠れた文字を集めて英単語を完成させよう。</p></div>
+            <div><h3>WORD BOMB!</h3><p><span>レンガを爆破して</span><span>英単語を完成させよう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="beat" href="test/kotoba-beat/">
             <span class="appicon beat" aria-hidden="true"></span>
-            <div><h3>ことばビート！</h3><p>英語を聴いて、リズムに合わせて意味の合う日本語をタップ！</p></div>
+            <div><h3>ことばビート！</h3><p><span>英語を聴いて</span><span>リズムで答えをタップ</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="quest" href="test/word-quest/">
             <span class="appicon quest" aria-hidden="true"></span>
-            <div><h3>WORD QUEST</h3><p>英単語を唱えて魔法を使おう！ 川を凍らせたり、魔物と戦ったりする冒険へ。</p></div>
+            <div><h3>WORD QUEST</h3><p><span>英単語が魔法に！</span><span>川を凍らせて冒険へ</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
         </div>
       </section>
       <section class="play" aria-labelledby="play">
-        <h2 id="play"><svg aria-hidden="true"><use href="#game"/></svg>その他</h2>
+        <h2 id="play"><svg aria-hidden="true"><use href="#game"/></svg>その他<small>11本</small></h2>
         <div class="grid">
           <a data-app="books" href="/houkago-bunko/">
             <span class="appicon books" aria-hidden="true"></span>
-            <div><h3>放課後文庫</h3><p>選ぶたびに物語が変わる、音と挿絵つきの学園小説。</p></div>
+            <div><h3>放課後文庫</h3><p><span>選ぶたびに話が変わる</span><span>挿絵つきの学園小説</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="mystery" href="/after-school-mystery-club/">
             <span class="appicon mystery" aria-hidden="true"></span>
-            <div><h3><span>放課後</span><span>ミステリークラブ</span></h3><p>証言と証拠を集めて、仲間と学園の謎を解こう。</p></div>
+            <div><h3><span>放課後</span><span>ミステリークラブ</span></h3><p><span>証言と証拠を集めて</span><span>学園の謎を解こう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="run" href="cat-run/">
             <span class="appicon run" aria-hidden="true"></span>
-            <div><h3>CAT RUN 3D</h3><p>猫を選んでレースへ。魚を集めて虹ダッシュ！</p></div>
+            <div><h3>CAT RUN 3D</h3><p><span>猫を選んでレースへ</span><span>魚を集めて虹ダッシュ</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="walk" href="neko-walk/">
             <span class="appicon walk" aria-hidden="true"></span>
-            <div><h3>港町のねこ散歩</h3><p>子猫になって海辺を散歩。釣りや猫たちとの出会いも。</p></div>
+            <div><h3>港町のねこ散歩</h3><p><span>子猫になって港町へ</span><span>釣りや散歩を楽しもう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="dash" href="/hidamari-study-lab/neko-dash/">
             <span class="appicon dash" aria-hidden="true"></span>
-            <div><h3><span>ひだまり</span> <span>ねこダッシュ</span></h3><p>音楽に合わせて猫とジャンプ。お庭でミニゲームも楽しめるよ。</p></div>
+            <div><h3><span>ひだまり</span> <span>ねこダッシュ</span></h3><p><span>音楽に合わせて</span><span>猫と一緒にジャンプ！</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="types" href="/4type-shindan/">
             <span class="appicon types" aria-hidden="true"></span>
-            <div><h3><span>4タイプ</span><span>傾向しらべ</span></h3><p>12問か40問に答えて、自分や友だちのタイプを診断。</p></div>
+            <div><h3><span>4タイプ</span><span>傾向しらべ</span></h3><p><span>12問か40問に答えて</span><span>自分のタイプを診断</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="bell" href="test/bell-jump/">
             <span class="appicon bell" aria-hidden="true"></span>
-            <div><h3><span>地下探検隊</span> <span>ベルジャンプ！</span></h3><p>バネで上の階へ！ 敵をかわして金色の鈴を集めよう。</p></div>
+            <div><h3><span>地下探検隊</span> <span>ベルジャンプ！</span></h3><p><span>バネで上の階へ！</span><span>敵をかわして鈴集め</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="night" href="test/night-run/">
             <span class="appicon night" aria-hidden="true"></span>
-            <div><h3>NIGHT RUN</h3><p>愛車で夜の峠を走ろう！ ゼロヨンや林道ラリーにも挑戦。</p></div>
+            <div><h3>NIGHT RUN</h3><p><span>愛車で夜の峠を走ろう</span><span>林道ラリーにも挑戦</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="island" href="test/island-days/">
             <span class="appicon island" aria-hidden="true"></span>
-            <div><h3>ふたりの無人島</h3><p>木を切ってたき火を起こそう。島の材料で道具やいかだを作れるよ。</p></div>
+            <div><h3>ふたりの無人島</h3><p><span>木を切って火を起こし</span><span>いかだを作ろう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="twins" href="test/time-twins/">
             <span class="appicon twins" aria-hidden="true"></span>
-            <div><h3>タイムツインズ</h3><p>ソルの動きを記録して、セレナと同時に再生。力を合わせて扉を開こう！</p></div>
+            <div><h3>タイムツインズ</h3><p><span>過去の自分と協力！</span><span>ふたりで扉を開こう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
           <a data-app="fish" href="/my-game-play/">
             <span class="appicon fish" aria-hidden="true"></span>
-            <div><h3><span>こねこの</span><span>おさかな探し</span></h3><p>タップした場所にこねこが走るよ。草原でおさかなを5匹見つけよう！</p></div>
+            <div><h3><span>こねこの</span><span>おさかな探し</span></h3><p><span>草原をタップして</span><span>おさかなを5匹探そう</span></p></div>
             <svg class="arrow" aria-hidden="true"><use href="#go"/></svg>
           </a>
         </div>
       </section>
     </main>
     <footer>
+      <p class="star-note" hidden><svg aria-hidden="true"><use href="#star"/></svg>お気に入りはこのブラウザにプレイヤー別で保存します。</p>
       <noscript>プレイ回数と時間を記録するには、JavaScriptをオンにしてください。</noscript>
       <p id="sync" role="status"></p>
     </footer>

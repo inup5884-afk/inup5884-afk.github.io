@@ -1,0 +1,104 @@
+(() => {
+  'use strict';
+  if (window.top !== window.self) return;
+  const bar = document.querySelector('.filters');
+  const tabs = [...bar.querySelectorAll('button')];
+  const empty = document.getElementById('empty');
+  const note = document.querySelector('.star-note');
+  const announce = document.getElementById('star-status');
+  const temporary = new Map();
+  let filter = 'all', key, saved;
+
+  // The star and the launch link are siblings so a star can never start a session.
+  const groups = [...document.querySelectorAll('main section')].map(section => {
+    const items = [...section.querySelectorAll('a[data-app]')].map(link => {
+      const card = document.createElement('div');
+      const star = document.createElement('button');
+      const title = link.querySelector('h3').textContent;
+      const id = link.dataset.app;
+      card.className = 'tile';
+      star.className = 'favorite';
+      star.setAttribute('aria-label', title + 'のお気に入り');
+      star.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg>';
+      star.addEventListener('click', () => {
+        const remove = saved.has(id);
+        if (remove) saved.delete(id);
+        else saved.add(id);
+        store();
+        render();
+        announce.textContent = title + (remove ? 'をお気に入りから外しました' : 'をお気に入りに追加しました');
+        if (card.hidden) {
+          const next = document.querySelector('section:not([hidden]) .tile:not([hidden]) button');
+          (next || document.getElementById('browse')).focus();
+        }
+      });
+      link.replaceWith(card);
+      card.append(link, star);
+      return {card, star, id};
+    });
+    return {section, items, count:section.querySelector('h2 small')};
+  });
+
+  function render() {
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
+    let total = 0;
+    for (const {section, items, count} of groups) {
+      const visible = [];
+      for (const {card, star, id} of items) {
+        const isSaved = saved.has(id);
+        star.setAttribute('aria-pressed', String(isSaved));
+        card.hidden = filter === 'stars' && !isSaved;
+        card.classList.remove('wide', 'pair');
+        if (!card.hidden) visible.push(card);
+      }
+      const n = visible.length;
+      section.hidden = !n || !['all', 'stars', section.className].includes(filter);
+      if (!section.hidden) total += n;
+      count.textContent = n + '本';
+      if (n % 2) visible[n-1].classList.add('wide');
+      if (n % 3 === 2) visible.slice(-2).forEach(card => card.classList.add('pair'));
+    }
+    empty.hidden = total > 0;
+  }
+  function select(value) {
+    const bounds = bar.getBoundingClientRect();
+    const pinned = bounds.top <= parseFloat(getComputedStyle(bar).top) + 1;
+    filter = value;
+    render();
+    // The sticky controls stay on screen even when the first row is far above it.
+    if (pinned) {
+      const first = document.querySelector('section:not([hidden])') || empty;
+      window.scrollBy(0, first.getBoundingClientRect().top - bounds.bottom - 6);
+    }
+  }
+  function showNote() {
+    const failed = temporary.has(key);
+    note.hidden = false;
+    note.classList.toggle('warning', failed);
+    note.lastChild.textContent = failed ? '保存できないため、今回だけのお気に入りです。' :
+      'お気に入りはこのブラウザにプレイヤー別で保存します。';
+  }
+  function store() {
+    try {
+      if (saved.size) localStorage.setItem(key, JSON.stringify([...saved]));
+      else localStorage.removeItem(key);
+      temporary.delete(key);
+    } catch { temporary.set(key, saved); }
+    showNote();
+  }
+  function restore() {
+    key = 'hidamari.square.v1.stars.' + document.getElementById('player').textContent;
+    let list;
+    try { list = JSON.parse(localStorage.getItem(key)); } catch { /* Optional storage. */ }
+    saved = temporary.get(key) || new Set(Array.isArray(list) ? list : []);
+    render();
+    showNote();
+  }
+  tabs.forEach(tab => tab.onclick = () => select(tab.dataset.filter));
+  document.getElementById('browse').onclick = () => { select('all'); tabs[0].focus(); };
+  document.addEventListener('hidamari:player', restore);
+  window.addEventListener('storage', e => { if (e.key === null || e.key === key) restore(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+  restore();
+  bar.hidden = false;
+})();

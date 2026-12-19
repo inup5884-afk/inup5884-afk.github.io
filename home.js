@@ -4,10 +4,27 @@
   const guide = document.getElementById('steps');
   const install = document.getElementById('install');
   const report = document.getElementById('copied');
+  const menu = document.getElementById('menu');
+  const options = menu.parentElement;
+  const closeMenu = () => menu.setAttribute('aria-expanded', 'false');
+  menu.hidden = false;
+  menu.onclick = () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', event => { if (!menu.contains(event.target)) closeMenu(); });
+  document.addEventListener('focusin', event => { if (!options.contains(event.target)) closeMenu(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      menu.focus();
+    }
+  });
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!standalone) {
     install.hidden = false;
-    install.onclick = () => { report.textContent = ''; guide.showModal(); };
+    install.onclick = () => {
+      if (menu.getAttribute('aria-expanded') === 'true') menu.focus();
+      report.textContent = '';
+      guide.showModal();
+    };
     document.getElementById('exit-steps').onclick = () => guide.close();
     document.getElementById('copy').onclick = async () => {
       const url = location.origin + '/';
