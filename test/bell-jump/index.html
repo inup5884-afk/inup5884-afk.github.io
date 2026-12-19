@@ -3658,14 +3658,14 @@ function counterMark(c,x,y,color,fraction,warning){
 function counterRibbon(c,s){
  const age=s.dur-s.t,z=portrait?1.23:.91;
  const x=clamp(s.x,-48+92*z/deckScale,560-92*z/deckScale);
- const y=Y(s.y)-(ally?61:portrait?67:51)*zoom()-(motion?6*Math.min(age*2,1):0);
+ const y=Y(s.y)-(ally?65:portrait?69:59)*zoom()-(motion?6*Math.min(age*2,1):0);
  c.save();c.translate(x,Math.max(portrait?87:51,y));
  const k=motion&&age<.23?.86+.14*(age/.23)+.15*Math.sin(age/.23*pi):1;
  c.scale(z*k/deckScale,z*k);c.globalAlpha=clamp(s.t*4.5,0,1);
  c.textBaseline='middle';c.textAlign='center';c.font='10px Dela';
  const points=s.points+'＋'+counterBonus;
  const digits=c.measureText(points).width;
- const w=(c.measureText(s.txt).width+digits+30)*.5;
+ const w=(c.measureText(s.txt).width+digits+36)*.5;
  c.save();c.scale(w/62,1);
  path(c,'M-62 0L-53 -10H62L53 10H-62L-57 3Z','#25143a','#281133',3.3);
  path(c,'M-62 0L-53 -10H62L53 10H-62L-57 3Z',grad(c,-10,20,['#b3446e','#823872','#482363']),'#ffe790',1.25);
@@ -3676,7 +3676,7 @@ function counterRibbon(c,s){
  }else{
   star5(c,-w+2,-1,8.5,'#ffb535','#542143');star5(c,-w+2,-1,6.2,'#fff189','#ffda61')
  }
- c.fillStyle='#fffada';c.fillText(s.txt,4-digits/2,.1);
+ c.fillStyle='#fffada';c.fillText(s.txt,1-digits/2,.1);
  c.fillStyle='#fff081';c.fillText(points,w-11-digits/2,0);
  if(motion)star(c,-w+3+2*Math.sin(age*7),-6,2.5,'#fff');
  c.restore()
@@ -5849,7 +5849,8 @@ function updateHint(){
  counterTarget=mode==='run'?counterIntercept(d):null;
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
- let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':notice?notice:counter?'ドアでカウンター！　＋300点':found?medalNews():hintTime>0?hint:
+ let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':
+  counter?'ドアでカウンター！　＋300点':found?medalNews():notice?notice:hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
