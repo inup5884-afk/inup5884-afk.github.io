@@ -269,8 +269,16 @@ async function boot(){
   ART[n]=URL.createObjectURL(new Blob([a],{type:'image/png'}))
  }
  for(const n of ['town','heroes','mice','jump','walk','run','emote'])document.documentElement.style.setProperty('--'+n,'url('+ART[n]+')');
- await document.fonts.load('40px Dela','あそび').catch(()=>{});
- for(let n of ['town','heroes']){let a=new Image();a.src=ART[n];artPreload[n]=a;await a.decode().catch(()=>{})}
+ const ready=[document.fonts.load('40px Dela','あそび').catch(()=>{})]
+ for(const n of ['town','heroes']){
+  const image=artPreload[n]=new Image()
+  image.src=ART[n];ready.push(image.decode().catch(()=>{}))
+ }
+ if(location.hash==='#rush'||location.hash==='#tower'){
+  towerArtLoad()
+  if(location.hash==='#rush')ready.push(Promise.race([artPreload.villains.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2600))]))
+ }
+ await Promise.all(ready)
  paintHome();$('#modes [data-do=tower] .ico').outerHTML=keepPic;$('#modes [data-do="catch"] .ico').outerHTML=stormArt;soundSymbol();setScene('home');
  for(const n of ['jump','run','emote','walk']){
   artPreload[n]=new Image();artPreload[n].src=ART[n]

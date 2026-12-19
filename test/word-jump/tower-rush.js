@@ -17,7 +17,7 @@ function castFrame(el,actor,state,flip=false){
  const key=actor+state+flip
  if(el.stamp===key)return true
  const sprite=CastMotion.frames[actor+'.'+state]
- if(!artPreload[sprite.sheet]?.naturalWidth)return false
+ if(!artPreload[sprite.sheet]?.complete||!artPreload[sprite.sheet].naturalWidth)return false
  const ctx=el.getContext('2d'),w=el.width,h=el.height
  ctx.clearRect(0,0,w,h)
  CastMotion.draw(ctx,artPreload,actor,state,w/2,h*.95,h*(sprite.sheet==='powers'?.92:.86),flip)

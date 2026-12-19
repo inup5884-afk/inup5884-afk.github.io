@@ -1644,3 +1644,6 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .towerField .tHero>b:has(svg){display:flex;align-items:center}
 .towerField .tHero>b>svg{flex:none}
 .towerField .tHero>b span{white-space:nowrap}
+/* Loading */
+#game:not([data-scene]):before{position:absolute;content:"✦　よみこみ中　✦";font:clamp(16px,2.4vw,32px) var(--display);top:50%;left:50%;translate:-50% -50%;color:#ffdf8a;z-index:2;white-space:nowrap;text-shadow:0 .12em #4b245d}
+.rushFoe:not(:has(.shown)):after{position:absolute;top:37%;left:50%;translate:-50% -50%;content:"✦";color:var(--aura);font-size:3em;text-shadow:0 0 .36em var(--aura)}

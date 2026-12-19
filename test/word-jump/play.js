@@ -398,5 +398,5 @@ function stardust(source,id,win=false){
  }
 }
 function wobble(el){
- if(!reduced.matches)el.animate([-4,4,-3,3,0].map(x=>({translate:x+'px 0'})),{duration:240})
+ if(!reduced.matches)el.animate([-4,4,-3,3,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:240,composite:'add'})
 }
