@@ -8,8 +8,8 @@ const stories=[
    [0,'あの光、文字になってる！　つないでみよう。','wave']
   ],
   after:[
-   [1,'ひとつ目の光が戻った！　でも鐘はしんとしたまま。','idle'],
-   [0,'しっ。石だたみの下から……コツ、コツ。だれかいるの？','surprise'],
+   [1,'ひとつ目の光が戻った！　でも鐘はしんとしたまま。','idle','worry'],
+   [0,'しっ。石だたみの下から……コツ、コツ。だれかいるの？','surprise','think'],
    [1,'返事のかわりに、すき間から手紙が出てきたよ。','place']
   ]
  },
@@ -18,7 +18,7 @@ const stories=[
   before:[
    [0,'封筒のすみ、丸くかじってある。小さな歯のあとがふたつ。','idle'],
    [1,'「おねがい。十一番目の音が見つかるまで、鐘を鳴らさないで」','surprise'],
-   [0,'十一番目？　十時の鐘なのに？　差出人の名前がにじんでるよ。','surprise']
+   [0,'十一番目？　十時の鐘なのに？　差出人の名前がにじんでるよ。','surprise','think']
   ],
   after:[
    [1,'ランプにかざすと、紙の裏に絵が見える。赤い屋根、大きな木……。','idle'],
@@ -33,7 +33,7 @@ const stories=[
    [1,'ほら、余白の小さい足あと。ページの奥へ続いてる。','place']
   ],
   after:[
-   [0,'最後のページに橋が浮かんだ！　うわっ、足が紙の中に……！','jump'],
+   [0,'最後のページに橋が浮かんだ！　うわっ、足が紙の中に……！','jump','worry'],
    [1,'手をつないで、せーのっ！','cheer']
   ]
  },
@@ -42,7 +42,7 @@ const stories=[
   before:[
    [0,'びしょぬれだ！　ねえ、あの紙の舟、川をさかのぼってない？','surprise'],
    [1,'橋の向こうから糸で引っぱってる子がいる。ほら、小さな耳！','wave'],
-   [2,'しーっ！　声が大きいと、ぼくの影がまた飛び出すよ。','surprise']
+   [2,'しーっ！　声が大きいと、ぼくの影がまた飛び出すよ。','surprise','worry']
   ],
   after:[
    [2,'ぼくはネズミのチク。手紙、届いたんだね。さっきのはぼくの影だよ。','smile'],
@@ -55,19 +55,19 @@ const stories=[
   before:[
    [2,'木の扉の向こうに、鐘を止めた子がいるよ。怒らないって約束して。','idle'],
    [1,'うん。まずはお話を聞きたいな。鍵はどこ？','smile'],
-   [2,'なくさないように、ぼくの影に預けたんだ……。','surprise']
+   [2,'なくさないように、ぼくの影に預けたんだ……。','surprise','worry']
   ],
   after:[
    [0,'鍵、あったよ！　あれ？　鍵穴に入れると、くるくる回りだした。','cheer'],
-   [1,'これ、オルゴールのねじだ。扉の奥で、だれかが泣いてる。','idle']
+   [1,'これ、オルゴールのねじだ。扉の奥で、だれかが泣いてる。','idle','worry']
   ]
  },
  {
   title:'泣き虫の時計屋',place:'地下の工房',words:['box','picture','repair','method'],
   before:[
-   [3,'ぼく、時計屋のおばけ、ポウ。割れた鐘を直そうとして、音を全部こぼしちゃった。','surprise'],
+   [3,'ぼく、時計屋のおばけ、ポウ。割れた鐘を直そうとして、音を全部こぼしちゃった。','surprise','worry'],
    [0,'この小さな箱は何？　ぼくたちの町の絵が描いてある。','place'],
-   [3,'月の鐘の見本だよ。でも、ねじを巻いても最後の音が出ないんだ。','idle']
+   [3,'月の鐘の見本だよ。でも、ねじを巻いても最後の音が出ないんだ。','idle','worry']
   ],
   after:[
    [1,'箱の中には十本の歯。でも、いちばん端に小さな丸いくぼみがある。','idle'],
@@ -79,7 +79,7 @@ const stories=[
   title:'まねっこ洞くつ',place:'鏡の洞くつ',words:['sing','listen','compare','express'],
   before:[
    [0,'やっほー！　……やっほー！　そっくりだ。ポウも歌ってみて！','cheer'],
-   [3,'ぼく、大きな声が出ないんだ。これなら、できるけど。コツ、コツ。','idle'],
+   [3,'ぼく、大きな声が出ないんだ。これなら、できるけど。コツ、コツ。','idle','worry'],
    [1,'あっ。広場の石だたみの下で聞いたの、ポウの音だったんだ！','surprise']
   ],
   after:[
@@ -90,7 +90,7 @@ const stories=[
  {
   title:'雪の上の足音',place:'星見の山',words:['snow','mountain','courage','overcome'],
   before:[
-   [2,'雪で道が消えてる。ぼくの足だと、すっぽり埋まっちゃうよ。','surprise'],
+   [2,'雪で道が消えてる。ぼくの足だと、すっぽり埋まっちゃうよ。','surprise','worry'],
    [0,'ぼくの足あとを踏んで。ほら、ざく、ざく！','walk'],
    [3,'ざく、ざく。ぼくの足は浮いてるから、かわりに木の枝を鳴らすね。','smile']
   ],
@@ -218,13 +218,13 @@ function openChapter(i,outro=false){
 }
 function showScene(){
  const {i,outro,page}=scene,s=stories[i],script=scriptFor(i,outro);
- const [who,line,motion]=script[page],last=page===script.length-1,final=i===9,ending=final&&outro&&page>=2;
+ const [who,line,motion,face]=script[page],last=page===script.length-1,final=i===9,ending=final&&outro&&page>=2;
  const answer=final&&outro&&page===1;
  const label=answer?'鐘にこたえる':!last?'つぎへ':!outro?'迷路へ':final?'おしまい':'次の話へ';
  const supporting=who===0?1:who===1?0:opts.storyHero;
  const left=who===1?supporting:who,right=who===1?1:supporting;
  const actorName=[...names,'チク','ポウ'][who],accent=[...colors,'#ffe695','#deb2ff'][who];
- const actorArt=a=>`<div class="cutout ${a===who?'talking':''}">${a<=1?hero(a,'story'):pic(a===2?'lantern':'ghost')}</div>`;
+ const actorArt=a=>`<div class="cutout ${a===who?'talking':''}">${hero(a,'story')}</div>`;
  const w=storyWord(i),boss=last&&!outro&&!opts.peace&&bossInfo[i];
  const listenKey=btn('listen',icon('sound')+(opts.guide?'合言葉　<strong>'+w.en+'</strong>':'合言葉を聞く'),'minor password',w.id);
  panel('tale',chapterNo(i)+'　'+s.title,`<div class="landscape artPanel" style="${sceneArt(ending?10:i)}" aria-hidden="true"></div>
@@ -236,7 +236,7 @@ function showScene(){
  <div class="pageKeys">${page?'<button class="circle" data-act="pageBack" aria-label="前のセリフに戻る">'+icon('back')+'</button>':''}
  ${btn('pageTurn',label+icon(answer?'star':'play'),'primary')}</div>
  </div>${!outro&&saves[1]?'<div class="saveAlert">迷路に入るとストーリーの中断データを上書きします</div>':''}`,false);
- scene.motion=motion;scene.who=who;
+ scene.motion=motion;scene.who=who;scene.face=face;
  markPage(i,outro,page);save();
  if(answer)cueNotes.slice(0,10).forEach((_,n)=>bellTone(n,n*.115));
  else if(ending&&page===2){bellTone(10);chime([523,659,784,1047])}

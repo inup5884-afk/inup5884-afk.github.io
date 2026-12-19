@@ -180,6 +180,7 @@ function paintVictory(g,t){
  for(const who of [0,1]){
   const x=who?908:192,u=Math.max(0,time-who*.17);
   const motion=u<.84?'jump':u<2?'wave':'smile';
+  if(u>=.84&&drawPose(ctx,castId(who),'hooray',x,282-7*Math.abs(Math.sin(5*t+who)),200))continue;
   cast.draw(ctx,{who,x,y:284,size:198,motion,time:motion==='wave'?u-.84:u,reduced:reduced.matches,maxRise:27})
  }
  for(let j=0;j<14;j++){
@@ -220,16 +221,16 @@ function paintArena(t){
   }
   ctx.globalAlpha=1
  }
- const down=won?(reduced.matches?1:Math.min(1,(g.time-b.wonAt)/.5)):0;
+ const down=won?(reduced.matches?1:Math.min(1,Math.max(0,(g.time-b.wonAt-.31)/.38))):0;
  if(down<1){
-  const pose=b.hurt>0||won?2:b.attacks.length?1:0;
+  const pose=bossPose(b,g.episode);
   const size=(212+b.growth*9)*(1-down*.7),y=288-size*.5+(reduced.matches||frozen()?0:beat*5-52*shift*(1-shift));
   const tilt=reduced.matches||frozen()?0:b.hurt>0?Math.sin(t*41)*.095:Math.sin(t*2.4)*.035;
   ctx.save();ctx.globalAlpha=1-down;
   ctx.shadowColor=b.hurt>0?'#fff7d7':ink;ctx.shadowBlur=18;
-  imageAt(info.key+pose,x,y,size*1.04,size,false,tilt+down*.8);
+  drawBossBody(info.key,pose,x,y,size,tilt+down*.8);
   ctx.restore();
-  if(!won&&pose!==2){
+  if(!won&&pose!=='hit'&&pose!=='defeat'){
    const cy=y+size*.175;
    starburst(x,cy,35,5,'#8c4017',-Math.PI/2);
    starburst(x,cy,30,5,b.counter?'#62ffce':'#ffde34',-Math.PI/2);

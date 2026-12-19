@@ -196,7 +196,7 @@ function foeSprite(m){
 function vanish(m){
  if(reduced.matches)return;
  const [x,y]=locationOf(m);
- effects.push({foe:true,at:game.time,key:foeSprite(m),x:50+x*100,y:50+y*100,flip:m.face===3,duration:.57})
+ effects.push({foe:true,at:game.time,key:foeSprite(m),x:50+x*100,y:50+y*100,flip:m.face===3,duration:.76})
 }
 function drawEffects(){
  if(reduced.matches){clearEffects();return}
@@ -205,8 +205,9 @@ function drawEffects(){
   if(t>=1){effects.splice(i,1);continue}
   ctx.save();ctx.globalAlpha=Math.min(1,2.8*(1-t));
   if(f.foe){
-   const size=83*(1-t*.72),y=f.y+(f.y<110?1:-1)*Math.sin(2*t)*79;
-   imageAt(f.key,f.x,y,size,size,f.flip,Math.sin(t*5)*.5);
+   const size=91*(1-.74*t*t),y=f.y+(f.y<110?1:-1)*Math.sin(2.2*t)*65;
+   if(!drawPose(ctx,f.key,'dizzy',f.x,y+size*.43,size,f.flip,Math.sin(t*6)*.25))
+    imageAt(f.key,f.x,y,size,size,f.flip,Math.sin(t*5)*.5);
    for(let j=0;j<3;j++){
     const a=t*4+j*2.094;
     starburst(f.x+Math.cos(a)*48,y+Math.sin(a)*24,13,5,'#ffeb81',-a)
@@ -244,12 +245,10 @@ function drawFoe(m,danger){
  const {key,flip,rise,tilt}=pose,size=m.kind==='ghost'?85:94;
  oval(x,y+34,36-rise*.6,9,'#0b093e9c');
  if(threat)oval(x,y+34,40,10,'#ff4447ad');
- if(key==='lantern'){
-  const lx=x+(flip?-37:37),ly=y+9-rise;
-  starburst(lx,ly,21,6,'#ffdf64b8',0);oval(lx,ly,11,11,'#fff3ab')
- }
- imageAt(key,x,y-1-rise,size,key==='royal'?size:size-3,flip,tilt);
- if(threat){
+ const gesture=patrolPose(m,game.time,threat);
+ const drawn=drawPose(ctx,key,gesture,x,Math.max(size*.92,y+size*.43-rise),size,flip,tilt);
+ if(!drawn)imageAt(key,x,y-1-rise,size,key==='royal'?size:size-3,flip,tilt);
+ if(threat&&!drawn){
   const side=x>1000?-1:x<100?1:flip?1:-1,bx=x+side*36,by=Math.max(21,y-38-rise);
   rounded(bx-14,by-19,28,38,12,'#b41b42','#fff6ad',4);
   rounded(bx-3,by-12,6,15,3,'#fff7ce');oval(bx,by+10,3.4,3.4,'#fff7ce')
@@ -426,7 +425,7 @@ function draw(){
  if(g.inv>0&&!reduced.matches)ctx.globalAlpha=.58+.38*Math.cos(t*16);
  const size=Math.min(112,y+44),feet=y+(motion==='place'?28:44);
  const dir=moving||(motion==='idle'&&t-(a.arrived??-2)<.42)?a.dir:2;
- cast.draw(ctx,{who:g.player,motion,direction:dir,x,y:feet,size,
+ if(!drawPlayerPose(g,x,y))cast.draw(ctx,{who:g.player,motion,direction:dir,x,y:feet,size,
   phase:moving?((a.was%2)+a.progress)/2:undefined,time:reacting?age:t,
   maxRise:Math.max(0,feet-size),reduced:reduced.matches});
  if(moving&&!reduced.matches&&(g.power.boots||g.flee||g.trip?.evade)){
@@ -455,7 +454,8 @@ function portraits(now){
  for(const el of $$(scope+' canvas[data-who]')){
   const who=Number(el.dataset.who),role=el.dataset.role;
   if(!el.startAt)el.startAt=now;
-  let time=(now-el.startAt)/1000,motion='idle',size=260;
+  const elapsed=(now-el.startAt)/1000;
+  let time=elapsed,motion='idle',size=260;
   if(role==='buddy'||role==='avatar'){
    time=game.time;
    const r=game.reaction;
@@ -498,11 +498,13 @@ function portraits(now){
    }else if(time<1.15)motion='wave'
   }else if(popup==='over')motion=time<.58?'surprise':'smile';
   else if(popup==='help')motion='walk';
-  const key=motion+':'+(reduced.matches?0:Math.floor(time*20));
+  const pose=portraitExpression(who,role,elapsed);
+  const key=(pose||motion)+':'+(reduced.matches?0:Math.floor((pose?elapsed:time)*20));
   if(el.lastPose===key)continue;
   el.lastPose=key;
   const c=el.getContext('2d');c.clearRect(0,0,256,256);
   el.style.backgroundImage='none';
+  if(pose&&drawExpression(c,who,role,pose,elapsed,size))continue;
   cast.draw(c,{who,motion,time,x:128,y:250,size,maxRise:Math.max(0,250-size*.88),reduced:reduced.matches})
  }
 }

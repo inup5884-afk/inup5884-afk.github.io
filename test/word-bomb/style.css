@@ -776,3 +776,10 @@ canvas.hero{height:auto}
 @media (orientation:portrait) and (min-aspect-ratio:52/100){
  #evade{height:3.15em;font-size:.82em}
 }
+
+/* Chiku and Pou share the dialogue timing of the two leads. */
+.cutout canvas[data-who="2"],.cutout canvas[data-who="3"]{width:85%;margin-bottom:8%;background:none;animation:levitate 2.4s ease-in-out infinite alternate}
+.cutout canvas[data-who="3"]{width:76%;margin-bottom:13%}
+@media(prefers-reduced-motion:reduce){
+ .cutout canvas[data-who="2"],.cutout canvas[data-who="3"]{animation:none}
+}

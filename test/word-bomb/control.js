@@ -118,8 +118,10 @@ async function prepareCast(){
    return
   }
  }
- await Promise.allSettled(['run','walk','emote','jump'].map(async key=>{
-  await loadSprite(key);cast=SolSerena.create(images);
+ await Promise.allSettled(['run','walk','emote','jump',...CastMotion.sheets].map(async key=>{
+  await loadSprite(key);
+  if(!CastMotion.sheets.includes(key))cast=SolSerena.create(images);
+  if(key==='friends'||key==='powers')$$('canvas[data-who]').forEach(el=>el.lastPose=null)
  }));
 }
 $('#assetRetry').onclick=()=>{$('#assetRetry').hidden=true;prepareCast()};
