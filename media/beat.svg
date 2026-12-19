@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+ <defs>
+  <radialGradient id="sky" cy=".8" r=".85"><stop stop-color="#3cffff"/><stop offset=".56" stop-color="#7658ed"/><stop offset="1" stop-color="#301655"/></radialGradient>
+  <linearGradient id="jam" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fffabb"/><stop offset=".31" stop-color="#ffca36"/><stop offset=".62" stop-color="#ff6877"/><stop offset="1" stop-color="#ff198a"/></linearGradient>
+  <path id="star" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#fffde2"/>
+  <path id="note" d="M36 41Q36 34 43 32L86 21Q94 19 94 27V78C94 97 62 102 61 85 60 75 72 69 82 70V44L48 53V89C48 106 17 111 15 95 14 85 25 79 36 80Z"/>
+ </defs>
+ <path d="M0 0h120v120H0z" fill="url(#sky)"/>
+ <g fill="none" stroke="#ffe8ed" stroke-width="1.6" opacity=".38">
+  <path id="line" d="M-4 43Q76 97 128 35"/><use href="#line" y="8"/><use href="#line" y="16"/><use href="#line" y="24"/><use href="#line" y="32"/>
+ </g>
+ <ellipse cx="60" cy="105" rx="50" ry="8" fill="#2531ac" opacity=".4"/>
+ <use href="#note" y="4" fill="#890d5b" stroke="#490e54" stroke-width="6"/>
+ <use href="#note" fill="url(#jam)" stroke="#fff6da" stroke-width="3"/>
+ <path d="M43 45v-5l41-11M22 92q2-5 9-6M68 82q2-5 8-6" stroke="#fff4d3" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <use href="#star" x="16" y="26"/><use href="#star" x="104" y="62"/><use href="#star" x="55" y="14"/>
+ <path d="m63 54 4 9 10 1-8 7 2 9-8-5-9 5 2-9-7-7 10-1z" fill="#ffdf42" stroke="#fff4b9" stroke-width="2"/>
+ <g fill="#77fff8"><circle cx="31" cy="19" r="3"/><circle cx="101" cy="94" r="3"/><circle cx="15" cy="71" r="2"/></g>
+</svg>

@@ -28,6 +28,10 @@
     frame.title = link.querySelector('h3').textContent;
     frame.allow = 'fullscreen; autoplay';
     frame.src = link.href;
+    const loading = document.createElement('div');
+    loading.className = 'app-loading';
+    loading.setAttribute('role','status');
+    loading.append(link.querySelector('.appicon').cloneNode(true), frame.title + ' を読み込んでいます…');
     const topY = window.scrollY;
     const marker = Date.now();
     let pushed = false;
@@ -65,10 +69,11 @@
     window.addEventListener('popstate', pop);
     back.onclick = leave;
     frame.onload = () => {
+      loading.remove();
       try { if (frame.contentWindow.location.pathname === '/') leave(); }
       catch { /* The back control remains outside the embedded app. */ }
     };
-    wrap.append(back,frame);
+    wrap.append(back,frame,loading);
     page.hidden = true;
     document.body.append(wrap);
     back.focus();

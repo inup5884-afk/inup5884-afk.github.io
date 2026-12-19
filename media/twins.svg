@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+ <defs>
+  <radialGradient id="sky" cy=".8" r=".85"><stop stop-color="#ff8eca"/><stop offset=".48" stop-color="#6a68eb"/><stop offset="1" stop-color="#111952"/></radialGradient>
+  <linearGradient id="metal" x1=".25" y1="0" x2=".65" y2="1"><stop stop-color="#ffffb7"/><stop offset=".26" stop-color="#ffc540"/><stop offset=".51" stop-color="#fff8a3"/><stop offset=".8" stop-color="#f2951d"/><stop offset="1" stop-color="#ffda5a"/></linearGradient>
+  <radialGradient id="dial" cy=".38" r=".7"><stop stop-color="#52e1ff"/><stop offset=".65" stop-color="#2976de"/><stop offset="1" stop-color="#1c2374"/></radialGradient>
+  <path id="wing" d="M34 56Q15 51 4 36q-3 15 9 23l-7-1q1 9 13 14l-6 1q6 11 23 9" fill="#fffef3" stroke="#93cafa" stroke-width="2" stroke-linejoin="round"/>
+  <path id="star" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10" fill="#fffad3"/>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h120v120H0z"/>
+ <g fill="none" stroke="#ffefdf" opacity=".5"><ellipse cx="56" cy="59" rx="81" ry="32" transform="rotate(-32 56 59)"/><ellipse cx="68" cy="59" rx="77" ry="32" transform="rotate(32 68 59)"/></g>
+ <use href="#wing"/><use href="#wing" transform="translate(120) scale(-1 1)"/>
+ <circle cx="60" cy="20" r="11" stroke="#ffce56" stroke-width="6" fill="none"/>
+ <g stroke="#9b511e" fill="url(#metal)" stroke-width="2.5">
+  <rect x="49" y="23" width="22" height="12" rx="4"/>
+  <circle cx="60" cy="67" r="36"/>
+  <circle cx="60" cy="65" r="36"/>
+  <circle cx="60" cy="65" r="29" fill="url(#dial)"/>
+ </g>
+ <circle cx="60" cy="65" r="24" stroke="#fff9c3" stroke-dasharray="2.6 9.966" fill="none" stroke-width="5"/>
+ <path d="m46 55 14 10 12-16" stroke="#20205d" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <path d="m46 54 14 10 12-16" stroke="#fff5b7" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+ <circle cx="60" cy="65" r="5" fill="#fa598d" stroke="#ffe787" stroke-width="3"/>
+ <use href="#star" x="25" y="23"/><use href="#star" x="89" y="36"/><use href="#star" x="96" y="94"/><use href="#star" x="22" y="87"/>
+ <g fill="#99f7ff"><circle cx="36" cy="12" r="2"/><circle cx="19" cy="39" r="2"/><circle cx="97" cy="18" r="2.5"/><circle cx="36" cy="104" r="2"/></g>
+</svg>

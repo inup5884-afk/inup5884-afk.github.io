@@ -2,11 +2,15 @@
   'use strict';
   // Local releases are bundled here. Five independent sites publish their own version markers.
   const releases = [
-    ['jump',    '3',      '2026-12-18'],
-    ['bomb',    null,     '2026-12-18'],
+    ['beat',    null,     '2026-12-19'],
+    ['quest',   null,     '2026-12-19'],
+    ['island',  null,     '2026-12-19'],
+    ['twins',   null,     '2026-12-19'],
+    ['jump',    '7.1',    '2026-12-19'],
+    ['bomb',    null,     '2026-12-19'],
     ['fish',    null,     '2026-12-12'],
-    ['bell',    null,     '2026-12-16'],
-    ['night',   '1.0.0',  '2026-12-16'],
+    ['bell',    null,     '2026-12-19'],
+    ['night',   '1.0.0',  '2026-12-19'],
     ['walk',    '0.3.6',  '2026-12-13'],
     ['run',     '0.8.1',  '2026-12-13'],
     ['quiz',    '2.9.1',  '2026-12-13'],
