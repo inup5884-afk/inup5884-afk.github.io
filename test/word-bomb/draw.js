@@ -97,7 +97,7 @@ function prepare(){
  cut('lantern','mice',521,0,502,477);
  cut('royal','mice',1,480,519,540);
  cast=SolSerena.create(images);
- mazeSprites();loaded=true;
+ prepareBattles();mazeSprites();loaded=true;
  drawMini($('#bomb canvas'),'bomb');
  $$('canvas[data-pic]').forEach(c=>drawMini(c,c.dataset.pic));if(game)updateStats();
 }
@@ -173,6 +173,7 @@ function drawFloor(){
     c.fillStyle=shade;c.fillRect(-50,-50,100,25);c.restore();
    }
   }else{
+   if(g.grid[p]==='altar'){c.restore();continue}
    const stone=g.grid[p]==='stone',s=stone?'stone':blockSprite(p);
    c.drawImage(sprites[s],-49.5,stone?-51:-49,99,stone?101:99);
   }
@@ -181,7 +182,7 @@ function drawFloor(){
  floorDirty=false;
 }
 function blockSprite(p){
- return ['brick','library','moon'][game.round]+Math.floor((p*137+game.round*73)%227/76)
+ return ['brick','library','moon'][game.episode===2?1:game.round]+Math.floor((p*137+game.round*73)%227/76)
 }
 // Short-lived visual events are never part of a save or a collision test.
 const effects=[];
@@ -239,6 +240,7 @@ function foePose(m,time,threat){
 function drawFoe(m,danger){
  const [a,b]=locationOf(m),x=50+a*100,y=50+b*100;
  const threat=danger?.has(currentCell(m)),pose=foePose(m,game.time,threat);
+ if(frozen()){pose.rise=0;pose.tilt=0}
  const {key,flip,rise,tilt}=pose,size=m.kind==='ghost'?85:94;
  oval(x,y+34,36-rise*.6,9,'#0b093e9c');
  if(threat)oval(x,y+34,40,10,'#ff4447ad');
@@ -374,6 +376,9 @@ function draw(){
   let x=X(p),y=Y(p);
   if(g.grid[p]){
     if(g.items[p]){
+     if(g.player===1){
+      oval(x,y,31,31,'#1b1254d0');imageAt(g.items[p],x,y,54)
+     }
      const phase=reduced.matches?.5:(t*1.3+p*1.84)%6;
      if(phase<1.35){
       const glow=Math.sin(phase*Math.PI/1.35);
@@ -397,12 +402,14 @@ function draw(){
    imageAt(g.unlocked?'open':'locked',x,y,95);ctx.shadowBlur=0
   }else if(g.items[p])imageAt(g.items[p],x,y+Math.sin(t*3)*3,75)
  }
+ if(g.chest)paintChest(t);
+ if(g.boss&&g.boss.phase!=='sealed')paintArena(t);
  for(const p in g.tiles)tile(+p,g.tiles[p]);
  highlightPath();
  const danger=g.bombs.length?blastTimes():null;
  if(danger)drawDanger(danger);
  for(const b of g.bombs)paintBomb(b);
- for(const m of g.mobs)drawFoe(m,danger);
+ for(const m of g.mobs){drawFoe(m,danger);if(frozen())frost(X(currentCell(m)),Y(currentCell(m)),45)}
  for(const f of g.flames)paintBlast(f);
  drawEffects();
  const a=g.hero,[xx,yy]=locationOf(a);let x=50+xx*100,y=yy*100+50;
@@ -411,6 +418,7 @@ function draw(){
  const reacting=action&&age<SolSerena.durations[action.main]&&age>=0;
  const motion=moving?'run':reacting?action.main:'idle';
  oval(x,y+38,39,11,'#0c0c39a8');
+ if(empowered())powerAura(x,y,t);
  if(g.shield||g.inv>0){ctx.beginPath();ctx.arc(x,y-6,49,0,Math.PI*2);ctx.strokeStyle='#8afaff';ctx.lineWidth=4;ctx.fillStyle='#a0faff42';ctx.fill();ctx.stroke()}
  if(g.inv>0&&!reduced.matches)ctx.globalAlpha=.58+.38*Math.cos(t*16);
  const size=Math.min(112,y+44),feet=y+(motion==='place'?28:44);

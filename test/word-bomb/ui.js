@@ -102,14 +102,15 @@ let choices=[],chosenDeck=null,bookScroll=0;
 function setup(deck=null){
  chosenDeck=deck;
  panel('set','キャラを選んでスタート',`<div class="caption">${deck?'<b class="selectedDeck">'+deck.map(w=>w.en).join(' · ')+'</b>':'英語レベル　'+grades[opts.level]+'　／　全３ステージ'}　／　<span id="limit"></span></div>
- <div class="pickers">${names.map((name,i)=>`<button data-act="start" data-i="${i}" class="pick" style="--color:${colors[i]};--light:${colors[i]}76">${hero(i)}<b>${icon('paw')}${name}</b><span class="go">${icon('play')}</span></button>`).join('')}</div>
+ <div class="pickers">${names.map((name,i)=>`<button data-act="start" data-i="${i}" class="pick" style="--color:${colors[i]};--light:${colors[i]}76">${hero(i)}<b>${icon('paw')}${name}</b><small>${i?"アイテム発見・時間停止":"快足・爆風ガード"}</small><span class="go">${icon('play')}</span></button>`).join('')}</div>
  <div class="switches"><button data-act="guide">つづりガイド<b></b></button><button data-act="peace">れんしゅう<b></b></button></div>
  <p class="fine" id="settingnote"></p>${saves[0]?'<p class="replaceNote">キャラを選ぶと、通常コースの中断データを上書きします。</p>':''}`);toggles()
 }
 function toggles(){
  for(const k of ['guide','peace']){const el=$('[data-act="'+k+'"]');el.setAttribute('aria-pressed',String(opts[k]));el.querySelector('b').textContent=opts[k]?'ON':'OFF'}
  if(popup==='chapters'){
-  $('#settingnote').textContent=opts.peace?'れんしゅう中は敵も時間制限もないよ。':'好きな話から始めよう。キャラは名前を押すと替えられるよ。';
+  $('#panel').classList.toggle('training',opts.peace);
+  $('#settingnote').textContent=opts.peace?'れんしゅう中は敵も時間制限もないよ。':'第３・６・10話はボス戦！　名前を押すとキャラを替えられるよ。';
   return
  }
  $('#limit').textContent=opts.peace?'時間制限なし':'各３分';
@@ -121,9 +122,13 @@ function help(){
  [hero(0),'文字をタップして集めよう','「ねこ」なら c → a → t の順。ガイド中は上のつづりを押しても進めるよ。なぞるか十字キーで手動に戻るよ。'],
  [pic('bomb'),'壁の前で「ボム」→「にげる」','緑の矢印に沿ってにげるよ。爆風が消えると選んだ文字へ出発！ 敵が道をふさいだら止まるよ。'],
  [pic('ghost'),'おばけとねずみを全部倒そう','敵を爆風に巻き込もう。自分は星の石に隠れると安全。れんしゅうは敵も時間制限もなし。'],
- [pic('open'),'単語を完成させて月の扉へ','「扉へ」で星印に近づこう。扉が見えたら「敵を探す」で敵に接近。ボムを置くと「起爆」に変わるよ。']
+ [pic('chest'),'宝箱をタップして３択クイズ','金のカギ穴の壁をこわすと宝箱が出現。正解で得点やハートをゲット！ 間違えた言葉は単語帳の「復習」へ。'],
+ [pic('open'),'単語を完成させて月の扉へ','「扉へ」で星印に近づこう。扉が見えたら「敵を探す」で敵に接近。ボムを置くと「起爆」に変わるよ。'],
+ [hero(1),'単語ができたら上の「必殺技」！','ソルは６秒間、爆風に無敵。セレナは６秒間、敵の動きとボスの攻撃を止めるよ。'],
+ [pic('lord2'),'第３・６・10話はボス戦！','合言葉で弱点が出現。「ボスへ」で近づいて、星に爆風を当てよう。紫の予告マスから離れてね。'],
+ [pic('fire'),'５秒以内につなぐとコンボ！','正しい文字を取るか、ボムでブロックや敵を倒すと得点が最大５倍に。']
  ];
- panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、Esc で一時停止</div>`)
+ panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、F で必殺技、T で宝箱、Esc で一時停止</div>`)
 }
 function wordRow(w,select=false){
  return `<div class="entry">${select===true?`<button class="choose" data-act="choose" data-i="${w.id}" aria-label="出題する単語　${w.en}"></button>`:''}<div class="info"><b>${w.en}${opts.words[w.id]?'<i class="learn">✓</i>':''}</b><small>${w.ja}</small></div><button class="circle" data-act="listen" aria-label="${w.en} を聞く" data-i="${w.id}">${icon('sound')}</button><div class="enLine">${emphasize(w)}<small>${w.meaning}</small></div><button class="circle" data-act="sentence" aria-label="${w.en} の例文を聞く" data-i="${w.id}">${icon('sound')}</button></div>`
@@ -191,7 +196,7 @@ function solved(){
  panel('solved',isStory(g)?chapterNo(g.episode)+' クリア！':'ステージクリア！',`<div class="summary">${hero(g.player)}<div class="winWord"><h3>${w.en}</h3><div class="row">${w.ja}<button data-act="listen" aria-label="単語を聞く" data-i="${w.id}" class="listen">${icon('sound')}</button></div></div>${hero(1-g.player)}</div>
  ${medals(report.marks)}
  <div class="example"><div class="en">${emphasize(w)} <button data-act="sentence" data-i="${w.id}" aria-label="例文を聞く" class="listen">${icon('sound')}</button></div><div class="jpLine">${w.meaning}</div></div>
- <div class="btns"><div class="gain">+${report.points} pt<small>ブロック ${report.bricks} 個</small></div>${btn('next',(isStory(g)?'お話の続き':g.round===2?'結果を見る':'次のステージへ')+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
+ <div class="btns"><div class="gain">+${report.points} pt<small>${g.bestChain>1?'最大 '+g.bestChain+' コンボ':'ブロック '+report.bricks+' 個'}</small></div>${btn('next',(isStory(g)?'お話の続き':g.round===2?'結果を見る':'次のステージへ')+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
 }
 function finish(){
  const g=game;
@@ -205,7 +210,7 @@ function over(){
  clearCheckpoint();
  chime([395,332,260,196]);
  panel('over',game.timeout?'タイムアップ！':'ハートがなくなったよ',`<div class="summary">${hero(game.player)}<div><div>${game.word.ja} の答えは</div><div class="price">${game.word.en}</div></div></div>
- <div class="pausebtn">${btn('retry','この問題から再挑戦','primary')}${btn('home','タイトルへ')}</div>`,false)
+ <div class="pausebtn">${game.duelStart?btn('retryBoss','ボス戦から再挑戦','primary'):btn('retry','この問題から再挑戦','primary')}${btn('home','タイトルへ')}</div>`,false)
 }
 function dismiss(){
  if(popup==='sortWord')return showAlbum();
@@ -216,6 +221,7 @@ function dismiss(){
  if(popup==='set'&&chosenDeck){chosenDeck=null;return book()}
  if(popup==='help'&&from==='pause')return pause();
  if(popup==='book'){closePanel();updateMenu();return}
+ if(['treasure','treasureResult'].includes(popup)){closePanel();checkpoint();return}
  if(['set','pause','help'].includes(popup))closePanel()
 }
 function clickAction(a,i){
@@ -260,6 +266,8 @@ function clickAction(a,i){
  case 'shelf':if(shelf!==i)choices=[];shelf=i;bookScroll=chapter=0;book();break;
  case 'chapter':if((chapter===-1)!==(i===-1))choices=[];chapter=i;bookScroll=0;book();break;
  case 'word':speak(game.word.id);break;
+ case 'skill':useSkill();break;
+ case 'treasureAnswer':answerTreasure(i);break;
  case 'target':nextTarget();break;
  case 'slow':speak(i,0,true,.75);break;
  case 'listen':case 'sentence':speak(i,+(a==='sentence'));break;
@@ -270,6 +278,7 @@ function clickAction(a,i){
  case 'again':start(game.player);break;
  case 'restart':start(game.player,game.set,game.episode);break;
  case 'next':if(isStory(game))openChapter(game.episode,true);else if(game.round===2)finish();else{game.lives=Math.min(3,game.lives+1);newRound(game.round+1)}break;
+ case 'retryBoss':retryDuel();break;
  case 'retry':game.lives=3;game.score=game.previous;game.power={...game.initial};newRound(game.round);break;
  case 'hint':hint();break;
  }

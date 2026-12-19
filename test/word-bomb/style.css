@@ -717,3 +717,46 @@ canvas.hero{height:auto}
  .leafStrip{display:flex}
  .leafStrip button{width:2.4em}
 }
+
+
+/* The pronunciation button and spelling stay available when the special is ready. */
+.quiz{position:relative}
+#charge{pointer-events:none;position:absolute;bottom:.07em;left:3%;width:94%;height:.105em;overflow:hidden;border-radius:1em}
+#charge:before{content:"";display:block;width:var(--fill);height:100%;background:linear-gradient(90deg,#ff772d,#ffed87);transition:width .24s}
+#charge.ice:before{background:linear-gradient(90deg,#688fff,#77fffa)}
+#skill{flex-direction:column;gap:.05em;font-size:.85em;border-radius:.68em;border:.1em solid #fff0a8;line-height:1.23;width:7.9em;height:2.9em;box-shadow:inset 0 .1em .1em #ffffff62,0 .12em #771c4e,0 0 .62em #ffbe4f66;background:linear-gradient(#fc6a32,#c51a41);text-shadow:0 .1em #681629}
+#skill b{font-size:1.12em;color:#fff4a9}
+#skill small{font:800 .86em/1.2 'Yu Gothic UI',sans-serif}
+#skill.ice{background:linear-gradient(#297cc7,#392397);border-color:#8cfff8;box-shadow:inset 0 .1em .1em #ffffff62,0 .12em #1e2360,0 0 .62em #6dfff788;text-shadow:0 .1em #211246}
+#skill.ice b{color:#a6fffb}
+#skill:disabled{filter:none}
+#combo{position:absolute;white-space:nowrap;pointer-events:none;overflow:hidden;top:calc(100% + .65em);color:#fff6af;border:.1em solid #ffde85;border-radius:.58em;font-size:.89em;padding:.28em .7em .48em;text-shadow:0 .09em #600b2b;background:linear-gradient(160deg,#ea6231,#ac1551);box-shadow:0 .16em #41103b}
+#combo:after{content:'';position:absolute;bottom:.18em;left:5%;background:#ffeb82;height:.2em;width:calc(.9 * var(--left));border-radius:1em}
+.pick small{font:700 .82em/1.36 'Yu Gothic UI',sans-serif;color:#fff9da}
+#panel.set .pick .hero{width:8.65em;height:8.65em}
+#panel.help .body{touch-action:pan-y}
+.bossMedallion{position:absolute;top:6%;height:72%;aspect-ratio:1;filter:drop-shadow(0 .14em .08em #1a0a34) drop-shadow(0 0 .2em #ffdb83)}
+.bossMedallion canvas{height:100%;width:auto}
+.chapters.training .bossMedallion{display:none}
+#panel.treasure,#panel.treasureResult{width:min(95%,34em);background:radial-gradient(ellipse at top,#473472,#181237 85%)}
+.treasurePrompt,.treasureOptions{display:flex;align-items:center;justify-content:center;gap:1.1em}
+.treasurePrompt{background:linear-gradient(100deg,#100e3200,#100e32c7,#100e3200);font-family:'Yu Gothic UI',sans-serif;font-weight:bold;border-radius:.78em;color:#fff3ca;padding:.4em}
+.treasurePrompt canvas{width:7.6em;filter:drop-shadow(0 0 .5em #ffbd603d)}
+.treasurePrompt strong{font:bold 2.1em/1.5 'Trebuchet MS',Arial,sans-serif;color:#fff;vertical-align:middle}
+.treasurePrompt .circle{margin-left:.64em;vertical-align:middle}
+.treasureOptions{margin:.9em 0;gap:.62em;flex-direction:column}
+.treasureOptions .minor{width:93%;min-height:2.7em;border-color:#e2d3ff;white-space:normal}
+.treasureOptions b{position:absolute;left:.84em;border-radius:50%;background:#ffdf81;color:#231443;width:1.64em;line-height:1.64}
+.prize{margin:.88em 0;color:#ffe586;font-size:1.14em}
+@media(orientation:landscape) and (max-height:550px){
+ #panel.set .pick .hero{height:7.36em;width:7.36em}
+ .treasurePrompt canvas{width:6.3em}
+}
+@media(orientation:portrait){
+ #combo{grid-area:1/2/2/3;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.68em;z-index:1;padding:.06em .45em .25em}
+ .hud:has(#combo:not([hidden])) .roundno{visibility:hidden}
+ #combo:after{bottom:.08em;height:.12em}
+ .treasurePrompt canvas{width:5.3em}
+ .treasurePrompt strong{font-size:1.75em}
+}
+@media(prefers-reduced-motion:reduce){#charge:before{transition:none}}

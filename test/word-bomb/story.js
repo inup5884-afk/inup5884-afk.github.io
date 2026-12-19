@@ -148,9 +148,15 @@ function episodeLabel(g){return isStory(g)?stories[g.episode].place:zones[g.roun
 function markPage(i,outro,page){
  opts.reading={i,outro,page,level:opts.level,player:opts.storyHero,guide:opts.guide,peace:opts.peace}
 }
+function scriptFor(i,outro,peace=opts.peace){
+ const s=stories[i];
+ if(outro)return s.after;
+ const info=!peace&&bossInfo[i];
+ return info?[...s.before,[i===2?0:1,info.clue,'surprise']]:s.before
+}
 function reading(){
  const r=opts.reading,s=stories[r?.i];
- return s&&(r.outro?s.after:s.before)[r.page]?r:null
+ return s&&scriptFor(r.i,r.outro,r.peace)[r.page]?r:null
 }
 function resumeChoices(){
  const rows=[];
@@ -163,7 +169,7 @@ function resumeChoices(){
  }
  const r=reading();
  if(r)rows.push({id:2,player:r.player,level:r.level,short:chapterNo(r.i),title:chapterNo(r.i)+'　'+stories[r.i].title,
-   label:(r.outro?'クリア後の会話':'迷路の前の会話')+'　'+(r.page+1)+' / '+(r.outro?stories[r.i].after:stories[r.i].before).length,episode:r.i});
+   label:(r.outro?'クリア後の会話':'迷路の前の会話')+'　'+(r.page+1)+' / '+scriptFor(r.i,r.outro,r.peace).length,episode:r.i});
  return rows
 }
 function openSave(id){
@@ -197,7 +203,7 @@ function storyMap(){
  const resumeLink=saves[1]?btn('openSave',icon('play')+chapterNo(saves[1].state.episode)+'の迷路','minor',1):r?btn('openSave',icon('book')+'しおり '+chapterNo(r.i),'minor',2):'';
  panel('chapters',taleTitle,`<div class="taleTop"><span>${grades[opts.level]}　·　全10話</span><div>${resumeLink}${btn('album',icon('star')+'合言葉帳','minor')}</div><span>${icon('star')} ${done} / 10</span></div>
  <div class="chapterGrid">${stories.map((s,i)=>`<button class="chapterCard artPanel ${chapterMarks(i)?'cleared':i===cursor?'current':''}" data-act="chapterStart" data-i="${i}" style="${sceneArt(i)}">
- <small>${chapterNo(i)}</small>${chapterMarks(i)?icon('star'):i===cursor?icon('play'):''}<span>${s.title}</span></button>`).join('')}</div>
+ ${bossInfo[i]?'<div class="bossMedallion" aria-label="'+bossInfo[i].name+'">'+pic(bossInfo[i].key+'0')+'</div>':''}<small>${chapterNo(i)}</small>${chapterMarks(i)?icon('star'):i===cursor?icon('play'):''}<span>${s.title}</span></button>`).join('')}</div>
  <div class="taleSettings switches"><button data-act="storyHero"></button><button data-act="guide">つづりガイド<b></b></button><button data-act="peace">れんしゅう<b></b></button></div>
  <p class="fine" id="settingnote"></p>`);
  storyHero();toggles();
@@ -211,7 +217,7 @@ function openChapter(i,outro=false){
  scene={i,outro,page:0};showScene()
 }
 function showScene(){
- const {i,outro,page}=scene,s=stories[i],script=outro?s.after:s.before;
+ const {i,outro,page}=scene,s=stories[i],script=scriptFor(i,outro);
  const [who,line,motion]=script[page],last=page===script.length-1,final=i===9,ending=final&&outro&&page>=2;
  const answer=final&&outro&&page===1;
  const label=answer?'鐘にこたえる':!last?'つぎへ':!outro?'迷路へ':final?'おしまい':'次の話へ';
@@ -219,7 +225,7 @@ function showScene(){
  const left=who===1?supporting:who,right=who===1?1:supporting;
  const actorName=[...names,'チク','ポウ'][who],accent=[...colors,'#ffe695','#deb2ff'][who];
  const actorArt=a=>`<div class="cutout ${a===who?'talking':''}">${a<=1?hero(a,'story'):pic(a===2?'lantern':'ghost')}</div>`;
- const w=storyWord(i);
+ const w=storyWord(i),boss=last&&!outro&&!opts.peace&&bossInfo[i];
  const listenKey=btn('listen',icon('sound')+(opts.guide?'合言葉　<strong>'+w.en+'</strong>':'合言葉を聞く'),'minor password',w.id);
  panel('tale',chapterNo(i)+'　'+s.title,`<div class="landscape artPanel" style="${sceneArt(ending?10:i)}" aria-hidden="true"></div>
  <div class="castLine" aria-hidden="true">${actorArt(left)}${actorArt(right)}</div>
@@ -234,12 +240,13 @@ function showScene(){
  markPage(i,outro,page);save();
  if(answer)cueNotes.slice(0,10).forEach((_,n)=>bellTone(n,n*.115));
  else if(ending&&page===2){bellTone(10);chime([523,659,784,1047])}
- else if(outro&&page===0)bellTone(i)
+ else if(outro&&page===0)bellTone(i);
+ else if(boss)speak(w.id,0,false)
 }
 function turnPage(){
  if(popup!=='tale')return;
  const {i,outro}=scene;
- if(++scene.page<(outro?stories[i].after:stories[i].before).length){showScene();return}
+ if(++scene.page<scriptFor(i,outro).length){showScene();return}
  if(!outro)beginEpisode();
  else if(i===9)storyEnd();else openChapter(i+1)
 }

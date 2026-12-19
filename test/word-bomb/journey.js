@@ -26,7 +26,7 @@ function writeSlot(story,record){
  }catch{}
 }
 function checkpoint(){
- if(!game||mode!=='play'||!['','pause','help'].includes(popup))return;
+ if(!game||mode!=='play'||!['','pause','help','treasure','treasureResult'].includes(popup))return;
  const state={...game,particles:[],pops:[],trip:null,flee:false,route:[],corner:null,blockGoal:false,marker:-1};
  const record={state,note:game.trip?null:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace};
  writeSlot(isStory(game),JSON.parse(JSON.stringify(record)))
@@ -107,7 +107,7 @@ function medals(report){
 }
 function scoreStage(){
  const g=game,marks=[true,!g.usedHint,!g.damage];
- g.results[g.round]={marks,bricks:g.bricks,points:g.score-g.previous,seconds:Math.ceil(180-g.remaining)};
+ g.results[g.round]={marks,bricks:g.bricks,points:g.score-g.previous,seconds:Math.ceil(180+(g.bonusTime||0)-g.remaining)};
  return g.results[g.round]
 }
 function emphasize(w){

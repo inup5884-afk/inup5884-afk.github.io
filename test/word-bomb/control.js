@@ -85,6 +85,8 @@ document.addEventListener('keydown',e=>{
  if(e.code in keyDir){
   e.preventDefault();if(!e.repeat){inputs.keys.push(e.code);setDir(keyDir[e.code])}
  }else if(e.code==='Space'){e.preventDefault();if(!e.repeat){unlock();pressBomb();bombBtn.classList.add('held')}}
+ else if(e.code==='KeyF'&&!e.repeat){unlock();useSkill()}
+ else if(e.code==='KeyT'&&!e.repeat){unlock();treasureQuiz()}
  else if(e.code==='KeyH'&&!e.repeat)hint();else if(e.code==='KeyP')pause()
 });
 document.addEventListener('keyup',e=>{
@@ -108,7 +110,7 @@ function loadSprite(key){
 }
 async function prepareCast(){
  try{
-  await Promise.all(['heroes','atlas','mice'].map(loadSprite));prepare();
+  await Promise.all(['heroes','atlas','mice','bosses'].map(loadSprite));prepare();
  }catch{
   if(!loaded){
    $('#assetRetry').hidden=false;

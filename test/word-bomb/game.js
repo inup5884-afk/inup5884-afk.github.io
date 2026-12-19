@@ -69,6 +69,7 @@ function newRound(round){
   for(const [i,p] of spawns.slice(0,2+round).entries())g.mobs.push({...actor(p),kind:i%2?'mouse':'ghost',face:i%2?3:1,wait:.5+i*.45});
  }
  if(isStory(g))arrangeEpisode(g);
+ newChallenge(g);
  presentStage();
  notice(opts.guide?'金の文字を\nタップしよう！':'発音を聞いて\n文字を選ぼう',3.3);
  draw();speak(g.word.id,0,false);
@@ -89,7 +90,7 @@ function presentStage(){
  $('#jp').textContent=w.ja;
  $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / 3';
  syncHelper();
- restartTune();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
+ restartTune();syncCombo();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
 }
 function showTime(){
  const s=Math.ceil(game.remaining);
@@ -98,7 +99,12 @@ function showTime(){
 }
 function updateStats(){
  const g=game;$('#score').innerHTML=icon('star')+String(g.score).padStart(5,'0');
- $('#foes').textContent=g.mobs.length;
+ $('#foes').textContent=dueling()?g.boss.hp:g.mobs.length;
+ const foePic=$('#foes').previousElementSibling,foeKey=dueling()?bossInfo[g.episode].key+'0':'ghost';
+ if(foePic.dataset.pic!==foeKey){
+  foePic.dataset.pic=foeKey;foePic.getContext('2d').clearRect(0,0,80,80);drawMini(foePic,foeKey);
+  $('#foes').setAttribute('aria-label',dueling()?'ボスの残り体力':'残りの敵')
+ }
  $('#stock').textContent=g.power.capacity;
  $('#power').textContent=g.power.radius;
  $('#quick').hidden=!g.power.boots;
@@ -107,13 +113,14 @@ function updateStats(){
 }
 function updateSpelling(){
  const g=game,n=g.word.en.length;
+ syncSkill();
  const long=g.word.ja.length>7;
  $('#jp').style.setProperty('--jpSize',long?'.82em':'1em');
  $('#spell').classList.toggle('complete',completed());
  const canSelect=!completed()&&(opts.guide||g.hint>g.time);
  $('#spell').disabled=!canSelect;
  $('#spell').setAttribute('aria-label',canSelect?'次の文字 '+g.word.en[g.next]+' へ移動':completed()?g.word.en:'集めた文字 '+g.next+' / '+n);
- const s=$('#spell');s.style.setProperty('--slot',Math.min(1.02,(long?7.1:8)/n)+'em');s.innerHTML=[...g.word.en].map((c,i)=>`<span class="${i<g.next?'done':i===g.next?'next':''}">${i<g.next||opts.guide||(g.hint>g.time&&i===g.next)?c:'·'}</span>`).join('')
+ const s=$('#spell');s.style.setProperty('--slot',Math.min(1.02,(completed()?6.3:long?7.1:8)/n)+'em');s.innerHTML=[...g.word.en].map((c,i)=>`<span class="${i<g.next?'done':i===g.next?'next':''}">${i<g.next||opts.guide||(g.hint>g.time&&i===g.next)?c:'·'}</span>`).join('')
 }
 function react(main,buddy='wave'){
  game.reaction={main,buddy,at:game.time}
@@ -132,18 +139,20 @@ function objective(){
   if(opts.guide||g.hint>g.time)return '次の文字は\n「'+g.word.en[g.next]+'」だよ';
   return '発音を聞いて\nつづってみよう'
  }
+ if(dueling()&&g.boss.attacks.length&&!frozen())return bossInfo[g.episode].tip;
+ if(dueling())return bossInRange(g.hero.p)?'星に当たるよ！\nここでボム！':'「ボスへ」で接近\n星に爆風を！';
  if(g.grid[g.door])return '「扉へ」で\n星印を目指そう';
  if(g.mobs.length)return 'あと '+g.mobs.length+' 匹！\n「敵を探す」で接近';
  return '扉が開いたよ\n出口へ！'
 }
 function syncHelper(){
  const g=game,b=$('#hint');
- const action=!completed()?'hint':g.bombs.length?'fire':g.grid[g.door]?'door':g.mobs.length?'hunt':'exit';
+ const action=!completed()?'hint':g.bombs.length?'fire':dueling()?'boss':g.grid[g.door]?'door':g.mobs.length?'hunt':'exit';
  if(b.dataset.action===action)return;
- const [symbol,label]={hint:['bulb','ヒント'],fire:['flash','起爆'],door:['star','扉へ'],hunt:['paw','敵を探す'],exit:['right','出口へ']}[action];
+ const [symbol,label]={hint:['bulb','ヒント'],fire:['flash','起爆'],door:['star','扉へ'],boss:['battle','ボスへ'],hunt:['paw','敵を探す'],exit:['right','出口へ']}[action];
  b.dataset.action=action;b.innerHTML=icon(symbol)+label;
  b.classList.toggle('remote',action==='fire');
- b.classList.toggle('guideTo',action==='door'||action==='exit'||action==='hunt')
+ b.classList.toggle('guideTo',action==='door'||action==='exit'||action==='boss'||action==='hunt')
 }
 function enemyInRange(p){
  const cells=blast(p);
@@ -169,7 +178,9 @@ function approachEnemy(){
 function checkExit(){
  const g=game;
  if(!completed()||g.grid[g.door]||g.mobs.length)return;
- if(!g.unlocked){g.unlocked=true;syncHelper();react('cheer','smile');chime([784,988,1175]);notice(objective(),4)}
+ if(g.boss?.phase==='sealed'){startDuel();return}
+ if(dueling())return;
+ if(!g.unlocked){g.unlocked=true;syncHelper();react('cheer','smile');chime([784,988,1175]);notice(g.boss?.phase==='won'?'ボス撃破！\n出口へ進もう':objective(),4)}
  if(g.hero.p===g.door&&g.hero.progress===1&&!popup){
   if(!opts.peace)g.score+=Math.ceil(g.remaining);
   updateStats();solved()
@@ -179,14 +190,15 @@ function hint(){
  const g=game;if(!g||popup)return;
  if(completed()){
   if(g.bombs.length){
-   if(!opts.peace){
+   if(!opts.peace&&!fireproof()){
     const danger=blastTimes();
     if(danger.has(currentCell(g.hero))||danger.has(g.hero.p)){
      notice('赤いマスから\n離れて起爆！',.9);return
     }
    }
    g.bombs[0].t=0;notice('起爆！',.55)
-  }else if(g.grid[g.door]||!g.mobs.length)selectDestination(g.door);
+  }else if(dueling())approachBoss();
+  else if(g.grid[g.door]||!g.mobs.length)selectDestination(g.door);
   else approachEnemy();
   return
  }
@@ -218,6 +230,11 @@ function nextTarget(){
 function selectDestination(p){
  const g=game;
  if(!g||popup||p<0)return;
+ if(g.chest?.p===p&&!g.grid[p]){treasureQuiz();return}
+ if(g.grid[p]==='altar'){
+  if(dueling())approachBoss();else selectDestination(g.door);
+  return
+ }
  // Follow only an explicitly selected letter or revealed goal, never a hidden exit.
  const follow=!!g.tiles[p]||(completed()&&p===g.door);
  if(follow&&g.flee)return;
@@ -230,12 +247,13 @@ function stopTrip(){
 function navigate(p,follow=false){
  const g=game;if(p<0||!g||popup)return;
  stopTrip();g.flee=false;g.corner=null;
- if(g.grid[p]==='stone'){notice('石の壁は\nこわせないよ');return}
+ if(g.grid[p]==='stone'||g.grid[p]==='altar'){notice('石の壁は\nこわせないよ');return}
  if(p===g.hero.p)return;
  const risk=new Set(g.flames.flatMap(f=>f.cells));
  if(!opts.peace){
   for(const m of g.mobs){risk.add(m.p);risk.add(currentCell(m))}
-  for(const q of blastTimes().keys())risk.add(q)
+  for(const q of blastTimes().keys())risk.add(q);
+  for(const q of warningCells())risk.add(q)
  }
  const path=pathTo(g.hero.p,p,true,risk);
  if(!path){notice('道がふさがって\nいるよ');return}
@@ -265,10 +283,15 @@ function beginMove(a,p,d){
 function safestRoute(danger){
  const g=game,start=g.hero.p;
  if(!danger.has(start)||opts.peace)return [];
+ const risk=warningCells();
+ let backup=[];
  const seen=new Set([start]),queue=[[start]],busy=new Set(g.mobs.flatMap(m=>[m.p,currentCell(m)]));
  for(let i=0;i<queue.length;i++){
   const route=queue[i],p=route[route.length-1];
-  if(!danger.has(p))return route;
+  if(!danger.has(p)){
+   if(!risk.has(p))return route;
+   if(!backup.length)backup=route
+  }
   if(route.length>6)continue;
   for(const d of dirs){
    const q=neighbor(p,d);
@@ -276,7 +299,7 @@ function safestRoute(danger){
    seen.add(q);queue.push([...route,q])
   }
  }
- return []
+ return backup
 }
 // Forecast the same chain reactions as tick(), including holes made by earlier blasts.
 function blastTimes(){
@@ -321,16 +344,20 @@ function placeBomb(){
 }
 function blast(p,radius=game.power.radius,grid=game.grid,bombs=game.bombs){
  const cells=[p];for(let d=0;d<4;d++){
-  let q=p;for(let i=0;i<radius;i++){q=neighbor(q,d);if(q<0||grid[q]==='stone')break;cells.push(q);if(grid[q]==='box'||bombs.some(b=>b.p===q))break}
+  let q=p;for(let i=0;i<radius;i++){q=neighbor(q,d);if(q<0||grid[q]==='stone')break;cells.push(q);if(grid[q]==='box'||grid[q]==='altar'||bombs.some(b=>b.p===q))break}
  }return cells
 }
 function explode(b){
  const g=game,cells=blast(b.p,b.radius);
  g.bombs.splice(g.bombs.indexOf(b),1);
- g.shake=.22;g.flames.push({cells,p:b.p,t:.46});thump();updateBombButton();
+ const hit=hitBoss(cells),bricks=cells.filter(p=>g.grid[p]==='box').length;
+ const factor=hit||bricks?chainAward(b.p):0;
+ g.score+=(bricks*10+(hit?200:0))*factor;
+ g.shake=.22;g.flames.push({cells,p:b.p,t:.46,factor});thump();updateBombButton();
  for(const p of cells){
   if(g.grid[p]==='box'){
-   crumble(p);g.grid[p]='';g.bricks++;g.score+=10;burst(p,'#ffa93a',6);resetFloor();
+   crumble(p);g.grid[p]='';g.bricks++;burst(p,'#ffa93a',6);resetFloor();
+   if(p===g.chest?.p){notice('宝箱をタップ！\n３択クイズだよ');chime([784,988,1175])}
    if(p===g.door){notice('月の扉を発見！');chime([523,784])}
   }
   if(g.grid[p]!=='stone')burst(p,'#ffda61',4);
@@ -377,20 +404,22 @@ function collect(p){
   else if(item==='boots'){g.power.boots=true;notice('スピードUP！')}
   react('wave','smile');chime([659,784]);updateStats();updateBombButton();popText(p,'+30','#ffe882');
  }
+ if(p===g.chest?.p)notice('宝箱をタップ！\nクイズに挑戦');
  if(p===g.door&&!g.unlocked)notice(completed()?objective():'英単語を\n完成させよう');
  if(!letter)return;
  if(g.word.en[g.next]!==letter){
-  react('surprise','surprise');g.flashWrong=p;g.wrongEnd=g.time+.55;tone(250,.18,'triangle',0,.09,170);
+  react('surprise','surprise');g.flashWrong=p;g.chain=0;g.chainUntil=0;syncCombo();g.wrongEnd=g.time+.55;tone(250,.18,'triangle',0,.09,170);
   if(!g.route.length)notice(opts.guide?'次は「'+g.word.en[g.next]+'」':'順番が違うよ',1.3);return
  }
- delete g.tiles[p];g.next++;g.hint=0;g.score+=100;burst(p,'#65fff1',16);updateStats();updateSpelling();
+ delete g.tiles[p];g.next++;g.hint=0;
+ const gain=100*chainAward(p,true);g.score+=gain;burst(p,'#65fff1',16);updateStats();updateSpelling();
  react(completed()?'jump':'smile',completed()?'cheer':'wave');
- popText(p,completed()?'+400':'+100',completed()?'#fff6a1':'#7bffdf');celebrateLetter(p,letter);
+ popText(p,'+'+(gain+(completed()?300:0)),completed()?'#fff6a1':'#7bffdf');celebrateLetter(p,letter);
  tone(470*Math.pow(2,g.next/12),.25,'triangle',0,.15,695*Math.pow(2,g.next/12));
  if(completed()){
   g.score+=300;stopTrip();updateStats();chime([523,659,784]);
   syncHelper();
-  notice('単語完成！\n'+(g.bombs.length?'起爆が使えるよ':g.grid[g.door]?'次は星印の扉！':g.mobs.length?'あとは敵を倒そう':'出口へ進もう'),2.2);
+  notice('単語完成！\n'+(g.bombs.length?'起爆が使えるよ':'必殺技が使えるよ'),2.2);
   speak(g.word.id,0,false);return
  }
  if(g.next===1&&!g.bricks)notice('ボムで壁を\nこわそう！',3.6);else notice('いいね！',.7);
@@ -398,11 +427,11 @@ function collect(p){
 function walk(dt){
  const g=game,a=g.hero;
  if(a.progress<1){
-  a.progress=Math.min(1,a.progress+dt/(g.power.boots?.125:.157));
+  a.progress=Math.min(1,a.progress+dt/((g.power.boots?.125:.157)*(g.player?1:.88)));
   if(a.progress===1){
    a.arrived=g.time;
    if(g.warnEscape&&g.bombs.length&&!blastTimes().has(a.p))notice('爆風の外だよ！',.8);
-   if(g.trip?.p===a.p)stopTrip();
+   if(g.trip?.p===a.p){if(g.trip.boss)notice(objective(),1.5);stopTrip()}
    collect(a.p);
    if(a.p===g.door&&g.unlocked){checkExit();return}
    if(!g.route.length&&g.blockGoal&&!popup)atWall();
@@ -473,6 +502,7 @@ function moveFoe(m,dt){
 function tick(dt){
  const g=game;if(!g||popup)return;
  g.time+=dt;g.shake=Math.max(0,g.shake-dt);g.ouch=Math.max(0,g.ouch-dt);g.inv=Math.max(0,g.inv-dt);
+ updateChallenge(dt);if(popup)return;
  if(g.hint&&g.time>=g.hint){g.hint=0;updateSpelling();notice(objective(),1)}
  if(g.noteUntil&&g.time>g.noteUntil){g.noteUntil=0;$('#note').textContent=objective()}
  walk(dt);if(popup)return;
@@ -486,17 +516,22 @@ function tick(dt){
  let b;while((b=g.bombs.find(b=>b.t<=0)))explode(b);
  g.flames=g.flames.filter(f=>(f.t-=dt)>0);
  const fire=p=>g.flames.some(f=>f.cells.includes(p));
- for(const m of g.mobs)moveFoe(m,dt);
+ if(!frozen())for(const m of g.mobs)moveFoe(m,dt);
  const before=g.mobs.length;
- g.mobs=g.mobs.filter(m=>{if(!fire(currentCell(m)))return true;vanish(m);burst(currentCell(m),'#ff9cee',12);popText(currentCell(m),'+150','#fff5a5');return false});
+ g.mobs=g.mobs.filter(m=>{
+  const p=currentCell(m),f=g.flames.find(f=>f.cells.includes(p));
+  if(!f)return true;
+  if(!f.factor)f.factor=chainAward(f.p);
+  g.score+=150*f.factor;vanish(m);burst(p,'#ff9cee',12);popText(p,'+'+150*f.factor,'#fff5a5');return false
+ });
  const hits=before-g.mobs.length;
  if(hits){
-  react('cheer','wave');g.score+=150*hits+100*(hits-1);updateStats();syncHelper();chime([620,932]);
+  react('cheer','wave');g.score+=100*(hits-1);updateStats();syncHelper();chime([620,932]);
   if(hits>1)notice(hits+' 匹まとめて\nボーナス！');
   else if(completed()&&!g.grid[g.door])notice(objective())
  }
  const [x,y]=locationOf(g.hero);
- if(fire(currentCell(g.hero))||g.mobs.some(m=>{const [u,v]=locationOf(m);return Math.hypot(x-u,y-v)<.64}))hurt();
+ if((!fireproof()&&fire(currentCell(g.hero)))||!frozen()&&g.mobs.some(m=>{const [u,v]=locationOf(m);return Math.hypot(x-u,y-v)<.64}))hurt();
  if(!popup)checkExit();
  for(const a of g.particles){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=dt*7;a.life-=dt}
  g.particles=g.particles.filter(a=>a.life>0)
