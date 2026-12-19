@@ -481,12 +481,7 @@ function drawTower(){
  m.arena.classList.toggle('twinned',!!m.twin)
  if(m.twin&&m.bar)m.bar.querySelector('span').style.setProperty('--time',100*m.twin/6+'%')
  for(const p of m.players){
-  const other=m.players[1-p.i]
-  const gap=m.cover*.59
-  const together=Math.abs(p.x-other.x)<2*gap&&Math.abs(p.y-other.y)<.4
-  const center=range((p.x+other.x)*.5,gap+4,96-gap)
-  const left=p.x===other.x?p.i===0:p.x<other.x
-  towerPos(p.el,together?center+(left?-gap:gap):p.x,p.y)
+  towerPos(p.el,p.screenX,p.y)
   const tag=p.el.querySelector('b'),status=p.go&&p.waiting===p.go?'待機':towerRole(p.i)
   if(tag.textContent!==status)tag.textContent=status
   p.el.classList.toggle('striding',p.ground&&!!p.walk)

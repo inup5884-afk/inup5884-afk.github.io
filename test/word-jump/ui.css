@@ -1441,13 +1441,12 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .tPin{position:absolute;transform-origin:0 50%;height:0;border-top:.22em dashed var(--tone);filter:drop-shadow(0 1px 2px #28193d);pointer-events:none;z-index:12}
 .tPin:after{content:"";position:absolute;right:-.42em;top:-.5em;width:.7em;aspect-ratio:1;background:var(--tone);border-radius:50%;box-shadow:0 0 .3em var(--tone)}
 .towerField .tCoin:is(.tAim0,.tAim1){outline:.105em solid #fff;filter:drop-shadow(0 0 .36em #ffe877)}
+/* Keep the glyph, hit region and focus on the same moving button. */
 .tCoin>span{pointer-events:none}
-.towerField .tCoin:is(.overhead,.inFront,.stolen){z-index:8;background:transparent;box-shadow:none;outline:none;border-color:transparent}
-.towerField .tCoin:is(.overhead,.inFront,.stolen)>span{position:absolute;inset:-.061em;display:grid;place-items:center;transform:translateY(-61%) scale(.62);border-radius:.39em;background:linear-gradient(var(--gem1),var(--gem2));border:.061em solid #fffce2;box-shadow:0 0 0 .055em #32183c,0 .1em var(--shadow),0 .25em .35em #130f3490;pointer-events:auto}
-.towerField .tCoin.inFront>span{transform:translateY(-48%) scale(.78)}
-.towerField .tCoin:is(.overhead,.inFront,.stolen):is(.tWanted,.tAim0,.tAim1)>span{outline:.1em solid var(--shine,#fff);outline-offset:.07em}
-.towerField .tCoin.stolen:not(.overhead)>span{transform:translateY(18%) scale(.84)}
-.tDuo .tCoin.overhead{pointer-events:none}
+.towerField .tCoin:is(.overhead,.inFront,.stolen){z-index:8}
+.towerField .tCoin.inFront{--move:-50% -98%;scale:.78}
+.towerField .tCoin.stolen{--move:-50% -32%;scale:.84}
+.towerField .tCoin.overhead{--move:-50% -111%;scale:.68}
 .towerField .tCoin:is(.overhead,.inFront,.stolen):before,.towerField .tCoin:is(.overhead,.inFront,.stolen):after{display:none}
 /* Guard and attack timing */
 .towerFoot{position:relative}

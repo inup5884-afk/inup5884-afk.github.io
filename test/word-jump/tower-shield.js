@@ -181,7 +181,7 @@ function towerDrag(m){
   Object.assign(drag.pin.style,{left:sx+'px',top:sy+'px',width:Math.hypot(dx,dy)+'px',rotate:Math.atan2(dy,dx)+'rad'})
   let nearest=null,dist=Infinity
   for(const d of m.tokens){
-   const b=(d.el.matches(".inFront,.overhead,.stolen")?d.el.firstChild:d.el).getBoundingClientRect()
+   const b=d.el.getBoundingClientRect()
    const v=Math.hypot(evt.clientX-b.x-b.width/2,evt.clientY-b.y-b.height/2)
    if(v<Math.max(28,b.width*.84)&&v<dist){nearest=d;dist=v}
   }
@@ -211,8 +211,8 @@ function towerDrag(m){
  for(const action of ['pointercancel','lostpointercapture'])board.addEventListener(action,ev=>clear(ev.pointerId))
 }
 function towerTileView(m,d){
- // Raise only the face of a covered token, keeping the anchor and hit region fixed.
- const hiddenBy=m.players.some(p=>Math.abs(p.x-d.x)<m.cover&&Math.abs(p.y-d.y)<.59)
+ // Only the display and tap target move. Game contact uses the floor position.
+ const hiddenBy=m.players.some(p=>Math.abs(p.screenX-d.x)<m.cover&&Math.abs(p.y-d.y)<.59)
  const mob=m.enemies.some(e=>!e.down&&Math.abs(e.x-d.x)<m.cover&&e.y===d.y&&e.grab!==d)
  d.el.classList.toggle('overhead',hiddenBy)
  d.el.classList.toggle('inFront',mob&&!hiddenBy)
@@ -220,9 +220,16 @@ function towerTileView(m,d){
  d.el.classList.toggle('tFaded',m.elapsed<d.taken&&(!m.players.some(p=>towerNeed(p)===d.c)||m.phase==='celebrate'))
 }
 function towerFlair(m){
- m.cover=m.arena.clientWidth>m.arena.clientHeight*1.25?5.35:10.7
+ const width=m.arena.clientWidth||1
+ m.cover=50*m.players[0].el.offsetWidth/width+.85
  const arm=m.gates.length>0
  for(const p of m.players){
+  const other=m.players[1-p.i]
+  const gap=Math.min(6.3,m.cover*.6)
+  const together=Math.abs(p.x-other.x)<2*gap&&Math.abs(p.y-other.y)<.4
+  const center=range((p.x+other.x)*.5,gap+4,96-gap)
+  const left=p.x===other.x?p.i===0:p.x<other.x
+  p.screenX=together?center+(left?-gap:gap):p.x
   if(arm)p.el.classList.toggle('atGate',p.ground&&guardGateIndex(m,p)>=0)
   if(towerSafe(m,p)&&p.shield>0)p.el.style.setProperty('--barrier',Math.min(1,p.shield/.7))
  }
