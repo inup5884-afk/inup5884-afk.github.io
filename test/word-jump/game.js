@@ -131,7 +131,7 @@ function help(){
  openModal('help',`${xButton}<h2 id="popupHeading">あそびかた</h2>
  <div class="tutorial"><b class="sampleBlock">${jp()?"そ":"C"}</b><b>${jp()?"空":"ねこ"}</b><span class="example">${jp()?"そ ら":"C A T"}</span>${hero(0)}</div>
  <div class="rules">
- <p><strong>ことばタワー</strong>塔の中を走って順番に文字を集めよう。５問の協力か対戦。文字をタップすると１人目がそこまで自動で移動するよ。</p>${towerRules()}
+ <p><strong>ことばタワー</strong>塔の中を走って順番に文字を集めよう。５問の協力か対戦。文字をタップすると１人目がそこへ移動するよ。ふたりなら自分のキャラを文字までドラッグしても遊べるよ。</p>${towerRules()}
  <p><strong>ストーリー「星降る夜の手紙」</strong>子猫のベルと手紙を届ける全10話。好きな話から遊べるよ。クリアで１文字ずつ手紙が完成！ 教科ごとに進み具合を記録するよ。</p>
  <p><strong>金の鈴</strong>ステージごとのお題に挑戦！ 鈴を集めると「ベルの日記」が読めるよ。鈴を取らなくても次の話に進めるよ。</p>
  <p><strong>星の階段・光の門</strong>第４話と第７話では文字をタップするか、左右に動いて上キーで跳ぼう。正解に鈴がついている間にジャンプすると鈴が取れるよ。ふたりなら次の段も先に選べるよ。</p>
@@ -153,7 +153,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。敵は上から踏もう！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
@@ -204,7 +204,7 @@ function results(){
  let head=mode==='tower'&&match.coop?(deck.length===5?'ことばタワー制覇！':'復習クリア！'):vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
  let sum=mode==='tower'?towerSummary(match):vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
- ${title(head,sum)}
+ ${title(head,sum)}${mode==='tower'?towerBadges(match):''}
  <div class="reviewList">${history.map(x=>'<div><b class="'+(x.review?'repeat':'')+'">'+(x.review?'復習':'★')+'</b><strong lang="'+(jp()?'ja':'en')+'">'+(jp()?x.word.ja:x.word.en)+'</strong><span>'+(jp()?x.word.en:x.word.ja)+'</span>'+voiceButton(x.word)+'</div>').join('')}</div>
  <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${again?'<button class="soft" data-do="retry">復習 '+again+'問</button>':''}
  <button class="soft" data-do="settings">設定へ</button></div></section>`
@@ -217,7 +217,7 @@ function doAction(button){
  if(action.startsWith('tale'))return storyAction(d)
  switch(action){
  case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">塔のしかけ</h2><div class="rules">'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
- case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
+ case 'tPortal':case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
  case 'tower':case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
  case 'subject':{
  const n=+d.value;

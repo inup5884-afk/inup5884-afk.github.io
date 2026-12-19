@@ -121,6 +121,7 @@ function jump(p){
  p.jump=.43;p.hit=false;p.queued=p.auto=false;fx('jump')
 }
 function releaseAll(){
+ if(mode==='tower')match?.clearAim?.()
  held.clear();if(special())clearArcade();$$('.pressed').forEach(e=>e.classList.remove('pressed'))
 }
 function heldDir(i){let d=0;for(const a of held.values())if(i===a.i&&a.key!=='jump')d=a.key==='right'?1:-1;return d}
@@ -320,6 +321,9 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 function keyMap(code){
+ if(mode==='tower'&&['KeyF','ShiftLeft','ShiftRight','Slash'].includes(code)){
+  return {i:settings.players===1?0:Number(code==='ShiftRight'||code==='Slash'),key:'guard'}
+ }
  const rightHand=code.startsWith('Arrow')||code==='Enter'||code==='NumpadEnter'
  const key=mode==='tower'&&['KeyS','ArrowDown'].includes(code)?'down':({KeyA:'left',KeyD:'right',KeyW:'jump',Space:'jump',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Enter:'jump',NumpadEnter:'jump'})[code];
  return key?{i:settings.players===1?0:+rightHand,key}:null
