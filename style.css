@@ -28,6 +28,14 @@ svg.symbols{position:absolute;width:0;height:0;overflow:hidden}
 .appicon.quest{background:url("media/quest.svg") center/cover no-repeat}
 .appicon.island{background:url("media/island.svg") center/cover no-repeat}
 .appicon.twins{background:url("media/twins.svg") center/cover no-repeat}
+.appicon.automatic{position:relative;isolation:isolate;display:grid;place-items:center;color:white;background:radial-gradient(circle at 40% 0%,#ffffff55,transparent 78%),var(--color);font-size:calc(var(--size)*.51);text-shadow:0 .05em .1em #18344230;background-position:center;background-size:cover}
+.appicon.automatic:before{content:"";position:absolute;inset:8%;border:1px solid #ffffff66;border-radius:22%}
+.appicon.automatic:after{content:"✦";position:absolute;right:12%;top:4%;font-size:.42em;color:#ffefaf}
+.appicon.automatic.illustrated{color:transparent;text-shadow:none}
+.appicon.illustrated:before,.appicon.illustrated:after{display:none}
+.grid a[data-app^="auto_"]>div{min-width:0;overflow-wrap:anywhere}
+.grid a[data-app^="auto_"] p{text-wrap:pretty}
+#updates li span:last-child,#latest span{min-width:0;overflow-wrap:anywhere}
 .appicon.night{background:url("test/night-run/previews/astra.webp") 87% 56%/121% auto no-repeat,radial-gradient(circle at 72% 24%,#fffed9 0 9%,transparent 10%),linear-gradient(162deg,transparent 0 60%,#04ddec 61% 62%,#222345 63% 74%,#ee559a 75% 76%,#131535 77%),linear-gradient(#21244f,#8658bb 35%,#ff9c69 62%,#172243 63%)}
 /* Town skyline */
 .sky{position:relative;isolation:isolate;background:linear-gradient(#b1e9ff,#ddf8ff calc(100% - 68px),var(--cream) calc(100% - 67px));padding-top:var(--top)}

@@ -6,7 +6,7 @@
     ['quest',   null,     '2026-12-19'],
     ['island',  null,     '2026-12-19'],
     ['twins',   null,     '2026-12-19'],
-    ['jump',    '7.1',    '2026-12-19'],
+    ['jump',    '8',      '2026-12-19'],
     ['bomb',    null,     '2026-12-19'],
     ['fish',    null,     '2026-12-12'],
     ['bell',    null,     '2026-12-19'],
@@ -25,6 +25,15 @@
   });
   const updates = document.getElementById('updates');
   const history = document.getElementById('history');
+  let added = [];
+  document.addEventListener('hidamari:catalog', event => {
+    added = event.detail;
+    show();
+  });
+  document.addEventListener('hidamari:icon', event => {
+    const item = added.find(a => a.id === event.detail);
+    if (item) history.querySelector('[data-entry="' + item.id + '"] .appicon')?.replaceWith(item.icon.cloneNode(true));
+  });
   function format(entry, target) {
     const date = document.createElement('time');
     date.dateTime = entry.day;
@@ -36,10 +45,11 @@
     target.replaceChildren(date, body);
   }
   function show() {
-    const entries = releases.slice().sort((a,b)=>b.day.localeCompare(a.day) || (b.updated||0)-(a.updated||0));
+    const entries = [...added, ...releases].sort((a,b)=>b.day.localeCompare(a.day) || (b.updated||0)-(a.updated||0));
     format(entries[0],document.getElementById('latest'));
     history.replaceChildren(...entries.map(item=>{
       const row = document.createElement('li');
+      if (item.id) row.dataset.entry = item.id;
       format(item,row);
       row.prepend(item.icon.cloneNode(true));
       return row;

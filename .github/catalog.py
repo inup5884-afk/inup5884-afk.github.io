@@ -111,21 +111,26 @@ def parse(path, html, day):
     h = Head()
     h.feed(html)
     m = h.meta
+    # A large standalone game can start with several MB of embedded fonts or art.
+    embedded = '<style' in html and ';base64,' in html and len(html) > 230000
+    # Existing test games can forbid search indexing but declare a mobile web app.
+    mobile_game = (path.startswith(('/test/', '/games/')) and '<canvas' in html and
+                   m.get('apple-mobile-web-app-capable','').lower() == 'yes')
     title = clean(m.get('hidamari:title') or m.get('apple-mobile-web-app-title') or
                   h.title or m.get('og:title', ''), 40)
     title = re.split(r'\s*[｜|]\s*(?:ソルとセレナ|ひだまりアプリ広場)', title)[0]
     if (not title or title.startswith(('=', '@', '+', '-')) or h.blocked or 'refresh' in m or
             re.search(r'非公開|限定公開|管理(画面|者用)|開発者用|要ログイン|招待専用|リンク限定|PC専用|パソコン専用|Windows専用|Page not found|^404\b', title, re.I) or
-            'noindex' in m.get('robots', '').lower() or
+            ('noindex' in m.get('robots', '').lower() and not mobile_game) or
             m.get('hidamari:listing', '').lower() in ('off', 'false', 'hidden', 'private') or
             not re.search(r'width\s*=\s*device-width', m.get('viewport',''), re.I) or
-            (not h.interactive and not m.get('hidamari:category'))):
+            (not h.interactive and not embedded and not m.get('hidamari:category'))):
         return None
     desc = clean(m.get('hidamari:description') or m.get('description') or m.get('og:description', ''), 42)
     category = m.get('hidamari:category', '').strip().lower()
     stem = unquote(path.rstrip('/').split('/')[-1]).removesuffix('.html')
     study = (category in ('study','勉強用') if category else
-             bool(STUDY.search(title + ' ' + stem + ' ' + desc)))
+             bool(STUDY.search(title + ' ' + stem + ' ' + desc) or 'ことば' in title))
     icon = ''
     for candidate in h.icons:
         url = urlsplit(urljoin(ORIGIN + path, candidate))
@@ -142,7 +147,13 @@ def parse(path, html, day):
     if len(version) > 18 or not re.fullmatch(r'[0-9]+(?:\.[0-9]+){0,3}', version):
         version = None
     if not desc or desc == title:
-        desc = 'タップして学習を始めよう' if study else 'タップしてアプリを開こう'
+        hints = [('英単語|英語|英会話|word|english', '英語のゲームに挑戦しよう'),
+                 ('クイズ|quiz','クイズに答えて腕試し'),('漢字|国語','ことばの問題に挑戦しよう'),
+                 ('計算|数学|算数|九九','数字の問題で腕試し'),('リズム|ビート|rhythm','音に合わせてリズムに乗ろう'),
+                 ('レース|ラリー|racing','コースを走り抜けよう'),('冒険|探検|quest','冒険に出かけよう'),
+                 ('パズル|puzzle','ひらめきでパズルを解こう')]
+        desc = next((text for pat,text in hints if re.search(pat,title,re.I)),
+                    'タップして学習を始めよう' if study else 'タップしてアプリを開こう')
     return dict(id='auto_' + sha256(path.encode()).hexdigest()[:20], path=path,
                 title=title, category='study' if study else 'play', description=desc,
                 icon=icon, version=version, day=day)
@@ -248,23 +259,24 @@ def main():
     paths = discover()
     api = f'repos/{REPO}/contents/{FILE}'
     info = gh(api + '?ref=' + BRANCH)
-    old = json.loads(base64.b64decode(info['content']))['apps']
+    published = base64.b64decode(info['content']).decode('utf8')
+    old = json.loads(published)['apps']
     if os.environ.get('GITHUB_EVENT_NAME') == 'page_build' and paths - {a['path'] for a in old}:
         # When GitHub starts a Pages build the new file may not be live yet.
         time.sleep(25)
     with ThreadPoolExecutor(4) as pool:
         apps = merge(old, list(pool.map(check, sorted(paths))))
     print(f'Confirmed {len(apps)} additional apps across public Pages.')
-    if apps == old:
-        if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
-            register(apps, verify=True)
-            print('Collector check passed.')
+    content = json.dumps({'schema':1,'apps':apps}, ensure_ascii=False, indent=2) + '\n'
+    if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
+        register(apps, verify=True)
+        print('Collector check passed.')
+    if content == published:
         print('No catalog change.')
         return
     # Confirm that counting is ready before making any new tile visible.
     if apps:
         register(apps)
-    content = json.dumps({'schema':1,'apps':apps}, ensure_ascii=False, indent=2) + '\n'
     gh(api, dict(branch=BRANCH, sha=info['sha'], message='公開済みのアプリ一覧を同期',
                  content=base64.b64encode(content.encode()).decode()))
     print('Catalog published.')

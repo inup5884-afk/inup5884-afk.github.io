@@ -6,6 +6,8 @@
   const namespace = 'hidamari.square.v1.';
   const prefix = namespace + 'pending.';
   const appIds = new Set(Array.from(document.querySelectorAll('a[data-app]'), a => a.dataset.app));
+  // A queued play can outlive this page and be retried before the catalog has arrived.
+  const knownApp = id => appIds.has(id) || (typeof id === 'string' && /^auto_[a-f0-9]{20}$/.test(id));
   const valid = name => typeof name === 'string' && name.length <= 16 &&
     /^[\p{L}\p{N}ー][\p{L}\p{N}ー・_ -]*$/u.test(name);
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -90,7 +92,7 @@
       try {
         const entry = JSON.parse(load(key));
         if (entry && key === prefix + entry.id && /^[a-f0-9]{32}$/.test(entry.id) &&
-            valid(entry.name) && appIds.has(entry.app) && entry.expires > Date.now() && validTime(entry)) {
+            valid(entry.name) && knownApp(entry.app) && entry.expires > Date.now() && validTime(entry)) {
           events.push(entry);
           continue;
         }
@@ -172,7 +174,7 @@
     if (!event.isTrusted || event.defaultPrevented) return;
     if (event.type === 'auxclick' && event.button !== 1) return;
     const link = event.target.closest('a[data-app]');
-    if (!link || !appIds.has(link.dataset.app)) return;
+    if (!link || !knownApp(link.dataset.app)) return;
     const embedded = event.type === 'click' && !event.metaKey && !event.ctrlKey &&
       !event.shiftKey && !event.altKey && typeof window.openHidamariApp === 'function';
     if (session) return;

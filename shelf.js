@@ -10,34 +10,41 @@
   let filter = 'all', key, saved;
 
   // The star and the launch link are siblings so a star can never start a session.
-  const groups = [...document.querySelectorAll('main section')].map(section => {
-    const items = [...section.querySelectorAll('a[data-app]')].map(link => {
-      const card = document.createElement('div');
-      const star = document.createElement('button');
-      const title = link.querySelector('h3').textContent;
-      const id = link.dataset.app;
-      card.className = 'tile';
-      star.className = 'favorite';
-      star.setAttribute('aria-label', title + 'のお気に入り');
-      star.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg>';
-      star.addEventListener('click', () => {
-        const remove = saved.has(id);
-        if (remove) saved.delete(id);
-        else saved.add(id);
-        store();
-        render();
-        announce.textContent = title + (remove ? 'をお気に入りから外しました' : 'をお気に入りに追加しました');
-        if (card.hidden) {
-          const next = document.querySelector('section:not([hidden]) .tile:not([hidden]) button');
-          (next || document.getElementById('browse')).focus();
-        }
-      });
-      link.replaceWith(card);
-      card.append(link, star);
-      return {card, star, id};
+  const groups = [...document.querySelectorAll('main section')].map(section =>
+    ({section, items:[], count:section.querySelector('h2 small')}));
+  function scan() {
+    for (const group of groups) {
+      group.items = group.items.filter(item => item.card.isConnected);
+      for (const link of group.section.querySelectorAll('.grid > a[data-app]')) {
+        group.items.push(tile(link));
+      }
+    }
+  }
+  function tile(link) {
+    const card = document.createElement('div');
+    const star = document.createElement('button');
+    const title = link.querySelector('h3').textContent;
+    const id = link.dataset.app;
+    card.className = 'tile';
+    star.className = 'favorite';
+    star.setAttribute('aria-label', title + 'のお気に入り');
+    star.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg>';
+    star.addEventListener('click', () => {
+      const remove = saved.has(id);
+      if (remove) saved.delete(id);
+      else saved.add(id);
+      store();
+      render();
+      announce.textContent = title + (remove ? 'をお気に入りから外しました' : 'をお気に入りに追加しました');
+      if (card.hidden) {
+        const next = document.querySelector('section:not([hidden]) .tile:not([hidden]) button');
+        (next || document.getElementById('browse')).focus();
+      }
     });
-    return {section, items, count:section.querySelector('h2 small')};
-  });
+    link.replaceWith(card);
+    card.append(link, star);
+    return {card, star, id};
+  }
 
   function render() {
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
@@ -97,8 +104,10 @@
   tabs.forEach(tab => tab.onclick = () => select(tab.dataset.filter));
   document.getElementById('browse').onclick = () => { select('all'); tabs[0].focus(); };
   document.addEventListener('hidamari:player', restore);
+  document.addEventListener('hidamari:catalog', () => { scan(); render(); });
   window.addEventListener('storage', e => { if (e.key === null || e.key === key) restore(); });
   window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+  scan();
   restore();
   bar.hidden = false;
 })();

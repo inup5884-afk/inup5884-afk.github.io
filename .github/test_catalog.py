@@ -51,12 +51,20 @@ class CatalogTests(unittest.TestCase):
             self.assertIsNone(c.parse('/a/', HEAD + extra,'2026-02-01'))
         self.assertIsNone(c.parse('/a/', HEAD.replace('device-width','1200'),'2026-02-01'))
 
+    def test_bundled_game(self):
+        lead = HEAD.split('<button>')[0]
+        html = lead + '<style>@font-face{src:url(data:font/woff2;base64,' + 'A'*250000
+        self.assertEqual(c.parse('/test/song/', html,'2026-02-01')['category'], 'study')
+        mobile = lead + '<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><canvas>'
+        self.assertIsNotNone(c.parse('/test/song/',mobile,'2026-02-01'))
+        self.assertIsNone(c.parse('/test/song/',mobile + '<meta name="hidamari:listing" content="off">','2026-02-01'))
+
     def test_publish_order(self):
         app = c.parse('/abc/',HEAD,'2026-02-01')
         old = {'sha':'abc','content':base64.b64encode(b'{"apps":[]}').decode()}
         with patch.object(c,'discover',return_value={'/abc/'}), patch.object(c,'check',return_value=app), \
              patch.object(c,'gh',return_value=old) as gh, patch.object(c,'register') as register, \
-             patch.dict(c.os.environ,{'GITHUB_EVENT_NAME':'schedule'}):
+             patch.dict(c.os.environ,{'GITHUB_EVENT_NAME':'schedule'}), patch('builtins.print'):
             register.side_effect = RuntimeError()
             with self.assertRaises(RuntimeError):
                 c.main()
