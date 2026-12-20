@@ -17,14 +17,14 @@
     "bomb": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797781599000,
-      "revision": "fabd8e804c79e9a065395ec7"
+      "updated": 1797782501000,
+      "revision": "b7677e694fb87e68bf92d619"
     },
     "books": {
-      "version": "1.21.0",
+      "version": "1.21.1",
       "day": "2026-12-21",
-      "updated": 1797781707000,
-      "revision": "5d9968869169c0cd415bacb2"
+      "updated": 1797782405000,
+      "revision": "9c5cdc401b4f3ff8f1f5b3a1"
     },
     "dash": {
       "version": "0.23.0",
@@ -51,10 +51,10 @@
       "revision": "b2ff3877bb52eeac0cab8107"
     },
     "mystery": {
-      "version": "2.9.0",
+      "version": "2.10.0",
       "day": "2026-12-21",
-      "updated": 1797781203000,
-      "revision": "7669501cfebf09d9085901b9"
+      "updated": 1797782141000,
+      "revision": "9b7fffb2c64c7e82345fb915"
     },
     "night": {
       "version": "1.0.0",
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.15.2",
+      "version": "2.15.3",
       "day": "2026-12-21",
-      "updated": 1797780926000,
-      "revision": "cba51fcd5442cca9af145a1a"
+      "updated": 1797782164000,
+      "revision": "fe4eb4c044009a42f61d7111"
     },
     "walk": {
       "version": "0.4.7",
