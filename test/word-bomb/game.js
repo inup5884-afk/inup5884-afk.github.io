@@ -340,23 +340,40 @@ function beginMove(a,p,d){
 function safestRoute(danger){
  const g=game,start=g.hero.p;
  if(!danger.has(start)||opts.peace)return [];
- const risk=warningCells();
- let backup=[];
- const seen=new Set([start]),queue=[[start]],busy=new Set(g.mobs.flatMap(m=>[m.p,currentCell(m)]));
- for(let i=0;i<queue.length;i++){
-  const route=queue[i],p=route[route.length-1];
-  if(!danger.has(p)){
-   if(!risk.has(p))return route;
-   if(!backup.length)backup=route
+ const risk=warningCells(),busy=new Set(g.mobs.flatMap(m=>[m.p,currentCell(m)]));
+ const stepTime=heroStepTime(g),untilReady=(1-g.hero.progress)*stepTime;
+ function search(detour){
+  const seen=new Set([start]),queue=[[start]];
+  let backup=[];
+  for(let i=0;i<queue.length;i++){
+   const route=queue[i],p=route.at(-1);
+   if(!danger.has(p)){
+    if(!risk.has(p))return route;
+    if(!backup.length)backup=route
+   }
+   if(route.length>6)continue;
+   if(detour&&danger.has(p)){
+    // The hero leaves this cell halfway through the next step. Include
+    // unfinished movement and allow a frame per step for rounding.
+    const leave=untilReady+(route.length-.5)*stepTime+route.length/60;
+    if(leave>=danger.get(p))continue
+   }
+   for(const d of dirs){
+    const q=neighbor(p,d);
+    if(seen.has(q)||!free(q)||busy.has(q)||g.flames.some(f=>f.cells.includes(q)))continue;
+    if(detour&&p===start&&crossingFoe(q))continue;
+    seen.add(q);queue.push([...route,q])
+   }
   }
-  if(route.length>6)continue;
-  for(const d of dirs){
-   const q=neighbor(p,d);
-   if(seen.has(q)||!free(q)||busy.has(q)||g.flames.some(f=>f.cells.includes(q)))continue;
-   seen.add(q);queue.push([...route,q])
-  }
+  return backup
  }
- return backup
+ const direct=search(false);
+ if(!direct.length||!crossingFoe(direct[1]))return direct;
+ // Recheck each step in walk(). Never lose the only exit or trade a
+ // clear destination for one marked by a boss attack.
+ const other=search(true);
+ if(!other.length||(risk.has(other.at(-1))&&!risk.has(direct.at(-1))))return direct;
+ return other
 }
 // Forecast the same chain reactions as tick(), including holes made by earlier blasts.
 function blastTimes(){
