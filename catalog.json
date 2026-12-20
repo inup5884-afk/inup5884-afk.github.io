@@ -17,14 +17,14 @@
     "bomb": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797779844000,
-      "revision": "8052d7c77c096900472ce27b"
+      "updated": 1797780677000,
+      "revision": "a90c7da838ead065a4772598"
     },
     "books": {
-      "version": "1.18.1",
+      "version": "1.19.0",
       "day": "2026-12-21",
-      "updated": 1797779672000,
-      "revision": "12cb049f78f8dc526fb89288"
+      "updated": 1797780325000,
+      "revision": "5b7de952013bb8ba5bc8ecdb"
     },
     "dash": {
       "version": "0.23.0",
@@ -51,10 +51,10 @@
       "revision": "d08142def095a77f55684a18"
     },
     "mystery": {
-      "version": "2.7.0",
+      "version": "2.8.0",
       "day": "2026-12-21",
-      "updated": 1797779323000,
-      "revision": "384cd5b912e193b7fc0d6da6"
+      "updated": 1797780359000,
+      "revision": "cb91030b031bf34532ff2b79"
     },
     "night": {
       "version": "1.0.0",
