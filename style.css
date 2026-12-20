@@ -143,6 +143,14 @@ h1 em{font-style:normal;color:#e86621}
   .pencil{display:none}
   #change strong{font-size:11.5px}
 }
+@media(min-width:651px) and (max-width:720px) and (max-height:500px){
+  h1{gap:7px;letter-spacing:0}
+  .brand{--size:min(1.62em,9vw)}
+}
+@media(max-width:960px) and (max-height:375px){
+  .tools{top:calc(100% + 5px);padding-block:3px}
+  .tools>*{padding-block:5px}
+}
 /* Release list */
 #updates{margin-top:-4px;position:relative;--size:40px;border:1px solid #f3d595;background:#fffcf5;border-radius:19px;box-shadow:0 3px 0 #f0d6a452;font-size:15px;overflow:hidden}
 #updates summary{display:flex;align-items:center;gap:18px;list-style:none;min-height:54px;padding:9px 15px;outline-offset:-4px;background:linear-gradient(105deg,#fff1cc,#fff9e9 85%);border-radius:inherit}
@@ -351,6 +359,19 @@ footer p:empty,#warning:empty{display:none}
 @container launcher (max-width:15em){
   .grid .tile a{flex-direction:column;text-align:center}
   .grid .tile h3{padding-right:0}
+}
+/* In a short, wide viewport a wrapped sticky bar can cover the star and title.
+   Size it for the width left between the screen cutouts at the current text size. */
+@media(orientation:landscape) and (max-width:960px) and (max-height:500px){
+  .page main{container:launcher / inline-size}
+  @container launcher (min-width:16.5em) and (max-width:29em){
+    .filters{gap:5px;padding-block:6px 9px}
+    .filters button{flex:1 0 auto;gap:4px;padding:4px}
+    .grid a,.favorite,#browse{scroll-margin-top:calc(86px + var(--top))}
+  }
+  @container launcher (min-width:16.5em) and (max-width:22em){
+    .filters button svg{display:none}
+  }
 }
 /* Dialogs and in-app navigation */
 html:has(dialog[open]){overflow:hidden}
