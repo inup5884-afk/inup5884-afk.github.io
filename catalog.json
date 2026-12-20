@@ -5,8 +5,8 @@
     "beat": {
       "version": null,
       "day": "2026-12-20",
-      "updated": 1797777192000,
-      "revision": "6f6c0173b8346c1b3151bc60"
+      "updated": 1797778156000,
+      "revision": "170df84db0c688f8c165db3b"
     },
     "bell": {
       "version": null,
@@ -17,8 +17,8 @@
     "bomb": {
       "version": null,
       "day": "2026-12-20",
-      "updated": 1797777222000,
-      "revision": "5209eb6da2a4a8661e29b0ed"
+      "updated": 1797778144000,
+      "revision": "88fa3b1b05e172571c486c04"
     },
     "books": {
       "version": "1.17.0",
@@ -27,10 +27,10 @@
       "revision": "1d2855bc8b4e02299ad2f773"
     },
     "dash": {
-      "version": "0.21.0",
+      "version": "0.22.0",
       "day": "2026-12-20",
-      "updated": 1797777671000,
-      "revision": "9cb24abccfad7aa524697ea5"
+      "updated": 1797778217000,
+      "revision": "ca354601ba6c9a9baaf7347f"
     },
     "fish": {
       "version": null,
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.13.0",
+      "version": "2.14.0",
       "day": "2026-12-20",
-      "updated": 1797777740000,
-      "revision": "750ea2ced50e18d1f1fe87c1"
+      "updated": 1797778253000,
+      "revision": "9cec1abf760333f04ba2d257"
     },
     "walk": {
       "version": "0.4.7",
