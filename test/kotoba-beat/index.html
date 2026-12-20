@@ -1173,6 +1173,7 @@ let ac,master,bus,noise,samples={},lastVoice,beat;
 function initAudio(){
  if(!ac){
   ac=new AudioContext({latencyHint:'interactive'});
+  ac.addEventListener('statechange',resetInputClock);
   const comp=ac.createDynamicsCompressor();
   comp.threshold.value=-13;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.14;
   master=ac.createGain();master.gain.value=.83;master.connect(comp);comp.connect(ac.destination);
@@ -1619,7 +1620,7 @@ function schedule(r){
  for(const v of events)if(v.hit)updateCombo(v);
  zero=ac.currentTime+.13+(4-r*8)*beat;
  makeTrack(zero+r*8*beat,r);
- pausedAt=r;screen('game');update()
+ pausedAt=r;resetInputClock();screen('game');update()
 }
 function pause(){
  if(mode!=='game')return;
@@ -1654,13 +1655,44 @@ function judge(item,key,offset,silent=false){
 function expireNotes(part,b){
  for(const v of part.events)if(!v.hit&&b>=v.at+v.late)judge(v,-1,0)
 }
-function hit(k,contact){
+// Only compensate for short dispatch delays within this playing interval.
+// The audio clock can stop while performance.now() continues to advance.
+const maxInputLagMs=240;
+let inputSince=0,lastAudioFrame=0,beforeStall=0,drainUntil=0;
+function resetInputClock(){
+ inputSince=performance.now();lastAudioFrame=ac.currentTime;drainUntil=0
+}
+function missClock(now){
+ // Touch events can arrive a few frames after contact, even without a stall.
+ // Only defer automatic misses. An actual press expires earlier notes using
+ // its own timestamp, so a late tap never gains extra time to score.
+ if(ac.state!=='running')return now;
+ if(now-lastAudioFrame>.05){
+  beforeStall=lastAudioFrame;drainUntil=now+.08
+ }
+ lastAudioFrame=now;
+ return now<drainUntil?Math.max(beforeStall,now-maxInputLagMs/1000):now-.05
+}
+function inputTime(event,now){
+ let stamp=event?.timeStamp;
+ if(!Number.isFinite(stamp)||stamp<=0)return now;
+ if(stamp>=1e12)stamp-=performance.timeOrigin;
+ const age=performance.now()-stamp;
+ if(!Number.isFinite(age)||age<0)return now;
+ if(stamp<inputSince||age>maxInputLagMs)return null;
+ return ac.state==='running'?now-age/1000:now
+}
+function hit(k,event){
  if(mode!=='game')return;
- const now=ac.currentTime,b=(now-zero)/beat;
+ const now=ac.currentTime,pressed=inputTime(event,now);
+ if(pressed===null)return;
+ // Score at contact time. Start the sound, animation and feedback at delivery.
+ const b=(pressed-zero)/beat;
  const part=rounds[active];if(!part)return;
  const el=buttons[k];el.classList.add('lit');clearTimeout(el.off);el.off=setTimeout(()=>el.classList.remove('lit'),134);
  if(!reduced.matches){
   const ripple=el.querySelector('.resonance'),rect=el.getBoundingClientRect();
+  const contact=event?.type==='pointerdown'?event:null;
   const x=contact?contact.clientX-rect.left:rect.width*.5,y=contact?contact.clientY-rect.top:rect.height*.5;
   ripple.getAnimations().forEach(a=>a.cancel());
   ripple.style.setProperty('--rx',x+'px');ripple.style.setProperty('--ry',y+'px');
@@ -1679,13 +1711,13 @@ keyNames.forEach((name,i)=>{
  button.insertAdjacentHTML('beforeend','<i class="stamp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4.5 12 5.1 5.3L20 6.8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>');
  $('pads').append(button);buttons.push(button);
  button.onpointerdown=e=>{if(e.button===0){e.preventDefault();hit(i,e)}};
- button.onclick=e=>{if(!e.detail)hit(i)}
+ button.onclick=e=>{if(!e.detail)hit(i,e)}
 });
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
  if(mode==='game'){
   const k=keyNames.indexOf(e.code);
-  if(k>=0){e.preventDefault();hit(k)}
+  if(k>=0){e.preventDefault();hit(k,e)}
   if(e.code==='Escape'||e.code==='Space'){e.preventDefault();pause()}
  }else if(mode==='home'&&!loading&&!document.querySelector('dialog[open]')){
   if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();choose(index+(e.code==='ArrowRight'?1:-1))}
@@ -1977,7 +2009,8 @@ function showGuide(part,phase,text,fx){
  const mark=$('tapMark');
  if(mark.hidden===skew)mark.hidden=!skew;
  if(skew){
-  mark.style.left='max(-9px,'+(fx.b-base)*25+'%)';
+  const pressed=fx.item.at+fx.item.hit.offset/beat;
+  mark.style.left='max(-9px,'+(pressed-base)*25+'%)';
   mark.classList.toggle('early',fx.item.hit.offset<0)
  }
  drawBeatLine($('pulses'),part,base,position)
@@ -3978,7 +4011,7 @@ function fit(cv,c){
  c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);return [w,h]
 }
 function update(){
- const b=cursor=(ac.currentTime-zero)/beat;
+ const now=ac.currentTime,b=cursor=(now-zero)/beat;
  // A dropped frame must not let a missed beat carry a streak into the next trio.
  if(active>=0&&b>=(active+1)*8)for(let j=active;j<Math.min(rounds.length,Math.floor(b/8));j++){
   for(const v of rounds[j].events)if(!v.hit)judge(v,-1,0,true)
@@ -4000,7 +4033,7 @@ function update(){
    buttons[k].setAttribute('aria-label',ja+' '+keyNames[k].slice(-1))
   })
  }
- expireNotes(part,b);
+ expireNotes(part,(missClock(now)-zero)/beat);
  const fx=rewardFrame(part,phase,b);
  const demo=part.events.filter(v=>b>=v.at-4).at(-1);
  let badge='お手本　'+(r+1)+' / '+rounds.length,call='',help='',color='#ffe278';
