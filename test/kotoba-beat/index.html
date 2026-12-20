@@ -568,6 +568,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #wordLevel{accent-color:#ffce69}
 .mixTools output{width:3.3em;text-align:right;color:#a6fff3;font-variant-numeric:tabular-nums}
 #wordValue{color:#ffdd86}
+#voiceNotice{grid-column:1/-1;color:#e2d5fa;font-size:clamp(11px,1.55dvh,13px);margin-bottom:2px}
 #menu .mixTools button{font-size:clamp(12px,1.65dvh,15px)!important;border-radius:16px;white-space:nowrap;margin-top:4px;min-height:36px}
 #menu #mixPreview{grid-column:1/3;justify-self:start;display:flex;align-items:center;justify-content:center;gap:.37em;width:calc(100% - 2.75em);background:linear-gradient(#7446ad,#492578);border:1px solid #cab0ff}
 #menu #mixPreview[aria-pressed=true]{background:#71ffeb;color:#231844}
@@ -683,9 +684,21 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .runInfo{color:#c8c0ff;margin-bottom:6px}
 .timingDetail{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 9px;padding:5px 9px;border-radius:9px;background:#56417c80;margin-bottom:7px;font-variant-numeric:tabular-nums;color:#f2eaff}
 .timingDetail b{color:#a3ffe8}
-.missCaption{color:#ffc4d9}
-.missList{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.missList span{background:#782e61;border:1px solid #ffaadd5e;border-radius:9px;padding:4px 7px}
+.missHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;color:#ffc4d9}
+.missCue{font-size:max(.92em,11px);color:#e2d5fa}
+.missList{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+.logFold{container-type:inline-size}
+@container(min-width:360px){.missList:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+#logbook .missWord{display:grid;grid-template-columns:15px 1fr;column-gap:2px;align-items:center;align-content:center;justify-items:center;container-type:inline-size;min-width:0;min-height:48px;background:linear-gradient(150deg,#9f386f,#622053);border:1px solid #ffbede96;border-radius:11px;padding:4px 5px;box-shadow:0 2px #1d103b,inset 0 1px #ffffff22;touch-action:pan-y}
+.missWord span{font:800 clamp(11.8px,12cqi,16px)/1.26 Arial,sans-serif;letter-spacing:-.025em}
+.missWord small{font-size:clamp(11px,11.4cqi,14px);color:#ffe9f2}
+.missWord svg,.missWord[aria-busy]:before{grid-row:1/3;grid-column:1;color:#ffc7e4;width:15px;height:15px}
+#logbook .missWord:only-child{grid-column:1/-1;grid-template-columns:auto auto auto;justify-content:center;column-gap:.77em;min-height:42px}
+.missWord:only-child svg,.missWord[aria-busy]:only-child:before{grid-row:1}
+#logbook .missWord.saying{background:linear-gradient(150deg,#fff6ae,#ffd25a);color:#451840;border-color:#fffdda;box-shadow:0 0 11px #ffcc5980}
+.missWord.saying small,.missWord.saying svg{color:inherit}
+.missWord[aria-busy] svg{visibility:hidden}
+.missWord[aria-busy]:before{content:'…';color:#fff1a4;line-height:1}
 .historyActions{display:flex;align-items:stretch;gap:6px;margin:10px auto 0}
 #logbook .historyActions button{border-radius:22px;background:linear-gradient(#bbfff7,#5decf1);color:#27204d;flex:1;min-height:40px;white-space:nowrap}
 #logbook .historyActions .logRetry{background:linear-gradient(#fff6ac,#ffce5d);border:1px solid #ffedae}
@@ -934,7 +947,8 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  </div>
  <div class="mixTools">
   <label for="backLevel">伴奏</label><input id="backLevel" type="range" min="0" max="100" step="5"><output id="backValue" for="backLevel"></output>
-  <label for="wordLevel">英語の声</label><input id="wordLevel" type="range" min="0" max="100" step="5"><output id="wordValue" for="wordLevel"></output>
+  <label for="wordLevel">お手本の声</label><input id="wordLevel" type="range" min="0" max="100" step="5" aria-describedby="voiceNotice"><output id="wordValue" for="wordLevel"></output>
+  <small id="voiceNotice">単語を押すと標準音量で発音します</small>
   <button type="button" id="mixPreview" aria-pressed="false" aria-describedby="mixGuide"><svg><use href="#sound"/></svg><span>この3語を聴く</span></button>
   <button type="button" id="mixReset">音量を戻す</button>
  </div>
@@ -1069,11 +1083,12 @@ function initAudio(){
  }
  return ac.resume()
 }
-async function preload(groups){
- const keys=groups.flat().map(x=>x[0]);
- await Promise.all(keys.map(async word=>{
-  if(samples[word])return;
-  samples[word]=await Promise.all(voices[word].map(async file=>{
+// Rapid taps and a new song can request the same word while it is decoding.
+const loadingWords=new Map();
+function loadWord(word){
+ if(samples[word])return;
+ if(loadingWords.has(word))return loadingWords.get(word);
+ const task=Promise.all(voices[word].map(async file=>{
   const raw=Uint8Array.from(atob(file.split(',')[1]),c=>c.charCodeAt(0));
   const buffer=await ac.decodeAudioData(raw.buffer);
   let d=buffer.getChannelData(0),first=0,last=d.length-1,peak=.03;
@@ -1082,8 +1097,12 @@ async function preload(groups){
   while(Math.abs(d[last])<.005 && last>first)last--;
   const start=Math.max(0,first/buffer.sampleRate-.018),duration=Math.min(buffer.duration-start,(last-first)/buffer.sampleRate+.055);
   return {buffer,start,duration,volume:Math.min(4,.54/peak)}
-  }))
- }))
+ })).then(versions=>{samples[word]=versions}).finally(()=>loadingWords.delete(word));
+ loadingWords.set(word,task);
+ return task
+}
+function preload(groups){
+ return Promise.all(groups.flat().map(([word])=>loadWord(word)))
 }
 function silence(){
  backingRoute=null;soundMix=null;
@@ -1877,36 +1896,65 @@ function toggleSpeed(){
 }
 $('slower').onclick=$('menuSpeed').onclick=toggleSpeed;
 let revision=false,pageNumber=0,queue=[],readingToken=0,concealed=false,playingBook=false;
+let restoreVoiceHint=null;
 function stopReading(){
  readingToken++;playingBook=false;
+ if(restoreVoiceHint){restoreVoiceHint();restoreVoiceHint=null}
  if(lastVoice){lastVoice.onended=null;lastVoice.stop();lastVoice=null}
  // Cut the musical tail before playing a pronunciation, leaving the word on its own channel.
  if(mode==='end'&&bus)silence();
  for(const el of document.querySelectorAll('.saying'))el.classList.remove('saying');
+ for(const el of document.querySelectorAll('.missList [aria-busy],#review [aria-busy],#bookWords [aria-busy]'))el.removeAttribute('aria-busy');
  $('listenAll').querySelector('span').textContent='続けて聴く'
 }
 function sayOne(en,el,finished){
  for(const other of document.querySelectorAll('.saying'))other.classList.remove('saying');
  el.classList.add('saying');
  speak(en,ac.currentTime,true);
- if(lastVoice)lastVoice.onended=()=>{
+ const voice=lastVoice;
+ if(voice)voice.onended=()=>{
+  if(lastVoice!==voice)return;
   el.classList.remove('saying');lastVoice=null;
   if(finished)finished()
  }
 }
-async function readResult(en,el){
- stopReading();const token=readingToken;
- await initAudio();
- if(token===readingToken&&mode==='end')sayOne(en,el)
+function voiceError(label){
+ stopReading();
+ const previous=label.textContent;
+ label.textContent='音声エラー。再タップ';
+ restoreVoiceHint=()=>{label.textContent=previous}
+}
+// Only the latest tap may speak, including when a previous decode finishes late.
+async function readWord(en,el,visible,label){
+ stopReading();
+ const token=readingToken;
+ const current=()=>token===readingToken&&el.isConnected&&!document.hidden&&visible();
+ el.setAttribute('aria-busy','true');
+ try{
+  await initAudio();
+  if(!current())return;
+  await loadWord(en);
+  if(current())sayOne(en,el)
+ }catch{
+  if(current())voiceError(label)
+ }finally{
+  if(token===readingToken)el.removeAttribute('aria-busy')
+ }
+}
+function readResult(en,el){
+ return readWord(en,el,()=>mode==='end'&&!$('logbook').open,$('summary'))
 }
 async function readBook(idx,all=false){
+ const items=queue.flat();
+ if(!all&&items[idx])return readWord(items[idx][0],$('bookWords').children[idx],()=>$('booklet').open,$('bookInfo'));
  stopReading();
- const token=readingToken,items=queue.flat();
+ const token=readingToken;
  if(!items.length)return;
  playingBook=all;
  if(all)$('listenAll').querySelector('span').textContent='再生を止める';
  try{
   await initAudio();
+  if(token!==readingToken||!$('booklet').open)return;
   await preload(queue);
   function playNext(i){
    if(token!==readingToken||!$('booklet').open)return;
@@ -1919,7 +1967,7 @@ async function readBook(idx,all=false){
   }
   playNext(idx)
  }catch{
-  if(token===readingToken){stopReading();setText('bookInfo','音声を準備できませんでした。もう一度押してね')}
+  if(token===readingToken&&$('booklet').open)voiceError($('bookInfo'))
  }
 }
 function changeConceal(next){
@@ -3006,6 +3054,30 @@ function findReplay(row){
   Math.round(s.bpm*(row.speed==='標準'?1:.8))===row.bpm&&arrangement(s,words)===row.sheet);
  return idx>=0?{unit,idx}:null
 }
+function stopLogReading(){
+ if(logList.querySelector('.saying,[aria-busy]'))stopReading()
+}
+logList.addEventListener('click',e=>{
+ if(e.target.closest('summary,.moreLog'))stopLogReading()
+});
+function addMissedWords(card,panel,miss){
+ const heading=addLogNode(panel,'div','missHeading');
+ addLogNode(heading,'strong','missCaption','間違えた単語　'+miss.length+'語');
+ const hint=Number($('wordLevel').value)===0?'押すと音が出ます':'押すと発音';
+ const cue=addLogNode(heading,'small','missCue',hint);
+ cue.setAttribute('role','status');
+ const words=addLogNode(panel,'div','missList');
+ card.ontoggle=()=>{if(!card.open&&words.querySelector('.saying,[aria-busy]'))stopReading()};
+ for(const word of miss){
+  const btn=addLogNode(words,'button','missWord'),meaning=wordByName.get(word)[1];
+  btn.type='button';
+  btn.innerHTML='<svg aria-hidden="true"><use href="#sound"/></svg>';
+  addLogNode(btn,'span','',word).lang='en';
+  addLogNode(btn,'small','',meaning);
+  btn.setAttribute('aria-label',word+'、'+meaning+'。英語の発音を聴く');
+  btn.onclick=()=>readWord(word,btn,()=>logbook.open&&card.open,cue)
+ }
+}
 function showRun(row,prior){
  const stamp=playDate(row);
  const label=row.type==='復習'&&!row.unit.includes('復習')?'復習 · '+row.unit:row.unit;
@@ -3038,11 +3110,8 @@ function showRun(row,prior){
   const tip=timingTip(row.timing,row.n);
   if(tip)addLogNode(detail,'b','',tip)
  }
- if(row.miss.length){
-  addLogNode(panel,'strong','missCaption','間違えた単語　'+row.miss.length+'語');
-  const words=addLogNode(panel,'div','missList');
-  for(const word of row.miss)addLogNode(words,'span','',word+'　'+wordByName.get(word)[1])
- }else addLogNode(panel,'strong','allRight','★ 意味は全問正解！');
+ if(row.miss.length)addMissedWords(card,panel,row.miss);
+ else addLogNode(panel,'strong','allRight','★ 意味は全問正解！');
  if(!row.miss.length&&!replay)return;
  const actions=addLogNode(panel,'div','historyActions');
  if(row.miss.length){
@@ -3129,6 +3198,7 @@ $('retryLog').onclick=()=>{
  if((pendingScores.size||!storageAvailable)&&!invalidStudy&&!retryTimer)setText('logMessage','まだ保存できません。「引き継ぎ」で書き出してね')
 };
 function showLogTab(tab){
+ stopLogReading();
  logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
  const {runs,highs,unreadable,skipped}=snapshotLog();
  setText('logCount',runs.length);
@@ -3161,7 +3231,8 @@ function openLog(){
  logbook.showModal();showLogTab(0)
 }
 $('openLog').onclick=$('afterLog').onclick=openLog;
-$('closeLog').onclick=()=>logbook.close();
+$('closeLog').onclick=()=>{stopLogReading();logbook.close()};
+logbook.oncancel=stopLogReading;
 logTabs.forEach((b,i)=>b.onclick=()=>showLogTab(i));
 
 let stagedLog=null,importToken=0,exportScoreCount=0;
@@ -3182,7 +3253,7 @@ function resetTransfer(message=''){
  setText('transferStatus',message);
  if(message&&logbook.open&&!$('transfer').hidden)$('transferStatus').scrollIntoView({block:'nearest'})
 }
-logbook.onclose=()=>resetTransfer();
+logbook.onclose=()=>{if(!logbook.open){stopLogReading();resetTransfer()}};
 $('downloadLog').onclick=()=>{
  const {runs,highs}=snapshotLog();
  const packet={format:'kotobabeat.log.v1',runs,highs};
