@@ -14,10 +14,28 @@
   <link rel="apple-touch-icon" href="media/icon.png">
   <link rel="preload" href="media/maru.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
+  <style>
+    /* Keep recovery and the in-app back button usable even without style.css. */
+    #load-warning:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;background:#fff2d9;color:#673609;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font:600 15px/1.5 system-ui,sans-serif}
+    #load-warning p{margin:0}
+    #load-warning button{min-height:44px;padding:8px 18px;border:0;border-radius:24px;background:#10766a;color:white;font:inherit}
+    .basic body{margin:0;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+    .basic header,.basic main,.basic footer{padding:10px}
+    .basic svg{width:1em;height:1em;fill:none;stroke:currentColor}
+    .basic .symbols,.basic #menu,.basic .appicon,.basic .sr-only,.basic #expand,.basic #updates[open] #latest{display:none}
+    .basic button{min-height:44px;min-width:44px;font:inherit}
+    .basic .tile,.basic .app-bar{display:flex;align-items:center;gap:8px}
+    .basic .tile a,.basic .app-bar button{flex:1}
+    .basic .favorite[aria-pressed=true] svg{fill:gold}
+    .basic .app-view{position:fixed;inset:0;padding-top:env(safe-area-inset-top);display:grid;grid-template:auto minmax(0,1fr)/100%;background:white}
+    .basic .app-view iframe,.basic .app-loading{grid-area:2/1;min-height:0}
+    .basic .app-view iframe{border:0;width:100%;align-self:stretch}
+    .basic .app-loading{background:white;padding:12px;overflow:auto;z-index:1}
+  </style>
   <link rel="stylesheet" href="style.css?v=18">
   <script defer src="home.js?v=13"></script>
   <script defer src="launcher.js?v=10"></script>
-  <script defer src="shelf.js?v=6"></script>
+  <script defer src="shelf.js?v=7"></script>
   <script defer src="versions.js?v=17"></script>
   <script defer src="catalog.js?v=8"></script>
 </head>
@@ -39,6 +57,10 @@
     <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 10a9 9 0 1 0-2 8M21 4v6h-6"/></symbol>
   </svg>
   <div class="page">
+    <div id="load-warning" hidden>
+      <p role="status"></p>
+      <button type="button">広場を再読み込み</button>
+    </div>
     <div class="sky">
     <header>
       <h1><span class="appicon brand" aria-hidden="true"></span><span><em>ひだまり</em>アプリ広場</span></h1>
@@ -224,5 +246,27 @@
       <button type="button" id="guest">ゲスト名に戻す</button>
     </form>
   </dialog>
+  <script>
+    // The retry action must work even if none of the deferred scripts arrived.
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.top !== window.self) return;
+      // WebKit can expose an empty sheet after a network error.
+      const styled = !!getComputedStyle(document.documentElement).getPropertyValue('--ink');
+      if (!styled) document.documentElement.classList.add('basic');
+      const recording = !document.getElementById('change').hidden;
+      const viewer = typeof window.openHidamariApp === 'function';
+      const updates = !document.getElementById('updates').hidden && typeof window.refreshHidamariCatalog === 'function';
+      if (styled && recording && viewer && updates && !document.querySelector('.filters').hidden) return;
+      const warning = document.getElementById('load-warning');
+      warning.querySelector('p').textContent =
+        !recording ? 'プレイ記録とお気に入りを使うには、広場を再読み込みしてください。' :
+        !viewer ? '広場に戻るボタンと表示時間の記録が使えません。' :
+        !styled ? '画面の読み込みに失敗したため、簡易表示にしています。' :
+        !updates ? '新作や更新情報を確認できませんでした。' :
+        '絞り込みとお気に入りを読み込めませんでした。';
+      warning.querySelector('button').onclick = () => location.reload();
+      warning.hidden = false;
+    });
+  </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  if (window.top !== window.self) return;
+  // Do not save favorites under the placeholder name when launcher.js failed.
+  if (window.top !== window.self || document.getElementById('change').hidden) return;
   const bar = document.querySelector('.filters');
   const tabs = [...bar.querySelectorAll('button')];
   const empty = document.getElementById('empty');
