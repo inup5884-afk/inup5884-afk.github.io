@@ -1,4 +1,108 @@
 {
   "schema": 1,
-  "apps": []
+  "apps": [],
+  "releases": {
+    "beat": {
+      "version": null,
+      "day": "2026-12-19",
+      "updated": 1797690432000,
+      "revision": "e7b5b639793242000f95931a"
+    },
+    "bell": {
+      "version": null,
+      "day": "2026-12-20",
+      "updated": 1797722399000,
+      "revision": "88ffffc2ea97d171b9284591"
+    },
+    "bomb": {
+      "version": null,
+      "day": "2026-12-19",
+      "updated": 1797690577000,
+      "revision": "861e4e4ce4ecbaa0cc95569a"
+    },
+    "books": {
+      "version": "1.15.0",
+      "day": "2026-12-20",
+      "updated": 1797723077000,
+      "revision": "38115c8d75e6c830c255b614"
+    },
+    "dash": {
+      "version": "0.19.0",
+      "day": "2026-12-19",
+      "updated": 1797689740000,
+      "revision": "bc33edd2ea8f0a4bdc0b45f7"
+    },
+    "fish": {
+      "version": null,
+      "day": "2026-12-12",
+      "updated": 1797062010000,
+      "revision": "834a3d699cc005b31c234059"
+    },
+    "island": {
+      "version": null,
+      "day": "2026-12-19",
+      "updated": 1797686805000,
+      "revision": "d00e7be09bf2d1e408780083"
+    },
+    "jump": {
+      "version": "8.1",
+      "day": "2026-12-19",
+      "updated": 1797690381000,
+      "revision": "a6b683207dc6a2caef237004"
+    },
+    "mystery": {
+      "version": "2.4.0",
+      "day": "2026-12-19",
+      "updated": 1797690017000,
+      "revision": "5ec7d5bc2144bdd5f9148303"
+    },
+    "night": {
+      "version": "1.0.0",
+      "day": "2026-12-20",
+      "updated": 1797722459000,
+      "revision": "ae6a621d867b7a8b6ffc8609"
+    },
+    "quest": {
+      "version": null,
+      "day": "2026-12-19",
+      "updated": 1797686805000,
+      "revision": "19ac6e6a42f1f9e11036f093"
+    },
+    "quiz": {
+      "version": "2.9.1",
+      "day": "2026-12-13",
+      "updated": 1797123863000,
+      "revision": "5503fa72ddcceb2b4f86aaa5"
+    },
+    "run": {
+      "version": "0.8.1",
+      "day": "2026-12-13",
+      "updated": 1797116794000,
+      "revision": "76d39f0c14bc8f589e17cbe3"
+    },
+    "study": {
+      "version": "2.11.7",
+      "day": "2026-12-20",
+      "updated": 1797724378000,
+      "revision": "440b33ad39d28ddd14deefd3"
+    },
+    "twins": {
+      "version": null,
+      "day": "2026-12-19",
+      "updated": 1797686805000,
+      "revision": "c4e46ac5c05052f49c5cb379"
+    },
+    "types": {
+      "version": "2.9.0",
+      "day": "2026-12-20",
+      "updated": 1797728206000,
+      "revision": "4450bff880ba63042e5e578d"
+    },
+    "walk": {
+      "version": "0.3.6",
+      "day": "2026-12-13",
+      "updated": 1797116794000,
+      "revision": "52a2de3e12ea2d04e664b476"
+    }
+  }
 }
