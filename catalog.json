@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generation": 11,
+  "generation": 12,
   "apps": [],
   "releases": {
     "beat": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797783719000,
-      "revision": "cab70c35184121cec621c392"
+      "updated": 1797784606000,
+      "revision": "037d8548e305ca7d08466a48"
     },
     "bell": {
       "version": null,
@@ -94,10 +94,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.15.4",
+      "version": "2.15.5",
       "day": "2026-12-21",
-      "updated": 1797783345000,
-      "revision": "799dc0653e9a20fface7de46"
+      "updated": 1797784619000,
+      "revision": "df05e346b1627dae04d45844"
     },
     "walk": {
       "version": "0.4.7",
