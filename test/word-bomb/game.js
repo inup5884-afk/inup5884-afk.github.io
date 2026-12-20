@@ -173,12 +173,11 @@ function enemyInRange(p){
  const cells=blast(p);
  return game.mobs.some(m=>cells.includes(currentCell(m)))
 }
-function approachEnemy(){
+function approachEnemy(target){
  const g=game;
  if(g.flames.length){notice('爆風が消えるまで\n待とう',.65);return}
- const cost=path=>path.reduce((n,k)=>n+(g.grid[k]?100:1),0);
- const targets=g.mobs.map(currentCell).map(p=>({p,path:pathTo(g.hero.p,p,true)})).filter(t=>t.path);
- const goal=targets.sort((a,b)=>cost(a.path)-cost(b.path))[0];
+ const mobs=g.mobs.map(currentCell);
+ const goal=routeToAny(mobs.includes(target)?[target]:mobs);
  if(!goal){notice('道がふさがって\nいるよ');return}
  stopTrip();
  if(enemyInRange(g.hero.p)){notice('敵が近いよ！\nここでボム！',1);return}
@@ -225,11 +224,18 @@ function hint(){
 function hasBomb(p){return game.bombs.some(b=>b.p===p)}
 function free(p){return p>=0&&!game.grid[p]&&!hasBomb(p)}
 function pathTo(start,end,crates=false,avoid=null){
- // Small Dijkstra search. Prefer open squares and only suggest crates if a path is blocked.
+ return findPath(start,new Set([end]),crates,avoid)?.path??null
+}
+// A single search compares repeated letters or multiple enemies at the same cost.
+function findPath(start,goals,crates,avoid){
+ if(!goals.size)return null;
  const scores=Array(N).fill(Infinity),prev=[],q=[start];scores[start]=0;
  while(q.length){
   q.sort((a,b)=>scores[b]-scores[a]);let p=q.pop();
-  if(p===end){let path=[];while(p!==start){path.unshift(p);p=prev[p]}return path}
+  if(goals.has(p)){
+   const path=[];for(let k=p;k!==start;k=prev[k])path.unshift(k);
+   return {p,path}
+  }
   for(const d of dirs){
    const k=neighbor(p,d);if(k<0||(!free(k)&&!(crates&&game.grid[k]==='box')))continue;
    const cost=scores[p]+(game.grid[k]?100:1)+(avoid?.has(k)?35:0);
@@ -238,12 +244,37 @@ function pathTo(start,end,crates=false,avoid=null){
  }
  return null
 }
+function travelRisk(){
+ const g=game,risk=new Set(g.flames.flatMap(f=>f.cells));
+ if(!opts.peace){
+  for(const m of g.mobs){risk.add(m.p);risk.add(currentCell(m))}
+  if(g.bombs.length)for(const q of blastTimes().keys())risk.add(q);
+  if(dueling())for(const q of warningCells())risk.add(q)
+ }
+ return risk
+}
+function routeToAny(goals,risk=travelRisk()){
+ return findPath(game.hero.p,new Set(goals),true,risk)
+}
+// Cache only the preview. Movement always checks the current board.
+let guideMemo=null;
+function guideRoute(){
+ const g=game,spelling=!completed();
+ if(spelling&&!opts.guide&&g.hint<=g.time)return null;
+ const hunt=!spelling&&!g.grid[g.door]&&g.mobs.length>0;
+ const goals=spelling?Object.keys(g.tiles).map(Number).filter(p=>g.tiles[p]===g.word.en[g.next]):
+             hunt?g.mobs.map(currentCell):[g.door];
+ const risk=travelRisk(),key=[g.hero.p,g.bricks,goals.join(),[...risk].join(),g.bombs.map(b=>b.p).join()].join('|');
+ if(guideMemo?.grid===g.grid&&guideMemo.key===key)return guideMemo.route;
+ const route=routeToAny(goals,risk);
+ guideMemo={grid:g.grid,key,route};
+ return route
+}
 function nextTarget(){
  const g=game;
  if(!g||popup||completed()||!(opts.guide||g.hint>g.time))return;
- const routeCost=p=>(pathTo(g.hero.p,p,true)||[null]).reduce((s,k)=>s+(k===null?Infinity:g.grid[k]?100:1),0);
- const candidates=Object.keys(g.tiles).map(Number).filter(p=>g.tiles[p]===g.word.en[g.next]);
- if(candidates.length)selectDestination(candidates.sort((a,b)=>routeCost(a)-routeCost(b))[0])
+ const target=guideRoute();
+ if(target)selectDestination(target.p);else notice('道がふさがって\nいるよ')
 }
 function selectDestination(p){
  const g=game;
@@ -271,13 +302,7 @@ function navigate(p,follow=false){
  stopTrip();g.flee=false;g.corner=null;
  if(g.grid[p]==='stone'||g.grid[p]==='altar'){notice('石の壁は\nこわせないよ');return}
  if(p===g.hero.p)return;
- const risk=new Set(g.flames.flatMap(f=>f.cells));
- if(!opts.peace){
-  for(const m of g.mobs){risk.add(m.p);risk.add(currentCell(m))}
-  for(const q of blastTimes().keys())risk.add(q);
-  for(const q of warningCells())risk.add(q)
- }
- const path=pathTo(g.hero.p,p,true,risk);
+ const path=routeToAny([p])?.path;
  if(!path){notice('道がふさがって\nいるよ');return}
  for(const k of path){
   if(g.grid[k]){g.marker=k;g.markerUntil=g.time+5;g.blockGoal=true;break}
@@ -355,7 +380,7 @@ function placeBomb(){
  const g=game;if(popup||mode!=='play'||!g)return;
  const p=g.hero.p;
  if(hasBomb(p)||g.bombs.length>=g.power.capacity){notice(completed()?'離れて起爆！':'爆発を待とう',1);return}
- if(g.trip&&!g.trip.hunt&&g.marker>=0&&dist(p,g.marker)===1&&!g.route.length)g.trip.phase='wait';
+ if(g.trip&&!g.trip.hunt&&!g.trip.waypoint&&g.marker>=0&&dist(p,g.marker)===1&&!g.route.length)g.trip.phase='wait';
  else g.trip=null;
  g.running=true;g.bombs.push({p,t:2.1,radius:g.power.radius});g.route=[];g.blockGoal=false;g.marker=-1;g.pops=[];g.flee=false;
  updateBombButton();syncHelper();

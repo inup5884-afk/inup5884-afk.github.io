@@ -61,7 +61,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
    if(o.escape){
     // Recalculate when the finger lifts. A mouse may have entered the path.
     if(game.bombs.length&&safestRoute(blastTimes()).length)beginFlee()
-   }else if(o.hunt)approachEnemy();
+   }else if(o.hunt)approachEnemy(o.p);
    else selectDestination(o.p)
   }
   if(ev!=='pointerup')inputs.buffer=undefined;

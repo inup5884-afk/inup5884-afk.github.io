@@ -335,9 +335,7 @@ function highlightPath(){
   ctx.restore()
  }
  if(!g.trip&&doHint&&!g.bombs.length&&!completed()&&!path.length){
-  const paths=Object.keys(g.tiles).filter(p=>g.tiles[p]===g.word.en[g.next]).map(p=>pathTo(from,+p,true)).filter(Boolean);
-  const cost=a=>a.reduce((n,p)=>n+(g.grid[p]?100:1),0);
-  path=paths.sort((a,b)=>cost(a)-cost(b))[0]||[];
+  path=guideRoute()?.path||[];
   stop=path.find(p=>g.grid[p])??-1;
  }
  let last=from;
@@ -351,20 +349,20 @@ function highlightPath(){
   imageAt('bomb',X(stop),Y(stop),62,68)
  }
 }
-function paintBomb(b){
+function paintBomb(b,fuse){
  const x=X(b.p),y=Y(b.p),t=reduced.matches?0:game.time;
  const r=81+Math.sin(t*15)*6;
  // The compact bomb badge is drawn at the hero's feet while sharing a cell.
  if(currentCell(game.hero)!==b.p)imageAt('bomb',x,y-3,r*.93,r);
- ctx.save();ctx.strokeStyle=b.t<.8?'#ff3a46':'#ffda61';ctx.lineWidth=7;
- ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,43,-Math.PI/2,Math.PI*(b.t/1.05-.5));ctx.stroke();ctx.restore()
+ ctx.save();ctx.strokeStyle=fuse<.8?'#ff3a46':'#ffda61';ctx.lineWidth=7;
+ ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,43,-Math.PI/2,Math.PI*(fuse/1.05-.5));ctx.stroke();ctx.restore()
 }
-function bombClocks(){
+function bombClocks(danger){
  ctx.save();ctx.font='900 33px Arial';ctx.textAlign='center';
  for(const b of game.bombs){
-  let x=X(b.p)+29,y=Y(b.p)+28;
-  oval(x,y,21,21,'#fff8c7');oval(x,y,18,18,b.t<.8?'#ff1c31':'#ac2840');
-  ctx.fillStyle='white';ctx.fillText(Math.min(2,Math.ceil(b.t)),x,y+11)
+  const x=X(b.p)+29,y=Y(b.p)+28,fuse=danger.get(b.p);
+  oval(x,y,21,21,'#fff8c7');oval(x,y,18,18,fuse<.8?'#ff1c31':'#ac2840');
+  ctx.fillStyle='white';ctx.fillText(Math.min(2,Math.ceil(fuse)),x,y+11)
  }
  ctx.restore()
 }
@@ -415,7 +413,7 @@ function draw(){
  if(danger)drawDanger(danger);
  if(dueling()&&g.boss.attacks.length)drawEvade(t);
  if(empowered())skillWave(t);
- for(const b of g.bombs)paintBomb(b);
+ for(const b of g.bombs)paintBomb(b,danger.get(b.p));
  let approach=false;
  for(const m of g.mobs)if(drawFoe(m,danger))approach=true;
  syncCall(g,danger,approach);
@@ -427,6 +425,7 @@ function draw(){
  const reacting=action&&age<SolSerena.durations[action.main]&&age>=0;
  const motion=moving?'run':reacting?action.main:'idle';
  drawRush(g,x,y);
+ if(!view.zoom&&stages[g.round].layout)playerBeacon(ctx,x,y,t);
  oval(x,y+38,39,11,'#0c0c39a8');
  if(empowered())powerAura(x,y,t);
  if(g.shield||g.inv>0){ctx.beginPath();ctx.arc(x,y-6,49,0,Math.PI*2);ctx.strokeStyle='#8afaff';ctx.lineWidth=4;ctx.fillStyle='#a0faff42';ctx.fill();ctx.stroke()}
@@ -439,7 +438,7 @@ function draw(){
  ctx.globalAlpha=1;
  const here=currentCell(a);
  if(hasBomb(here))imageAt('bomb',X(here)-24,Y(here)+24,44,47);
- bombClocks();
+ if(danger)bombClocks(danger);
  for(const actor of [a,...g.mobs]){
   const k=currentCell(actor);if(!g.tiles[k])continue;
   ctx.save();ctx.translate(X(k)+21,Y(k)-21);ctx.scale(.6,.6);ctx.translate(-X(k),-Y(k));tile(k,g.tiles[k]);ctx.restore()

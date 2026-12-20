@@ -122,6 +122,8 @@ function setView(zoom){
  field.style.setProperty('--rows',view.rows);
  field.classList.toggle('wideMap',large&&!view.zoom);
  lens.hidden=!large;
+ $('#pause').setAttribute('aria-label',large?'一時停止・作戦マップ':'一時停止');
+ $('#pause').title=large?'作戦マップ (Esc)':'一時停止 (Esc)';
  lens.innerHTML=icon(view.zoom?'overview':'magnify');
  lens.setAttribute('aria-label',view.zoom?'迷路全体を見る':'自分の周りを拡大');
  lens.setAttribute('aria-pressed',String(view.zoom));
@@ -142,20 +144,12 @@ function followHero(){
 function drawBearing(){
  view.marker=null;
  const g=game;
- let p=g.trip?.p;
- if(p==null){
-  if(!completed()){
-   if(!opts.guide&&g.hint<=g.time)return;
-   p=Object.keys(g.tiles).map(Number).filter(q=>g.tiles[q]===g.word.en[g.next]).sort((a,b)=>dist(g.hero.p,a)-dist(g.hero.p,b))[0]
-  }else if(!g.grid[g.door]&&g.mobs.length){
-   p=g.mobs.map(currentCell).sort((a,b)=>dist(g.hero.p,a)-dist(g.hero.p,b))[0]
-  }else p=g.door
- }
+ const p=g.trip?.p??guideRoute()?.p;
  if(p==null)return;
  const x=X(p)-view.x,y=Y(p)-view.y;
  if(x>=0&&y>=0&&x<=board.width&&y<=board.height)return;
  const dx=x-550,dy=y-450,scale=Math.min(489/Math.abs(dx),389/Math.abs(dy));
- const enemy=p!==g.door&&!g.tiles[p],color=enemy?'#ff9a81':'#fff19a';
+ const enemy=g.trip?!!g.trip.hunt:completed()&&!g.grid[g.door]&&g.mobs.length>0,color=enemy?'#ff9a81':'#fff19a';
  view.marker={p,enemy,x:550+dx*scale,y:450+dy*scale};
  ctx.save();ctx.translate(view.marker.x,view.marker.y);
  ctx.rotate(Math.atan2(dy,dx));
@@ -163,13 +157,14 @@ function drawBearing(){
  ctx.strokeStyle='#25122d';ctx.lineWidth=18;ctx.lineJoin='round';ctx.stroke();
  ctx.lineWidth=10;ctx.strokeStyle=color;ctx.stroke();ctx.rotate(-Math.atan2(dy,dx));
  oval(0,0,42,42,'#221646');oval(0,0,37,37,color);oval(0,0,31,31,'#2e2157');
- if(g.tiles[p]){
+ if(g.tiles[p]&&!enemy){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 55px Arial';ctx.fillStyle=color;ctx.fillText(g.tiles[p],0,-2)
  }else if(enemy){
   const m=g.mobs.find(m=>currentCell(m)===p);
   imageAt(m?foeSprite(m):'ghost',0,0,54)
  }
- else imageAt(g.unlocked?'open':'locked',0,0,50);
+ else if(p===g.door&&(completed()||!g.grid[p]))imageAt(g.unlocked?'open':'locked',0,0,50);
+ else starburst(0,0,24,5,color,0);
  ctx.restore()
 }
 function bearingAt(e){

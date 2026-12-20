@@ -125,6 +125,7 @@ function help(){
  [pic('bomb'),'壁の前で「ボム」→「にげる」','緑のチェックを押してもにげられるよ。爆風が消えると選んだ文字へ出発！ 敵が道をふさいだら止まるよ。'],
  [pic('ghost'),'おばけとねずみを全部倒そう','敵を爆風に巻き込もう。自分は星の石に隠れると安全。れんしゅうは敵も時間制限もなし。'],
  [pic('royal'),'全12面！ ４面から大きな迷路へ','キャラ選択の「面を選ぶ」でどこからでも始められるよ。虫めがねか Z キーで全体と拡大を切り替えよう。遠くの文字や扉へは、画面の端の丸い目印をタップ！'],
+ [pic('brick0'),'大きな迷路では一時停止で作戦マップ','地図をタップして行き先を選ぼう。黄色い点線が道順、ボム印は最初にこわす壁。スピーカーを押せば英語を聞き直せるよ。'],
  [hero(1),'相棒の英語に注目！','Watch out! は「気をつけて！」。近づく敵に赤い矢印がつくよ。Run! は「にげて！」、Dodge! は「よけて！」、Nice! は「いいね！」。'],
  [pic('chest'),'宝箱をタップして３択クイズ','金のカギ穴の壁をこわすと宝箱が出現。正解で得点やハートをゲット！ 間違えた言葉は単語帳の「復習」へ。'],
  [pic('open'),'単語を完成させて月の扉へ','「扉へ」で星印に近づこう。扉が見えたら「敵を探す」で敵に接近。ボムを置くと「起爆」に変わるよ。'],
@@ -189,6 +190,7 @@ function practiceSet(){
 function pause(){
  if(!game||mode!=='play'||(popup&&popup!=='help'))return;
  checkpoint();
+ if(loaded&&isTour(game)&&stages[game.round].layout)return showTactics();
  panel('pause','ひとやすみ',`<div>${grades[opts.level]}　${episodeLabel(game)}　${game.score} pt</div><div class="pausebtn">${btn('close',icon('play')+'つづける','primary')}<div class="pauseTools">${btn('help',icon('help')+'遊び方')}${btn('music','BGM '+(opts.music?'ON':'OFF'))}</div>${btn('restart',isStory(game)?'この話の迷路をやり直す':isTour(game)?(game.first+1)+'面からやり直す':'同じ３問で最初から')}${btn('home','保存してタイトルへ')}</div>`)
 }
 function solved(){
