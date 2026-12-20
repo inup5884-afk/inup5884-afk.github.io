@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "generation": 1,
   "apps": [],
   "releases": {
     "beat": {
