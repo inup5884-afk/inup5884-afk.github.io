@@ -35,6 +35,9 @@
     star.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg>';
     star.addEventListener('click', () => {
       const remove = saved.has(id);
+      // Apply the visible button's intended action to the latest set. Another
+      // tab may have changed other stars before its storage event is delivered.
+      saved = readStars(saved);
       if (remove) saved.delete(id);
       else saved.add(id);
       store();
@@ -107,11 +110,17 @@
     } catch { temporary.set(key, saved); }
     showNote();
   }
-  function restore() {
-    key = 'hidamari.square.v1.stars.' + document.getElementById('player').textContent;
+  function readStars(previous) {
+    if (temporary.has(key)) return temporary.get(key);
     let list;
-    try { list = JSON.parse(localStorage.getItem(key)); } catch { /* Optional storage. */ }
-    saved = temporary.get(key) || new Set(Array.isArray(list) ? list : []);
+    try { list = JSON.parse(localStorage.getItem(key)); }
+    catch { return previous || new Set(); }
+    return new Set(Array.isArray(list) ? list : []);
+  }
+  function restore() {
+    const oldKey = key;
+    key = 'hidamari.square.v1.stars.' + document.getElementById('player').textContent;
+    saved = readStars(oldKey === key ? saved : null);
     render();
     showNote();
   }
@@ -121,6 +130,7 @@
   document.addEventListener('hidamari:catalog', () => { scan(); render(); });
   window.addEventListener('storage', e => { if (e.key === null || e.key === key) restore(); });
   window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) restore(); });
   scan();
   restore();
   bar.hidden = false;

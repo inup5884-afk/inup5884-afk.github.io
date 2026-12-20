@@ -31,12 +31,18 @@
   }
   const guestKey = namespace + 'guest';
   const playerKey = namespace + 'player';
-  const guest = valid(load(guestKey)) ? load(guestKey) : 'ゲスト・' + newId().slice(0, 7).toUpperCase();
-  save(guestKey, guest);
+  function currentGuest() {
+    const saved = load(guestKey);
+    if (valid(saved)) return saved;
+    const created = 'ゲスト・' + newId().slice(0, 7).toUpperCase();
+    save(guestKey, created);
+    return created;
+  }
   const dialog = byId('profile');
   const input = byId('name');
-  let player;
+  let guest, player;
   function showName() {
+    guest = currentGuest();
     const saved = load(playerKey);
     const old = player;
     player = valid(saved) ? saved : guest;
@@ -103,7 +109,7 @@
   }
   function status() {
     byId('sync').textContent = temporary ? 'このブラウザでは名前や送信待ちの記録が残らない場合があります。' :
-      pending().length ? '未送信の記録があります。広場を開いたときに再送します。' : '';
+      pending().length ? '未送信の記録があります。通信の復帰時や広場を開いたときに再送します。' : '';
   }
   // A stalled connection must not hold the queue across later online events.
   async function request(url, options, read) {
@@ -184,6 +190,8 @@
   }
   function resume() {
     if (document.hidden) return;
+    // A suspended tab can miss storage events. Only the next play uses the new name.
+    showName();
     if (session?.phase === 'pause') checkpoint('open');
     else void retry();
   }
@@ -217,7 +225,7 @@
   }
   document.addEventListener('click', record);
   document.addEventListener('auxclick', record);
-  window.addEventListener('pageshow', () => { showName(); resume(); });
+  window.addEventListener('pageshow', resume);
   window.addEventListener('pagehide', event => {
     if (event.persisted) pause();
     else checkpoint('end');
@@ -228,8 +236,15 @@
     if (busy) retryOnReturn = true;
     else void retry();
   });
+  let statusTimer;
   window.addEventListener('storage', event => {
-    if (event.key === playerKey || event.key === null) showName();
+    if (event.key === playerKey || event.key === guestKey || event.key === null) showName();
+    if (event.key === null || event.key.startsWith(prefix)) {
+      // A different tab can acknowledge a whole batch. Refresh the notice once,
+      // without triggering additional uploads in response to its writes.
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(status, 350);
+    }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
