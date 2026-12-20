@@ -663,6 +663,8 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #logbook .unitHead{display:flex;align-items:center;justify-content:space-between}
 #logTitle{display:flex;gap:.45em;align-items:center;font:clamp(18px,5.6vw,25px)/1.4 var(--font);color:#fff8d6;text-shadow:0 3px #350f50;letter-spacing:.03em}
 #logTitle svg{filter:drop-shadow(0 2px #a54f50)}
+#logbook #refreshLog{display:flex;align-items:center;justify-content:center;gap:4px;flex:none;margin:0 6px 0 auto;min-height:34px;padding:0 10px;border-radius:22px;border:1px solid #c8fff4;color:#261649;background:linear-gradient(#bbfff7,#5decf1);font-size:clamp(12px,3.3vw,14px)!important;white-space:nowrap}
+#refreshLog svg{width:17px;height:17px}
 #logbook #closeLog{width:38px;height:38px;flex:none;font-size:24px!important}
 #logStats{position:relative;display:flex;align-items:center;justify-content:center;flex:none;background:linear-gradient(110deg,#45257e,#703479 40%,#482772 72%,#313377);border:1px solid #e8b778;border-radius:17px;box-shadow:inset 0 2px #ffe89d28,0 3px 0 #1c093d;padding:clamp(7px,1.25dvh,13px) 0}
 #logStats:before,#logStats:after{content:'✦';position:absolute;left:5%;top:-.6em;color:#fff0a0;font-size:1.35em;text-shadow:0 0 7px #ffdb76}
@@ -804,6 +806,8 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  #logbook[open]{display:grid;grid-template-columns:33% 1fr;grid-template-rows:auto auto 1fr auto;gap:6px 10px;padding:8px 12px;width:min(95%,810px)}
  #logbook .unitHead{grid-column:1}
  #logbook #logTitle{font-size:15px}
+ #logbook #refreshLog{padding:0;width:30px;min-height:30px;margin-right:4px}
+ #refreshLog span,#logbook .unitHead:has(#refreshLog:not([hidden])) #logTitle svg{display:none}
  #logbook #closeLog{width:30px;height:30px;font-size:19px!important}
  #logStats{display:block;grid-row:2/4;grid-column:1;align-self:start}
  #logStats div{width:auto;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;font-size:12px}
@@ -927,7 +931,13 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  </section>
 </main>
 <dialog id="logbook" aria-labelledby="logTitle">
- <div class="unitHead"><h2 id="logTitle"><svg aria-hidden="true"><use href="#trophy"/></svg>演奏の記録</h2><button id="closeLog" class="circle" aria-label="記録を閉じる">×</button></div>
+ <div class="unitHead">
+  <h2 id="logTitle"><svg aria-hidden="true"><use href="#trophy"/></svg>演奏の記録</h2>
+  <button id="refreshLog" type="button" hidden aria-label="別のタブで記録が変わりました。最新の記録を表示">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1.5 6M20 5v6h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></svg><span>更新あり</span>
+  </button>
+  <button id="closeLog" class="circle" aria-label="記録を閉じる">×</button>
+ </div>
  <div id="logStats">
   <div>演奏回数<b id="logCount"></b></div><div>27コンボ達成<b id="logFull"></b></div><div>獲得メダル<b id="logMedals"></b></div>
  </div>
@@ -958,7 +968,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   <input id="logFile" type="file" accept=".json,application/json" hidden>
   <div id="transferStatus" role="status"></div>
   <label class="studyOption" id="unitsOption" hidden><input id="importUnits" type="checkbox"><span id="addUnitsLabel"></span></label>
-  <label class="studyOption" id="weakOption" hidden><input id="importWeak" type="checkbox"><span><span id="addWeakLabel"></span><small>前に復習した単語が戻ることがあります。</small></span></label>
+  <label class="studyOption" id="weakOption" hidden><input id="importWeak" type="checkbox" aria-describedby="weakHint"><span><span id="addWeakLabel"></span><small id="weakHint" role="status">前に復習した単語が戻ることがあります。</small></span></label>
   <button id="mergeLog" hidden>この記録を追加する</button>
  </div>
  <div id="logNote"><span id="logMessage"></span><button id="retryLog" hidden>再保存</button></div>
@@ -3316,6 +3326,7 @@ function showRun(row,prior){
  const detail=label+(row.speed==='標準'?'':' · '+row.speed);
  const replay=findReplay(row);
  const card=logCard(row.title,stamp,row.combo,detail,replay?.idx??songs.findIndex(s=>s.name===row.title),row.combo===27);
+ card.dataset.logKey=row.id;
  const current=mode==='end'&&row.id===resultId;
  if(current){
   card.classList.add('currentRun');
@@ -3375,16 +3386,17 @@ function bestGroups(highs){
   if(!groups.has(chart)){
    const idx=songs.findIndex(s=>JSON.stringify([s.name,s.keys,s.patterns,s.offsets])===chart);
    const art=songs.findIndex(s=>s.name===title);
-   groups.set(chart,{title,idx,art,rows:[]})
+   groups.set(chart,{chart,title,idx,art,rows:[]})
   }
   groups.get(chart).rows.push({unit,bpm,combo})
  }
  return [...groups.values()].sort((a,b)=>(a.idx<0?1e4:a.idx)-(b.idx<0?1e4:b.idx))
 }
-function showBest({title,idx,art,rows}){
+function showBest({chart,title,idx,art,rows}){
  rows.sort((a,b)=>b.combo-a.combo||b.bpm-a.bpm);
  const top=rows[0],label=idx<0?(art>=0?'別の譜面':'追加曲'):(top.bpm===songs[idx].bpm?'標準':'ゆっくり');
  const card=logCard(title,label+'　·　'+top.bpm+' BPM',top.combo,top.unit,art,top.combo===27);
+ card.dataset.logKey=chart;
  const panel=addLogNode(card,'div','logFold');
  for(const {unit,bpm,combo} of rows){
   const row=addLogNode(panel,'div','highLine');
@@ -3400,11 +3412,13 @@ function showBest({title,idx,art,rows}){
   }
  }
 }
-function appendLogPage(rows,render,offset=0){
- for(const row of rows.slice(offset,offset+20))render(row);
- if(rows.length>offset+20){
+const logPageSize=20;
+function appendLogPage(rows,render,offset=0,count=logPageSize){
+ const end=offset+count;
+ for(const row of rows.slice(offset,end))render(row);
+ if(rows.length>end){
   const more=addLogNode(logList,'button','moreLog','もっと見る');
-  more.onclick=()=>{more.remove();appendLogPage(rows,render,offset+20)}
+  more.onclick=()=>{more.remove();appendLogPage(rows,render,end)}
  }
 }
 const songFilter=$('logSongFilter'),resultFilter=$('logResultFilter');
@@ -3414,7 +3428,7 @@ const historyTests={
 };
 let historyView=null;
 function resetLogFilters(){songFilter.value='';resultFilter.value=''}
-function prepareHistory(runs){
+function prepareHistory(runs,count){
  // Link scores in true time order, even when the previous run will be hidden.
  historyView={runs,prior:priorScores(runs)};
  const selected=songFilter.value,titles=new Set(runs.map(row=>row.title));
@@ -3424,9 +3438,9 @@ function prepareHistory(runs){
  songFilter.replaceChildren(new Option('すべての曲',''),options);
  if(titles.has(selected))songFilter.value=selected;
  if(runs.length<2)resetLogFilters();
- drawHistory()
+ drawHistory(count)
 }
-function drawHistory(){
+function drawHistory(count){
  if(!historyView)return;
  stopLogReading();
  const {runs,prior}=historyView;
@@ -3447,7 +3461,7 @@ function drawHistory(){
  clear.setAttribute('aria-label',active?rows.length+'件。絞り込みを解除':'全'+runs.length+'件');
  setText('logMatches',(active?'':'全')+rows.length+'件');
  if(rows.length){
-  appendLogPage(rows,row=>showRun(row,prior.get(row.id)));
+  appendLogPage(rows,row=>showRun(row,prior.get(row.id)),0,count);
   if(current>0)logList.firstElementChild.open=true
  }else{
   const blank=addLogNode(logList,'div','blankLog');
@@ -3460,7 +3474,7 @@ function drawHistory(){
 function clearHistoryFilters(){
  resetLogFilters();drawHistory();songFilter.focus({preventScroll:true})
 }
-songFilter.onchange=resultFilter.onchange=drawHistory;
+songFilter.onchange=resultFilter.onchange=()=>drawHistory();
 $('clearLogFilters').onclick=clearHistoryFilters;
 let currentLogTab=0,logReadError=false,logSkipped=0;
 function renderSaveState(){
@@ -3493,10 +3507,57 @@ $('retryLog').onclick=()=>{
  showLogTab(currentLogTab);
  if((pendingScores.size||!storageAvailable)&&!invalidStudy&&!retryTimer)setText('logMessage','まだ保存できません。「引き継ぎ」で書き出してね')
 };
-function showLogTab(tab){
+// A bulk import can generate thousands of events. Only announce the first one.
+// Wait for an explicit refresh so listening and the transfer preview stay intact.
+const refreshLog=$('refreshLog');
+window.addEventListener('storage',event=>{
+ if(!logbook.open||!event.key)return;
+ if(event.key===storeKey&&stagedLog?.autoWeak){
+  // The word may already be corrected again by the time the event is delivered.
+  try{
+   const study=parseUnits(event.newValue);
+   if(study.weak?.length||study.done?.length)stagedLog.studyChanged=true
+  }catch{stagedLog.studyChanged=true}
+ }
+ if(!refreshLog.hidden)return;
+ if(event.key.startsWith(playPrefix)||event.key.startsWith(comboPrefix))refreshLog.hidden=false
+});
+refreshLog.onclick=()=>{
+ const cards=new Map(),top=logList.getBoundingClientRect().top;
+ const transferTop=$('transfer').scrollTop;
+ let anchor=null,offset=0;
+ for(const card of logList.querySelectorAll('.logEntry')){
+  const key=card.dataset.logKey,expanded=!!card.querySelector('.clearedToggle[aria-expanded="true"]');
+  cards.set(key,{open:card.open,expanded});
+  if(logList.scrollTop&&!anchor&&card.getBoundingClientRect().bottom>top){
+   anchor=key;offset=card.getBoundingClientRect().top-top
+  }
+ }
+ const pages=Math.max(1,Math.ceil(cards.size/logPageSize));
+ showLogTab(currentLogTab,pages*logPageSize);
+ logTabs[currentLogTab].focus({preventScroll:true});
+ if(currentLogTab===2){$('transfer').scrollTop=transferTop;return}
+ // If the last expanded row moved past the page boundary, allow one more page.
+ // Never mount an entire newly imported archive in order to follow a distant row.
+ const visible=new Set([...logList.querySelectorAll('.logEntry')].map(c=>c.dataset.logKey));
+ if([...cards].some(([key,state])=>(state.open||key===anchor)&&!visible.has(key))){
+  logList.querySelector('.moreLog')?.click()
+ }
+ let target;
+ for(const card of logList.querySelectorAll('.logEntry')){
+  const key=card.dataset.logKey,state=cards.get(key);
+  if(!state)continue;
+  card.open=state.open;
+  if(state.expanded)card.querySelector('.clearedToggle')?.click();
+  if(key===anchor)target=card
+ }
+ if(target)logList.scrollTop+=target.getBoundingClientRect().top-logList.getBoundingClientRect().top-offset
+};
+function showLogTab(tab,count){
  stopLogReading();
  logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
  const {runs,highs,unreadable,skipped}=snapshotLog();
+ refreshLog.hidden=true;
  const totals={logCount:runs.length,logFull:runs.filter(r=>r.combo===27).length,
   logMedals:runs.reduce((sum,r)=>sum+r.medals,0)};
  for(const [id,value] of Object.entries(totals)){
@@ -3506,7 +3567,7 @@ function showLogTab(tab){
  historyView=null;$('logFilters').hidden=tab!==0||runs.length<2;
  currentLogTab=tab;logReadError=unreadable;logSkipped=skipped;renderSaveState();
  updateExport(runs.length+highs.length);
- if(tab===2){$('transfer').scrollTop=0;return}
+ if(tab===2){checkWeakDefault(runs.length+highs.length);$('transfer').scrollTop=0;return}
  const rows=tab===0?runs:bestGroups(highs);
  if(!rows.length){
   const empty=addLogNode(logList,'div','blankLog');
@@ -3517,8 +3578,8 @@ function showLogTab(tab){
    const old=addLogNode(empty,'button','moreLog','これまでの自己ベストを見る');
    old.onclick=()=>showLogTab(1)
   }
- }else if(tab)appendLogPage(rows,showBest);
- else prepareHistory(rows);
+ }else if(tab)appendLogPage(rows,showBest,0,count);
+ else prepareHistory(rows,count);
  logList.scrollTop=0
 }
 function openLog(){
@@ -3549,7 +3610,7 @@ function resetTransfer(message=''){
  setText('transferStatus',message);
  if(message&&logbook.open&&!$('transfer').hidden)$('transferStatus').scrollIntoView({block:'nearest'})
 }
-logbook.onclose=()=>{if(!logbook.open){historyView=null;stopLogReading();resetTransfer()}};
+logbook.onclose=()=>{if(!logbook.open){historyView=null;refreshLog.hidden=true;stopLogReading();resetTransfer()}};
 $('downloadLog').onclick=()=>{
  const {runs,highs}=snapshotLog();
  const packet={format:'kotobabeat.log.v1',runs,highs};
@@ -3577,7 +3638,29 @@ function refreshMerge(){
  $('mergeLog').disabled=!(runs.length||highs.size||
     completed.length&&$('importUnits').checked||pending.length&&$('importWeak').checked)
 }
-$('importUnits').onchange=$('importWeak').onchange=refreshMerge;
+function checkWeakDefault(scores){
+ if(!stagedLog?.autoWeak)return false;
+ // The file was previewed on a blank profile. Check again before applying
+ // the default, even when another tab's storage event is still in the queue.
+ let active=stagedLog.studyChanged||done.size||weak.size;
+ if(!active)try{
+  const saved=parseUnits(localStorage.getItem(storeKey));
+  active=saved.done?.length||saved.weak?.length||(scores??logKeys().keys.length)
+ }catch{active=true}
+ if(!active)return false;
+ stagedLog.autoWeak=false;
+ $('importWeak').checked=false;
+ setText('weakHint','学習記録が変わったのでチェックを外しました。追加する場合は選び直してね。');
+ refreshMerge();
+ return true
+}
+$('importUnits').onchange=refreshMerge;
+$('importWeak').onchange=()=>{
+ if(stagedLog)stagedLog.autoWeak=false;
+ setText('weakHint',weakHintDefault);
+ refreshMerge()
+};
+const weakHintDefault=$('weakHint').textContent;
 $('uploadLog').onclick=()=>$('logFile').click();
 $('logFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';
@@ -3605,6 +3688,8 @@ $('logFile').onchange=async e=>{
   $('importUnits').checked=!!completed.length;
   // Older files have no per-word dates. Never re-add a resolved mistake by default on an active device.
   $('importWeak').checked=!!pending.length&&!current.runs.length&&!current.highs.length&&!done.size&&!weak.size;
+  stagedLog.autoWeak=$('importWeak').checked;
+  setText('weakHint',weakHintDefault);
   setText('addUnitsLabel','達成テーマを'+completed.length+'件追加');
   setText('addWeakLabel','苦手な単語を'+pending.length+'語追加');
   setText('transferStatus',runs.length||highs.size?'履歴 ＋'+runs.length+'件　·　ベスト更新 '+highs.size+'件':'追加する学習データを選んでね');
@@ -3616,6 +3701,11 @@ $('logFile').onchange=async e=>{
 };
 $('mergeLog').onclick=()=>{
  if(!stagedLog||$('mergeLog').disabled)return;
+ if(checkWeakDefault()){
+  $('weakOption').scrollIntoView({block:'nearest'});
+  $('importWeak').focus({preventScroll:true});
+  return
+ }
  const {runs,highs,completed,pending}=stagedLog;
  if($('importUnits').checked||$('importWeak').checked){
   if($('importUnits').checked)for(const name of completed)done.add(name);
