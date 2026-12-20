@@ -2103,7 +2103,7 @@ function personTag(c,p){
 
 // All heights in the simulation are floor numbers. The renderer chooses the spacing.
 const maps=[
- {holes:[153,359],loot:[[0,60,258],[1,451],[2,88,291],[3,202,469],[4,73]],doors:[[0,112,-311,403],[1,-48,210,400],[2,40,-212,447],[3,96,293,-408],[4,-114,244,418]],foes:[[0,390,1],[1,100,2],[2,295,0]]},
+ {holes:[153,359],loot:[[0,60,258],[1,451],[2,88,291],[3,202,469],[4,73]],doors:[[0,112,-311,403],[1,-48,210,400],[2,40,-212,447],[3,96,280,-408],[4,-114,244,418]],foes:[[0,390,1],[1,100,2],[2,295,0]]},
  {holes:[187,333],loot:[[0,105,427],[1,53,275],[2,131,397],[3,236,472],[4,88]],doors:[[0,-42,235,379],[1,130,-220,411],[2,-60,282,-461],[3,126,285,398],[4,143,-250,455]],foes:[[0,251,3],[1,114,1],[2,459,0],[3,300,2]]},
  {holes:[112,255,401],loot:[[0,50,314],[1,171,467],[2,57,356],[3,203,456],[4,66,307]],doors:[[0,192,-365,451],[1,-57,216,312],[2,178,-302,461],[3,65,-155,336],[4,-159,358,455]],foes:[[0,183,0],[1,308,1],[2,465,2],[3,172,3]]},
  {holes:[138,275,396],loot:[[0,198,465],[1,54,331],[2,95,222,445],[3,177,348],[4,66,464]],doors:[[0,57,-241,345],[1,-99,210,467],[2,39,175,-335],[3,-68,226,458],[4,109,-208,334]],foes:[[0,319,3],[1,100,0],[2,466,1],[3,206,2],[4,439,0]]},
@@ -2161,7 +2161,7 @@ const isDeck=r=>r===1||r===3;
 const outside=e=>!e.air&&isDeck(e.row)&&(e.x<0||e.x>512);
 const jumpGravity=9.55;
 const padY=row=>row===4?bed:row+.22;
-const tailSpots=[[[3,246],[1,316]],[[3,71],[1,395]],[[3,296],[1,359]],[[3,440],[1,421]],[[3,451],[1,282]]];
+const tailSpots=[[[3,241],[1,316]],[[3,71],[1,466]],[[3,296],[1,359]],[[3,496],[1,421]],[[3,429],[1,282]]];
 let charms=[],power=0,whips=[],hunt=null;
 const freshPad=()=>({used:0,broken:0,flex:0});
 // A balcony is latched until the player walks back through the doorway.
@@ -2284,7 +2284,8 @@ function stepHunt(dt){
 function start(fresh=true,wordSet){
  if(fresh){score=0;hearts=3;record=false}else hearts=Math.min(3,hearts+1);
  const map=maps[level];gaps=map.holes;springs=gaps.map(()=>Array.from({length:5},freshPad));
- power=0;hunt=null;whips=[];charms=tailSpots[level].map(([row,x])=>({row,x,taken:false}));
+ const plan=pickupPlan();
+ power=0;hunt=null;whips=[];charms=plan.tails.map(([row,x])=>({row,x,taken:false}));
  items=map.loot.flatMap(([row,...xs])=>xs.map(x=>({row,x,taken:false})));
  items.push({x:65,row:-1,taken:false},{x:447,row:-1,taken:false});
  // Two of the bells in each round hang out on the balconies.
@@ -2297,7 +2298,7 @@ function start(fresh=true,wordSet){
  if(rush){
   quest=null;items=[];charms=[];
   rush.stars=Array.from({length:10},(_,i)=>makeStar(i,0))
- }else newQuest();
+ }else newQuest(plan);
  doors=map.doors.flatMap(([row,...xs])=>xs.map(x=>({row,x:abs(x),star:x<0,cool:0,swing:0,face:1})));
  doors.push({row:-1,x:256,star:true,cool:0,swing:0,face:1});
  if(rush)for(const d of doors)d.star=true;
@@ -2854,7 +2855,7 @@ function drawLetter(c,it,attic=false){
 const themes=[
  {name:'月のブローチ',hint:'月が輝くと青いドアも衝撃波！',key:[3,458],chest:[0,201]},
  {name:'人魚の真珠',hint:'水の矢印と同じ向きに走ると加速！',key:[2,95],chest:[0,288]},
- {name:'雪の結晶',hint:'氷ですべるよ。ドアは左右に波を放つ！',key:[3,29],chest:[0,457]},
+ {name:'雪の結晶',hint:'氷ですべるよ。ドアは左右に波を放つ！',key:[3,29],chest:[0,491]},
  {name:'逆さの懐中時計',hint:'金の歯車を取ると敵が４秒止まるよ！',key:[3,29],chest:[0,99]},
  {name:'星のティアラ',hint:'流れ星を取ると左右に衝撃波！',key:[3,162],chest:[0,215]}
 ];
@@ -2878,8 +2879,17 @@ function albumCount(){
  $('relicCount').textContent=themes.filter((_,i)=>haveRelic(i)).length+'/5';
  frame.classList.toggle('complete',collection===31)
 }
-function newQuest(){
- quest={counters:0,newMedal:false,mirrorUntil:0,key:false,open:false,gears:0,until:0,paused:0,meteor:-1,mooning:false}
+function pickupPlan(){
+ const old=duo()&&net.originalItems;
+ return {
+  tails:(old?originalPickups.tails:tailSpots)[level],
+  mirror:chapter?.index===5?[2,250]:(old?originalPickups.mirrors:mirrorPlaces)[level],
+  chest:old&&level===2?[0,457]:themes[level].chest,
+  stars:old?originalPickups.stars:showerPlaces
+ }
+}
+function newQuest(plan){
+ quest={plan,counters:0,newMedal:false,mirrorUntil:0,key:false,open:false,gears:0,until:0,paused:0,meteor:-1,mooning:false}
 }
 function syncQuest(q){
  if(!quest||!Array.isArray(q))return;
@@ -2911,7 +2921,7 @@ function stageContact(p){
   a.key=true;p.picked=tick;sound('key');burst(p.x,p.row-.32,'#ffe26a',15);
   popup(p.x,p.row,'カギ発見！','#fff4a7',1.45);labels.at(-1).kind='key';say('金のカギを手に入れた！　５階の宝箱へ',2.4)
  }
- if(!a.open&&on(b.chest)){
+ if(!a.open&&on(a.plan.chest)){
   if(a.key){
    const found=haveRelic(level);a.open=true;p.celebrated=tick;rememberTreasure();addPoints(1000);
    sound('relic');burst(p.x,p.row-.33,'#ffea75',24);
@@ -2933,11 +2943,11 @@ function fireWave(x,row,dir,star,meteor=false,owner=player){
  waves.push({x,origin:x,row,dir,star,meteor,owner,range:waveReach(star),t:0,hits:0,caught:new Set()})
 }
 // Each star descends on a visible diagonal and waits briefly on a platform.
-const showerPlaces=[[4,201],[2,93],[1,307],[3,26],[0,493],[2,413],[4,356],[1,91]];
+const showerPlaces=[[4,210],[2,84],[1,421],[3,18],[0,495],[2,268],[4,359],[1,154]];
 function fallingStar(){
  const id=floor(tick/7);
  if(!quest||level!==4||quest.meteor===id)return null;
- const [row,x]=showerPlaces[id%showerPlaces.length],f=Math.min(1,(tick%7)/1.8);
+ const [row,x]=quest.plan.stars[id%quest.plan.stars.length],f=Math.min(1,(tick%7)/1.8);
  return {id,x:x+(1-f)*(x<256?112:-112),y:-.4+(row+.4)*f,dx:x<256?-1:1,fall:f<1}
 }
 function stepStage(){
@@ -4064,8 +4074,9 @@ function scoutBook(selected,album=false){
 // The item belongs to the current round. Both peers share the deadline but
 // resolve the opposite camera from their own display, never from the host's.
 const mirrorSeconds=8,mirrorDelay=.65;
-const mirrorPlaces=[[3,326],[2,233],[3,292],[2,84],[2,350]];
-const mirrorSpot=()=>chapter?.index===5?[2,250]:mirrorPlaces[level];
+// Leave the landing point and the full pickup radius clear on both sides of each shaft.
+const mirrorPlaces=[[3,319],[2,233],[3,464],[2,487],[2,350]];
+const mirrorSpot=()=>quest.plan.mirror;
 const mirrorLeft=()=>Math.max(0,(quest?.mirrorUntil||0)-tick);
 const mirrorActive=()=>!title&&!!quest&&mirrorLeft()>0&&mirrorLeft()<=mirrorSeconds&&
  (mode==='run'||mode==='pause'||mode==='count');
@@ -4075,17 +4086,36 @@ function takeMirror(p){
  burst(p.x,p.y-.38,'#75f9ff',15);sound('mirror');
  popup(p.x,p.y,'縦横チェンジ！','#9affff',mirrorDelay)
 }
+function nearMirror(){
+ if(!quest||quest.mirrorUntil||mode!=='run'||player.air||!hearts)return false;
+ const [row,x]=mirrorSpot();
+ return row===player.row&&colOf(x)===colOf(player.x)&&abs(x-player.x)<116
+}
 function mirrorNotice(){
  if(!quest)return '';
- const left=mirrorLeft();
- if(left>mirrorSeconds)return 'くるりんミラー！　８秒間、館が縦横チェンジ！';
+ const left=mirrorLeft(),next=portrait?'横':'縦';
+ if(left>mirrorSeconds)return 'くるりんミラー！　８秒間、'+next+'画面に変わるよ！';
  if(left>0&&left<1.55)return 'もうすぐ元の向きに戻るよ！';
  if(left>mirrorSeconds-1.75)return '左右とドアの操作はそのまま！';
- if(!quest.mirrorUntil&&!player.air){
-  const [row,x]=mirrorSpot();
-  if(row===player.row&&abs(x-player.x)<65)return '水色のミラーで８秒間、縦横チェンジ！'
+ if(nearMirror()){
+  const dx=mirrorSpot()[1]-player.x;
+  if(abs(dx)<55||direction()===Math.sign(dx))return 'ミラーを取ると８秒間、'+next+'画面に！'
  }
  return ''
+}
+// Each client previews its own destination orientation.
+function mirrorCue(c){
+ if(!nearMirror())return;
+ const [row,x]=mirrorSpot(),k=portrait?1.4:1;
+ if(ally&&[player,ally].some(p=>abs(p.y-row)<.62&&abs(p.x-x)<31*k/deckScale))return;
+ c.save();c.translate(x,Y(row)-34*k);c.scale(k/deckScale,k);
+ path(c,'M-13 -6H13L16 -3V3L13 6H-13L-16 3V-3Z','#101637','#2a123e',2.5);
+ line(c,'M-13 -6H13L16 -3V3L13 6H-13L-16 3V-3Z','#88ffff',1);
+ const w=portrait?9:5,h=portrait?5:9;
+ c.fillStyle='#6affff';c.fillRect(-9-w/2,-h/2,w,h);
+ c.fillStyle='#1164a5';c.fillRect(-8-w/2,1-h/2,w-2,h-2);
+ c.textAlign='center';c.font='bold 9.5px Dot';c.fillStyle='#ffefaa';
+ c.fillText(mirrorSeconds+'秒',5,3.4);c.restore()
 }
 function mirrorIcon(c){
  c.save();c.lineJoin='round';c.lineCap='round';
@@ -4309,11 +4339,11 @@ function drawFinds(c){
  }
  if(quest){
   const t=themes[level];
-  if(!quest.mirrorUntil)place(mirrorSpot(),'mirror',mirrorIcon,'#4cfff7a1',true);
+  if(!quest.mirrorUntil){place(mirrorSpot(),'mirror',mirrorIcon,'#4cfff7a1',true);mirrorCue(c)}
   if(!quest.key)place(t.key,'key',goldenKey,'#ffcf40a1',true);
-  place(t.chest,'box'+quest.open,g=>treasureBox(g,quest.open),quest.key&&!quest.open?'#ffe451b5':null,false);
+  place(quest.plan.chest,'box'+quest.open,g=>treasureBox(g,quest.open),quest.key&&!quest.open?'#ffe451b5':null,false);
   if(quest.key){
-   const [r,x]=t.chest;
+   const [r,x]=quest.plan.chest;
    c.save();c.translate(x,Y(r)-34*z+bob);c.scale(.59*z/deckScale,.59*z);
    if(quest.open)tile(c,'gem'+level,0,0,21,g=>jewel(g,level));
    else path(c,'M-7 -4H7L0 5Z','#ffed65','#541f48',1.5);
@@ -5010,7 +5040,7 @@ const chapters=[
   guide:'着地した星にもさわれるよ。次の星は７秒ごと',
   intro:[['セレナ','ピコ！　こんな所で、どうして空の鈴を抱いてるの？'],['ピコ','明日、ぼくは遠くの町へ行くんだ。だから、朝なんて……。'],['ソル','大丈夫、話を聞かせて。まず星の明かりで足元を照らすよ。']],
   end:[['ピコ','玉を外したら、井戸に落ちちゃった。ぼく、もう帰れないよ。'],['セレナ','いっしょに探そう。ほら、これ。きみに渡したかったんだ。'],['ピコ','招待状……ぼくも、ふたりと同じ舞台に立っていいの？']]},
- {title:'こつん、の返事',stage:0,bells:[],task:'echo',echo:[[4,279],[3,343]],goal:'ドアの波で青い鈴を２つ鳴らそう',
+ {title:'こつん、の返事',stage:0,bells:[],task:'echo',echo:[[4,279],[3,326]],goal:'ドアの波で青い鈴を２つ鳴らそう',
   guide:'１階と２階の青い鈴に、星のドアから波を送ろう',
   intro:[['ピコ','井戸の底は、月の迷路とつながってるんだ。'],['ソル','どの道に転がったかな。青い鈴はさわっても鳴らないし……。'],['セレナ','ドアを思いっきり開けよう！　風で鈴を鳴らすんだ。']],
   end:[['ピコ','ちりん、ちりん……こつん！　玉の音だ！'],['ソル','水の向こうからだね。今度はぼくらの舟を浮かべよう。']]},
@@ -5018,7 +5048,7 @@ const chapters=[
   guide:'カギは３階の左側。５階の宝箱を開けよう',
   intro:[['ネリネ','玉は向こう岸の宝箱に流れついたよ。舟は二人乗りだけどね。'],['ピコ','じゃあ、ぼくはここで待ってる。'],['セレナ','舟を二そう、鈴のひもで結べばいいよ。３人で行こう！']],
   end:[['ピコ','あった！　でも、玉が氷に包まれてカチカチだ。'],['ソル','くっついた氷を見て。楽譜と同じ、雪のはんこがあるよ。']]},
- {title:'氷の三重奏',stage:2,bells:[],task:'echo',echo:[[4,237],[2,84],[0,275]],goal:'ドアの波で青い鈴を３つ鳴らそう',
+ {title:'氷の三重奏',stage:2,bells:[],task:'echo',echo:[[4,222],[2,84],[0,291]],goal:'ドアの波で青い鈴を３つ鳴らそう',
   guide:'１・３・５階の青い鈴へ。氷のドアの波は両方向！',
   intro:[['グリム','この氷は、最後まで演奏すると解けるんだ。さあ、楽譜を開いて。'],['ソル','ぼくが高い音、セレナが低い音。あれ、最後に空白がある。'],['ピコ','そこ、ぼくが入っていい？　いち、にの、さん！']],
   end:[['セレナ','ちりん、ちりん、こつん。……氷が解けた！'],['ピコ','ずっと余計な音だと思ってた。あの空白は、ぼくの番だったんだ。']]},
@@ -5420,7 +5450,7 @@ function starLanding(c){
  const s=fallingStar(),forecast=!s&&chapter?.episode.task==='stars';
  if(!forecast&&!s?.fall)return;
  const idx=s?s.id:floor(tick/7)+1;
- const [row,x]=showerPlaces[idx%showerPlaces.length],z=zoom();
+ const [row,x]=quest.plan.stars[idx%quest.plan.stars.length],z=zoom();
  c.save();c.translate(x,Y(row)-1);c.scale(z/deckScale,z);
  const k=motion?Math.sin(tick*6):0;
  glow(c,0,0,18,'#ffbe3e7d');
@@ -5731,6 +5761,13 @@ const roomPattern=/^[A-HJ-NP-Z2-9]{8}$/;
 const randomCode=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>alphabet[v%32]).join('');
 const roomLink=code=>(location.protocol==='https:'||location.protocol==='http:'?location.origin+location.pathname:'https://inup5884-afk.github.io/test/bell-jump/')+'#join='+code;
 const prefix='belljump-v3-';
+// Older offline copies and open tabs draw pickups from their bundled layout.
+// Use their coordinates for this room only. Peers never supply arbitrary positions.
+const originalPickups={
+ mirrors:[[3,326],[2,233],[3,292],[2,84],[2,350]],
+ tails:[[[3,246],[1,316]],[[3,71],[1,395]],[[3,296],[1,359]],[[3,440],[1,421]],[[3,451],[1,282]]],
+ stars:[[4,201],[2,93],[1,307],[3,26],[0,493],[2,413],[4,356],[1,91]]
+};
 const cleanCode=s=>s.toUpperCase().replace(/[\s-]/g,'');
 const pairHead='<div class="eyebrow">セレナ ＆ ソル</div>';
 const backButton='<button class="short" id="leaveRoom">タイトルへ戻る</button>';
@@ -5834,14 +5871,14 @@ function connectRoom(host,code){
      if(performance.now()-n.lastSeen>12500){fail('相手の端末から応答がありません。');return}
      sendPair({t:'ping',at:performance.now()})
     },2000);
-    if(!host)sendPair({t:'hello'})
+    if(!host)sendPair({t:'hello',itemPlan:2})
    })
   }
  }catch{fail('部屋を開けませんでした。通信環境を確認してね。')}
 }
 function syncLobby(){
  const n=net;
- sendPair({t:'lobby',english:n.english,hints:n.hints,chosen:n.chosen,level:n.roomLevel,ready:n.ready});
+ sendPair({t:'lobby',itemPlan:2,english:n.english,hints:n.hints,chosen:n.chosen,level:n.roomLevel,ready:n.ready});
  renderLobby()
 }
 function renderLobby(){
@@ -6033,7 +6070,7 @@ function onPair(m){
  if(m.t==='pong'){n.rtt=clamp(performance.now()-m.at,0,600);return}
  if(!n.playing){
   if(n.host){
-   if(m.t==='hello'&&!n.peer.disconnected){n.peer.disconnect();syncLobby()}
+   if(m.t==='hello'&&!n.peer.disconnected){n.originalItems=m.itemPlan!==2;n.peer.disconnect();syncLobby()}
    if(modalType!=='lobby')return;
    if(m.t==='pick'&&(m.id===0||m.id===1)&&!n.ready[1])swapHeroes(1-m.id);
    if(m.t==='ready'&&m.chosen===n.chosen)lobbyReady(1,m.yes===true);
@@ -6041,6 +6078,7 @@ function onPair(m){
   }
   if(m.t==='lobby'&&[0,1].includes(m.chosen)&&maps[m.level]&&Number.isInteger(m.level)){
    if(!n.peer.disconnected)n.peer.disconnect();
+   n.originalItems=m.itemPlan!==2;
    n.english=m.english===true;n.hints=m.hints!==false;n.chosen=m.chosen;n.roomLevel=m.level;n.ready=m.ready;renderLobby();return
   }
   if(m.t!=='round'||modalType!=='lobby')return;
