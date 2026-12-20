@@ -65,7 +65,7 @@ board.addEventListener('pointermove',e=>{
 for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  board.addEventListener(ev,e=>{
   const o=inputs.swipe;if(!o||o.id!==e.pointerId)return;inputs.swipe=null;setDir();
-  if(ev==='pointerup'&&!o.moved){
+  if(ev==='pointerup'&&!o.moved&&!o.satisfied){
    if(o.escape){
     // Recalculate when the finger lifts. A mouse may have entered the path.
     if(game.bombs.length&&safestRoute(blastTimes()).length)beginFlee()

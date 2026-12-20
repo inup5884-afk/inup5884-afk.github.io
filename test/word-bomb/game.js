@@ -319,7 +319,9 @@ function selectDestination(p){
 }
 function followTap(p,follow){
  navigate(p,true);
- if(!follow&&game.trip)game.trip.waypoint=true
+ if(!game.trip)return;
+ if(!follow)game.trip.waypoint=true;
+ else if(game.tiles[p])game.trip.letter=game.tiles[p]
 }
 function stopTrip(){
  const g=game;
@@ -351,7 +353,7 @@ function continueTrip(){
  const g=game,trip=g.trip;
  if(!trip||trip.phase!=='wait'||g.bombs.length||g.flames.length)return;
  if(!g.tiles[trip.p]&&trip.p!==g.door){stopTrip();return}
- navigate(trip.p,true);
+ followTap(trip.p,true);
  if(g.route.length)notice('道が開いたよ！',.9)
 }
 function beginMove(a,p,d){
@@ -524,7 +526,22 @@ function collect(p){
   notice('単語完成！\n'+(g.bombs.length?'起爆が使えるよ':'必殺技が使えるよ'),2.2);
   speak(g.word.id,0,false);return
  }
+ if(finishLetterTap(letter)){
+  if(!g.flee)notice('手前の「'+letter+'」を\n取ったよ！',1.2);
+  return
+ }
  if(g.next===1&&!g.bricks)notice('ボムで壁を\nこわそう！',3.6);else notice('いいね！',.7);
+}
+// A matching tile can be collected during travel or between finger down and up.
+// Continue on a double letter only if the spelling is already visible.
+function finishLetterTap(letter){
+ const g=game,tap=inputs.swipe;
+ if(opts.guide&&g.word.en[g.next]===letter)return false;
+ const held=tap&&!tap.moved&&!tap.escape&&!tap.foe&&g.tiles[tap.p]===letter;
+ const moving=g.trip?.letter===letter;
+ if(held)tap.satisfied=true; // It can still turn into a drag.
+ if(moving)stopTrip(); // Leave an active bomb escape running.
+ return held||moving
 }
 function heroStepTime(g){
  return g.trip?.evade ? .10 : (g.power.boots?.125:.157)*(g.player?1:.88)

@@ -72,7 +72,10 @@ function showTactics(){
     else if(front!=null){label='壁の前まで進む';note='ボム印の壁を先にこわそう'}
     else if(occupied){label='敵の手前まで進む';note='文字の上に敵がいるよ！'}
     else if(hunt){label='敵に近づく';note='爆風が届くところで止まるよ'}
-    else if(letter)label='「'+glyph+'」へ進む';
+    else if(letter){
+     label='「'+glyph+'」へ進む';
+     if(route.some(q=>q!==p&&g.tiles[q]===letter))note='途中にも「'+letter+'」があるよ'
+    }
     action=()=>{
      if(hunt){approachEnemy(p);return}
      followTap(p,follow)
