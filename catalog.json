@@ -4,9 +4,9 @@
   "releases": {
     "beat": {
       "version": null,
-      "day": "2026-12-19",
-      "updated": 1797690432000,
-      "revision": "e7b5b639793242000f95931a"
+      "day": "2026-12-20",
+      "updated": 1797776369000,
+      "revision": "435a4054fbdf745f16b15a0a"
     },
     "bell": {
       "version": null,
@@ -27,10 +27,10 @@
       "revision": "38115c8d75e6c830c255b614"
     },
     "dash": {
-      "version": "0.19.0",
-      "day": "2026-12-19",
-      "updated": 1797689740000,
-      "revision": "bc33edd2ea8f0a4bdc0b45f7"
+      "version": "0.20.0",
+      "day": "2026-12-20",
+      "updated": 1797776184000,
+      "revision": "3964fad06452c325395a6c48"
     },
     "fish": {
       "version": null,
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.10.0",
+      "version": "2.11.0",
       "day": "2026-12-20",
-      "updated": 1797767564000,
-      "revision": "867e2ed5d553dc58ecb3b69d"
+      "updated": 1797776189000,
+      "revision": "9e96b3bd48a9698190a48463"
     },
     "walk": {
       "version": "0.4.7",
