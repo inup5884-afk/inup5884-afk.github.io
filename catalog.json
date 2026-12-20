@@ -21,10 +21,10 @@
       "revision": "861e4e4ce4ecbaa0cc95569a"
     },
     "books": {
-      "version": "1.15.0",
+      "version": "1.16.0",
       "day": "2026-12-20",
-      "updated": 1797723077000,
-      "revision": "38115c8d75e6c830c255b614"
+      "updated": 1797777214000,
+      "revision": "a3a49925c83045c12c4d3096"
     },
     "dash": {
       "version": "0.20.0",
