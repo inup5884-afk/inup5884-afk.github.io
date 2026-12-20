@@ -377,7 +377,17 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #bookWords .saying,#review .saying{color:#fffec0;border-color:#fffabc;outline:2px solid #f9c344;box-shadow:inset 0 0 18px #ffc43d77,0 0 10px #ffab48b5}
 .readTools button{border-color:#c4a6f7;min-height:clamp(37px,5.6dvh,50px)}
 .readTools svg{color:#8bfff1}
-#booklet #playBook{width:100%;flex:none;font:clamp(16px,2.5dvh,23px) var(--font)!important;min-height:clamp(44px,7dvh,61px);margin-top:3px}
+#bookActions{display:flex;flex:none;gap:clamp(8px,2.6vw,14px);margin-top:3px}
+#booklet #bookActions button{flex:1;flex-direction:column;gap:0;min-width:0;white-space:nowrap;font:clamp(16px,2.5dvh,23px)/1.38 var(--font)!important;min-height:clamp(44px,7dvh,61px)}
+#booklet #bookActions.paired button{min-height:clamp(49px,7.7dvh,67px);font-size:clamp(13px,3.7vw,19px)!important;padding:3px 0}
+#bookActions small{font:800 clamp(11px,3.1vw,15px)/1.36 var(--reading)}
+#bookActions .secondary{background:linear-gradient(#513989,#2e2059);border:1px solid #b8a7ff}
+#bookActions .secondary small{color:#a9fff3}
+@media(max-height:605px) and (orientation:portrait){
+ #booklet[open]:has(.paired){gap:7px}
+ #booklet .paired{margin-top:1px}
+ #booklet:has(.paired) #bookWords button{min-height:clamp(48px,9.3dvh,56px);gap:1px}
+}
 #message{flex:none;width:100%}
 #rhythmGuide{height:clamp(26px,4.6dvh,48px);background:linear-gradient(90deg,transparent,#1f103eea 12% 88%,transparent);font:800 clamp(12px,min(3.79vw,1.94dvh),18px)/1.3 var(--reading);display:flex;position:relative;z-index:1;align-items:center;justify-content:center;gap:min(4.55vw,28px);--glint:#84fff1}
 #rhythmGuide.reply{--glint:#ffdf78}
@@ -925,7 +935,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  <div id="bookTabs" role="group" aria-label="練習する単語">
   <button id="previewTab">今回の9語</button><button id="troubleTab">苦手な単語</button>
  </div>
- <p id="bookInfo"></p>
+ <p id="bookInfo" role="status"></p>
  <div id="bookPages" hidden><button id="earlier" aria-label="前のページ">‹</button><span id="bookPage"></span><button id="later" aria-label="次のページ">›</button></div>
  <div id="bookWords"></div>
  <small id="memoryNote"></small>
@@ -933,7 +943,10 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   <button id="listenAll"><svg><use href="#sound"/></svg><span>続けて聴く</span></button>
   <button id="hideMeaning" aria-pressed="false">意味を隠す</button>
  </div>
- <button class="primary" id="playBook"></button>
+ <div id="bookActions">
+  <button class="secondary" id="quickBook" hidden><span>短く復習</span><small id="quickCount"></small></button>
+  <button class="primary" id="playBook"><span id="bookStartLabel"></span><small id="fullCount" hidden>各3回・27問</small></button>
+ </div>
 </dialog>
 <dialog id="units" aria-labelledby="unitTitle">
  <div class="unitHead"><h2 id="unitTitle">単語を選ぶ</h2><button id="unitClose" aria-label="閉じる" class="circle">×</button></div>
@@ -1361,7 +1374,7 @@ function choose(i){
  updateSpeed();
  if(sampling)playSample();else sampleLabel()
 }
-function home(){stopReading();silence();reviewBatch=null;showUnit();screen('home');choose(index);setText('error','');retryScores();renderSaveState()}
+function home(){stopReading();silence();reviewBatch=null;quickFocus=null;showUnit();screen('home');choose(index);setText('error','');retryScores();renderSaveState()}
 function readSong(raw){
  const {name,bpm,style,chords,keys,patterns,offsets}=raw;
  const rows=(m,count,n,lo,hi)=>Array.isArray(m)&&m.length===count&&m.every(row=>
@@ -1399,7 +1412,12 @@ $('pickFile').onchange=async e=>{
  finally{loading=false}
 };
 $('prev').onclick=()=>choose(index-1);$('nextBtn').onclick=()=>choose(index+1);
-$('start').onclick=()=>begin(false);$('again').onclick=()=>begin(wrongWords.size>0);
+$('start').onclick=()=>begin(false);
+$('again').onclick=()=>{
+ if(loading||mode!=='end')return;
+ if(quickFocus)begin(true,wrongWords.size?planQuick(reviewBatch,wrongWords):planQuick(reviewBatch,quickFocus,rounds.length));
+ else begin(wrongWords.size>0)
+};
 $('return').onclick=home;
 const layouts=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 const trioKey=group=>group.map(w=>w[0]).sort().join('|');
@@ -1408,31 +1426,41 @@ const trioKey=group=>group.map(w=>w[0]).sort().join('|');
 const songLines=Array.from({length:9},(_,i)=>[0,1,3].map(d=>(4*i+d)%9));
 // In a retry each missed word appears on one row and one column.
 const retryLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
-function dealTrios(toReview){
- const deck=shuffled(chosenGroups().flat());
+function dealTrios(toReview,source=chosenGroups(),targets=wrongWords,keepRounds=0){
+ const deck=shuffled(source.flat());
  const lines=toReview?retryLines:songLines;
  const avoid=new Set(previousTrios);
  // Reject old sets even when the three words were in a different order.
  const check=deck.map((_,i)=>lines.filter(line=>Math.max(...line)===i));
+ // On a successful short replay, keep the question count but change the trios.
+ // Bound the number of rows/columns that can still contain a target.
+ function fits(i){
+  if(!keepRounds)return true;
+  let used=0,free=0;
+  for(const line of lines){
+   if(line.some(k=>k<=i&&targets.has(deck[k][0])))used++;
+   else if(line[2]>i)free++
+  }
+  return used<=keepRounds&&used+free>=keepRounds
+ }
  function place(i){
   if(i===deck.length)return true;
   for(let j=i;j<deck.length;j++){
    [deck[i],deck[j]]=[deck[j],deck[i]];
-   if(check[i].every(line=>!avoid.has(trioKey(line.map(k=>deck[k]))))&&place(i+1))return true;
+   if(fits(i)&&check[i].every(line=>!avoid.has(trioKey(line.map(k=>deck[k]))))&&place(i+1))return true;
    [deck[i],deck[j]]=[deck[j],deck[i]]
   }
   return false
  }
- if(avoid.size)place(0);
+ if((avoid.size||keepRounds)&&!place(0)&&keepRounds)return dealTrios(toReview,source,targets);
  const trios=lines.map(line=>shuffled(line.map(id=>deck[id])));
- if(toReview)return trios.filter(group=>group.some(([en])=>wrongWords.has(en)));
+ if(toReview)return trios.filter(group=>group.some(([en])=>targets.has(en)));
  const last=previousTrios.at(-1)?.split('|')||[];
  const start=trios.findIndex(group=>group.every(([en])=>!last.includes(en)));
  return start>0?trios.slice(start).concat(trios.slice(0,start)):trios
 }
-function chart(toReview){
+function chart(toReview,groups=dealTrios(toReview)){
  const list=[];
- const groups=dealTrios(toReview);
  groups.forEach((group,i)=>{
   const off=song.offsets[i%song.offsets.length];
   // A repeated pitch is still a new word. Preserve every note of the original song.
@@ -1453,14 +1481,16 @@ function chart(toReview){
  previousTrios=groups.map(trioKey);
  rounds=list;events=rounds.flatMap(x=>x.events)
 }
-async function begin(review){
+async function begin(review,quick=null,fromBook=false){
  if(loading)return;loading=true;
  $('start').disabled=true;
  try{
   stopSample();stopReading();silence();
   await initAudio();
   await Promise.all([castReady,preload(chosenGroups())]);
-  practice=review;chart(review);saveUnits();prepareRecord();
+  if(fromBook&&!bookInSync())return;
+  practice=review;quickFocus=quick?.targets??null;
+  chart(review,quick?.groups);saveUnits();prepareRecord();
   // A pause can replay a measure, but it does not start a new set of goals.
   weakAtStart=new Set(events.map(v=>v.word[0]).filter(w=>weak.has(w)));
   $('steps').innerHTML='<i></i>'.repeat(rounds.length);
@@ -1670,6 +1700,7 @@ window.addEventListener('storage',event=>{
 function refreshStudyStatus(){
  showUnit();renderSaveState();
  if(logbook.open&&!$('transfer').hidden)updateExport();
+ if($('booklet').open)refreshOpenBook();
  setText('memoryNote',storageAvailable?'':'学習データを一時保存中です')
 }
 function saveUnits(studyOnly=false,repeated=null){
@@ -1774,7 +1805,9 @@ $('advance').onclick=()=>{
  if(loading||mode!=='end')return;
  if(reviewBatch){
   if(!weak.size){home();return}
-  reviewBatch=troubleGroups();begin(false);return
+  reviewBatch=troubleGroups();
+  if(quickFocus)begin(true,planQuick(reviewBatch));else begin(false);
+  return
  }
  if(linkSongs)choose(index+1);
  if(shuffleMode)mix=mixedGroups();
@@ -2001,20 +2034,60 @@ function changeConceal(next){
  $('hideMeaning').setAttribute('aria-pressed',next);
  setText('hideMeaning',next?'意味を表示':'意味を隠す')
 }
-function showBook(isTrouble,num=0){
- stopReading();revision=isTrouble&&weak.size>0;pageNumber=num;
- queue=revision?troubleGroups(num):chosenGroups();
- const words=queue.flat(),pages=numPages();
- const weakCount=words.filter(([word])=>weak.has(word)).length;
+let bookSnapshot=[],quickPlan=null,quickFocus=null;
+// Deal once for the exact question count. Browsing the book must not change
+// the previous performance's trios, the player's answers or the saved queue.
+function planQuick(source,targets=new Set(source.flat().map(w=>w[0]).filter(w=>weak.has(w))),keepRounds=0){
+ return {targets,groups:dealTrios(true,source,targets,keepRounds)}
+}
+function updateBookCount(){
+ bookSnapshot=[...weak];
  setText('troubleTab','苦手な単語　'+weak.size);
  $('troubleTab').disabled=!weak.size;
+}
+function refreshOpenBook(){
+ if(weak.size===bookSnapshot.length&&[...weak].every((w,i)=>bookSnapshot[i]===w))return false;
+ if(!revision){
+  updateBookCount();
+  queue.flat().forEach(([word],i)=>$('bookWords').children[i].classList.toggle('pending',weak.has(word)));
+  return false
+ }
+ // A different tab may have removed even the last page while audio was loading.
+ reviewBatch=null;
+ showBook(true,pageNumber,true);
+ return true
+}
+function bookInSync(){
+ try{
+  const saved=readUnits();
+  if(!lastStored||differs(saved,lastStored,['weak']))syncLearning(saved)
+ }catch{storageAvailable=false}
+ showUnit();
+ return !refreshOpenBook()
+}
+function showBook(isTrouble,num=0,updated=false){
+ stopReading();revision=isTrouble&&weak.size>0;
+ const pages=numPages();
+ pageNumber=revision?Math.min(num,pages-1):0;
+ queue=revision?troubleGroups(pageNumber):chosenGroups();
+ const words=queue.flat();
+ quickPlan=revision?planQuick(queue):null;
+ const weakCount=quickPlan?.targets.size??0;
+ updateBookCount();
  $('previewTab').setAttribute('aria-pressed',!revision);
  $('troubleTab').setAttribute('aria-pressed',revision);
  $('bookPages').hidden=!revision||pages<=1;
- setText('bookPage',(num+1)+' / '+pages);
+ setText('bookPage',(pageNumber+1)+' / '+pages);
  const extra=words.length-weakCount;
- setText('bookInfo',revision?'苦手 '+weakCount+'語'+(extra?' ＋ 練習 '+extra+'語':''):'♪　'+currentUnit()+'　・　押すと発音');
- setText('playBook',revision?'この'+words.length+'語で復習':'この9語で演奏');
+ setText('bookInfo',revision?(updated?'更新　':'')+'苦手 '+weakCount+'語'+(extra?' ＋ 練習 '+extra+'語':''):
+  updated?'苦手がなくなりました。今回の9語です':'♪　'+currentUnit()+'　・　押すと発音');
+ const preferQuick=revision&&weakCount<=2;
+ $('bookActions').classList.toggle('paired',revision);
+ $('quickBook').hidden=$('fullCount').hidden=!revision;
+ $('quickBook').className=preferQuick?'primary':'secondary';
+ $('playBook').className=preferQuick?'secondary':'primary';
+ if(revision)setText('quickCount','苦手を各2回・'+quickPlan.groups.length*3+'問');
+ setText('bookStartLabel',revision?'この9語で復習':'この9語で演奏');
  const group=$('bookWords');group.replaceChildren();
  for(const [i,[en,ja]] of words.entries()){
   const tile=document.createElement('button');
@@ -2024,7 +2097,7 @@ function showBook(isTrouble,num=0){
   tile.dataset.long=en.length>8?'yes':'no';
   tile.onclick=()=>readBook(i);group.append(tile)
  }
- changeConceal(false);
+ changeConceal(updated&&concealed);
  setText('memoryNote',storageAvailable?'':'学習データを一時保存中です');
  if(!$('booklet').open)$('booklet').showModal();
  $('bookWords').scrollTop=0;
@@ -2038,11 +2111,19 @@ $('listenAll').onclick=()=>playingBook?stopReading():readBook(0,true);
 $('hideMeaning').onclick=()=>changeConceal(!concealed);
 $('earlier').onclick=()=>showBook(true,(pageNumber+numPages()-1)%numPages());
 $('later').onclick=()=>showBook(true,(pageNumber+1)%numPages());
-$('playBook').onclick=()=>{
- if(loading)return;
- stopReading();$('booklet').close();reviewBatch=revision?queue:null;begin(false)
-};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReading()});
+function playFromBook(quick){
+ if(loading||!$('booklet').open||quick&&!quickPlan)return;
+ if(revision&&!bookInSync())return;
+ stopReading();$('booklet').close();
+ reviewBatch=revision?queue:null;
+ begin(quick,quick?quickPlan:null,revision)
+}
+$('playBook').onclick=()=>playFromBook(false);
+$('quickBook').onclick=()=>playFromBook(true);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopReading();
+ else if($('booklet').open)bookInSync()
+});
 updateSpeed();
 
 // Feedback samples the audio clock. It never advances the chart or the score.
