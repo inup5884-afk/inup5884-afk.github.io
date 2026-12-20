@@ -3044,16 +3044,29 @@ function readBest(key){
  try{n=bestValue(localStorage.getItem(key))}catch{}
  return Math.max(n,bestValue(pendingScores.get(key)))
 }
+// validRun normalizes field order. Corrections belong to the study state.
+// A reassigned ID still identifies the same play in an earlier backup.
+function performanceKey({id,originalId,sheet,timing,cleared,...score},origin=originalId||id){
+ return JSON.stringify([origin,score])
+}
+function sameAtId(first,second){
+ // A v1 client may have stripped originalId during a round trip.
+ const {sheet:sa,timing:ta}=first,{sheet:sb,timing:tb}=second;
+ return first.id===second.id&&(!first.originalId||!second.originalId||first.originalId===second.originalId)&&
+  performanceKey(first,first.id)===performanceKey(second,second.id)&&(!sa||!sb||sa===sb)&&
+  (!ta||!tb||JSON.stringify(ta)===JSON.stringify(tb))
+}
 function samePerformance(a,b){
  if(a===b)return true;
  // A word's learning status is not part of a performance's identity.
  // Old backups can also lack chart and timing fields. Keep the existing copy.
  try{
-  const {sheet:sa,timing:ta,cleared:ca,...first}=validRun(JSON.parse(a));
-  const {sheet:sb,timing:tb,cleared:cb,...second}=validRun(JSON.parse(b));
-  return JSON.stringify(first)===JSON.stringify(second)&&(!sa||!sb||sa===sb)&&
-    (!ta||!tb||JSON.stringify(ta)===JSON.stringify(tb))
+  return sameAtId(validRun(JSON.parse(a)),validRun(JSON.parse(b)))
  }catch{return false}
+}
+function nextRunId(id){
+ const suffix=(parseInt(id.slice(-10),36)+1)%(36**10);
+ return id.slice(0,14)+suffix.toString(36).padStart(10,'0')
 }
 function writeScore(key,value){
  try{
@@ -3062,10 +3075,10 @@ function writeScore(key,value){
    if(existing!==null&&!samePerformance(existing,value)){
     // Keep both if a different or unreadable entry arrived while this one was in memory.
     const row=JSON.parse(value),oldId=row.id;
-    let suffix=parseInt(oldId.slice(-10),36),other,copy,occupied;
+    row.originalId??=oldId;
+    let other,copy,occupied;
     do{
-     suffix=(suffix+1)%(36**10);
-     row.id=oldId.slice(0,14)+suffix.toString(36).padStart(10,'0');
+     row.id=nextRunId(row.id);
      other=playPrefix+row.id;copy=JSON.stringify(row);
      occupied=pendingScores.get(other)??localStorage.getItem(other)
     }while(occupied!==null&&!samePerformance(occupied,copy));
@@ -3164,15 +3177,17 @@ const logbook=$('logbook'),logList=$('logList');
 const logTabs=Array.from($('logTabs').children);
 const scoreRange=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
 const logText=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!/[\x00-\x1f]/.test(s);
+const validRunId=id=>typeof id==='string'&&/^\d{13}-[a-z0-9]{10}$/.test(id);
 function validRun(row){
  const {id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss}=row;
- if(typeof id!=='string'||!/^\d{13}-[a-z0-9]{10}$/.test(id)||!logText(title,10)||!logText(unit,45)||
+ if(!validRunId(id)||!logText(title,10)||!logText(unit,45)||
     !['復習','通常','おまかせ'].includes(type)||!['途中変更','標準','ゆっくり'].includes(speed)||
     !scoreRange(bpm,112)||bpm<58||!scoreRange(n,27)||!n||n%3||!scoreRange(correct,n)||
     !scoreRange(rhythm,n)||!scoreRange(combo,Math.min(correct,rhythm))||!scoreRange(medals,Math.floor(correct/3))||
     !Array.isArray(miss)||miss.length>Math.min(9,n-correct)||new Set(miss).size!==miss.length||
     !miss.every(en=>wordByName.has(en)))throw Error('history');
  const run={id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss};
+ if(validRunId(row.originalId)&&row.originalId!==id&&row.originalId.slice(0,14)===id.slice(0,14))run.originalId=row.originalId;
  if(logText(row.sheet,512))run.sheet=row.sheet;
  // Ignore invalid optional progress without rejecting an otherwise usable backup.
  const cleared=row.cleared;
@@ -3197,16 +3212,19 @@ function validBest(pair){
  readSong({name:title,bpm:80,keys,patterns,offsets,style:'pop',chords:songs[0].chords});
  return pair
 }
-function logKeys(){
+function logKeys(overlap){
  const keys=new Set(pendingScores.keys());
  let unreadable=false;
  try{
-  for(const k of Object.keys(localStorage))if(k.startsWith(playPrefix)||k.startsWith(comboPrefix))keys.add(k)
+  for(const k of Object.keys(localStorage))if(k.startsWith(playPrefix)||k.startsWith(comboPrefix)){
+   if(overlap&&keys.has(k)&&k.startsWith(playPrefix))overlap.push(k);
+   keys.add(k)
+  }
  }catch{unreadable=true}
  return {keys:[...keys].sort().reverse(),unreadable}
 }
-function readRun(key){
- const run=validRun(JSON.parse(pendingScores.get(key)??localStorage.getItem(key)));
+function readRun(key,raw=pendingScores.get(key)??localStorage.getItem(key)){
+ const run=validRun(JSON.parse(raw));
  if(playPrefix+run.id!==key)throw Error('id');
  return run
 }
@@ -3222,13 +3240,24 @@ function previousRun(id,series){
  }
 }
 function snapshotLog(){
- const {keys,unreadable}=logKeys(),runs=[],highs=[];
+ const overlap=[],{keys,unreadable}=logKeys(overlap),runs=[],highs=[],blockedIds=[];
  let skipped=0;
  for(const key of keys)try{
   if(key.startsWith(playPrefix))runs.push(readRun(key));
   else highs.push(validBest([JSON.parse(key.slice(comboPrefix.length)),readBest(key)]))
- }catch{skipped++}
- return {runs,highs,unreadable,skipped}
+ }catch{
+  skipped++;
+  if(key.startsWith(playPrefix))blockedIds.push(key.slice(playPrefix.length))
+ }
+ // The other tab may have occupied the ID of a pending play. Make both
+ // available for export without touching the queue, current play or disk.
+ if(overlap.length){
+  const onDisk=[];
+  for(const key of overlap)try{onDisk.push(readRun(key,localStorage.getItem(key)))}catch{skipped++}
+  for(const row of planRuns(onDisk,{runs,blockedIds}))runs.push(row);
+  runs.sort((a,b)=>a.id<b.id?1:a.id>b.id?-1:0)
+ }
+ return {runs,highs,unreadable,skipped,blockedIds}
 }
 function addLogNode(el,tag,cls,txt){
  const child=document.createElement(tag);
@@ -3556,7 +3585,7 @@ refreshLog.onclick=()=>{
 function showLogTab(tab,count){
  stopLogReading();
  logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
- const {runs,highs,unreadable,skipped}=snapshotLog();
+ const current=snapshotLog(),{runs,highs,unreadable,skipped}=current;
  refreshLog.hidden=true;
  const totals={logCount:runs.length,logFull:runs.filter(r=>r.combo===27).length,
   logMedals:runs.reduce((sum,r)=>sum+r.medals,0)};
@@ -3567,7 +3596,10 @@ function showLogTab(tab,count){
  historyView=null;$('logFilters').hidden=tab!==0||runs.length<2;
  currentLogTab=tab;logReadError=unreadable;logSkipped=skipped;renderSaveState();
  updateExport(runs.length+highs.length);
- if(tab===2){checkWeakDefault(runs.length+highs.length);$('transfer').scrollTop=0;return}
+ if(tab===2){
+  if(stagedLog){checkWeakDefault(runs.length+highs.length);previewImport(current)}
+  $('transfer').scrollTop=0;return
+ }
  const rows=tab===0?runs:bestGroups(highs);
  if(!rows.length){
   const empty=addLogNode(logList,'div','blankLog');
@@ -3632,6 +3664,105 @@ function readStudy(raw){
  return {completed:additions(raw.study.done,done,x=>names.includes(x)),
          pending:additions(raw.study.weak,weak,x=>wordByName.has(x))}
 }
+// Same original ID and scores. An old play without a chart or timing can
+// account for one richer version, never for two different known charts.
+function newVersions(saved,source){
+ const pairs=new Set(),charts=new Set(),times=new Set();
+ const chartOnly=new Set(),timeOnly=new Set();
+ let blank=false;
+ function remember(sheet,time){
+  if(sheet)charts.add(sheet);
+  if(time)times.add(time);
+  if(sheet&&time)pairs.add(JSON.stringify([sheet,time]));
+  else if(sheet)chartOnly.add(sheet);
+  else if(time)timeOnly.add(time);
+  else blank=true
+ }
+ for(const row of saved)remember(row.sheet,JSON.stringify(row.timing));
+ // More specific entries go first, independent of file order.
+ const complete=[],partial=[],legacy=[];
+ for(const row of source){
+  const group=row.sheet&&row.timing?complete:row.sheet||row.timing?partial:legacy;
+  group.push(row)
+ }
+ const additions=[];
+ for(const row of [...complete,...partial,...legacy]){
+  let sheet=row.sheet,time=JSON.stringify(row.timing);
+  let matched=false;
+  if(sheet&&time){
+   if(pairs.has(JSON.stringify([sheet,time])))continue;
+   matched=chartOnly.delete(sheet)||timeOnly.delete(time)
+  }else if(sheet){
+   if(charts.has(sheet))continue;
+   if(timeOnly.size){time=timeOnly.values().next().value;matched=timeOnly.delete(time)}
+  }else if(time){
+   if(times.has(time))continue;
+   if(chartOnly.size){sheet=chartOnly.values().next().value;matched=chartOnly.delete(sheet)}
+  }else if(charts.size||times.size||blank)continue;
+  if(!matched&&blank){blank=false;matched=true}
+  if(!matched)additions.push(row);
+  remember(sheet,time)
+ }
+ return additions
+}
+function planRuns(source,current){
+ if(!source.length)return [];
+ const used=new Set(current.blockedIds),reserved=new Set(),groups=new Map();
+ const byId=new Map(current.runs.map(row=>[row.id,row]));
+ for(const row of source){
+  reserved.add(row.id);
+  const previous=byId.get(row.id);
+  if(previous&&row.originalId!==previous.originalId&&sameAtId(row,previous))continue;
+  const key=performanceKey(row);
+  if(!groups.has(key))groups.set(key,{saved:[],rows:[]});
+  groups.get(key).rows.push(row)
+ }
+ for(const row of current.runs){
+  used.add(row.id);
+  groups.get(performanceKey(row))?.saved.push(row)
+ }
+ // Reserve every requested ID before allocating replacements. Use one cursor
+ // per millisecond so a file full of collisions never rescans the same suffixes.
+ const cursor=new Map(),runs=[];
+ for(const {saved,rows} of groups.values()){
+  const fresh=!saved.length&&rows.length===1?rows:newVersions(saved,rows);
+  for(const row of fresh){
+   let id=row.id;
+   if(used.has(id)){
+    const stamp=id.slice(0,14);
+    id=cursor.get(stamp)||id;
+    do{id=nextRunId(id)}while(used.has(id)||reserved.has(id));
+    cursor.set(stamp,id);
+    runs.push({...row,id,originalId:row.originalId||row.id})
+   }else runs.push(row);
+   used.add(id)
+  }
+ }
+ return runs
+}
+function previewImport(current){
+ // Re-plan from the unmodified file, including when another tab played or
+ // imported after the preview. Never change an explicitly selected option.
+ const stage=stagedLog;
+ stage.source??=stage.runs;stage.bestSource??=stage.highs;
+ const runs=planRuns(stage.source,current);
+ const existing=new Map(current.highs.map(([fields,value])=>[comboPrefix+JSON.stringify(fields),value]));
+ const highs=new Map();
+ for(const [key,value] of stage.bestSource)if(value>(existing.get(key)||0))highs.set(key,value);
+ const completed=stage.completed.filter(name=>!done.has(name)),pending=stage.pending.filter(word=>!weak.has(word));
+ if(!runs.length&&!highs.size&&!completed.length&&!pending.length){
+  resetTransfer('追加する新しい記録はありません');return false
+ }
+ Object.assign(stage,{runs,highs,completed,pending});
+ $('unitsOption').hidden=!completed.length;$('weakOption').hidden=!pending.length;
+ if(!completed.length)$('importUnits').checked=false;
+ if(!pending.length)$('importWeak').checked=false;
+ setText('addUnitsLabel','達成テーマを'+completed.length+'件追加');
+ setText('addWeakLabel','苦手な単語を'+pending.length+'語追加');
+ setText('transferStatus',runs.length||highs.size?'履歴 ＋'+runs.length+'件　·　ベスト更新 '+highs.size+'件':'追加する学習データを選んでね');
+ refreshMerge();
+ return true
+}
 function refreshMerge(){
  if(!stagedLog)return;
  const {runs,highs,completed,pending}=stagedLog;
@@ -3676,24 +3807,18 @@ $('logFile').onchange=async e=>{
   const rows=raw.runs.map(validRun),bests=raw.highs.map(validBest);
   const {completed,pending}=readStudy(raw);
   const current=snapshotLog();
-  const known=new Set(current.runs.map(r=>r.id)),runs=[],highs=new Map();
-  for(const row of rows)if(!known.has(row.id)){known.add(row.id);runs.push(row)}
+  const bestSource=new Map();
   for(const [fields,value] of bests){
    const key=comboPrefix+JSON.stringify(fields);
-   if(value>Math.max(highs.get(key)||0,readBest(key)))highs.set(key,value)
+   if(value>(bestSource.get(key)||0))bestSource.set(key,value)
   }
-  if(!runs.length&&!highs.size&&!completed.length&&!pending.length){resetTransfer('追加する新しい記録はありません');return}
-  stagedLog={runs,highs,completed,pending};
-  $('unitsOption').hidden=!completed.length;$('weakOption').hidden=!pending.length;
+  stagedLog={source:rows,bestSource,completed,pending};
   $('importUnits').checked=!!completed.length;
   // Older files have no per-word dates. Never re-add a resolved mistake by default on an active device.
   $('importWeak').checked=!!pending.length&&!current.runs.length&&!current.highs.length&&!done.size&&!weak.size;
   stagedLog.autoWeak=$('importWeak').checked;
   setText('weakHint',weakHintDefault);
-  setText('addUnitsLabel','達成テーマを'+completed.length+'件追加');
-  setText('addWeakLabel','苦手な単語を'+pending.length+'語追加');
-  setText('transferStatus',runs.length||highs.size?'履歴 ＋'+runs.length+'件　·　ベスト更新 '+highs.size+'件':'追加する学習データを選んでね');
-  refreshMerge();
+  if(!previewImport(current))return;
   $('mergeLog').hidden=false;$('mergeLog').scrollIntoView({block:'nearest'})
  }catch(err){
   if(token===importToken)resetTransfer(err.message==='size'?'ファイルが大きすぎます':'このゲームで書き出した記録ファイルを選んでね')
@@ -3701,11 +3826,14 @@ $('logFile').onchange=async e=>{
 };
 $('mergeLog').onclick=()=>{
  if(!stagedLog||$('mergeLog').disabled)return;
- if(checkWeakDefault()){
+ const current=snapshotLog(),changed=checkWeakDefault(current.runs.length+current.highs.length);
+ if(!previewImport(current))return;
+ if(changed&&!$('weakOption').hidden){
   $('weakOption').scrollIntoView({block:'nearest'});
   $('importWeak').focus({preventScroll:true});
   return
  }
+ if($('mergeLog').disabled)return;
  const {runs,highs,completed,pending}=stagedLog;
  if($('importUnits').checked||$('importWeak').checked){
   if($('importUnits').checked)for(const name of completed)done.add(name);
