@@ -173,15 +173,18 @@
   function record(event) {
     if (!event.isTrusted || event.defaultPrevented) return;
     if (event.type === 'auxclick' && event.button !== 1) return;
-    const link = event.target.closest('a[data-app]');
-    if (!link || !knownApp(link.dataset.app)) return;
+    const trigger = event.target.closest('a[data-app], #history a[data-open-app]');
+    const id = trigger?.dataset.app || trigger?.dataset.openApp;
+    if (!knownApp(id)) return;
+    const link = document.querySelector('.grid a[data-app="' + CSS.escape(id) + '"]');
+    if (!link) return;
     const embedded = event.type === 'click' && !event.metaKey && !event.ctrlKey &&
       !event.shiftKey && !event.altKey && typeof window.openHidamariApp === 'function';
     if (session) return;
     const start = Date.now();
     session = {id:newId(), name:player, app:link.dataset.app, start, at:start-1, since:null, ms:0};
     if (!embedded) return checkpoint('external');
-    window.openHidamariApp(link, () => checkpoint('end'));
+    window.openHidamariApp(link, () => checkpoint('end'), trigger);
     event.preventDefault();
     session.timer = setInterval(() => {
       if (!document.hidden && session && session.since !== null) checkpoint('open');

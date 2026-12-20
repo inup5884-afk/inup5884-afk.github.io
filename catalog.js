@@ -4,7 +4,7 @@
   const source = 'https://raw.githubusercontent.com/inup5884-afk/inup5884-afk.github.io/app-catalog/catalog.json';
   const cache = 'hidamari.square.catalog.v1';
   const pinned = new Set([...document.querySelectorAll('.grid a[data-app]')].map(link => link.pathname));
-  let last = '', loading = false, checked = 0;
+  let last = '', pending = null, checked = 0;
 
   function local(path) {
     if (typeof path !== 'string' || !/^\/(?!\/)[A-Za-z0-9_.%/-]+$/.test(path)) return false;
@@ -70,22 +70,28 @@
     last = serial;
     document.dispatchEvent(new CustomEvent('hidamari:catalog', {detail:news}));
   }
-  async function refresh() {
-    if (loading || document.hidden || Date.now() - checked < 5 * 60 * 1000) return;
-    loading = true;
+  async function loadCatalog(force) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const r = await fetch(source, {credentials:'omit', referrerPolicy:'no-referrer',
+      const r = await fetch(force ? source + '?check=' + Date.now() : source, {credentials:'omit', referrerPolicy:'no-referrer',
         cache:'no-cache', signal:controller.signal});
-      if (!r.ok) return;
+      if (!r.ok) return false;
       const data = await r.json();
       show(data);
       checked = Date.now();
       try { localStorage.setItem(cache, JSON.stringify({checked,data})); } catch {}
-    } catch { /* The original links and any recently confirmed entries stay usable. */ }
-    finally { clearTimeout(timer); loading = false; }
+      return true;
+    } catch { return false; }
+    finally { clearTimeout(timer); }
   }
+  function refresh(force = false) {
+    if (pending) return pending;
+    if (force !== true && (document.hidden || Date.now() - checked < 5 * 60 * 1000)) return;
+    pending = loadCatalog(force === true).finally(() => { pending = null; });
+    return pending;
+  }
+  window.refreshHidamariCatalog = () => refresh(true);
   try {
     const recent = JSON.parse(localStorage.getItem(cache));
     if (recent && Date.now() - recent.checked < 86400000) show(recent.data);

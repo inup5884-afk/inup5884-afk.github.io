@@ -35,7 +35,7 @@
     };
   }
   // Keep the launcher alive while the app is visible, including in Safari.
-  window.openHidamariApp = (link, onClose) => {
+  window.openHidamariApp = (link, onClose, trigger = link) => {
     const page = document.querySelector('.page');
     const wrap = document.createElement('div');
     wrap.className = 'app-view';
@@ -50,6 +50,8 @@
     loading.setAttribute('role','status');
     loading.append(link.querySelector('.appicon').cloneNode(true), frame.title + ' を読み込んでいます…');
     const topY = window.scrollY;
+    const list = trigger.closest('#history');
+    const listY = list?.scrollTop;
     const marker = Date.now();
     let pushed = false;
     try {
@@ -73,7 +75,11 @@
       frame.src = 'about:blank';
       wrap.remove();
       page.hidden = false;
-      link.focus({preventScroll:true});
+      const previous = trigger.isConnected ? trigger :
+        list?.querySelector('[data-open-app="' + CSS.escape(link.dataset.app) + '"]') ||
+        document.querySelector('#updates summary');
+      if (list) list.scrollTop = listY;
+      previous.focus({preventScroll:true});
       window.scrollTo(0, topY);
     }
     function pop() {
