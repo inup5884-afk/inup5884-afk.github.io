@@ -315,7 +315,7 @@ body.portrait.inGame #tools{font-size:1.8em;top:3em;gap:5em;right:5em}
 @media(prefers-reduced-motion:reduce){#pad button,#pad #ring{transition:none}}
 
 #stars,.spelling #goal>.icon{display:none}
-.spelling #stars{display:flex;align-items:center;gap:1.8em;filter:drop-shadow(0 1.1em #130d29)}
+.spelling #stars,.rushing #stars{display:flex;align-items:center;gap:1.8em;filter:drop-shadow(0 1.1em #130d29)}
 #stars i{display:block;clip-path:polygon(50% 0,64% 32%,100% 38%,74% 63%,80% 98%,50% 81%,20% 98%,26% 63%,0 38%,36% 32%);width:11.5em;height:11.5em;background:#a39ac9;position:relative}
 #stars i:after{content:"";position:absolute;inset:1.45em;clip-path:inherit;background:#4e4578}
 #stars i.earned{background:linear-gradient(#fffaab,#ffb128)}
@@ -374,11 +374,13 @@ body.portrait #pickHint{font-size:13em;top:47.8em}
 body:not(.portrait) #dialog:has(#relics){font-size:.94em}
 #dialog:has(#relics) .line .action{padding:0 1.1em;letter-spacing:0}
 #dialog:has(.trophy){gap:6em}
-#frame.rushing #hp,#frame.rushing #goal i{display:none}
+#frame.rushing #hp,#frame.rushing #goal>.icon{display:none}
 #streak{display:none}
 .rushing #streak{display:block;position:relative;text-align:center;width:3.4em;font:11em var(--jp);line-height:1.8em;color:#ffed6d}
 .rushing #streak:after{content:"";position:absolute;inset:auto 0 0;height:.2em;background:linear-gradient(to right,#ffdf61 var(--combo,0%),#534478 var(--combo,0%));border-radius:.5em}
-#frame.rushing #goal:before{content:"★";font:900 14em Arial;color:#ffdf68}
+#frame.rushing #goal{margin-left:6em;gap:4em}
+body.portrait #frame.rushing #goal{margin-left:0;flex-direction:column;gap:1.5em}
+body.portrait #frame.rushing #stars{gap:2.5em}
 #frame.rushing #number{color:#adfff9}
 #frame.lastFive #number{color:#ff848f}
 #frame.rushing #place{color:#ffd675}
@@ -1610,7 +1612,7 @@ function drawActor(c,e){
  if(mine&&iceStage()&&!flying)skateSpray(c,e,x,Y(e.y));
  const guard=e===player?guardLeft(e):0;
  if(guard)guardDial(c,x,y,h,guard);
- else if(mine&&!hunt&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
+ else if(mine&&!hunt&&!rush&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
  if(!mine&&e.inv>0)c.globalAlpha=.75;
  if(mine&&!e.air&&hpOf(e)){
   const tint=e===player?'#ffd36c4e':'#7fefff40';
@@ -2574,7 +2576,7 @@ function stepWaves(dt){
   if(Math.random()<.7)sparks.push({x:w.x,y:w.row-Math.random()*.62,vx:-w.dir*48,vy:Math.random()*16-8,t:.26,c:w.star?'#ffd967':'#8bfaf9',s:1});
   if(chapter?.echo.length)ringEcho(w,a);
   if(rush)for(const s of rush.stars){
-   if(s.age>=0&&abs(s.y-w.row)<.56&&(s.x-a)*w.dir>=-17&&(s.x-w.x)*w.dir<=17)awardStar(s)
+   if(s.age>=0&&abs(s.y-w.row)<.56&&(s.x-a)*w.dir>=-17&&(s.x-w.x)*w.dir<=17)awardStar(s,w)
   }
   for(const e of foes){
    if(e.gone||e.sky||w.caught.has(e)||!waveTouches(e,w.row,w.dir,a,w.x))continue;
@@ -2963,14 +2965,7 @@ function retryHint(){
  if(!lesson?.hints||!labels.some(s=>s.retry===done&&s.reader===player.id))return '';
  return '次は「'+nextLetter()+'」を探そう！'
 }
-function spellHUD(){
- if(!lesson)return;
- const {word,i,pos,start}=wordAt();
- const finished=done===items.length;
- const letters=word.toUpperCase();
- const progress=finished?3:i;
- const earned=done>lesson.announced;
- if(earned)labels=labels.filter(currentLetterCue);
+function markStars(progress,earned){
  const stars=$('stars').children;
  for(let k=0;k<stars.length;k++){
   const wasGold=stars[k].classList.contains('earned');
@@ -2979,6 +2974,16 @@ function spellHUD(){
    {transform:'scale(.65) rotate(-25deg)'},{transform:'scale(1.42) rotate(12deg)',offset:.44},{transform:'scale(1)'}
   ],{duration:510,easing:'ease-out'})
  }
+}
+function spellHUD(){
+ if(!lesson)return;
+ const {word,i,pos,start}=wordAt();
+ const finished=done===items.length;
+ const letters=word.toUpperCase();
+ const progress=finished?3:i;
+ const earned=done>lesson.announced;
+ if(earned)labels=labels.filter(currentLetterCue);
+ markStars(progress,earned);
  $('wordBar').classList.toggle('unlit',!lesson.hints);
  $('spelling').innerHTML=[...letters].map((l,j)=>'<b class="'+(j<pos?'got':lesson.hints&&j===pos?'want':'')+'">'+l+'</b>').join('');
  if(earned&&motion){
@@ -3209,55 +3214,82 @@ function stageTip(){
 
 // A self-contained timed arcade round. Nothing here advances the story.
 const starRows=[[66,141,289,456],[85,153,316,421],[57,196,352,478],[18,157,291,424],[68,213,275,452]];
+const rushLifetime=6.4,rushWarning=1.2,rushCombo=3.5,rushEpsilon=1e-8;
 function startRush(){
  const back=rush?rush.back:level;
  switchRules(false);level=4;best=starRecord;
- rush={back,stars:[],longest:0,streak:0};
+ rush={back,stars:[],longest:0,streak:0,rank:0,rankAt:-2};
  start()
 }
-function makeStar(i,n){
- const row=i%5,slot=(row+n)%2+(i>=5?2:0);
- const x=starRows[row][slot],sign=x<256?-1:1;
- return {i,n,row,target:x,dx:sign,x,y:row,age:n===0&&i<5?2.3:-.17*(i%5),fall:true}
+// Spawning, drawing and a passing door wave must all see the same
+// position, including age zero on the very first frame of a flight.
+function placeRushStar(s){
+ const t=s.age>=2-rushEpsilon?1:Math.max(0,s.age/2);
+ s.x=s.target+s.dx*(1-t)*80;s.y=s.row*t-.55*(1-t);s.fall=t<1;
+ return s
 }
-function awardStar(s){
- if(s.age<0||mode!=='run')return;
+function makeStar(i,n,age=n===0&&i<5?2.3:-.17*(i%5)){
+ const row=i%5,slot=(row+n)%2+(i>=5?2:0);
+ const target=starRows[row][slot];
+ return placeRushStar({i,n,row,target,dx:target<256?-1:1,age})
+}
+function awardStar(s,wave){
+ if(s.age<0||mode!=='run'||rush.stars[s.i]!==s)return;
+ if(motion&&wave&&abs(s.y-wave.row)>.18){
+  (wave.pulls??=[]).push({x:s.x,y:s.y,at:wave.t})
+ }
  rush.streak=chainTimer>0?rush.streak+1:1;
- chainTimer=3.5;chain=Math.min(5,rush.streak);done++;
+ // Include a pickup exactly on the advertised 3.5-second boundary.
+ chainTimer=rushCombo+rushEpsilon;chain=Math.min(5,rush.streak);done++;
  rush.longest=Math.max(rush.longest,rush.streak);
  const points=100*chain;addPoints(points);
  sound('take',chain);burst(s.x,s.y-.3,'#ffdf55',12);
  popup(s.x,s.y,'★ ＋'+points,'#fff391',.73);
- rush.stars[s.i]=makeStar(s.i,s.n+1);
- rush.stars[s.i].age=-.65;
+ rush.stars[s.i]=makeStar(s.i,s.n+1,-.65);
+ if(done===starTargets[rush.rank]){
+  rush.rank++;rush.rankAt=player.celebrated=tick;
+  $('announce').textContent=done+'個！　'+rush.rank+'つ星達成！'
+ }
  updateHUD()
 }
 function stepRush(dt){
- if(tick>=30){
-  tick=30;mode='won';finish=1;silence();sound('win');updateRushHUD();return
+ if(tick>=30-rushEpsilon){
+  tick=30;mode='won';finish=1;silence();sound('win');updateHint();return
  }
- for(const s of rush.stars){
+ for(let s of rush.stars){
   s.age+=dt;
+  if(s.age>=rushLifetime-rushEpsilon){
+   const age=Math.max(0,s.age-rushLifetime)-.17*s.row;
+   s=rush.stars[s.i]=makeStar(s.i,s.n+1,age)
+  }
+  if(abs(s.age)<rushEpsilon)s.age=0;
   if(s.age<0)continue;
-  if(s.age>=6.4){rush.stars[s.i]=makeStar(s.i,s.n+1);continue}
-  const t=clamp(s.age/2,0,1);
-  s.x=s.target+s.dx*(1-t)*80;s.y=s.row*t-.55*(1-t);s.fall=t<1;
+  placeRushStar(s);
   if(abs(player.x-s.x)<20&&abs(player.y-s.y)<.46)awardStar(s)
  }
 }
+function rushTip(){
+ const rank=rush.rank;
+ if(tick-rush.rankAt<1.5)return starTargets[rank-1]+'個！　'+rank+'つ星達成！';
+ if(tick<2.9)return '走ってジャンプ！　ドアの波でも星を取れるよ';
+ if(rank===starTargets.length)return '３つ星達成！　連続で集めて最高得点を狙おう';
+ const goal='あと'+(starTargets[rank]-done)+'個で'+(rank+1)+'つ星！';
+ return goal+(rush.stars.some(s=>s.age>=rushLifetime-rushWarning)?'　赤い輪の星はもうすぐ消えるよ':
+  chainTimer>0?'　3.5秒以内で連続！':'　ドアの波でも取れるよ')
+}
 function updateRushHUD(){
- const left=Math.ceil(30-tick)+'秒',combo=chainTimer>0?rush.streak+' 連続':'星あつめ';
+ const left=Math.ceil(30-tick-rushEpsilon)+'秒',combo=chainTimer>0?rush.streak+' 連続':'星あつめ';
  if($('number').textContent!==left)$('number').textContent=left;
  if($('place').textContent!==combo)$('place').textContent=combo;
  if($('count').textContent!==done+' 個')$('count').textContent=done+' 個';
- const remaining=R(clamp(chainTimer/3.5,0,1)*100);
+ const remaining=R(clamp(chainTimer/rushCombo,0,1)*100);
  if($('streak').style.getPropertyValue('--combo')!==remaining+'%')$('streak').style.setProperty('--combo',remaining+'%');
  const tier=chainTimer>0?'×'+Math.min(5,rush.streak):'×1';
  if($('streak').textContent!==tier)$('streak').textContent=tier;
- frame.classList.toggle('lastFive',tick>=25)
+ frame.classList.toggle('lastFive',tick>=25-rushEpsilon)
 }
 function rushResults(){
- const rank=starTargets.filter(v=>done>=v).length;
+ const rank=rush.rank;
  const head=['タイムアップ！','星あつめ成功！','星あつめ名人！','星あつめマスター！'][rank];
  const next=rank===3?'★　３つ星達成！　★':'あと'+(starTargets[rank]-done)+'個で'+(rank+1)+'つ星！';
  const body=post('30秒 星あつめ',head)+
@@ -4842,6 +4874,15 @@ function drawFinds(c){
    path(c,'M-4 -3L26 -38L7 -4Z',grad(c,-38,38,['#7baaff00','#fff6afbb']));
    star(c,6,-15,1,'#ffd9ff');c.restore()
   }
+  if(rush&&s.age>=rushLifetime-rushWarning){
+   // A receding arc is readable without a flashing or shrinking target.
+   const fraction=clamp((rushLifetime-s.age)/rushWarning,0,1);
+   c.beginPath();c.arc(0,0,16,0,2*pi);
+   c.strokeStyle='#471936';c.lineWidth=4;c.stroke();
+   c.beginPath();c.arc(0,0,16,-pi/2,pi*(2*fraction-.5));
+   c.strokeStyle='#ff5975';c.lineWidth=2.6;c.stroke();
+   dot(c,16*Math.sin(2*pi*fraction),-16*Math.cos(2*pi*fraction),1.9,'#fff9da')
+  }
   tile(c,'fallStar',0,0,24,g=>{
    glow(g,0,0,23,'#ffb548ac');
    star5(g,0,0,15,'#542455','#452855');
@@ -5041,7 +5082,23 @@ function aim(c,d){
  }
  c.restore()
 }
+// Show why a passing wave collected a falling star above or below its crest.
+// The pickup was scored on contact. Only this short glint follows the wave.
+function starPull(c,w,s,y,z){
+ const t=(w.t-s.at)/.18;
+ if(t<0||t>=1)return;
+ const fromY=Y(s.y)-14*(portrait?1.26:.86),toY=y-17*z;
+ const bend=s.x-w.dir*12,mid=(fromY+toY)/2;
+ const x=(1-t)**2*s.x+2*t*(1-t)*bend+t*t*w.x;
+ c.save();c.globalAlpha=1-t;
+ c.beginPath();c.moveTo(s.x,fromY);c.quadraticCurveTo(bend,mid,w.x,toY);
+ c.strokeStyle='#ffae3980';c.lineWidth=5*z;c.stroke();
+ c.strokeStyle='#fffbdc';c.lineWidth=1.4*z;c.stroke();
+ c.translate(x,fromY+(toY-fromY)*t);c.scale(z/deckScale,z);c.rotate(w.dir*t*pi);
+ glow(c,0,0,14,'#ffdf5ebe');star5(c,0,0,8-3*t,'#ffe951','#fffad6');c.restore()
+}
 function drawWave(c,w,y=Y(w.row),z=zoom(),ice=iceStage()){
+ if(w.pulls&&mode==='run')for(const s of w.pulls)starPull(c,w,s,y,z);
  const pal=ice?poolWave:w.star?sunWave:poolWave;
  const [outer,rim,core]=pal;
  const len=Math.min(w.star?90:48,abs(w.x-w.origin)/z);
@@ -7068,7 +7125,8 @@ function updateHUD(){
   }).join('')
  }
  $('hp').replaceChildren();for(let i=0;i<3;i++){let el=document.createElement('i');el.className='icon';icon(el,hearts>i?'heart':'lost');$('hp').append(el)}
- $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length);spellHUD();updateCall();if(rush)updateRushHUD()
+ $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length);spellHUD();updateCall();
+ if(rush){markStars(rush.rank,done>0);updateRushHUD()}
 }
 function tailReport(){
  const g=player.gesture;
@@ -7106,7 +7164,7 @@ function updateHint(){
  }
  if(rush)updateRushHUD();
  if(chapter)updateChapter();
- const d=hunt&&mode==='won'?null:closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
+ const d=(hunt||rush)&&mode==='won'?null:closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
  refreshDoorPrompt(d);
  const notice=mirrorNotice(),warning=scoutNotice(d),landing=landingPlan(),retry=retryHint();
  const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
@@ -7118,7 +7176,7 @@ function updateHint(){
  const alertText=landingWarning(arrival),escape=guardAdvice(d),swipe=tailReport();
  const queue=huntQueue(d),packTip=packAdvice(queue);
  let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:escape&&player.inv<=1?escape:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:swipe?swipe:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
- rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
+ rush?rushTip():
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  escape?escape:warning?warning:
   player.row===-1&&!player.air&&lastTip?lastTip:
@@ -7137,6 +7195,7 @@ function updateHint(){
  tick<3?'鈴を'+items.length+'個集めるとクリア！':
  tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if(packTip)s=packTip;
+ if(rush&&mode==='won')s='タイムアップ！　星 '+done+'個　最高'+rush.longest+'連続';
  const keyAction=queueName[queue]||'ドア';
  if($('keyAction').textContent!==keyAction)$('keyAction').textContent=keyAction;
  if($('tip').textContent!==s){
