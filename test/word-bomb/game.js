@@ -227,19 +227,35 @@ function pathTo(start,end,crates=false,avoid=null){
  return findPath(start,new Set([end]),crates,avoid)?.path??null
 }
 // A single search compares repeated letters or multiple enemies at the same cost.
-function findPath(start,goals,crates,avoid){
+function findPath(start,goals,crates,avoid,letters=null){
  if(!goals.size)return null;
  const scores=Array(N).fill(Infinity),prev=[],q=[start];scores[start]=0;
+ // A tie on score, steps and walls also means the same number of danger
+ // cells. Use only visible tile positions, never the hidden answer.
+ const ties=[];
+ if(letters)ties[start]={steps:0,walls:0,extra:0};
+ const cleaner=(a,b)=>a.steps===b.steps&&a.walls===b.walls&&a.extra<b.extra;
  while(q.length){
   q.sort((a,b)=>scores[b]-scores[a]);let p=q.pop();
   if(goals.has(p)){
+   // All equal-cost destinations have already been reached (positive edge costs).
+   if(letters&&goals.size>1)for(const end of goals){
+    if(scores[end]===scores[p]&&cleaner(ties[end],ties[p]))p=end
+   }
    const path=[];for(let k=p;k!==start;k=prev[k])path.unshift(k);
    return {p,path}
   }
   for(const d of dirs){
    const k=neighbor(p,d);if(k<0||(!free(k)&&!(crates&&game.grid[k]==='box')))continue;
    const cost=scores[p]+(game.grid[k]?100:1)+(avoid?.has(k)?35:0);
-   if(cost<scores[k]){scores[k]=cost;prev[k]=p;if(!q.includes(k))q.push(k)}
+   if(cost>scores[k])continue;
+   if(letters){
+    const a=ties[p],via={steps:a.steps+1,walls:a.walls+(game.grid[k]?1:0),
+     extra:a.extra+(letters[k]&&!goals.has(k)?1:0)};
+    if(cost===scores[k]&&!cleaner(via,ties[k]))continue;
+    ties[k]=via
+   }else if(cost===scores[k])continue;
+   scores[k]=cost;prev[k]=p;if(!q.includes(k))q.push(k)
   }
  }
  return null
@@ -254,7 +270,8 @@ function travelRisk(){
  return risk
 }
 function routeToAny(goals,risk=travelRisk()){
- return findPath(game.hero.p,new Set(goals),true,risk)
+ const letters=goals.every(p=>game.tiles[p])?game.tiles:null;
+ return findPath(game.hero.p,new Set(goals),true,risk,letters)
 }
 // Cache only the preview. Movement always checks the current board.
 let guideMemo=null;
@@ -262,9 +279,10 @@ function guideRoute(){
  const g=game,spelling=!completed();
  if(spelling&&!opts.guide&&g.hint<=g.time)return null;
  const hunt=!spelling&&!g.grid[g.door]&&g.mobs.length>0;
- const goals=spelling?Object.keys(g.tiles).map(Number).filter(p=>g.tiles[p]===g.word.en[g.next]):
+ const tiles=spelling?Object.keys(g.tiles).map(Number):[];
+ const goals=spelling?tiles.filter(p=>g.tiles[p]===g.word.en[g.next]):
              hunt?g.mobs.map(currentCell):[g.door];
- const risk=travelRisk(),key=[g.hero.p,g.bricks,goals.join(),[...risk].join(),g.bombs.map(b=>b.p).join()].join('|');
+ const risk=travelRisk(),key=[g.hero.p,g.bricks,goals.join(),tiles.join(),[...risk].join(),g.bombs.map(b=>b.p).join()].join('|');
  if(guideMemo?.grid===g.grid&&guideMemo.key===key)return guideMemo.route;
  const route=routeToAny(goals,risk);
  guideMemo={grid:g.grid,key,route};
@@ -308,7 +326,9 @@ function navigate(p,follow=false){
  stopTrip();g.flee=false;g.corner=null;
  if(g.grid[p]==='stone'||g.grid[p]==='altar'){notice('石の壁は\nこわせないよ');return}
  if(p===g.hero.p)return;
- const path=routeToAny([p])?.path;
+ // A plain move (for example a tap to leave the blast zone) doesn't
+ // select a word. Keep it independent of the letter layout.
+ const path=follow?routeToAny([p])?.path:pathTo(g.hero.p,p,true,travelRisk());
  if(!path){notice('道がふさがって\nいるよ');return}
  for(const k of path){
   if(g.grid[k]){g.marker=k;g.markerUntil=g.time+5;g.blockGoal=true;break}
