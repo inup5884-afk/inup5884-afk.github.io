@@ -357,6 +357,9 @@ function hookControls(){
     return
    }
    if(k==='KeyP'&&!ev.repeat){pause();return}
+   if(k==='KeyQ'&&mode==='tower'&&match.passButton){
+    ev.preventDefault();if(!ev.repeat){initAudio();towerPass()}return
+   }
    if(special())return;
    const a=keyMap(k);
    if(a){ev.preventDefault();if(!ev.repeat){initAudio();press(k,a)}}return

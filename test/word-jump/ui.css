@@ -1837,3 +1837,24 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .postResults .postNote br{display:none}
  .postResults .sub{margin:.23em auto}
 }
+/* １人協力のパスは相棒側の枠に収め、方向ボタンの大きさを保つ。 */
+.towerGame .tPassSlot>div:first-child{display:none}
+.tPassSlot{display:flex;justify-content:flex-end;align-items:center;min-width:0}
+.tPass{width:min(100%,13em);min-height:2.85em;padding:.19em .62em;display:flex;gap:.48em;justify-content:space-evenly;border-radius:.72em;border:.12em solid var(--tone);background:#31244c;color:var(--tone);font-weight:900;box-shadow:0 .16em #140d2e;white-space:nowrap;line-height:1.18}
+.tPass:disabled{opacity:1;filter:none}
+.tPass span{font-size:.9em}
+.tPass em{font-size:.82em;color:#eee6ff;font-weight:850;font-style:normal}
+.tPass kbd{font:900 .8em Arial;color:#311d4a;background:var(--tone);border-radius:.28em;padding:.12em .36em}
+.tPass:enabled{background:linear-gradient(#fff5a2,#ffbd4c);border-color:#fff7c4;color:#51213d;box-shadow:0 .18em #a55033,0 0 .85em #ffd15c85}
+.tPass:enabled em{color:#9a2241;font-size:1em}
+.tPass:enabled kbd{color:#fff7c4;background:#672846}
+.tPass.tSent{background:linear-gradient(#453c70,#241439);box-shadow:inset 0 0 .56em var(--tone)}
+.tPass.tSent em{color:#fff1a1}
+@media(max-aspect-ratio:6/5){
+ .tPassSlot{justify-content:center}
+ .tPass{width:100%;min-height:3.35em;flex-direction:column;padding:.18em 0;gap:.04em}
+ .tPass kbd{display:none}
+ .tPass span{font-size:min(2.81vw,.8em)}
+ .tPass em{font-size:min(2.92vw,.74em)}
+ .tPass:enabled em{font-size:min(3.32vw,.93em)}
+}

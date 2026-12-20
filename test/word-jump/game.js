@@ -232,6 +232,7 @@ function doAction(button){
  case 'rushInfo':rushIntro();break
  case 'rushStart':startRush();break
  case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">操作としかけ</h2><div class="rules"><p>'+towerControls()+'</p>'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
+ case 'tPass':towerPass();break
  case 'tPortal':case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
  case 'tower':case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
  case 'subject':{
