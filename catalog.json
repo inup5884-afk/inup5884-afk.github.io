@@ -5,8 +5,8 @@
     "beat": {
       "version": null,
       "day": "2026-12-20",
-      "updated": 1797776369000,
-      "revision": "435a4054fbdf745f16b15a0a"
+      "updated": 1797777192000,
+      "revision": "6f6c0173b8346c1b3151bc60"
     },
     "bell": {
       "version": null,
@@ -16,9 +16,9 @@
     },
     "bomb": {
       "version": null,
-      "day": "2026-12-19",
-      "updated": 1797690577000,
-      "revision": "861e4e4ce4ecbaa0cc95569a"
+      "day": "2026-12-20",
+      "updated": 1797777222000,
+      "revision": "5209eb6da2a4a8661e29b0ed"
     },
     "books": {
       "version": "1.16.0",
@@ -45,10 +45,10 @@
       "revision": "d00e7be09bf2d1e408780083"
     },
     "jump": {
-      "version": "8.1",
-      "day": "2026-12-19",
-      "updated": 1797690381000,
-      "revision": "a6b683207dc6a2caef237004"
+      "version": "9",
+      "day": "2026-12-20",
+      "updated": 1797777268000,
+      "revision": "13541831da08e525a1710155"
     },
     "mystery": {
       "version": "2.4.0",
