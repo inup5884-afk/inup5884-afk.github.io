@@ -1764,3 +1764,6 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .mailClue{top:2%}
  .postHead .round{height:3em;width:3em}
 }
+.postHero.together{translate:calc(-50% + var(--apart)) 0}
+.postHero.together b{font-size:min(2.9cqw,2.6cqh);padding-inline:.33em}
+@media(prefers-reduced-motion:no-preference){.postHero{transition:translate .08s ease-out}}

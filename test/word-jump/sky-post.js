@@ -266,8 +266,17 @@ function postTick(m,dt){
 function drawPost(m){
  for(const p of m.players){
   const t=p.jump/.62,y=4*t*(1-t)
-  const close=Math.abs(p.x-m.players[1-p.i].x)<10
-  p.el.style.left=(p.x+(close?(p.i?5:-5):0))+'%'
+  const other=m.players[1-p.i],dx=p.x-other.x
+  // 同じ手紙の下で横に並び、ジャンプの頂点では封筒に寄る。判定用の座標は動かさない。
+  if(dx)p.side=Math.sign(dx)
+  const pair=other.lane===p.lane&&Math.abs(dx)<19
+  p.el.classList.toggle('together',pair)
+  p.el.style.left=p.x+'%'
+  if(pair){
+   const side=p.side??(p.i?1:-1),u=other.jump/.62
+   const lead=Math.max(0,y-4*u*(1-u))
+   p.el.style.setProperty('--apart','calc('+side*(1-.65*lead)+' * max(0px, min(9.5cqw,11cqh) - '+Math.abs(dx/2)+'cqw))')
+  }
   p.el.style.bottom='calc(15% + '+y+' * var(--rise))'
   p.el.classList.toggle('flying',!!p.jump)
   pose(p.spr,p.jump?(p.jump>.565?.42:p.jump<.15?.11:.28):0,p.face,p.miss?'surprise':p.cheer?'wave':p.walk?'run':'idle')
