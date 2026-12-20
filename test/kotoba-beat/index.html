@@ -353,8 +353,9 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #booklet[open]{display:flex;flex-direction:column;gap:clamp(8px,1.65dvh,16px)}
 #booklet button{margin:0;width:auto;font:800 clamp(13px,3.62vw,17px)/1.35 var(--reading)!important}
 #booklet .unitHead,#bookTabs,.readTools,#bookPages{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
-#studyTitle{color:#ffea88;font-size:clamp(20px,3.25dvh,27px);letter-spacing:.06em}
-#booklet #closeBook,#bookPages button{width:36px;height:36px;font:700 24px/1 var(--base)!important}
+#studyTitle{color:#ffea88;font-size:clamp(20px,min(3.25dvh,6.65vw),27px);letter-spacing:.06em}
+#recallCue{color:#b0fff7;font:800 clamp(11px,3.1vw,14px)/1.4 var(--reading);background:#102c49;border:1px solid #6de4df7d;border-radius:20px;padding:4px .65em;white-space:nowrap}
+#booklet #closeBook,#bookPages button{flex:none;width:36px;height:36px;font:700 24px/1 var(--base)!important}
 #bookTabs{border-radius:16px;padding:4px;background:#170c31c9;border:1px solid #9874c978;gap:3px}
 #bookTabs button{flex:1;border-radius:12px;background:transparent;color:#e1d6ff;min-height:clamp(36px,5dvh,47px);white-space:nowrap}
 #bookTabs button[aria-pressed=true]{color:#1c1745;background:linear-gradient(#b9fff8,#50edea);box-shadow:inset 0 2px #f3ffec,0 2px #1786a5}
@@ -372,8 +373,15 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #bookWords small{color:#dfe5ff;font:700 clamp(12px,3.44vw,16px)/1.3 var(--reading);white-space:nowrap}
 #bookWords .pending{background:linear-gradient(140deg,#b23872,#722058);border-color:#ffacd1}
 #bookWords .pending small{color:#ffe8f3}
-#bookWords.concealed small{visibility:hidden}
-#bookWords.concealed button:after{content:'';position:absolute;bottom:calc(50% - 1.09em);width:42%;border-bottom:2px dashed #d4c8efa6}
+#bookWords button[aria-expanded=false] small{visibility:hidden}
+#bookWords button[aria-expanded=false]:after{content:'';position:absolute;bottom:calc(50% - 1.09em);width:42%;border-bottom:2px dashed #d4c8efa6}
+#bookWords [aria-expanded=true]{border-color:#8ff7ee;box-shadow:0 3px #120832,inset 0 0 16px #3becda35}
+#bookWords [aria-expanded=true] small{color:#a4fff3}
+#bookWords .pending[aria-expanded=true] small{color:#ffec9f}
+@media(prefers-reduced-motion:no-preference){
+ #bookWords [aria-expanded=true] small{animation:bookReveal .17s ease-out}
+ @keyframes bookReveal{from{opacity:.4;transform:translateY(3px)}}
+}
 #bookWords .saying,#review .saying{color:#fffec0;border-color:#fffabc;outline:2px solid #f9c344;box-shadow:inset 0 0 18px #ffc43d77,0 0 10px #ffab48b5}
 .readTools button{border-color:#c4a6f7;min-height:clamp(37px,5.6dvh,50px)}
 .readTools svg{color:#8bfff1}
@@ -1007,7 +1015,11 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  </div>
 </dialog>
 <dialog id="booklet" aria-labelledby="studyTitle">
- <div class="unitHead"><h2 id="studyTitle">単語帳</h2><button id="closeBook" class="circle" aria-label="単語帳を閉じる">×</button></div>
+ <div class="unitHead">
+  <h2 id="studyTitle">単語帳</h2>
+  <small id="recallCue" hidden>1語ずつ答え合わせ</small>
+  <button id="closeBook" class="circle" aria-label="単語帳を閉じる">×</button>
+ </div>
  <div id="bookTabs" role="group" aria-label="練習する単語">
   <button id="previewTab">今回の9語</button><button id="troubleTab">苦手な単語</button>
  </div>
@@ -2141,7 +2153,15 @@ function readResult(en,el){
 }
 async function readBook(idx,all=false){
  const items=queue.flat();
- if(!all&&items[idx])return readWord(items[idx][0],$('bookWords').children[idx],()=>$('booklet').open,$('bookInfo'));
+ if(!all&&items[idx]){
+  const tile=$('bookWords').children[idx];
+  if(concealed){
+   const close=tile.getAttribute('aria-expanded')==='true'&&!restoreVoiceHint;
+   showBookAnswer(close?null:tile)
+  }
+  return readWord(items[idx][0],tile,()=>$('booklet').open,$('bookInfo'))
+ }
+ if(concealed)showBookAnswer();
  stopReading();
  const token=readingToken;
  if(!items.length)return;
@@ -2165,11 +2185,28 @@ async function readBook(idx,all=false){
   if(token===readingToken&&$('booklet').open)voiceError($('bookInfo'))
  }
 }
+// A card only turns over on a deliberate tap. Audio completion (including
+// a late decode or the continuous playlist) must never expose an answer.
+function showBookAnswer(selected=null){
+ for(const tile of $('bookWords').children){
+  const [word,meaning]=tile.children,open=!concealed||tile===selected;
+  if(concealed){
+   tile.setAttribute('aria-expanded',String(open));
+   tile.setAttribute('aria-controls',meaning.id)
+  }else{
+   tile.removeAttribute('aria-expanded');tile.removeAttribute('aria-controls')
+  }
+  const action=concealed?(open?'答えを隠してもう一度聴く':'答えを見て発音を聴く'):'発音を聴く';
+  tile.setAttribute('aria-label',word.textContent+(open?'、'+meaning.textContent:'')+'。'+action)
+ }
+}
 function changeConceal(next){
  concealed=next;
  $('bookWords').classList.toggle('concealed',next);
+ $('recallCue').hidden=!next;
  $('hideMeaning').setAttribute('aria-pressed',next);
- setText('hideMeaning',next?'意味を表示':'意味を隠す')
+ setText('hideMeaning',next?'全部の意味を表示':'意味を隠す');
+ showBookAnswer()
 }
 let bookSnapshot=[],quickPlan=null,quickFocus=null;
 // Deal once for the exact question count. Browsing the book must not change
@@ -2228,13 +2265,14 @@ function showBook(isTrouble,num=0,updated=false){
  const group=$('bookWords');group.replaceChildren();
  for(const [i,[en,ja]] of words.entries()){
   const tile=document.createElement('button');
-  tile.innerHTML='<span>'+en+'</span><small>'+ja+'</small>';
-  tile.setAttribute('aria-label',en+' の発音を聴く');
+  tile.type='button';
+  tile.innerHTML='<span lang="en">'+en+'</span><small id="bookJa-'+i+'">'+ja+'</small>';
   tile.classList.toggle('pending',weak.has(en));
   tile.dataset.long=en.length>8?'yes':'no';
   tile.onclick=()=>readBook(i);group.append(tile)
  }
- changeConceal(updated&&concealed);
+ // Page changes should not reveal the next set of answers.
+ changeConceal(concealed&&(updated||$('booklet').open));
  setText('memoryNote',storageAvailable?'':'学習データを一時保存中です');
  if(!$('booklet').open)$('booklet').showModal();
  $('bookWords').scrollTop=0;
@@ -2258,7 +2296,10 @@ function playFromBook(quick){
 $('playBook').onclick=()=>playFromBook(false);
 $('quickBook').onclick=()=>playFromBook(true);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)stopReading();
+ if(document.hidden){
+  stopReading();
+  if($('booklet').open&&concealed)showBookAnswer()
+ }
  else if($('booklet').open)bookInSync()
 });
 updateSpeed();
