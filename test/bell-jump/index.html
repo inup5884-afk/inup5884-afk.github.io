@@ -1633,6 +1633,7 @@ function paint(c){
  if(mode==='run')landingMarks(c);
  if(mode==='run'&&outside(player)&&!player.ridden)balconyHint(c);
  for(let s of labels){
+  if(s.retry!=null&&s.reader!==player.id)continue;
   if(s.kind==='counter'){counterRibbon(c,s);continue}
   if(s.kind){findRibbon(c,s);continue}
   if(s.word&&Object.hasOwn(dictionary,s.word)){wordRibbon(c,s);continue}
@@ -2178,7 +2179,7 @@ function checkBalcony(e){
  const dir=e.row===3?-1:1;
  e.ridden=true;e.run=false;
  e.air={climb:true,exit:true,from:e.row,to:e.row+2*dir,x:e.x,dir,t:0,duration:.82};
- sound('climb');say(dir<0?'つたを登って４階へ':'つたを降りて２階へ',.86)
+ sound('climb')
 }
 const atticEdge=36;
 function leaveAttic(e){
@@ -2198,7 +2199,7 @@ function powerUp(p){
  for(const t of charms)if(!t.taken&&p.row===t.row&&abs(p.x-t.x)<17){
    givePower(p,8);t.taken=true;burst(t.x,t.row-.36,'#ff92dc',18);
    sound('power');popup(t.x,t.row,'しっぽパワー！','#ffc5ef',1);
-   say('８秒間 しっぽで自動反撃！',1.8);
+   sayTo(p,'tail',1.8);
  }
 }
 function tailSpin(p){
@@ -2219,12 +2220,13 @@ function fallOut(p){
  burst(gaps[lane],4.15,'#ff7f97');p.air=null;
  p.x=p===player?27:485;p.y=p.row=4;p.face=p===player?1:-1;p.run=false;
  if(rush){chainTimer=0;say('もう一度ジャンプ！',1);return}
- givePower(p,0);loseLife(null,p);if(!ally||hpOf(p))say('落っこちた！ ハート −１',1.7)
+ givePower(p,0);loseLife(null,p);if(!ally||hpOf(p))sayTo(p,'fall',1.7)
 }
-function breakPad(a,mat,x){
+function breakPad(p,mat,x){
+ const a=p.air;
  mat.broken=7;mat.flex=0;burst(x,padY(a.pad),'#ff666c',16);sound('snap');impact=.13;
  a.pad++;a.plunge=true;a.mode=0;a.held=0;a.v=1.8;
- say(a.pad>4?'バネが破れた！':'下のバネに落ちるよ！',1.2)
+ sayTo(p,a.pad>4?'broken':'lower',1.2)
 }
 
 function direction(p=player){
@@ -2320,6 +2322,19 @@ function closeDoor(p=player){if(!p||!hpOf(p)||p.air||p.stun>0)return null;
  let out=null;for(const d of doors){if(d.row!==p.row||abs(d.x-p.x)>31)continue;
  if(!out||abs(d.x-p.x)<abs(out.x-p.x))out=d}return out}
 function say(t,d=1.5){if(simulating)return;hint=t;hintTime=d}
+// Only the client controlling this character needs these short instructions.
+// The guest gets a key and a simulation deadline, never a new timer per frame.
+const personalText={
+ tail:'８秒間 しっぽで自動反撃！',fall:'落っこちた！ ハート −１',broken:'バネが破れた！',
+ lower:'下のバネに落ちるよ！',red:'赤いバネは次で破れるよ！',drop:'１段下へ！',
+ far:'ドアのそばで押してね',cool:'光ったらもう一度開くよ',ice:'氷の波が左右に広がる！',
+ stars:'星を集める衝撃波！',wave:'星の衝撃波！',door:'ドアが開いた！'
+};
+function sayTo(p,key,duration){
+ if(simulating)return;
+ if(p===player)say(personalText[key],duration);
+ else if(p===ally)p.cue={key,until:tick+duration}
+}
 function popup(x,y,txt,col='#fff5a2',dur=.85,word){if(simulating)return;labels.push({x,y,txt,col,t:dur,dur,word})}
 function burst(x,y,col,n=12){
  if(simulating)return;
@@ -2358,8 +2373,8 @@ function openDoor(p=player){
  const d=closeDoor(p);
  if((!d||d.cool>0)&&primeDoor(p,d))return;
  if(p.air)return;
- if(!d){say('ドアのそばで押してね',1);popup(p.x,p.y,'ドアのそばへ','#bffffd',.65);sound('no');return}
- if(d.cool>0){say('光ったらもう一度開くよ',1);sound('no');return}
+ if(!d){sayTo(p,'far',1);popup(p.x,p.y,'ドアのそばへ','#bffffd',.65);sound('no');return}
+ if(d.cool>0){sayTo(p,'cool',1);sound('no');return}
  d.face=doorDir(d,p);
  p.face=d.face;d.lunar=moonlit();d.swing=.58;d.cool=recharge(d);
  p.inv=Math.max(p.inv,.48);p.flash=.33;p.gesture={kind:"push",at:tick,dir:d.face};
@@ -2367,7 +2382,7 @@ function openDoor(p=player){
  fireWave(d.x,d.row,d.face,strong,false,p);
  if(iceStage())fireWave(d.x,d.row,-d.face,strong,false,p);
  burst(d.x,d.row-.36,strong?'#ffd95d':'#57fff6');impact=strong?.14:.06;
- sound(strong?'wave':'door');say(iceStage()?'氷の波が左右に広がる！':rush?'星を集める衝撃波！':strong?'星の衝撃波！':'ドアが開いた！',.85)
+ sound(strong?'wave':'door');sayTo(p,iceStage()?'ice':rush?'stars':strong?'wave':'door',.85)
 }
 const waveSpeed=star=>star?266:245;
 const waveTouches=(e,row,dir,start,end)=>abs(e.y-row)<=.51&&(e.x-start)*dir>=-17&&(e.x-end)*dir<=17;
@@ -2531,12 +2546,12 @@ function fly(e,dt){
  if(e.y>=py&&a.v>0){
   e.y=py;
   if(mat.broken>0){a.pad++;a.plunge=true;a.held=0;a.v=2.2;return}
-  if(mat.used>=3){breakPad(a,mat,x);return}
+  if(mat.used>=3){breakPad(e,mat,x);return}
   mat.used++;mat.flex=.31;
   const bounce=Math.sqrt(2*jumpGravity*(py+1.23));
   a.v=-bounce;a.mode=1;
   sound('jump',mat.used);burst(x,py,'#ffce58',6);
-  if(mat.used===3){say('赤いバネは次で破れるよ！',1.9);sound('warn')}
+  if(mat.used===3){sayTo(e,'red',1.9);sound('warn')}
   if(a.plunge&&(d||a.dive)){landTo(e,a.pad,d||a.dive);return}
   a.plunge=false
  }
@@ -2547,7 +2562,7 @@ function fly(e,dt){
  }else if(d&&a.t>.105){
   if(row>a.pad){
    a.pad=row;a.plunge=true;a.dive=d;a.mode=0;a.v=Math.min(5,a.v);
-   say('１段下へ！',.72)
+   sayTo(e,'drop',.72)
   }else landTo(e,row,d)
  }
 
@@ -2599,6 +2614,7 @@ function touching(e,p){
  return hpOf(p)>0&&!p.air&&energy(p)<=0&&p.inv<=0&&p.row===e.row&&abs(e.x-p.x)<foeContact
 }
 function moveHero(p,dt){
+ if(p.cue&&tick>=p.cue.until)delete p.cue;
  if(p.gesture&&tick-p.gesture.at>.3)delete p.gesture;
  if(!hpOf(p))return;
  p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.stun=Math.max(0,p.stun-dt);
@@ -2739,22 +2755,34 @@ function wordAt(n=done){
  }
 }
 const nextLetter=()=>lesson?.letters[done];
+// A wrong turn belongs to one player and one position in the spelling.
+// Keep both prompts on the same timer, including across the two O's in DOOR.
 function canTake(p,i){
  if(!lesson||i.letter===nextLetter())return true;
  if(lesson.hints&&p.wrong!==i.letter){
   p.wrong=i.letter;
-  popup(i.x,i.row,'次は '+nextLetter(),'#ffec88',.74);
-  say('次は「'+nextLetter()+'」を探そう！',1.1)
+  labels=labels.filter(s=>s.reader!==p.id);
+  labels.push({x:i.x,y:i.row,txt:'次は '+nextLetter(),col:'#ffec88',t:.92,dur:.92,retry:done,reader:p.id})
  }
  return false
 }
+function currentLetterCue(s){
+ if(s.retry!=null)return lesson.hints&&s.retry===done;
+ // Older hosts only attach the rendered text.
+ return !s.txt?.startsWith('次は ')||lesson.hints&&s.txt==='次は '+nextLetter()
+}
+function retryHint(){
+ if(!lesson?.hints||!labels.some(s=>s.retry===done&&s.reader===player.id))return '';
+ return '次は「'+nextLetter()+'」を探そう！'
+}
 function spellHUD(){
  if(!lesson)return;
- const {word,i,pos}=wordAt();
+ const {word,i,pos,start}=wordAt();
  const finished=done===items.length;
  const letters=word.toUpperCase();
  const progress=finished?3:i;
  const earned=done>lesson.announced;
+ if(earned)labels=labels.filter(currentLetterCue);
  const stars=$('stars').children;
  for(let k=0;k<stars.length;k++){
   const wasGold=stars[k].classList.contains('earned');
@@ -2776,12 +2804,11 @@ function spellHUD(){
  $('count').textContent=(finished?3:i)+' / 3';
  $('listen').setAttribute('aria-label',letters+' の発音を聞く');
  $('announce').textContent=dictionary[word]+'　'+letters.split('').join(' ')+'。'+$('upNext').textContent;
- if(done>lesson.announced){
-  const prev=wordAt(done-1);
-  if(done===prev.end){
-   readWord(word);
-   if(!finished)say(prev.word.toUpperCase()+'（'+dictionary[prev.word]+'）完成！　つぎは '+letters,1.8)
-  }
+ // One network frame can contain the end of CAT and the D of DOG.
+ if(earned&&(finished||start>lesson.announced)){
+  const prev=wordAt((finished?done:start)-1);
+  readWord(word);
+  if(!finished)say(prev.word.toUpperCase()+'（'+dictionary[prev.word]+'）完成！'+(lesson.hints?'　つぎは '+letters:''),1.8)
  }
  lesson.announced=done
 }
@@ -6195,8 +6222,13 @@ function receiveState(f,reset=false){
  items.forEach((i,j)=>i.taken=f.items[j]);charms.forEach((i,j)=>i.taken=f.charms[j]);
  chain=clamp(f.chain|0,0,5);chainTimer=Number.isFinite(f.chainTimer)?clamp(f.chainTimer,0,4):0;
  score=f.score;done=f.done;bonus=f.bonus;labels=f.labels;impact=f.impact;
+ if(lesson&&labels.length)labels=labels.filter(currentLetterCue);
  if(score>best){best=score;record=true;save()}
  if(reset||oldDone!==done||oldHP!==hearts||otherHP!==ally.hp)updateHUD();
+ const cue=player.cue;
+ if(cue&&Number.isFinite(cue.until)&&cue.until>tick&&cue.until<=tick+2&&
+    typeof cue.key==='string'&&Object.hasOwn(personalText,cue.key)&&
+    (prevPlayer.cue?.until!==cue.until||prevPlayer.cue.key!==cue.key))say(personalText[cue.key],cue.until-tick);
  if($('score').textContent!==fmt(score))$('score').textContent=fmt(score);
  for(const [k,v] of f.sounds)if(typeof k==='string'&&Number.isFinite(v))sound(k,v);
  for(const [x,y,c,count] of f.bursts)if(Number.isFinite(count))burst(x,y,c,clamp(count,0,24));
@@ -6519,13 +6551,14 @@ function updateHint(){
  if(rush)updateRushHUD();
  if(chapter)updateChapter();
  const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
- const notice=mirrorNotice(),warning=scoutNotice(),landing=landingPlan();
+ const notice=mirrorNotice(),warning=scoutNotice(),landing=landingPlan(),retry=retryHint();
  const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
  counterTarget=mode==='run'?counterIntercept(d):null;
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
+ const vine=player.air?.climb?(player.air.to===1?'つたを登って４階へ':'つたを降りて２階へ'):'';
  const rescue=rescueNotice(),arrival=incomingFoe(),danger=roofWarning(d),descent=roofDescent(landing);
- let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':rescue?rescue:found?medalNews():calling()?chimeClue():arrival?arrivalAdvice:danger?danger:notice?notice:descent?descent:hintTime>0?hint:
+ let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':rescue?rescue:found?medalNews():calling()?chimeClue():arrival?arrivalAdvice:danger?danger:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
@@ -6549,8 +6582,7 @@ function updateHint(){
   if(s===arrivalAdvice||danger&&s===danger||rescue&&s===rescue)$('announce').textContent=s
  }
  if(touch){
-  const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):
-    !rescue&&hintTime<=0&&player.air?.climb?'つたで自動移動中':s;
+  const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):s;
   if($('touchTip').textContent!==guide)$('touchTip').textContent=guide
  }
  if(touch){
@@ -6608,7 +6640,7 @@ function pauseMenu(){
  dialog('pause','<div class="eyebrow">'+stageName()+(preview?'　おためし':'')+'</div><h2 id="heading">ひとやすみ</h2><button id="resume" class="action gold">つづける</button><button id="learn" class="action blue">あそびかた</button>'+toggle+'<button id="home" class="short">タイトルへ戻る</button>'+(quest?'<p class="note">'+themes[level].hint+'<br>'+(quest.open?'★ '+themes[level].name:quest.key?'カギ入手！　５階の宝箱を探そう':'金のカギは'+(5-themes[level].key[0])+'階　宝箱は５階')+'</p>':''),{resume,learn:help,home});
  if(toggle)$('toggleHints').onclick=()=>{
   chooseHints(!lesson.hints);lesson.hints=showHints;hintTime=0;player.wrong=null;
-  labels=labels.filter(s=>!s.txt.startsWith('次は '));
+  labels=labels.filter(currentLetterCue);
   if(returnMode==='ready')readyMessage();
   spellHUD();updateHint();
   paint(ctx);pauseMenu()
