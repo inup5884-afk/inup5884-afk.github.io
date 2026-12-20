@@ -188,8 +188,9 @@ function results(){
  let {history,score,deck}=match,vs=mode==='tower'?!match.coop:mode==='vs',goal=Math.ceil(deck.length*.6),tie=vs&&score[0]===score[1],win=vs?score[0]>score[1]:score[0]>=goal;
  let again=history.filter(x=>x.review).length;
  let head=mode==='tower'&&match.coop?(match.rush?'ボスラッシュ制覇！':deck.length===5?'ことばタワー制覇！':'復習クリア！'):vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
+ if(match.bossPick!=null&&match.coop)head=match.boss.name+'に勝利！'
  let sum=mode==='tower'?towerSummary(match):vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
- $('#panel').innerHTML=`<section class="card results${match.jumpMode?' jumpResults':''}">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
+ $('#panel').innerHTML=`<section class="card results${match.jumpMode?' jumpResults':match.rush?' rushResults':''}">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
  ${title(head,sum)}${match.rush?rushReport(match):mode==='tower'?towerBadges(match):''}
  <div class="reviewList">${history.map(reviewEntry).join('')}</div>
  ${mode==='tower'||(match.jumpMode&&again)?postButton(history):''}
@@ -224,8 +225,10 @@ function doAction(button){
   if(back){match=back;results()}else setup()
   break
  }
- case 'rushInfo':rushIntro();break
- case 'rushStart':startRush();break
+ case 'rushInfo':rushIntro(d.boss==null?-1:+d.boss);break
+ case 'rushChoose':selectRush(button.getAttribute('aria-pressed')==='true'?-1:+d.boss);break
+ case 'rushAll':selectRush(-1);break
+ case 'rushStart':startRush(+d.boss);break
  case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">操作としかけ</h2><div class="rules"><p>'+towerControls()+'</p>'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
  case 'tPass':towerPass();break
  case 'tPortal':case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
@@ -240,7 +243,7 @@ function doAction(button){
  case 'practice':practice(shuffle(bookWords().filter(w=>stats[w.en]?.review)));break
  case 'returnBook':book(true);break
  case 'start':case 'again':
- if(action==='again'&&match.rush){startRush();break}
+ if(action==='again'&&match.rush){startRush(match.bossPick);break}
  if(action==='again'&&match.practice){practice(match.deck);break}
  mode==='tower'?startTower(deal()):special()?startArcade():startMatch(deal());break
  case 'solve':if(mode==='puzzle'&&match.phase==='running')endPuzzle(false);break

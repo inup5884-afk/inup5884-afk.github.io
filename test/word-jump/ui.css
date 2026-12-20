@@ -1660,6 +1660,87 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 /* Loading */
 #game:not([data-scene]):before{position:absolute;content:"✦　よみこみ中　✦";font:clamp(16px,2.4vw,32px) var(--display);top:50%;left:50%;translate:-50% -50%;color:#ffdf8a;z-index:2;white-space:nowrap;text-shadow:0 .12em #4b245d}
 .rushFoe:not(:has(.shown)):after{position:absolute;top:37%;left:50%;translate:-50% -50%;content:"✦";color:var(--aura);font-size:3em;text-shadow:0 0 .36em var(--aura)}
+.rushFoe{line-height:1.55;justify-content:space-between;min-width:0}
+.rushFoe[aria-pressed=true]{
+ border-color:#ffdf78;box-shadow:inset 0 0 0 .19em #4c2454,inset 0 0 0 .27em #ffecc9,
+  0 .26em #903e3d,0 0 1.1em #ffbb3fad;
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--aura) 48%,#302351),#492353 76%)
+}
+.rushFoe[aria-pressed=true] small{
+ color:#351742;background:linear-gradient(#fff9c2,#ffbe49);padding:0 .63em;
+ border-radius:1em;letter-spacing:0;box-shadow:0 .1em #8f392c
+}
+.rushFoe[aria-pressed=true] .rushMove{background:#461d3d;color:#ffea9b}
+.singleBoss .rushFoe[aria-pressed=false] .rushPortrait{opacity:.73}
+.rushChecks,.rushChecks span{display:flex;align-items:center;justify-content:center}
+.rushChecks{gap:.55em;margin:.52em auto .25em}
+.rushChecks span{
+ gap:.22em;font-weight:900;font-size:.94em;line-height:1;
+ border:1px solid #686490;background:#211943;color:#b1a8c9;padding:.47em .66em;border-radius:.75em
+}
+.rushChecks .got{color:#ffe28c;border-color:#9d6542;background:#492344}
+.rushChecks .got .ico{color:#ffdb54;filter:drop-shadow(0 .09em #b65535)}
+.rushChecks .aim{color:#42213c;border-color:#fff6b8;background:linear-gradient(#fff4b2,#ffc44d);box-shadow:0 0 .46em #ffc85c88}
+.rushChecks span:not(.got) .ico{opacity:.45}
+.rushIntro .rushActions .primary{padding-inline:1.2em}
+.rushNext{
+ margin:.6em auto 0;display:flex;gap:.48em;padding:.54em 1.06em;border-radius:2em;
+ background:linear-gradient(#624597,#362564);color:#fff4d4;border:1.5px solid #bf98ff;
+ font-weight:900;box-shadow:inset 0 .14em #ffffff14,0 .16em #120627
+}
+.rushNext .ico{color:#ffdc75;width:1.1em}
+.rushNext+.reviewList{margin-top:.72em}
+.tCounter .rushTarget{color:#ffe5a6}
+.tCounter .rushTarget.got{color:#fff3a5;text-shadow:0 0 .6em #f3783a}
+.rushAnswer b>svg,.rushReport span:not(.rushStars)>svg{
+ width:1.8em;vertical-align:middle;margin-right:.4em;filter:drop-shadow(0 0 .27em #ffab49a8)
+}
+.rushAnswer .newStar .ico{filter:drop-shadow(0 0 .35em #ffac3e)}
+@media(prefers-reduced-motion:no-preference){
+ .rushFoe[aria-pressed=true] .rushPortrait{animation:bossSelect .28s ease-out both}
+ .rushAnswer .newStar,.rushAnswer b>svg{animation:shineMedal .62s .08s both}
+ .rushAnswer b>svg{animation-delay:.38s}
+}
+@keyframes shineMedal{0%{scale:.4;rotate:-25deg}48%{scale:1.45;rotate:10deg;filter:brightness(1.6)}76%{scale:.95;rotate:-6deg}100%{scale:1;rotate:0deg}}
+@keyframes bossSelect{from{scale:.92}65%{scale:1.09}to{scale:1}}
+@media(max-width:480px),(max-height:560px){
+ .rushChecks{gap:.36em}
+ .rushChecks span{font-size:.92em;padding:.42em .53em}
+ .rushIntro .rushActions .primary{padding-inline:.85em}
+ .rushNext{font-size:.93em;padding:.62em .8em}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .rushChecks{gap:.3em}
+ .rushChecks span{padding:.4em .32em}
+ .rushActions .soft{padding-inline:.68em}
+}
+@media(min-aspect-ratio:7/10) and (max-aspect-ratio:6/5) and (min-height:561px),
+ (orientation:portrait) and (max-height:560px){
+ .card.pop:has(.rushIntro){width:min(96vw,76dvh);font-size:min(3.5vw,2.36dvh,20px);padding:1.25em .84em 1.2em}
+ .rushIntro .rushConfig,.rushIntro .rushGuide{margin:.7em auto}
+ .rushFoe b{font-size:.9em}
+}
+@media(max-height:480px) and (orientation:landscape) and (min-width:530px){
+ .card.rushResults{
+  display:grid;align-items:center;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);
+  grid-template-areas:"heading heading" "sub sub" "report pick" "words post" "words actions";
+  width:min(100%,51em);max-width:none;padding:.82em 1em;gap:.34em 1em;
+  font-size:clamp(12px,min(2.08vw,3.8dvh),16px)
+ }
+ .rushResults h2{grid-area:heading}
+ .rushResults .sub{grid-area:sub;margin:0}
+ .rushResults .rushReport{grid-area:report;font-size:.86em;gap:.8em;margin:.17em auto}
+ .rushResults .rushReport>div{gap:.24em}
+ .rushResults .rushReport .rushPortrait{width:4em}
+ .rushResults .rushNext{grid-area:pick;margin:0;font-size:.93em;padding:.71em .3em;gap:.36em}
+ .rushResults .reviewList{grid-area:words;margin:0}
+ .rushResults .wordReview{padding:.31em .5em;gap:.32em}
+ .rushResults .wordReview strong{font-size:1.03em}
+ .rushResults .postLink{grid-area:post;margin:0;padding:.45em .25em;gap:.4em}
+ .rushResults .endBtns{grid-area:actions;display:grid;grid-template-columns:1fr 1fr;margin:0;gap:.45em}
+ .rushResults .endBtns .soft{padding:.55em}
+ .rushResults .endBtns:has([data-do="retry"]) .soft:first-child{grid-column:1/-1}
+}
 /* 流星コンボ */
 .airWings{position:absolute;bottom:18%;left:50%;translate:-50%;width:161%;filter:drop-shadow(0 0 .48em #ffda63);transform-origin:50% 75%;pointer-events:none}
 .airWings svg{display:block;width:100%}

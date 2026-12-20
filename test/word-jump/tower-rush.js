@@ -52,38 +52,74 @@ function rushCollection(){
  return settings.rushStars?.[rushKey()]||[0,0,0]
 }
 function starCount(masks){return masks.reduce((count,x)=>count+(x&1)+((x>>1)&1)+((x>>2)&1),0)}
-function rushStars(mask){
+function rushStars(mask,fresh=0){
  return '<span class="rushStars">'+rushStarNames.map((name,j)=>{
   const lit=mask&(1<<j)
-  return '<i class="'+(lit?'earned':'')+'" aria-label="'+name+(lit?' 達成':' 未達成')+'" title="'+name+'">'+icon('star')+'</i>'
+  return '<i class="'+(lit?'earned':'')+(fresh&(1<<j)?' newStar':'')+'" aria-label="'+name+(lit?' 達成':' 未達成')+'" title="'+name+'">'+icon('star')+'</i>'
  }).join('')+'</span>'
 }
 function rushChoices(){
  return '<div class="tCourses"><button class="primary red" data-do="start">'+icon('play')+'スタート<small>全５問</small></button>'+
  '<button class="primary tRush" data-do="rushInfo">'+portrait(2,'release')+'ボスラッシュ<small>３連戦</small></button></div>'
 }
-function rushIntro(){
+const rushObjectives=['勝利','ノーミス','反撃']
+const rushGoal=mask=>rushObjectives.findIndex((_,i)=>!(mask&(1<<i)))
+function rushIntro(pick=-1){
  towerArtLoad()
  const marks=rushCollection(),sum=starCount(marks)
  const who=settings.players===2?'ふたり':'ひとり＋CPU'
- const cards=towerBosses.map((b,i)=>'<div class="rushFoe" style="--aura:'+b.color+'"><small>第'+(i+1)+'戦</small>'+portrait(i,i===2?'release':'windup')+'<b>'+b.name+'</b>'+rushStars(marks[i])+'<span class="rushMove move'+i+'"><i></i>'+b.move+'</span></div>').join('')
+ const cards=towerBosses.map((b,i)=>'<button class="rushFoe" data-do="rushChoose" data-boss="'+i+'" style="--aura:'+b.color+'" aria-label="'+b.name+'と１戦、星'+starCount([marks[i]])+'個"><small></small>'+portrait(i,i===2?'release':'windup')+'<b>'+b.name+'</b>'+rushStars(marks[i])+'<span class="rushMove move'+i+'"><i></i>'+b.move+'</span></button>').join('')
  openModal('rush',xButton+'<div class="rushIntro"><h2 id="popupHeading">ボスラッシュ</h2>'+
  '<div class="rushConfig">'+subjectName()+' '+grades[settings.grade]+'　·　'+who+'で'+(settings.towerPair?'協力':'対戦')+'</div>'+
  '<div class="rushLineup">'+cards+'</div>'+
- '<div class="rushGuide"><b>正しい文字を順に集めて、ボスを倒そう！</b><br>光の帯から逃げるか、盾が光ったら反撃！<br>１Ｐは F、２Ｐはスラッシュ。画面の盾でもOK！</div>'+
- '<div class="rushGoals"><strong>'+icon('star')+' '+sum+' / 9</strong><div>勝利・ミスと追加ヒントなしの勝利・反撃で各１個。<br>星は持ち越せるよ。'+(sum===9?'星の王冠を獲得！':'９個で星の王冠を獲得！')+'</div></div>'+
- '<div class="rushActions"><button class="soft" data-do="close">設定へ</button><button class="primary red" data-do="rushStart">'+icon('play')+'３連戦に挑む</button></div></div>',true)
+ '<div class="rushGuide" aria-live="polite"></div>'+
+ '<div class="rushGoals"><strong>'+icon('star')+' '+sum+' / 9</strong><div></div></div>'+
+ '<div class="rushActions"><button class="soft"></button><button class="primary red" data-do="rushStart"></button></div></div>',true)
  drawPortraits()
- $('#layer [data-do=rushStart]').focus({preventScroll:true})
+ selectRush(pick)
+ const go=$('#layer [data-do=rushStart]')
+ go.focus({preventScroll:true})
+ $('.rushIntro').addEventListener('keydown',ev=>{
+  if(!['ArrowLeft','ArrowRight'].includes(ev.code))return
+  ev.preventDefault()
+  const i=+go.dataset.boss,forward=ev.code==='ArrowRight'
+  selectRush(i<0?(forward?0:2):(i+(forward?1:2))%3)
+  go.focus({preventScroll:true})
+ })
 }
-function startRush(){
+function selectRush(i){
+ const b=towerBosses[i],marks=rushCollection(),mask=marks[i],goal=rushGoal(mask)
+ const intro=$('.rushIntro'),go=$('.rushActions .primary'),back=$('.rushActions .soft')
+ intro.classList.toggle('singleBoss',!!b)
+ for(const [k,card] of $$('.rushFoe').entries()){
+  card.setAttribute('aria-pressed',String(k===i))
+  card.querySelector('small').textContent=k===i?'選択中':'第'+(k+1)+'戦'
+ }
+ go.dataset.boss=b?i:-1
+ go.innerHTML=icon('play')+(b?'１戦に挑む':'３連戦に挑む')
+ back.dataset.do=b?'rushAll':'close'
+ back.textContent=b?'３連戦へ':scene==='results'?'結果へ':'設定へ'
+ const keys='盾をタップ　１Ｐは F、２Ｐは ／'
+ const guide=$('.rushGuide'),note=$('.rushGoals div')
+ if(!b){
+  guide.innerHTML='<b>ボスを選ぶと１戦だけ遊べるよ！</b><br>正しい文字を集めて、盾が光ったら反撃！<br>'+keys
+  note.innerHTML='勝利・ノーミス勝利・反撃で星を集めよう！<br>'+(starCount(marks)===9?'星の王冠を獲得！':'教科・学年ごとに９個で星の王冠！')
+  return
+ }
+ const chips=rushObjectives.map((label,k)=>'<span class="'+(mask&(1<<k)?'got':goal===k?'aim':'')+'">'+icon('star')+label+'</span>').join('')
+ guide.innerHTML='<b>'+b.name+'　'+(goal<0?'全て達成！':rushObjectives[goal]+'に挑戦！')+'</b><div class="rushChecks">'+chips+'</div>'
+ const help=['正しい文字を順に集めて勝とう！','ミスも追加ヒントもなしで勝とう！','攻撃の帯に入って盾が光ったら反撃！'][goal]
+ note.innerHTML=(help||'星３つ！　もう一度勝負しよう！')+'<br>'+(goal===2?keys:b.tip)
+}
+function startRush(pick=null){
  const deck=deal()
  // Start with a short spell, save a longer word for the last battle.
  const pool=deck.slice().sort((a,b)=>a.en.length-b.en.length)
  const three=[pool[0],pool[2],pool[4]]
  const review=deck.find(w=>stats[w.en]?.review)
  if(review&&!three.includes(review)){three[1]=review;three.sort((a,b)=>a.en.length-b.en.length)}
- startTower(three,true)
+ if(Number.isInteger(pick)&&towerBosses[pick])startTower([three[pick]],true,pick)
+ else startTower(three,true)
 }
 function rushRecord(m,h){
  const win=m.coop||h.tie||!isCPU(h.winner)
@@ -91,7 +127,9 @@ function rushRecord(m,h){
  h.medals=(win?1:0)|(win&&clean?2:0)|(m.countered?4:0)
  const marks=rushCollection().slice()
  const prev=starCount(marks)
- marks[m.idx]|=h.medals
+ h.boss=m.stage
+ h.newStars=h.medals&~marks[h.boss]
+ marks[h.boss]|=h.medals
  h.fresh=starCount(marks)-prev
  h.crowned=prev<9&&starCount(marks)===9
  settings.rushStars??={}
@@ -100,21 +138,29 @@ function rushRecord(m,h){
 }
 function rushAnswer(m){
  const h=m.history.at(-1)
- return '<div class="rushAnswer">'+rushStars(h.medals)+'<b>'+(h.crowned?'星の王冠を獲得！':h.fresh?'新しい星 ＋'+h.fresh+'　計 '+starCount(rushCollection())+' / 9':m.boss.name+' 戦')+'</b></div>'
+ return '<div class="rushAnswer">'+rushStars(h.medals,h.newStars)+'<b>'+(h.crowned?rushCrown+'星の王冠を獲得！':h.fresh?'新しい星 ＋'+h.fresh+'　計 '+starCount(rushCollection())+' / 9':m.boss.name+' 戦')+'</b></div>'
 }
 function rushReport(m){
- const sum=starCount(rushCollection())
+ const marks=rushCollection(),sum=starCount(marks)
  const earned=starCount(m.history.map(h=>h.medals))
- return '<div class="rushReport">'+m.history.map((h,i)=>'<div>'+portrait(i,h.medals&1?'defeat':'windup')+rushStars(h.medals)+'</div>').join('')+'<div><b>今回 '+earned+' / 9</b><span>'+(sum===9?'星の王冠 獲得！':'集めた星 '+sum+' / 9')+'</span></div></div>'
+ const pick=m.bossPick!=null&&marks[m.bossPick]!==7?m.bossPick:marks.findIndex(mask=>mask!==7)
+ const label=pick<0?'ボスを選んでもう１戦':towerBosses[pick].name+'　'+rushObjectives[rushGoal(marks[pick])]+'に挑戦'
+ const portraits=m.history.map(h=>'<div>'+portrait(h.boss,h.medals&1?'defeat':'windup')+rushStars(h.medals)+'</div>').join('')
+ return '<div class="rushReport">'+portraits+'<div><b>今回 '+earned+' / '+m.history.length*3+'</b><span>'+(sum===9?rushCrown+'星の王冠 9 / 9':'集めた星 '+sum+' / 9')+'</span></div></div>'+
+  '<button class="rushNext" data-do="rushInfo" data-boss="'+pick+'">'+icon('star')+label+icon('right')+'</button>'
+}
+function rushTarget(m){
+ const goal=rushGoal(rushCollection()[m.stage])
+ return '<small class="rushTarget">'+(goal<0?'★ 全て達成':'☆ '+rushObjectives[goal])+'</small>'
 }
 const rushCrown=towerPic(62,44,'<path fill="#ffc336" d="m4 8 14 12L31 3l13 17L58 8l-6 30H10Z"/><path stroke="#fff8a8" d="M13 33h36"/><path fill="#ff637b" stroke-width="2" d="m31 17 6 5-6 6-6-6Z"/>')
 function bossSetup(m){
- m.boss=m.rush?towerBosses[m.idx]:m.final?towerBosses[1]:null
+ m.boss=m.rush?towerBosses[m.stage]:m.final?towerBosses[1]:null
  m.projectiles=[];m.volley=0;m.countered=false;m.recoil=0;m.release=0
  m.royal=starCount(rushCollection())===9
  if(m.rush){
   m.boltDelay=.6;m.wait=1.43
-  m.level=['ボスラッシュ',m.boss.tip]
+  m.level=[m.bossPick==null?'ボスラッシュ':(m.coop?'協力':'対戦')+'・１戦',m.boss.tip]
  }
 }
 function towerBossMarkup(m){
@@ -178,6 +224,11 @@ function bossAim(m,dt){
    if(!guard){towerHurt(m,p,m.boss.spell+'に当たった！');continue}
    guardPrize(m,p,guard)
    guard.castUntil=m.elapsed+.55
+   if(!m.countered&&m.bossPick!=null&&rushGoal(rushCollection()[m.stage])===2){
+    const target=$('.rushTarget')
+    target.textContent='★ 反撃成功';target.classList.add('got')
+    sparkShot(guard.el,target,'#ffdf57')
+   }
    m.countered=true;m.recoil=.85
    castTowerSpell(m,guard,true);stardust(m.king,guard.id,true)
    m.boltDelay=4.3;b.reflected=true

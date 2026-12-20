@@ -107,8 +107,8 @@ function drawTowerDefense(m){
  }
 }
 function towerGates(m){
- if(m.idx!==1&&m.idx!==3||m.final)return []
- const mirror=m.idx===3
+ if(m.stage!==1&&m.stage!==3||m.final)return []
+ const mirror=m.stage===3
  return [{x:mirror?94:6,y:1},{x:mirror?6:94,y:3}]
 }
 function gateMarkup(m){

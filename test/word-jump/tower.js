@@ -24,10 +24,10 @@ function towerSetup(keep){
  drawPortraits()
  if(keep)$('#panel').scrollTop=scroll
 }
-function startTower(deck,rush=false){
+function startTower(deck,rush=false,bossPick=null){
  towerArtLoad()
  stopVoice();releaseAll()
- match={deck,rush,airCount:0,bestRun:0,history:[],score:[0,0],players:[],coop:!!settings.towerPair,used:new Set(),twin:0,chain:[],combos:0,deflect:0,kills:0,boxes:0,seconds:0}
+ match={deck,rush,bossPick,airCount:0,bestRun:0,history:[],score:[0,0],players:[],coop:!!settings.towerPair,used:new Set(),twin:0,chain:[],combos:0,deflect:0,kills:0,boxes:0,seconds:0}
  setScene('play');beat=tickMusic=0
  towerRound()
 }
@@ -46,24 +46,25 @@ function towerPad(p){
 }
 function towerRound(){
  stopVoice();releaseAll()
- const m=match,idx=m.history.length,w=m.deck[idx],letters=capWord(w)
- Object.assign(m,{idx,w,letters,players:[towerPilot(0),towerPilot(1)],progress:0,elapsed:0,accum:0,phase:'ready',wait:1.12,
+ // A single challenge uses the selected arena but only one word and one result.
+ const m=match,idx=m.history.length,stage=m.bossPick??idx,w=m.deck[idx],letters=capWord(w)
+ Object.assign(m,{idx,stage,w,letters,players:[towerPilot(0),towerPilot(1)],progress:0,elapsed:0,accum:0,phase:'ready',wait:1.12,
   tokens:[],usedHint:false,assisted:false,heard:false,blurb:0,switched:!m.coop,opened:false,helper:false,ice:[],clouds:[],log:[],
-  enemies:[{kind:'bat',x:48,y:idx%2?2:1,dir:-1,speed:12,down:0,grab:null,until:0,seek:1.5},
-   {kind:'frost',x:75,y:idx%2?1:2,dir:-1,speed:9,down:0,spread:1.2}],
+  enemies:[{kind:'bat',x:48,y:stage%2?2:1,dir:-1,speed:12,down:0,grab:null,until:0,seek:1.5},
+   {kind:'frost',x:75,y:stage%2?1:2,dir:-1,speed:9,down:0,spread:1.2}],
   final:idx===m.deck.length-1&&m.deck.length>=5,boltDelay:3,warning:null})
  m.gates=towerGates(m)
- m.level=towerLevels[idx%5]
+ m.level=towerLevels[stage%5]
  bossSetup(m)
- if(idx===2){m.enemies[1].speed=13;m.enemies[1].spread=.55}
+ if(stage===2){m.enemies[1].speed=13;m.enemies[1].spread=.55}
  arcSky(m.rush?m.boss.arena:towerArenas[idx%5])
  const turns=m.players.map((p,i)=>'<div class="tStat side'+p.id+'"><div><b>'+towerRole(i)+' '+names[p.id]+'</b><small>'+towerAbility(p.id)+'</small><strong>'+icon('star')+' '+m.score[towerSide(p)]+'</strong></div>'+(m.coop?'':'<div id="tSlots'+i+'" class="slots"></div>')+'</div>')
  $('#playfield').innerHTML=`<div class="matchBoard towerGame ${m.coop?'tLink':'tDuel'} ${settings.players===1?'tSolo':'tDuo'}" style="--slotScale:${Math.min(1,7/letters.length)}">
- <div class="towerHeader"><div class="tCounter">${keepPic}<div><b>${m.level[0]}</b><small>${m.coop?'協力':'対戦'}　${idx+1} / ${m.deck.length}</small></div></div>
+ <div class="towerHeader"><div class="tCounter">${keepPic}<div><b>${m.level[0]}</b>${m.bossPick!=null?rushTarget(m):'<small>'+(m.coop?'協力':'対戦')+'　'+(idx+1)+' / '+m.deck.length+'</small>'}</div></div>
  <div class="tPrompt${w.ja.length>7?' lengthy':''}">${w.ja}${jp()&&w.ja==='一日'?'（期間）':''}${voiceButton(w)}</div>
  <div class="tTools"><button class="hint" data-do="towerHint" aria-label="次の文字を光らせる">${icon('bulb')}<span>ヒント</span></button><button class="round" data-do="pause" aria-label="ひとやすみ">${icon('pause')}</button></div></div>
  <div class="towerStatus">${turns[0]}${m.coop?'<div class="tShared"><div class="slots" id="tSlots0"></div><div class="tPower"></div></div>':''}${turns[1]}</div>
- <div class="towerField towerMap${m.rush?[1,3,4][idx]:idx}${m.boss?' withBoss':''}">
+ <div class="towerField towerMap${m.rush?[1,3,4][stage]:idx}${m.boss?' withBoss':''}">
  ${gateMarkup(m)}
  ${[0,1,2,3].map(j=>'<div class="tDeck d'+j+'" style="top:'+towerY(j)+'%"><i></i><span>'+ (j+1)+'F</span><i></i></div>').join('')}
  ${[0,1,2].map(j=>'<button class="tStairs" style="top:'+towerY(j+1)+'%;left:'+(j===1?62:38)+'%" data-do="tSteps" data-rung="'+j+'" aria-label="'+(j+2)+'階への階段"></button>').join('')}
@@ -73,7 +74,7 @@ function towerRound(){
  ${towerBossMarkup(m)}
  <div class="tMob bat">${batPic}</div><div class="tMob frost">${frostPic}</div>
  ${m.players.map(p=>'<div class="tHero side'+p.id+'"><i></i>'+hero(p.id)+'<canvas hidden class="tPowerPose" width="240" height="240"></canvas><b>'+(m.royal?rushCrown:'')+'<span>'+towerRole(p.i)+'</span></b></div>').join('')}
- <div class="tReady"><small>第${idx+1}${m.rush?'戦':'問'}</small> ${m.rush?m.boss.name:m.level[0]}</div></div>
+ <div class="tReady"><small>${m.bossPick!=null?'１戦チャレンジ':'第'+(idx+1)+(m.rush?'戦':'問')}</small> ${m.rush?m.boss.name:m.level[0]}</div></div>
  <div class="towerFoot">${towerPad(m.players[0])}<div class="tMemo" role="status"></div>${isCPU(1)?'':towerPad(m.players[1])}</div></div>`
  m.arena=$('.towerField');m.box=$('.tBox');m.bar=$('.tPower');m.memo=$('.tMemo')
  m.players.forEach((p,i)=>{p.el=$$('.tHero')[i];p.powerEl=p.el.querySelector('canvas');p.spr=p.el.querySelector('.sprite');p.stat=$$('.tStat')[i];p.guardBtn=$('.towerPad [data-key=guard][data-id="'+i+'"]')})
@@ -143,7 +144,7 @@ function towerDeal(m){
  const pool=shuffle([...new Set(m.letters)])
  const chars=[...new Set([m.letters[0],...pool,...shuffle([...(jp()?kana:abc)])])].slice(0,8)
  // The first target is never on the starting floor.
- const seats=shuffle([[22,0],[78,0],[m.idx===1?23:16,1],[72,1],[26,2],[84,2],[m.idx===3?23:14,3],[71,3]])
+ const seats=shuffle([[22,0],[78,0],[m.stage===1?23:16,1],[72,1],[26,2],[84,2],[m.stage===3?23:14,3],[71,3]])
  const lead=seats.findIndex(a=>a[1]===1)
  ;[seats[0],seats[lead]]=[seats[lead],seats[0]]
  m.tokens=chars.map((c,i)=>{
@@ -369,7 +370,7 @@ function towerFoes(m,dt){
    if(e.spread<=0){
     const tile=document.createElement('i')
     tile.className='tIce';m.arena.append(tile);towerPos(tile,e.x,e.y)
-    m.ice.push({el:tile,x:e.x,y:e.y,time:3.6});e.spread=m.idx===2?1.05:1.6
+   m.ice.push({el:tile,x:e.x,y:e.y,time:3.6});e.spread=m.stage===2?1.05:1.6
    }
   }
   for(const p of m.players){
@@ -574,7 +575,7 @@ function towerTick(m,dt){
   if(first||second)towerFinish(m,first||second,!!first&&!!second)
   return
  }
- const order=!m.coop&&m.idx%2?[m.players[1],m.players[0]]:m.players
+ const order=!m.coop&&m.stage%2?[m.players[1],m.players[0]]:m.players
  for(const p of order){
   towerTrick(m,p)
   const d=towerContact(m,p)
