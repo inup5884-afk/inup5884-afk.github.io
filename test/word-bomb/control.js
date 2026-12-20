@@ -48,7 +48,7 @@ board.addEventListener('pointerdown',e=>{
  // Preserve the tolerance for taps. Once moving, keep the origin close
  // to the finger so turns don't require a long drag on zoomed-in boards.
  const range=Math.max(10,board.getBoundingClientRect().width/view.cols*.4);
- inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape,hunt:marker?.enemy,
+ inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape,foe:marker?.foe,
   slop:Math.min(10,range*.63),radius:Math.min(9,range*.54)};
  if(!escape){stopTrip();game.flee=false;game.corner=null}
 });
@@ -69,7 +69,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
    if(o.escape){
     // Recalculate when the finger lifts. A mouse may have entered the path.
     if(game.bombs.length&&safestRoute(blastTimes()).length)beginFlee()
-   }else if(o.hunt)approachEnemy(o.p);
+   }else if(o.foe)approachEnemy(o.foe);
    else selectDestination(o.p)
   }
   if(ev!=='pointerup')clearTurn();

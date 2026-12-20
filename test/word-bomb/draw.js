@@ -320,17 +320,25 @@ function drawDanger(spots){
   arrow(X(p)+(X(q)-X(p))*offset,Y(p)+(Y(q)-Y(p))*offset,d,'#7affc9',23)
  }
 }
+function targetPoint(p,foe){
+ if(!foe)return [X(p),Y(p)];
+ const [x,y]=locationOf(foe);
+ return [50+x*100,50+y*100]
+}
 function highlightPath(){
  const g=game,from=g.hero.p,doHint=g.hint>g.time;
  let path=g.route,stop=g.marker;
  if((!g.trip&&g.markerUntil<g.time)||!g.grid[stop])stop=-1;
- if(g.trip){
-  const x=X(g.trip.p),y=Y(g.trip.p);
-  const r=reduced.matches?43:43+Math.sin(g.time*6)*2;
+ if(g.trip&&(!g.trip.foe||g.mobs.includes(g.trip.foe))){
+  const foe=g.trip.foe,[x,y]=targetPoint(g.trip.p,foe);
+  const pulse=reduced.matches?0:Math.sin(g.time*6),r=foe?41+2*pulse:43+2*pulse,arm=foe?28:19;
   ctx.save();ctx.translate(x,y);ctx.lineJoin='round';ctx.lineCap='round';
+  // A contrasting backing keeps the selected patrol visible even in the 21-column overview.
+  if(foe)rounded(-46,-46,92,92,16,'#88254bcd','#ff866c',5);
   for(let n=0;n<4;n++){
-   ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(-r,-r+19);ctx.lineTo(-r,-r);ctx.lineTo(-r+19,-r);
-   ctx.lineWidth=12;ctx.strokeStyle='#543466';ctx.stroke();ctx.lineWidth=7;ctx.strokeStyle='#fffaaa';ctx.stroke()
+   ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(-r,-r+arm);ctx.lineTo(-r,-r);ctx.lineTo(-r+arm,-r);
+   ctx.lineWidth=foe?17:12;ctx.strokeStyle=foe?'#54183a':'#543466';ctx.stroke();
+   ctx.lineWidth=foe?10:7;ctx.strokeStyle=foe?'#ffb18e':'#fffaaa';ctx.stroke()
   }
   ctx.restore()
  }

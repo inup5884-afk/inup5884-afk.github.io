@@ -143,7 +143,7 @@ function followHero(){
 // Leave room for the arrow (59 + 9 stroke) and keep the badge close to its intended edge.
 const bearingInset=69,maxBearingShift=320;
 // Slide along the rim to keep the whole touch target clear of visible play pieces.
-function bearingSpot(g,p,origin,previous){
+function bearingSpot(g,p,origin,previous,foe){
  const objects=[];
  function protect(x,y,r=98){
   x-=view.x;y-=view.y;
@@ -159,6 +159,7 @@ function bearingSpot(g,p,origin,previous){
  if(g.grid[g.marker]&&(g.trip||g.markerUntil>=g.time))cell(g.marker);
  for(const f of g.flames)for(const q of f.cells)cell(q);
  for(const a of [g.hero,...g.mobs]){
+  if(a===foe)continue;
   const [x,y]=locationOf(a);
   protect(50+x*100,50+y*100,a===g.hero?112:98);
   if(a.progress<1)cell(a.p)
@@ -183,7 +184,7 @@ function bearingSpot(g,p,origin,previous){
    let score=Math.hypot(x-origin.x,y-origin.y);
    if(score>maxBearingShift)continue;
    // Resist swapping sides around a moving obstacle when the two paths are almost tied.
-   if(previous?.p===p)score+=Math.min(58,.55*Math.hypot(x-previous.x,y-previous.y));
+   if(previous&&(foe?previous.foe===foe:previous.p===p))score+=Math.min(58,.55*Math.hypot(x-previous.x,y-previous.y));
    if(score<cost){cost=score;best={x,y}}
   }
  }
@@ -197,16 +198,21 @@ function drawBearing(){
  const g=game;
  // The escape route and the countdown have priority until the marker is tappable again.
  if(g.flee||g.bombs.length)return;
- const p=g.trip?.p??guideRoute()?.p;
+ const finger=inputs.swipe;
+ const selected=g.trip?.foe||(!finger?.moved&&finger?.foe);
+ const p=selected?currentCell(selected):g.trip?.p??guideRoute()?.p;
  if(p==null)return;
- const x=X(p)-view.x,y=Y(p)-view.y;
+ const enemy=!!selected||(!g.trip&&completed()&&!g.grid[g.door]&&g.mobs.length>0);
+ const foe=enemy?selected||g.mobs.find(m=>currentCell(m)===p):null;
+ if(enemy&&(!foe||!g.mobs.includes(foe)))return;
+ const [tx,ty]=targetPoint(p,foe),x=tx-view.x,y=ty-view.y;
  if(x>=0&&y>=0&&x<=board.width&&y<=board.height)return;
  const cx=board.width/2,cy=board.height/2,dx=x-cx,dy=y-cy;
  const scale=Math.min((cx-bearingInset)/Math.abs(dx),(cy-bearingInset)/Math.abs(dy));
  const origin={x:cx+dx*scale,y:cy+dy*scale};
- const enemy=g.trip?!!g.trip.hunt:completed()&&!g.grid[g.door]&&g.mobs.length>0,color=enemy?'#ff9a81':'#fff19a';
+ const color=enemy?'#ff9a81':'#fff19a';
  // On a crowded edge, leave taps to the board and draw just the arrow.
- const spot=bearingSpot(g,p,origin,previous);
+ const spot=bearingSpot(g,p,origin,previous,foe);
  const at=spot||origin,angle=Math.atan2(y-at.y,x-at.x);
  ctx.save();ctx.translate(at.x,at.y);
  ctx.rotate(angle);
@@ -214,15 +220,12 @@ function drawBearing(){
  ctx.strokeStyle='#25122d';ctx.lineWidth=18;ctx.lineJoin='round';ctx.stroke();
  ctx.lineWidth=10;ctx.strokeStyle=color;ctx.stroke();
  if(!spot){ctx.restore();return}
- view.marker={p,enemy,...spot};
+ view.marker={p,enemy,foe,...spot};
  ctx.rotate(-angle);
  oval(0,0,42,42,'#221646');oval(0,0,37,37,color);oval(0,0,31,31,'#2e2157');
  if(g.tiles[p]&&!enemy){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 55px Arial';ctx.fillStyle=color;ctx.fillText(g.tiles[p],0,-2)
- }else if(enemy){
-  const m=g.mobs.find(m=>currentCell(m)===p);
-  imageAt(m?foeSprite(m):'ghost',0,0,54)
- }
+ }else if(foe)imageAt(foeSprite(foe),0,0,54);
  else if(p===g.door&&(completed()||!g.grid[p]))imageAt(g.unlocked?'open':'locked',0,0,50);
  else starburst(0,0,24,5,color,0);
  ctx.restore()

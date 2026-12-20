@@ -176,15 +176,19 @@ function enemyInRange(p){
 function approachEnemy(target){
  const g=game;
  if(g.flames.length){notice('爆風が消えるまで\n待とう',.65);return}
- const mobs=g.mobs.map(currentCell);
- const goal=routeToAny(mobs.includes(target)?[target]:mobs);
+ // The paused map specifies a cell. A finger can be held on a moving enemy's badge.
+ const foe=Number.isInteger(target)?g.mobs.find(m=>currentCell(m)===target):target;
+ if(target!=null&&!g.mobs.includes(foe))return;
+ const goal=routeToAny(foe?[currentCell(foe)]:g.mobs.map(currentCell));
  if(!goal){notice('道がふさがって\nいるよ');return}
  stopTrip();
  if(enemyInRange(g.hero.p)){notice('敵が近いよ！\nここでボム！',1);return}
  navigate(goal.p,true);
  // Stop at the first intervening wall or a square within range, even if the enemy moves.
  if(g.trip){
+  // Only the sights follow the actor. Keep the chosen route and stopping point fixed.
   g.trip.hunt=true;
+  g.trip.foe=foe||g.mobs.find(m=>currentCell(m)===goal.p);
   if(g.route.at(-1)===goal.p)g.route.pop();
   if(g.route.length)notice('敵の手前まで\n近づくよ',1.3)
  }
@@ -658,6 +662,7 @@ function tick(dt){
  });
  const hits=before-g.mobs.length;
  if(hits){
+  if(g.trip?.foe&&!g.mobs.includes(g.trip.foe))stopTrip();
   react('cheer','wave');g.score+=100*(hits-1);updateStats();syncHelper();chime([620,932]);
   if(hits>1)notice(hits+' 匹まとめて\nボーナス！');
   else if(completed()&&!g.grid[g.door])notice(objective())
