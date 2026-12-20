@@ -75,12 +75,15 @@
     if (serial === last) return;
     const seen = new Set(pinned);
     const news = [];
-    const previous = [...document.querySelectorAll('.grid a[data-app^="auto_"]')];
+    const links = [...document.querySelectorAll('.grid a[data-app]')];
+    const previous = links.filter(link => link.dataset.app.startsWith('auto_'));
     const active = document.activeElement;
     const focused = active?.closest('.grid') && active.matches('a[data-app], .favorite');
-    const anchor = focused ? active : window.scrollY > 0 && previous.find(link => {
+    // A new study app also moves the original games below the study section.
+    const top = document.querySelector('.filters').getBoundingClientRect().bottom;
+    const anchor = focused ? active : window.scrollY > 0 && links.find(link => {
       const rect = link.getBoundingClientRect();
-      return rect.bottom > 0 && rect.top < innerHeight;
+      return rect.bottom > top && rect.top < innerHeight;
     });
     const restore = anchor ? window.rememberHidamariPosition?.(anchor, !!focused) : null;
     previous.forEach(link => (link.closest('.tile') || link).remove());
