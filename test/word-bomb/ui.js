@@ -274,7 +274,7 @@ function dismiss(){
  if(['set','pause','help'].includes(popup))closePanel()
 }
 function clickAction(a,i){
- unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','noteChime','pageTurn','placeLetter','shuffleWord','nextPuzzle'].includes(a))tone(690,.09,'sine',0,.06,880);
+ unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','retryWrong','noteChime','pageTurn','placeLetter','shuffleWord','nextPuzzle'].includes(a))tone(690,.09,'sine',0,.06,880);
  switch(a){
  case 'story':case 'mapBack':storyMap();break;
  case 'chapterStart':openChapter(i);break;
@@ -300,7 +300,8 @@ function clickAction(a,i){
  case 'openSave':openSave(i);break;
  case 'music':opts.music=!opts.music;save();$('[data-act=music]').textContent='BGM '+(opts.music?'ON':'OFF');if(opts.music&&!opts.sound){opts.sound=true;save();syncTools()}break;
  case 'quiz':quizStart();break;
- case 'replayQuiz':quizStart(quiz.deck,quiz.study);break;
+ case 'replayQuiz':quizStart(quiz.full,quiz.study);break;
+ case 'retryWrong':retryMissed();break;
  case 'quickQuiz':quizStart(practiceSet(),true);break;
  case 'custom':setup(practiceSet());break;
  case 'choose':chooseWord(i);break;

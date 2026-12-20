@@ -892,6 +892,16 @@ canvas.hero{height:auto}
 #panel.finish .body,#panel.recap .body{display:flex;flex-direction:column;min-height:0}
 .reviewList{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a99def #211745;min-height:0}
 #panel.finish .btns,#panel.recap .btns{flex:none}
+#panel.recap .retryActions{gap:.62em}
+#panel.recap .retryActions button{min-width:0;min-height:2.85em;padding:.42em .74em}
+#panel.recap .retryActions .primary{gap:.35em;letter-spacing:0}
+@media(max-aspect-ratio:1/1){
+ #panel.recap .retryActions{display:grid;grid-template-columns:repeat(2,1fr)}
+ #panel.recap .retryActions .primary{grid-column:1/-1}
+ .reviewList .entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35em .7em;font-size:1em}
+ .reviewList .info{width:auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:.3em .68em}
+ .reviewList .entry .circle{font-size:.96em;min-width:32px;min-height:32px}
+}
 @media(orientation:landscape) and (max-height:450px){
  #panel.stageSelect{font-size:min(2.42vw,3.63dvh)}
  #panel.set:has(.stageLink) .pickers{margin:.34em auto .58em}

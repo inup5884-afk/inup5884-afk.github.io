@@ -125,9 +125,14 @@ function emphasize(w){
  return k<0?w.phrase:w.phrase.slice(0,k)+'<mark>'+w.phrase.slice(k,k+w.en.length)+'</mark>'+w.phrase.slice(k+w.en.length)
 }
 let quiz=null;
-function quizStart(words=tourWords(game),study=false){
- quiz={study,deck:mix(words),index:0,hits:0,wrong:[],answered:false};
+function quizStart(words=tourWords(game),study=false,full=words){
+ // Keep the first selection intact even when several practice rounds shrink to one word.
+ quiz={study,full,deck:mix(words),title:words.length<full.length?'復習':'耳だめし',index:0,hits:0,wrong:[],answered:false};
  askWord()
+}
+function retryMissed(){
+ if(popup!=='recap'||!quiz?.wrong.length||quiz.wrong.length>=quiz.full.length)return;
+ quizStart(quiz.wrong,quiz.study,quiz.full)
 }
 function askWord(){
  const q=quiz,w=q.deck[q.index];
@@ -138,7 +143,7 @@ function askWord(){
   if(answers.length===3)break
  }
  const variants=mix(answers);
- panel('listenQuiz','耳だめし　'+(q.index+1)+' / '+q.deck.length,`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p>どの意味かな？</p><div class="listenTools">${btn('listen',icon('sound')+'もう一度','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div></div>
+ panel('listenQuiz',q.title+'　'+(q.index+1)+' / '+q.deck.length,`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p>どの意味かな？</p><div class="listenTools">${btn('listen',icon('sound')+'もう一度','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div></div>
  <div class="choices">${variants.map(x=>btn('answer',x.ja,'choice',x.id)).join('')}</div><div id="verdict" role="status"></div>`);
  speak(w.id,0,true)
 }
@@ -158,11 +163,16 @@ function answerWord(id){
  $('#verdict button').focus({preventScroll:true})
 }
 function nextWord(){
- if(!quiz?.answered)return;
+ if(popup!=='listenQuiz'||!quiz?.answered)return;
  if(++quiz.index<quiz.deck.length){askWord();return}
- const q=quiz;
- chime(q.hits===q.deck.length?[523,659,784,1047]:[523,784]);
- panel('recap','耳だめし　'+q.hits+'問正解！',`<div class="caption">${q.wrong.length?'まちがえた単語を単語帳の「復習」に入れたよ':'全部聞き取れたね！'}</div>
- <div class="reviewList">${(q.wrong.length?q.wrong:q.deck).map(w=>wordRow(w)).join('')}</div>
- <div class="btns">${btn('result',q.study?'単語帳に戻る':'結果に戻る')}${btn('replayQuiz','もう一度挑戦','primary')}</div>`)
+ const q=quiz,missed=q.wrong.length,total=q.full.length;
+ const focused=missed>0&&missed<total;
+ const replay=focused||q.deck.length<total?'全'+total+'問に再挑戦':'もう一度挑戦';
+ const caption=missed?'まちがえた'+missed+'語は単語帳の「復習」にあるよ':q.deck.length<total?'さっきの単語も聞き取れたね！':'全部聞き取れたね！';
+ chime(!missed?[523,659,784,1047]:[523,784]);
+ panel('recap',q.title+'　'+q.hits+'問正解！',`<div class="caption">${caption}</div>
+ <div class="reviewList">${(missed?q.wrong:q.deck).map(w=>wordRow(w)).join('')}</div>
+ <div class="btns${focused?' retryActions':''}">${btn('result',q.study?'単語帳に戻る':'結果に戻る')}
+ ${btn('replayQuiz',replay,focused?'minor':'primary')}
+ ${focused?btn('retryWrong',icon('sound')+missed+'問だけ復習','primary'):''}</div>`)
 }
