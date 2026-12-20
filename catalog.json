@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generation": 38,
+  "generation": 39,
   "apps": [],
   "releases": {
     "beat": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797790859000,
-      "revision": "a198dfe999b263ba86743468"
+      "updated": 1797791602000,
+      "revision": "90da2d187f712ac033de4fb6"
     },
     "bell": {
       "version": null,
