@@ -191,13 +191,19 @@ function towerFlair(m){
  const width=m.arena.clientWidth||1
  m.cover=50*m.players[0].el.offsetWidth/width+.85
  const arm=m.gates.length>0
+ // 文字との接触には p.x を使い、絵と名札だけを画面内に並べる。
+ const half=m.cover-.85,gap=half*.85,pad=Math.max(3,half*.85)
+ const [a,b]=m.players
+ const same=Math.abs(a.y-b.y)<.4
+ const center=range((a.x+b.x)*.5,gap+pad,100-gap-pad)
+ const pair=same&&Math.abs(range(a.x,pad,100-pad)-range(b.x,pad,100-pad))<2*gap
  for(const p of m.players){
   const other=m.players[1-p.i]
-  const gap=Math.min(6.3,m.cover*.6)
-  const together=Math.abs(p.x-other.x)<2*gap&&Math.abs(p.y-other.y)<.4
-  const center=range((p.x+other.x)*.5,gap+4,96-gap)
-  const left=p.x===other.x?p.i===0:p.x<other.x
-  p.screenX=together?center+(left?-gap:gap):p.x
+  const left=p.x===other.x?(p.lastSide??p.i===0):p.x<other.x
+  p.lastSide=left
+  p.screenX=pair?center+(left?-gap:gap):range(p.x,pad,100-pad)
+  p.el.classList.toggle('tClose',same&&Math.abs(p.x-other.x)<half*3.5)
+  p.chain.parentElement.style.setProperty('--tag-x',p.screenX+'cqw')
   if(arm)p.el.classList.toggle('atGate',p.ground&&guardGateIndex(m,p)>=0)
   if(towerSafe(m,p)&&p.shield>0)p.el.style.setProperty('--barrier',Math.min(1,p.shield/.7))
  }

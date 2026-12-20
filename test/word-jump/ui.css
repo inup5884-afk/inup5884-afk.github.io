@@ -1446,7 +1446,7 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .towerField .tCoin:is(.overhead,.inFront,.stolen){z-index:8}
 .towerField .tCoin.inFront{--move:-50% -98%;scale:.78}
 .towerField .tCoin.stolen{--move:-50% -32%;scale:.84}
-.towerField .tCoin.overhead{--move:-50% -111%;scale:.68}
+.towerField .tCoin.overhead{--move:-50% calc(-84% - min(5.5cqh,9cqw));scale:.68}
 .towerField .tCoin:is(.overhead,.inFront,.stolen):before,.towerField .tCoin:is(.overhead,.inFront,.stolen):after{display:none}
 /* Guard and attack timing */
 .towerFoot{position:relative}
@@ -1767,3 +1767,9 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .postHero.together{translate:calc(-50% + var(--apart)) 0}
 .postHero.together b{font-size:min(2.9cqw,2.6cqh);padding-inline:.33em}
 @media(prefers-reduced-motion:no-preference){.postHero{transition:translate .08s ease-out}}
+.towerField .tHero>b{translate:clamp(calc(2px - var(--tag-x)), -50%, calc(100cqw - var(--tag-x) - 100% - 2px)) 0}
+.towerField .tHero.tClose>b{font-size:min(2.65cqh,2.95cqw);padding:.11em .27em}
+.towerField .tHero.tClose>b>svg{position:absolute;left:0;bottom:87%;filter:drop-shadow(0 1px 1px #502459)}
+.tClose .airChain{margin-left:.14em;padding-inline:.16em}
+.tClose .airWings{width:117%}
+.towerField .tHero>b.tParked{background:#341944;color:#fff7c6;border-color:var(--tone);box-shadow:0 0 0 .11em var(--tone),0 0 .65em var(--tone)}
