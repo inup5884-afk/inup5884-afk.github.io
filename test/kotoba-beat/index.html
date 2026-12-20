@@ -381,14 +381,19 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #message{flex:none;width:100%}
 #rhythmGuide{height:clamp(26px,4.6dvh,48px);background:linear-gradient(90deg,transparent,#1f103eea 12% 88%,transparent);font:800 clamp(12px,min(3.79vw,1.94dvh),18px)/1.3 var(--reading);display:flex;position:relative;z-index:1;align-items:center;justify-content:center;gap:min(4.55vw,28px);--glint:#84fff1}
 #rhythmGuide.reply{--glint:#ffdf78}
-#listenPart,#playPart{display:flex;align-items:center;gap:.29em;color:#d3caea;border-radius:24px;padding:.15em .6em;white-space:nowrap}
+#listenPart,#playPart,.timingTag{display:flex;align-items:center;justify-content:center;gap:.29em;color:#d3caea;border-radius:24px;width:5em;padding:.15em 0;white-space:nowrap}
+#message #hint{display:flex;justify-content:center;align-items:center;gap:.85em}
+#message .timingTag{background:#ffcc93;color:#431d34;font-weight:900;line-height:1.3;text-shadow:none;box-shadow:inset 0 1px #fff8,0 1px 4px #130d34}
+#message .timingTag.early{background:#a4deff;color:#202451}
 #rhythmGuide:not(.reply) #listenPart,#rhythmGuide.reply #playPart{color:#241448;background:var(--glint);box-shadow:0 0 10px color-mix(in srgb,var(--glint) 40%,transparent)}
 #rhythmGuide.ready #playPart{color:#ffea95;text-shadow:0 0 10px #ffc322}
 #rhythmGuide svg{width:1.03em;height:1.03em}
 #pulses{position:relative;width:min(39vw,235px);height:3px;border-radius:4px;background:linear-gradient(to right,var(--glint) var(--position,0%),#a88dce83 var(--position,0%))}
 #pulses:before{content:'';position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:100%;height:.78em;background:linear-gradient(90deg,#e6d5ff85 2px,transparent 2px) 0 0/25% 100% repeat-x}
 #pulses i,#pulses:after{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:.68em;height:.68em;border:1.5px solid #dbc8ff;background:#382461}
-#pulses i:last-child{left:100%;width:3px;height:.9em;border:none;border-radius:3px;background:#cbb2f2}
+#pulses i:last-of-type{left:100%;width:3px;height:.9em;border:none;border-radius:3px;background:#cbb2f2}
+#tapMark{position:absolute;top:50%;width:.65em;height:.48em;transform:translate(-50%,-165%);background:#ffcc93;clip-path:polygon(0 0,100% 0,50% 100%)}
+#tapMark.early{background:#a4deff}
 #pulses i.past{background:var(--glint);border-color:#ffffcb}
 #pulses i.litBeat{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 10px var(--glint)}
 #pulses:after{content:'';left:var(--position);width:.48em;height:.48em;background:white;box-shadow:0 0 8px 2px var(--glint);border:none}
@@ -668,6 +673,8 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .logScores small{font-size:.94em;color:#e3d3ff}
 .logFold{background:#1a103aab;padding:8px 12px 11px;border-top:1px solid #ba9ff437;font-size:.92em}
 .runInfo{color:#c8c0ff;margin-bottom:6px}
+.timingDetail{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 9px;padding:5px 9px;border-radius:9px;background:#56417c80;margin-bottom:7px;font-variant-numeric:tabular-nums;color:#f2eaff}
+.timingDetail b{color:#a3ffe8}
 .missCaption{color:#ffc4d9}
 .missList{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .missList span{background:#782e61;border:1px solid #ffaadd5e;border-radius:9px;padding:4px 7px}
@@ -824,10 +831,11 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
    </div>
   </div>
   <div id="message">
-   <div id="hint"></div>
-   <div id="rhythmGuide" hidden aria-hidden="true">
+   <div id="hint"><span id="awardTiming" class="timingTag" hidden></span><span id="hintText"></span></div>
+   <div id="rhythmGuide" hidden>
     <div id="listenPart"><svg><use href="#sound"/></svg>聴く</div>
-    <div id="pulses"><i></i><i></i><i></i><i></i></div>
+    <span id="tapTiming" class="timingTag" hidden></span>
+    <div id="pulses" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="tapMark" hidden></b></div>
     <div id="playPart"><svg><use href="#play"/></svg>弾く</div>
    </div>
   </div>
@@ -1517,7 +1525,8 @@ function finish(){
  $('review').replaceChildren();
  const vocab=new Map(events.map(v=>v.word).sort((a,b)=>Number(wrongWords.has(b[0]))-Number(wrongWords.has(a[0]))));
  if(!practice&&!reviewBatch&&!shuffleMode&&wrongWords.size===0&&events.length===27&&new Set(events.map(v=>v.word[0])).size===9)markComplete();
- summarizeWords();finishRecord();savePerformance(correct,rhythm);
+ const timing=timingCounts();
+ summarizeWords(timing);finishRecord();savePerformance(correct,rhythm,timing);
  setText('advance',reviewBatch?(weak.size?'次の復習':'選曲へ戻る'):linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
  $('advance').hidden=!!reviewBatch&&!weak.size;
  $('again').className=wrongWords.size||$('advance').hidden?'primary':'secondary';
@@ -1669,15 +1678,32 @@ showUnit();
 // The wordbook, saved corrections and tempo control share the main game's samples.
 const wordByName=new Map(),topicFor=new Map();
 let guidePart;
-function showGuide(part,phase,text){
+function showGuide(part,phase,text,fx){
  const guide=$('rhythmGuide'),hint=$('hint');
  if(hint.hidden===!!text)hint.hidden=!text;
  if(guide.hidden!==!!text)guide.hidden=!!text;
- if(text){setText('hint',text);return}
- const reply=phase>=4,position=Math.min(4,reply?phase-4:phase),dots=$('pulses').children;
+ // Describe the last tap, never move the beat marks or delay the next note.
+ const next=part.events.find(v=>!v.hit);
+ const skew=!!fx&&!fx.item.hit.timed&&(!next||(fx.age<.42&&cursor<next.at-.025));
+ const tag=text?$('awardTiming'):$('tapTiming');
+ if(tag.hidden===skew)tag.hidden=!skew;
+ if(skew){
+  const early=fx.item.hit.offset<0;
+  tag.classList.toggle('early',early);
+  setText(tag.id,early?'早かった':'遅かった')
+ }
+ if(text){setText('hintText',text);return}
+ const reply=phase>=4||!!part.events[0].hit,position=Math.min(4,reply?phase-4:phase),dots=$('pulses').children;
+ if($('listenPart').hidden!==skew)$('listenPart').hidden=skew;
  guide.classList.toggle('reply',reply);
  guide.classList.toggle('ready',phase>=part.readyAt&&!reply);
  const base=active*8+4;
+ const mark=$('tapMark');
+ if(mark.hidden===skew)mark.hidden=!skew;
+ if(skew){
+  mark.style.left='max(-9px,'+(fx.b-base)*25+'%)';
+  mark.classList.toggle('early',fx.item.hit.offset<0)
+ }
  for(const [i,note] of part.events.entries()){
   const at=note.at-base;
   if(part!==guidePart)dots[i].style.left=at*25+'%';
@@ -1685,7 +1711,7 @@ function showGuide(part,phase,text){
   dots[i].classList.toggle('litBeat',position>=at&&position<at+.32)
  }
  guidePart=part;
- if(!reduced.matches)$('pulses').style.setProperty('--position',position*25+'%')
+ $('pulses').style.setProperty('--position',reduced.matches?'0%':Math.max(0,position)*25+'%')
 }
 for(const [name,sets] of Object.entries(topics))for(const word of sets.flat()){
  wordByName.set(word[0],word);topicFor.set(word[0],name)
@@ -1712,7 +1738,22 @@ function practiceGroups(targets){
  if(options.length+targets.length<9)options.push(...[...weak].filter(en=>!targets.includes(en)).map(en=>wordByName.get(en)));
  return asRows([...targets.map(en=>wordByName.get(en)),...options].slice(0,9))
 }
-function summarizeWords(){
+function timingCounts(){
+ const counts={early:0,late:0,untapped:0};
+ for(const {hit} of events){
+  if(!hit||hit.key<0)counts.untapped++;
+  else if(!hit.timed)counts[hit.offset<0?'early':'late']++
+ }
+ return counts
+}
+function timingTip({early,late,untapped},total){
+ // Never infer a direction from absent taps or a single error.
+ const target=Math.max(3,Math.ceil((total-untapped)/5));
+ if(early>=target&&early>=2*late)return '次は線まで待って弾こう';
+ if(late>=target&&late>=2*early)return '次は少し早めに弾こう';
+ return ''
+}
+function summarizeWords(timing){
  let recovered=0;
  const asked=new Set(events.map(v=>v.word[0]));
  for(const word of asked){
@@ -1721,10 +1762,10 @@ function summarizeWords(){
   else if(known)recovered++
  }
  saveUnits();showUnit();
- const count=wrongWords.size;
+ const count=wrongWords.size,tip=timingTip(timing,events.length);
  const line=count?'あと'+count+'語！ ピンクの単語を聴いて復習しよう':
-   recovered?'苦手な'+recovered+'語をクリア！　押すと発音を聴けるよ':
-   '意味は全問正解！　単語を押して発音を確認';
+   recovered?'苦手な'+recovered+'語をクリア！　'+(tip||'押すと発音を聴けるよ'):
+   '意味は全問正解！　'+(tip||'単語を押して発音を確認');
  setText('summary',line)
 }
 function updateSpeed(){
@@ -1856,7 +1897,7 @@ function rewardFrame(part,phase,b){
  const target=visible?hit.item.key:-1,game=$('game');
  const tap=age<Math.min(.46,beat*.73);
  const bounce=moving&&tap?Math.sin(clamp01(age/.25)*Math.PI):0;
- game.classList.toggle('responding',phase>=part.readyAt);
+ game.classList.toggle('responding',phase>=part.readyAt||!!part.events[0].hit);
  game.classList.toggle('scored',visible);
  game.classList.toggle('triple',visible&&hit.clean);
  game.classList.toggle('in-time',visible&&hit.item.hit.timed);
@@ -2689,11 +2730,11 @@ function showProgress(run){
  }
  line.hidden=false
 }
-function savePerformance(correct,rhythm){
+function savePerformance(correct,rhythm,timing){
  const id=Date.now()+'-'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
  const run={id,title:song.name,unit:currentUnit(),type:practice||reviewBatch?'復習':shuffleMode?'おまかせ':'通常',
   bpm:tempo(),speed:changedTempo?'途中変更':slow?'ゆっくり':'標準',n:events.length,correct,rhythm,combo:best,
-  medals:medalCount(),miss:[...wrongWords]};
+  medals:medalCount(),miss:[...wrongWords],timing};
  if(recordKey)run.sheet=arrangement(song,new Set(events.map(v=>v.word[0])));
  const saved=writeScore(playPrefix+id,JSON.stringify(run))&&!pendingScores.has(recordKey);
  resultId=id;showProgress(run);
@@ -2715,6 +2756,11 @@ function validRun(row){
     !miss.every(en=>wordByName.has(en)))throw Error('history');
  const run={id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss};
  if(logText(row.sheet,512))run.sheet=row.sheet;
+ if(row.timing){
+  const {early,late,untapped}=row.timing;
+  if([early,late,untapped].every(v=>scoreRange(v,n))&&early+late+untapped===n-rhythm&&untapped<=n-correct)
+   run.timing={early,late,untapped}
+ }
  return run
 }
 // Pre-existing personal bests have the unit, song, tempo and original chart in the key.
@@ -2821,6 +2867,13 @@ function showRun(row,prior){
    addLogNode(cell,'b','',prior[field]+' → '+row[field])
   }
   if(mode==='end'&&row.id===resultId)card.open=true
+ }
+ if(row.timing&&row.rhythm<row.n){
+  const {early,late,untapped}=row.timing;
+  const detail=addLogNode(panel,'div','timingDetail');
+  addLogNode(detail,'span','', '早め '+early+'　遅め '+late+'　未入力 '+untapped);
+  const tip=timingTip(row.timing,row.n);
+  if(tip)addLogNode(detail,'b','',tip)
  }
  if(row.miss.length){
   addLogNode(panel,'strong','missCaption','間違えた単語　'+row.miss.length+'語');
@@ -3056,7 +3109,7 @@ function update(){
  let badge='お手本　'+(r+1)+' / '+rounds.length,call='',help='',color='#ffe278';
  if(phase<0){
   badge='まもなくスタート';call=String(Math.min(4,Math.ceil(-phase)));help='まずは聴こう'
- }else if(phase<part.readyAt){
+ }else if(phase<part.readyAt&&!part.events[0].hit){
   if(demo){call=demo.word[0];help='意味を考えよう'}
   else{call='♪';help='半拍待とう'}
  }else{
@@ -3074,10 +3127,9 @@ function update(){
  scaleText('call',call,/^[a-zA-Z]+$/.test(call)&&call.length>=5);
  scaleText('helper',help,help.includes('＝'));
  if($('call').dataset.tone!==color){$('call').style.color=color;$('call').dataset.tone=color}
- const timing=fx&&!fx.item.hit.timed?(fx.item.hit.offset>0?'もう少し早く弾こう':'もう少し遅く弾こう'):'';
  const prize=fx?.clean?(fx.full?'フルコンボ達成！':'♫　メダル獲得　'+medalCount()+' / '+rounds.length):'';
  const intro=phase<0?currentUnit()+'　♪　'+(lastBest?'ベスト '+lastBest+' コンボ':'3語ずつ入れ替え'):'';
- showGuide(part,phase,intro||prize||timing);
+ showGuide(part,phase,intro||prize,fx);
  drawLane(b,fx)
 }
 function box(c,x,y,w,h,fill,stroke,line=2){
