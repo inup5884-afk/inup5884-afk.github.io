@@ -2136,3 +2136,28 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .readingCards .selectors{margin-top:.46em;width:72%}
  .readingCards .sheetHead{padding:0;border:0}
 }
+
+/* Route numbers live on the tiles, leaving the guessing slots blank. */
+.puzzleFoot{display:grid;grid-template-columns:7em minmax(0,1fr) 7em;gap:.6em;margin:auto;width:min(100%,43em)}
+.puzzleFoot #riddleNote{max-width:none;line-height:1.35}
+.puzzleFoot .soft{min-height:2.8em;padding:.3em .42em}
+.undoTile b{display:grid;place-items:center;min-width:1.85em;height:1.85em;padding:0 .22em;border-radius:.48em;background:#483963;font-weight:900}
+.undoTile:enabled{border-color:#8af8ff;color:#c3fbff;background:linear-gradient(#324e82,#242450)}
+.undoTile:enabled b{color:#29134e;background:linear-gradient(#dcfaff,#7adaff)}
+.cell[data-order]{z-index:1;border-color:#acfcff;background:linear-gradient(#c5f8ff,#86baff);color:#2a1d55;box-shadow:0 0 0 .25cqh #2a2461,0 1cqh 0 #3450a4,0 1.35cqh 0 #1b113b}
+.cell[data-order]:after{content:attr(data-order);position:absolute;top:-.62em;right:-.23em;display:grid;place-items:center;width:1.43em;height:1.43em;border-radius:50%;border:1px solid #c7ffff;color:white;background:#4e39b6;box-shadow:0 .14em .14em #13082f;font:900 max(10px,.51em)/1 Arial,var(--base);pointer-events:none}
+.cell[data-order="★"]{background:linear-gradient(#ffd3f0,#ff8ab7);color:#391141;border-color:#fff9d3;box-shadow:0 0 0 .24cqh #63204e,0 .94cqh 0 #b63269,0 1.38cqh 0 #321547,0 0 .65em #ffabd6}
+.cell[data-order="★"]:after{background:#b5295e;border-color:#fff1c5;color:#ffeb9f}
+.puzzleRoom .cell{touch-action:none}
+@media(min-aspect-ratio:6/5){
+ .cell[data-order]:after{right:-.8em;top:-.36em}
+}
+@media(min-aspect-ratio:6/5) and (max-height:450px){
+ .cell[data-order]:after{right:-1.17em;top:-.23em}
+}
+@media(max-aspect-ratio:6/5){
+ .cell[data-order]:after{top:-.85em}
+ .puzzleFoot{grid-template-columns:6.2em minmax(0,1fr) 6.2em;gap:.45em}
+ .puzzleFoot #riddleNote{font-size:.89em}
+ .puzzleFoot .soft{min-height:3.1em}
+}

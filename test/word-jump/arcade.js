@@ -38,7 +38,7 @@ const special=()=>mode==='puzzle'||mode==='catch',puzzling=()=>mode==='puzzle';
 const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ',kana='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽっゃゅょ'
 const arcHeld=new Map()
 function arcadeKeys(){
- if(puzzling())return '矢印キーか WASD で上下左右に移動。<br>スペースか Enter でジャンプ。文字を直接タップしても OK！'
+ if(puzzling())return '矢印キーか WASD で上下左右に移動。<br>スペースか Enter でジャンプ。文字を続けてタップすると、押した順にジャンプ！<br>「取消」か Backspace で最後の予約を取り消せるよ。方向キーで全解除。'
  return (settings.players===1?'矢印キー・WASD で移動、スペースでダッシュ。<br>タップで文字を追いかけ、雲をタップで突進！':'1P は WASD とスペース、2P は矢印キーと Enter。<br>画面下のスティックとダッシュボタンでも遊べるよ。')+'<br>文字 ＋1、雲を倒すと ＋2。３つで５秒間のフィーバー！<br>大王の赤い帯はよけるか、中でダッシュして反撃！'
 }
 function arcadeSetup(keep){
@@ -53,7 +53,7 @@ function arcadeSetup(keep){
  <div class="gradeRow"><b>${subjectName()}のレベル</b><div class="pick grades">${grades.map((t,i)=>pill('grade',i,t)).join('')}</div></div>
  <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
  ${puz?'':'<h3>ヒントの量</h3><div class="pick">'+levels.map((t,i)=>pill('level',i,t)).join('')+'</div>'}
- <div class="rulebook">${puz?'同じ文字はまとめて開くよ。１問につきミスは10回まで。<br>間違いが少ないほど高得点！':(s.pair?'５語でクリア！　３秒以内に交代でパワー２倍！':'相手より先に５語完成で勝ち！')+(s.level?'　ミスすると１文字戻るよ。':'　光る文字だけをキャッチ！')+(s.pair&&s.players===1?'<br>きみが１文字取ったら、CPUも１文字手伝うよ。':'')}</div>
+ <div class="rulebook">${puz?'文字を続けてタップすると順番にジャンプ！<br>同じ文字はまとめて開くよ。ミスは10回まで。<br>間違いが少ないほど高得点！':(s.pair?'５語でクリア！　３秒以内に交代でパワー２倍！':'相手より先に５語完成で勝ち！')+(s.level?'　ミスすると１文字戻るよ。':'　光る文字だけをキャッチ！')+(s.pair&&s.players===1?'<br>きみが１文字取ったら、CPUも１文字手伝うよ。':'')}</div>
  <button class="primary ${puz?'red':'blue'}" data-do="start">${icon('play')}スタート<small>${puz?'全10問':'５語ゴール'}</small></button>
  <div class="keyNote">${arcadeKeys()}</div></section>`
  if(keep)$('#panel').scrollTop=old
@@ -83,7 +83,7 @@ function puzzleRound(){
  const m=match,idx=m.history.length,w=m.deck[idx],letters=w.en.toUpperCase(),answerSet=[...new Set(letters)]
  const board=jp()?shuffle([...answerSet,...shuffle([...kana].filter(c=>!answerSet.includes(c))).slice(0,26-answerSet.length)]):[...abc]
  board.push('?')
- const p={x:4,y:2,tx:4,ty:2,face:0,jump:0,auto:false,id:m.episode!=null&&settings.players===2&&idx%2?1-settings.first:settings.first,repeat:0}
+ const p={route:[],streak:0,x:4,y:2,tx:4,ty:2,face:0,jump:0,auto:false,id:m.episode!=null&&settings.players===2&&idx%2?1-settings.first:settings.first,repeat:0}
  Object.assign(m,{w,idx,letters,board,tried:new Set(),miss:0,players:[p],phase:'running',wait:0,msg:'',heard:false,highlight:-1,reactionEnd:0})
  arcSky(m.episode!=null?chapters[m.episode].place:['moonHall','arena2','arena4','arena5','arena3','frostLibrary'][w.group])
  const hint=settings.blind&&!m.practice&&m.episode==null?letters.length+' 文字のなぞ':w.ja+(w.en==='いちにち'?'（期間）':'')
@@ -93,11 +93,12 @@ function puzzleRound(){
  <div id="puzzleWord" class="slots" style="--slotScale:${Math.min(1,7/letters.length)}"></div>
  <div class="tower side${p.id}">${[0,1,2].map((row)=>'<div class="floor">'+board.slice(row*9,row*9+9).map((l,k)=>'<button data-do="cell" class="cell" data-cell="'+(row*9+k)+'" aria-label="'+(l==='?'?'ヒント、チャンスを１回使う':l)+'">'+(l==='?'?icon('bulb'):l)+'</button>').join('')+'</div>').join('')}
  <div id="climber">${hero(p.id)}</div></div>
- <div class="puzzleFoot"><span id="riddleNote" role="status">ジャンプで文字を取ろう！　電球はチャンス −1</span>
+ <div class="puzzleFoot"><button class="soft undoTile" data-do="undoTile" disabled><b>予約</b>取消</button>
+ <span id="riddleNote" role="status">続けて押すと順にジャンプ！　電球はチャンス −1</span>
  <button class="soft" data-do="solve">答えを見る</button></div>
  <div class="pControls">${['left','up','down','right','jump'].map((v,i)=>'<button data-pad="'+v+'" aria-label="'+['左','上','下','右','ジャンプ'][i]+'" class="padkey">'+(i===4?icon('jump')+'ジャンプ':icon(i===0?'left':'right'))+'</button>').join('')}</div>
  </div>`
- p.el=$('#climber');p.spr=p.el.querySelector('.sprite');m.cells=$$('.cell');puzzleDisplay();renderPuzzle()
+ p.el=$('#climber');p.spr=p.el.querySelector('.sprite');m.cells=$$('.cell');m.undo=$('.undoTile');puzzleDisplay();showRoute();renderPuzzle()
  mountBell(m)
 }
 function puzzleDisplay(){
@@ -105,43 +106,108 @@ function puzzleDisplay(){
  $('#lives').innerHTML=Array.from({length:10},(_,k)=>'<i class="'+(k<10-m.miss?'lit':'')+'"></i>').join('')
  $('#puzzleWord').innerHTML=[...m.letters].map(ch=>'<span class="slot '+(m.tried.has(ch)?'filled':'')+'" style="--tone:'+colors[m.players[0].id]+'">'+(m.tried.has(ch)?ch:'')+'</span>').join('')
 }
+// Only a jump already in the air is committed. Waiting tiles don't reveal
+// whether the guess is correct and carry no cost until the actual hit.
+const puzzleIndex=p=>p.ty*9+p.tx
+function puzzleAim(p,k){
+ p.tx=k%9;p.ty=Math.floor(k/9);p.auto=true
+}
+function showRoute(){
+ const m=match,p=m.players[0],running=m.phase==='running'
+ const current=running&&(p.auto||p.jump&&!p.hit)?puzzleIndex(p):-1
+ const last=p.route.at(-1)??(running&&p.auto?current:-1)
+ const undo=m.undo
+ undo.disabled=last<0
+ const word=last<0?'':m.board[last]==='?'?'電球':m.board[last]
+ undo.querySelector('b').textContent=word||'予約'
+ undo.setAttribute('aria-label',last<0?'予約なし':word+' の予約を取り消す')
+ m.cells.forEach((cell,k)=>{
+  const n=p.route.indexOf(k)+1
+  const rank=k===current?'★':n?String(n):''
+  if((cell.dataset.order||'')===rank)return
+  if(rank)cell.dataset.order=rank
+  else delete cell.dataset.order
+  const c=m.board[k]
+  const label=c==='?'?'ヒント、チャンスを１回使う':c+(m.tried.has(c)?m.letters.includes(c)?' 正解':' 使用済み':'')
+  cell.setAttribute('aria-label',label+(rank==='★'?' ジャンプ先':rank?' 予約'+rank+'番':''))
+ })
+}
+function puzzleNote(message,mood=''){
+ const note=$('#riddleNote')
+ note.textContent=message;note.dataset.mood=mood
+}
+function puzzleUndo(){
+ if(!puzzling()||scene!=='play'||modal||match.phase!=='running')return
+ const p=match.players[0]
+ let k=p.route.pop()
+ if(k==null){
+  if(!p.auto)return
+  k=puzzleIndex(p);p.auto=false
+  p.tx=Math.round(p.x);p.ty=Math.round(p.y)
+ }
+ puzzleNote((k===26?'電球':'「'+match.board[k]+'」')+' の予約を取り消したよ')
+ showRoute()
+}
 function puzzleGo(k){
- const m=match;if(!puzzling()||m?.phase!=='running'||modal||k<0||k>=27)return
- const p=m.players[0],goal={tx:k%9,ty:Math.floor(k/9),auto:true}
- if(p.jump||p.auto)p.plan=goal
- else Object.assign(p,goal)
+ const m=match;if(!puzzling()||scene!=='play'||m?.phase!=='running'||modal||!Number.isInteger(k)||!m.board[k])return
+ const p=m.players[0],c=m.board[k]
+ // A doubled letter in the spelling is one guess. Repeated taps must
+ // neither undo it nor spend a second chance on the hint.
+ if(m.tried.has(c)){puzzleNote('「'+c+'」はもう選んだよ');return}
+ if(((p.jump||p.auto)&&k===puzzleIndex(p))||p.route.includes(k))return
+ if(p.jump||p.auto){
+  p.plan=null;p.route.push(k)
+ }else puzzleAim(p,k)
+ if(!$('#riddleNote').dataset.mood){
+  puzzleNote(p.route.length?'★の次は ① から順にジャンプ！':c==='?'?'電球で１文字開くよ。チャンス −1':'「'+c+'」を取りに行くよ！')
+ }
+ showRoute()
 }
 const vectors={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}
 function puzzleMove(key){
  const p=match.players[0]
- // Keep the square under the jumper fixed until the hit has been resolved.
+ if(key==='jump'){
+  if(!p.jump){p.auto=true;showRoute()}
+  else if(p.plan)puzzleGo(puzzleIndex(p.plan))
+  return
+ }
+ // Steering takes control immediately without shifting a hit in midair.
+ const changed=p.route.length||p.auto
+ p.route.length=0
+ if(p.auto){p.tx=Math.round(p.x);p.ty=Math.round(p.y)}
  const target=p.jump?(p.plan??={tx:p.tx,ty:p.ty,auto:false}):p
- if(key==='jump'){target.auto=true;return}
  const [x,y]=vectors[key]
  target.tx=range(target.tx+x,0,8);target.ty=range(target.ty+y,0,2);target.auto=false
  p.repeat=.2
+ if(changed){puzzleNote('予約を解除したよ');showRoute()}
 }
+
 function puzzlePick(){
  const m=match,p=m.players[0],k=p.ty*9+p.tx;
  let c=m.board[k],note=$('#riddleNote')
- if(c==='?'){
-  c=[...m.letters].find(l=>!m.tried.has(l));m.heard=true;m.miss++;note.textContent='ヒントで「'+c+'」を開いたよ。チャンス −1'
- }else if(m.tried.has(c)){note.textContent='「'+c+'」はもう選んだよ。ほかの文字を選ぼう！';return}
- else if(!m.letters.includes(c)){m.miss++;note.textContent='「'+c+'」は入っていないよ。チャンス −1'}
+ const hint=c==='?'
+ if(!hint&&m.tried.has(c)){puzzleNote('「'+c+'」はもう選んだよ');return}
+ if(hint)c=[...m.letters].find(l=>!m.tried.has(l))
+ const ok=m.letters.includes(c),cell=m.cells[m.board.indexOf(c)]
+ p.streak=ok&&!hint?p.streak+1:0
+ if(hint){
+  m.heard=true;m.miss++;note.textContent='ヒントで「'+c+'」を開いたよ。チャンス −1'
+  // A hint can open a queued letter. Don't jump for it again.
+  p.route=p.route.filter(i=>m.board[i]!==c)
+ }else if(!ok){m.miss++;note.textContent='「'+c+'」は入っていないよ。チャンス −1'}
  else{
   const n=[...m.letters].filter(l=>l===c).length
-  note.textContent=n>1?'「'+c+'」が '+n+' か所に入ったよ！':'「'+c+'」が入ったよ！'
+  note.textContent=(p.streak>1?p.streak+' 連続！　':'')+'「'+c+'」'+(n>1?'が '+n+' か所！':'正解！')
  }
- const ok=m.letters.includes(c),cell=m.cells[m.board.indexOf(c)]
  m.tried.add(c);cell.classList.add(ok?'found':'miss');cell.setAttribute('aria-label',c+(ok?' 正解':' 使用済み'))
- fx(!ok?'bad':m.board[k]==='?'?'hint':'coin');puzzleDisplay()
+ fx(!ok?'bad':hint?'hint':'coin');puzzleDisplay()
  m.reaction=ok?'smile':'surprise';m.reactionEnd=stageTime+.63
  const source=m.cells[k]
  if(ok){
   for(const slot of $$('#puzzleWord .slot'))if(slot.textContent===c)flyLetter(p,source,slot,c)
   stardust(source,p.id)
  }else wobble($('#lives'))
- note.dataset.mood=!ok?'bad':m.board[k]==='?'?'hint':'good'
+ note.dataset.mood=!ok?'bad':hint?'hint':'good'
  if([...m.letters].every(l=>m.tried.has(l)))endPuzzle(true)
  else if(m.miss>=10)endPuzzle(false)
 }
@@ -160,17 +226,21 @@ function puzzleStep(dt){
  if(m.phase==='celebrate'){p.jump=Math.max(0,p.jump-dt);m.wait-=dt;if(m.wait<=0)answer();return}
  if(p.jump>0){
   p.jump=Math.max(0,p.jump-dt)
-  if(!p.hit&&p.jump<=.245){p.hit=true;puzzlePick()}
-  if(!p.jump&&p.plan){Object.assign(p,p.plan);p.plan=null}
+  if(!p.hit&&p.jump<=.245){p.hit=true;puzzlePick();showRoute()}
+  if(!p.jump&&m.phase==='running'){
+   if(p.plan){Object.assign(p,p.plan);p.plan=null}
+   else if(p.route.length)puzzleAim(p,p.route.shift())
+   showRoute()
+  }
   return
  }
  p.repeat-=dt
  let dx=p.tx-p.x,dy=p.ty-p.y
  const dist=Math.hypot(dx,dy);p.face=0
  if(dist>.001){
-  const frac=Math.min(1,dt*(p.auto?15:9)/dist);p.x+=dx*frac;p.y+=dy*frac
+  const frac=Math.min(1,dt*(p.auto?(p.route.length?21:15):9)/dist);p.x+=dx*frac;p.y+=dy*frac
   p.face=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):dy<0?2:0
- }else if(p.auto){p.x=p.tx;p.y=p.ty;jump(p)}
+ }else if(p.auto){p.x=p.tx;p.y=p.ty;jump(p);showRoute()}
  else{
   if(p.repeat<=0){let a=[...arcHeld.values()].findLast(a=>a.key!=='jump')
    if(a){puzzleMove(a.key);p.repeat=.01}
@@ -184,10 +254,10 @@ function renderPuzzle(){
  const action=m.phase==='celebrate'?(m.solved?'wave':'surprise'):walking?'run':m.reactionEnd>stageTime?m.reaction:'idle'
  pose(p.spr,p.jump,p.face,action)
  const k=Math.round(p.y)*9+Math.round(p.x)
- const aim=p.plan||p,goal=aim.ty*9+aim.tx
+ const aim=p.plan||p,goal=m.phase==='running'?puzzleIndex(aim):-1
  if(goal!==p.goal){
   m.cells[p.goal]?.classList.remove('aim')
-  m.cells[goal].classList.add('aim');p.goal=goal
+  m.cells[goal]?.classList.add('aim');p.goal=goal
  }
  p.el.classList.toggle('striding',!p.jump&&walking)
  if(m.highlight!==k){m.cells[m.highlight]?.classList.remove('marked');m.highlight=k;m.cells[k]?.classList.add('marked')}
@@ -463,7 +533,15 @@ function arcadeResults(){
 
 function clearArcade(){
  arcHeld.clear()
- for(const p of match?.players||[]){p.go=null;p.move=null;p.auto=false;p.plan=null;p.sprint=false}
+ for(const p of match?.players||[]){
+  // Pause freezes explicit taps. Held direction keys are always released.
+  if(p.route&&match.phase==='running'){p.plan=null;continue}
+  p.go=null;p.move=null;p.auto=false;p.plan=null;p.sprint=false
+  if(p.route){
+   p.route.length=0;match.cells[p.goal]?.classList.remove('aim')
+   p.goal=-1;showRoute()
+  }
+ }
  $$('.stick b').forEach(b=>b.style.translate='')
 }
 function arcadeControls(){
@@ -475,6 +553,11 @@ function arcadeControls(){
  }
  document.addEventListener('keydown',e=>{
   if(!ready()||e.ctrlKey||e.altKey||e.metaKey)return
+  if(puzzling()&&e.code==='Backspace'){
+   e.preventDefault()
+   if(!e.repeat)puzzleUndo()
+   return
+  }
   const k=e.code,key=({KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowRight:'right',ArrowLeft:'left',Space:'jump',Enter:'jump',NumpadEnter:'jump'})[k]
   if(!key)return
   if(key==='jump'&&!puzzling()){
@@ -505,6 +588,11 @@ function arcadeControls(){
  }
  document.addEventListener('pointerdown',e=>{
   if(!ready())return
+  // Two fingers can suppress both browser clicks. Register each touch once.
+  const tile=puzzling()&&e.pointerType==='touch'&&e.target.closest('[data-cell]')
+  if(tile){
+   e.preventDefault();initAudio();fx('tap');puzzleGo(+tile.dataset.cell);return
+  }
   const dash=e.target.closest('[data-sprint]')
   if(dash){e.preventDefault();onDash(+dash.dataset.sprint);return}
   if(e.target.closest('.storm')&&settings.players===1){e.preventDefault();onDash(0,true);return}

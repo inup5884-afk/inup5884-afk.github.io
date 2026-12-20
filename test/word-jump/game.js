@@ -237,6 +237,7 @@ function doAction(button){
  case 'gate':stairGate(+d.to);break
  case 'land':stairTarget(+d.floor,+d.col);break
  case 'stairHint':stairHint();break
+ case 'undoTile':puzzleUndo();break
  case 'cell':puzzleGo(+d.cell);break
  case 'retry':if(mode==='tower'){startTower(match.history.filter(h=>h.review).map(h=>h.word));break}if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
  case 'help':help();break
@@ -282,7 +283,12 @@ async function boot(){
   artPreload[n]=new Image();artPreload[n].src=ART[n]
  }
  if(!document.fullscreenEnabled)$('[data-do="full"]').hidden=true
- document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(!b||b.disabled||b.closest('[hidden],[inert]'))return;if((b.dataset.do==='control'&&e.detail)||(b.dataset.do==='block'&&e.pointerType==='touch'))return;doAction(b)})
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-do]')
+  if(!b||b.disabled||b.closest('[hidden],[inert]'))return
+  if((b.dataset.do==='control'&&e.detail)||(['block','cell'].includes(b.dataset.do)&&e.pointerType==='touch'))return
+  doAction(b)
+ })
  document.addEventListener('change',e=>{if(e.target.id==='gradeFilter'){gradeFilter=+e.target.value;groupFilter=-1;book()}else if(e.target.id==='groupFilter'){groupFilter=+e.target.value;book()}else if(e.target.id==='filter'){filter=e.target.value;book()}})
  arcadeControls();hookControls();requestAnimationFrame(loop)
  const direct=location.hash.match(/^#story-(10|[1-9])$/)
