@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const names=['ソル','セレナ'],colors=['#57f3ee','#ff8eb9'];
 const icons={
+bookmark:'<path d="M7 4h18v24l-9-6-9 6Z" stroke="currentColor" stroke-width="2.5"/><path d="m11 13 3 3 7-7" stroke="currentColor" stroke-width="2.5"/>',
 slow:'<g stroke="#102b41" stroke-width="1.4"><path d="M5 19l-4-3 1 5 4 1q-1 6 4 5l2-4h4l1 4q5 1 5-5c9 0 10-6 8-10-3-5-10-3-11 2Z" fill="#a1ffba"/><path d="M3 20C3 5 21 4 22 20Z" fill="#37b797"/><path d="M6 12l4 2 3-5 3 5 4-1m-10 1-1 5m7-5 2 5" stroke="#156674"/><path d="M3 19h19q3 4-10 4T3 19Z" fill="#ffe174"/></g><circle cx="26" cy="14" r="1.6" fill="#152942"/><path d="M27 18q1 1 3-.5" stroke="#152942" stroke-width="1.2"/>',
 magnify:'<g stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M8 13h10M13 8v10"/></g>',
 overview:'<g stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M8 13h10"/></g>',

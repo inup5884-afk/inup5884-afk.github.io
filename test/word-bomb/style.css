@@ -345,6 +345,14 @@ mark{background:none;color:#80f8e5;font-weight:900}
 #panel.solved .summary canvas{width:6.8em}
 #panel.solved .body{padding-top:0}
 .solved .btns{gap:1.8em}
+#panel.solved .intermission{gap:.8em;justify-content:space-evenly}
+#panel.solved .intermission button{min-width:0;min-height:2.65em}
+#panel.solved .intermission .rest{color:#d6e5ff;gap:.32em;padding:.45em .68em}
+#panel.solved .rest .ico{color:#82f3d4}
+@media(max-aspect-ratio:1/1){
+ #panel.solved .intermission{flex-wrap:wrap;justify-content:center}
+ .intermission .gain{width:100%;flex-direction:row;gap:.6em}
+}
 .gain{color:#ffe678;flex-direction:column;gap:.06em}
 .gain small{font-size:.71em;color:#d9d6ff}
 #panel.finish .price{margin:.06em auto .4em}

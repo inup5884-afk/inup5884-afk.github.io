@@ -26,10 +26,15 @@ function writeSlot(story,record){
   else localStorage.removeItem(saveKey)
  }catch{}
 }
-function checkpoint(){
+function hasClear(record){
+ const g=record?.state;
+ return record?.cleared===true&&!isStory(g)&&g.results?.[g.round]?.marks?.[0]===true
+}
+function checkpoint(cleared=false){
  if(!game||mode!=='play'||!['','pause','help','treasure','treasureResult'].includes(popup))return;
  const state={...game,particles:[],pops:[],trip:null,flee:false,route:[],corner:null,blockGoal:false,marker:-1};
  const record={state,note:game.trip?null:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace};
+ if(cleared)record.cleared=true;
  writeSlot(isStory(game),JSON.parse(JSON.stringify(record)))
 }
 function clearCheckpoint(story=isStory(game)){
@@ -44,7 +49,9 @@ function resume(record=bookmark){
  save();scene=null;
  game=JSON.parse(JSON.stringify(state));mode='play';$('#app').classList.add('playing');
  $('#home').hidden=true;$('#field').hidden=false;
- syncTools();presentStage();$('#note').textContent=record.note||objective();draw();pause()
+ syncTools();presentStage();$('#note').textContent=record.note||objective();draw();
+ // Render the saved result directly. Crossing the exit again would award the time bonus twice.
+ if(hasClear(record))showClear();else pause()
 }
 function updateBombButton(way){
  const g=game,left=g.power.capacity-g.bombs.length,el=$('#bomb');

@@ -222,21 +222,32 @@ function pause(){
 }
 function solved(){
  const g=game,w=g.word;
- clearCheckpoint();
  const report=scoreStage();
- if(isStory(g))saveChapter(g,report);
+ if(isStory(g)){
+  clearCheckpoint();saveChapter(g,report)
+ }else if(endOfSet(g)&&!opts.peace){
+  const {best,key}=courseBest(g);
+  best[key]=Math.max(g.score,best[key]||0)
+ }
  recordStage(g,report);
- opts.words[w.id]=(opts.words[w.id]||0)+1;save();chime([523,659,784,1047]);
+ opts.words[w.id]=(opts.words[w.id]||0)+1;save();
+ if(!isStory(g))checkpoint(true);
+ chime([523,659,784,1047]);showClear()
+}
+function showClear(){
+ const g=game,w=g.word,report=g.results[g.round];
  panel('solved',isStory(g)?chapterNo(g.episode)+' クリア！':(g.round+1)+'面 クリア！',`<div class="summary">${hero(g.player)}<div class="winWord"><h3>${w.en}</h3><div class="row">${w.ja}<button data-act="listen" aria-label="単語を聞く" data-i="${w.id}" class="listen">${icon('sound')}</button></div></div>${hero(1-g.player)}</div>
  ${medals(report.marks)}
  <div class="example"><div class="en">${emphasize(w)} <button data-act="sentence" data-i="${w.id}" aria-label="例文を聞く" class="listen">${icon('sound')}</button></div><div class="jpLine">${w.meaning}</div></div>
- <div class="btns"><div class="gain">+${report.points} pt<small>${g.bestChain>1?'最大 '+g.bestChain+' コンボ':'ブロック '+report.bricks+' 個'}</small></div>${btn('next',(isStory(g)?'お話の続き':endOfSet(g)?'結果を見る':(g.round+2)+'面へ'+(!opts.peace?'　敵'+stages[g.round+1].enemies+'匹':''))+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
+ <div class="btns${isStory(g)?'':' intermission'}"><div class="gain">+${report.points} pt<small>${g.bestChain>1?'最大 '+g.bestChain+' コンボ':'ブロック '+report.bricks+' 個'}</small></div>${isStory(g)?'':btn('home',icon('bookmark')+'ここで休む','minor rest')}${btn('next',(isStory(g)?'お話の続き':endOfSet(g)?'結果を見る':(g.round+2)+'面へ'+(!opts.peace?'　敵'+stages[g.round+1].enemies+'匹':''))+icon('play'),'primary')}</div>`,false);speak(w.id,0,false)
+}
+function courseBest(g){
+ return isTour(g)?{best:opts.tourBest??={},key:stageKey(g.first||0)}:{best:opts.best,key:opts.level}
 }
 function finish(){
  const g=game;
- const words=tourWords(g),first=g.first||0;
- const best=isTour(g)?(opts.tourBest??={}):opts.best,key=isTour(g)?stageKey(first):opts.level;
- if(!opts.peace){best[key]=Math.max(g.score,best[key]||0);save()}
+ const words=tourWords(g),first=g.first||0,{best,key}=courseBest(g);
+ if(hasClear(saves[0]))clearCheckpoint(false);
  chime([392,523,659,784,659,784,1047]);
  const stars=g.results.reduce((n,r)=>n+(r?.marks.filter(Boolean).length||0),0);
  const title=isTour(g)?(first?first===11?'12面':first+1+'〜12面':'全12面'):'３問';

@@ -41,7 +41,7 @@ function newRound(round){
  presentStage();
  notice(opts.guide?'金の文字を\nタップしよう！':'発音を聞いて\n文字を選ぼう',3.3);
  draw();speak(g.word.id,0,false);
- if(isTour(g))checkpoint()
+ if(isTour(g)||(!isStory(g)&&round>0))checkpoint()
 }
 function buildCourtyard(g,w,round){
  const slots=[];

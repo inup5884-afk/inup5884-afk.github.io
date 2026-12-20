@@ -162,10 +162,10 @@ function resumeChoices(){
  const rows=[];
  for(const [id,slot] of saves.entries()){
   if(!slot)continue;
-  const {state:g,level}=slot;
-  rows.push({id,level,player:g.player,short:id?chapterNo(g.episode):grades[level]+' '+(g.round+1)+'/'+g.set.length,
+  const {state:g,level}=slot,done=hasClear(slot);
+  rows.push({id,level,player:g.player,short:id?chapterNo(g.episode):done?(g.round+1)+'面クリア':grades[level]+' '+(g.round+1)+'/'+g.set.length,
    title:id?chapterNo(g.episode)+'　'+stories[g.episode].title:episodeLabel(g)+'　'+(g.round+1)+' / '+g.set.length,
-   label:g.word.ja+'　'+g.next+' / '+g.word.en.length+' 文字',episode:g.episode})
+   label:done?'クリア！　'+(endOfSet(g)?'結果を見る':'つぎは'+(g.round+2)+'面'):g.word.ja+'　'+g.next+' / '+g.word.en.length+' 文字',episode:g.episode})
  }
  const r=reading();
  if(r)rows.push({id:2,player:r.player,level:r.level,short:chapterNo(r.i),title:chapterNo(r.i)+'　'+stories[r.i].title,
