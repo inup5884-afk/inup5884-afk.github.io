@@ -313,6 +313,9 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .actions .primary{flex:1.18}
 .actions #again{flex:1.13}
 .actions button{font-size:clamp(13px,min(3.8vw,2.5dvh),20px);min-height:clamp(46px,7.3dvh,62px);white-space:nowrap}
+#advance{flex-direction:column;gap:0;line-height:1.3}
+#remainingReview{font:800 clamp(11px,min(3.2vw,1.9dvh),15px)/1.28 var(--reading)}
+#advance.secondary #remainingReview{color:#a9fff3}
 #game #pads .pad[data-wide="5"]{font-size:clamp(15px,min(4.88vw,4.35dvh),39px)}
 #game #pads .pad[data-wide="6"]{font-size:clamp(13px,min(4.07vw,3.65dvh),33px)}
 @media(max-width:360px){
@@ -949,7 +952,11 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
    <div id="prizes"><span id="prizeCount"></span><div id="coins"></div></div>
    <p id="summary"></p><div id="review"></div>
   </div>
-  <div class="actions"><button class="secondary" id="return">選曲へ</button><button id="again" class="secondary"></button><button class="primary" id="advance">次の9語へ</button></div>
+  <div class="actions">
+   <button class="secondary" id="return">選曲へ</button>
+   <button id="again" class="secondary"></button>
+   <button class="primary" id="advance"><span id="advanceTitle">次の9語へ</span><small id="remainingReview" hidden></small></button>
+  </div>
  </section>
 </main>
 <dialog id="logbook" aria-labelledby="logTitle">
@@ -1598,14 +1605,23 @@ function chart(toReview,groups=dealTrios(toReview)){
  previousTrios=groups.map(trioKey);
  rounds=list;events=rounds.flatMap(x=>x.events)
 }
-async function begin(review,quick=null,fromBook=false){
+async function begin(review,quick=null,source=''){
  if(loading)return;loading=true;
+ const origin=mode;
  $('start').disabled=true;
  try{
   stopSample();stopReading();silence();
   await initAudio();
-  await Promise.all([castReady,preload(chosenGroups())]);
-  if(fromBook&&!bookInSync())return;
+  if(mode!==origin)return;
+  if(source==='next'){
+   const next=await prepareNextReview();
+   if(!next||mode!==origin)return;
+   reviewBatch=next;
+   if(review)quick=planQuick(next)
+  }else{
+   await Promise.all([castReady,preload(chosenGroups())]);
+   if(mode!==origin||source==='book'&&!bookInSync())return
+  }
   practice=review;quickFocus=quick?.targets??null;
   chart(review,quick?.groups);saveUnits();prepareRecord();
   // A pause can replay a measure, but it does not start a new set of goals.
@@ -1736,6 +1752,17 @@ document.addEventListener('keydown',e=>{
   if((e.code==='Enter'||e.code==='Space')&&document.activeElement===document.body){e.preventDefault();begin(false)}
  }
 });
+function updateResultActions(){
+ const advance=$('advance'),remaining=reviewBatch?weak.size:0;
+ const focused=document.activeElement===advance;
+ setText('advanceTitle',reviewBatch?'次の復習':linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
+ setText('remainingReview',remaining?'残り'+remaining+'語':'');
+ $('remainingReview').hidden=!remaining;
+ advance.hidden=!!reviewBatch&&!remaining;
+ $('again').className=wrongWords.size||advance.hidden?'primary':'secondary';
+ advance.className=wrongWords.size?'secondary':'primary';
+ if(focused&&advance.hidden)$('again').focus({preventScroll:true})
+}
 function finish(){
  screen('end');
  retryScores();
@@ -1752,10 +1779,7 @@ function finish(){
  if(!practice&&!reviewBatch&&!shuffleMode&&wrongWords.size===0&&events.length===27&&new Set(events.map(v=>v.word[0])).size===9)markComplete();
  const timing=timingCounts(),cleared=summarizeWords(timing);
  finishRecord();savePerformance(correct,rhythm,timing,cleared);
- setText('advance',reviewBatch?(weak.size?'次の復習':'選曲へ戻る'):linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
- $('advance').hidden=!!reviewBatch&&!weak.size;
- $('again').className=wrongWords.size||$('advance').hidden?'primary':'secondary';
- $('advance').className=wrongWords.size?'secondary':'primary';
+ updateResultActions();
  for(const [en,ja] of vocab){
   const btn=document.createElement('button');
   if(en.length>=8||ja.length>4)btn.classList.add('longWord');
@@ -1851,6 +1875,15 @@ function refreshStudyStatus(){
  if($('booklet').open)refreshOpenBook();
  setText('memoryNote',storageAvailable?'':'学習データを一時保存中です')
 }
+// Read before starting a review even if another tab's storage event is queued.
+// Keep unsaved local corrections when the browser has blocked storage.
+function syncReviewQueue(){
+ try{
+  const saved=readUnits();
+  if(!lastStored||differs(saved,lastStored,['weak','done']))syncLearning(saved)
+ }catch{storageAvailable=false}
+ showUnit();renderSaveState()
+}
 function saveUnits(studyOnly=false,repeated=null){
  const changes={},wasAvailable=storageAvailable;
  if(!studyOnly){
@@ -1899,6 +1932,7 @@ function showUnit(){
  $('todo').hidden=!weak.size;
  setText('todo',weak.size);
  $('study').setAttribute('aria-label','単語帳　苦手な単語'+weak.size+'語');
+ if(mode==='end'&&reviewBatch)updateResultActions()
 }
 function selectUnit(name,random=false){
  if(loading)return;
@@ -1952,9 +1986,7 @@ function mixedGroups(){
 $('advance').onclick=()=>{
  if(loading||mode!=='end')return;
  if(reviewBatch){
-  if(!weak.size){home();return}
-  reviewBatch=troubleGroups();
-  if(quickFocus)begin(true,planQuick(reviewBatch));else begin(false);
+  begin(!!quickFocus,null,'next');
   return
  }
  if(linkSongs)choose(index+1);
@@ -2039,6 +2071,20 @@ function chosenGroups(){
 const numPages=()=>Math.ceil(weak.size/9);
 function troubleGroups(page=0){
  return practiceGroups([...weak].slice(page*9,page*9+9))
+}
+async function prepareNextReview(){
+ // Only replace the finished set when its successor is ready. Returning to
+ // song selection or clearing the queue must leave the last run intact.
+ syncReviewQueue();
+ for(let tries=0;tries<3&&weak.size;tries++){
+  const targets=[...weak].slice(0,9),batch=practiceGroups(targets);
+  await Promise.all([castReady,preload(batch)]);
+  if(mode!=='end'||document.hidden)return null;
+  syncReviewQueue();
+  const current=[...weak].slice(0,9);
+  if(current.length===targets.length&&targets.every((word,i)=>word===current[i]))return batch
+ }
+ return null
 }
 function practiceGroups(targets){
  const sameUnit=new Set(targets.map(w=>topicFor.get(w)));
@@ -2149,6 +2195,7 @@ async function readWord(en,el,visible,label){
  }
 }
 function readResult(en,el){
+ if(loading)return;
  return readWord(en,el,()=>mode==='end'&&!$('logbook').open,$('summary'))
 }
 async function readBook(idx,all=false){
@@ -2232,11 +2279,7 @@ function refreshOpenBook(){
  return true
 }
 function bookInSync(){
- try{
-  const saved=readUnits();
-  if(!lastStored||differs(saved,lastStored,['weak']))syncLearning(saved)
- }catch{storageAvailable=false}
- showUnit();
+ syncReviewQueue();
  return !refreshOpenBook()
 }
 function showBook(isTrouble,num=0,updated=false){
@@ -2291,7 +2334,7 @@ function playFromBook(quick){
  if(revision&&!bookInSync())return;
  stopReading();$('booklet').close();
  reviewBatch=revision?queue:null;
- begin(quick,quick?quickPlan:null,revision)
+ begin(quick,quick?quickPlan:null,revision?'book':'')
 }
 $('playBook').onclick=()=>playFromBook(false);
 $('quickBook').onclick=()=>playFromBook(true);
@@ -2301,6 +2344,7 @@ document.addEventListener('visibilitychange',()=>{
   if($('booklet').open&&concealed)showBookAnswer()
  }
  else if($('booklet').open)bookInSync()
+ else if(mode==='end'&&reviewBatch)syncReviewQueue()
 });
 updateSpeed();
 
