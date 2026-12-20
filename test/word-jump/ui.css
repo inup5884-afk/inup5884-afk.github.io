@@ -1868,3 +1868,50 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .tPhoto{animation:finishStar .35s ease-out both}
  @keyframes finishStar{0%{scale:.58;opacity:.1}62%{scale:1.08;opacity:1}100%{scale:1}}
 }
+
+/* 教科ごとのしおり。ステージを再挑戦しても読みかけのページが分かる。 */
+.letterBook .collection{display:flex;align-items:center;justify-content:center;gap:1.15em;line-height:1.2;margin:.52em 0 .8em}
+.letterBook .collection>span{display:flex;align-items:center;gap:.28em;white-space:nowrap}
+.letterBook .collection .goldBell{margin:0}
+.taleSubjects{display:flex;align-items:stretch;border-radius:2em;padding:.19em;background:#181332;box-shadow:0 0 0 1px #95719f,inset 0 .15em .32em #060414}
+.taleSubjects button{min-width:4.2em;border-radius:2em;min-height:2.2em;font-weight:900;color:#dcd0ff}
+.taleSubjects button[aria-pressed=true]{background:linear-gradient(#c2fff2,#53e2d6);color:#242046;box-shadow:0 .11em 0 #126270}
+.taleSubjects button:last-child[aria-pressed=true]{background:linear-gradient(#ffe2ef,#ff92c6);box-shadow:0 .11em 0 #953262}
+.pageRibbon{display:block;width:.81em;height:1.25em;background:linear-gradient(90deg,#19b6b0,#6bffeb 45%,#2cdaca);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.seal .pageRibbon{position:absolute;top:-.22em;left:.16em;pointer-events:none;background:#65ffee}
+.seal.stamped .pageRibbon{background:#047f89}
+.savedPage{position:absolute;top:.56em;left:.52em;display:flex;align-items:center;gap:.42em;font-weight:900;padding:.24em .7em .27em .55em;border-radius:.36em;background:#181332ec;color:#f0ffff;border:1px solid #7fffe4;box-shadow:0 .13em .35em #22123c78;z-index:1}
+.savedPage .pageRibbon{align-self:flex-start;margin-top:-.24em;height:1.46em}
+.pageBtns #beatCue{font:800 1em/1.35 var(--base);letter-spacing:0;white-space:nowrap}
+@media(orientation:portrait){
+ .letterBook .collection{gap:.85em;margin:.7em 0 .8em}
+ .letterBook .collection>span{gap:.22em}
+ .letterBook .taleSubjects button{min-width:3.75em;min-height:2.55em}
+ .seal .pageRibbon{left:.11em;width:.61em;height:1.01em}
+ .savedPage{font-size:.94em}
+}
+@media(orientation:portrait) and (max-height:690px){
+ .letterBook .collection{margin:.55em 0;gap:.68em}
+ .letterBook .taleSubjects button{min-width:3.68em;min-height:2.3em}
+ .savedPage{font-size:.89em}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .letterBook .collection{margin:.35em 0 .56em}
+ .letterBook .collection .taleSubjects button{min-width:4.35em}
+ .seal .pageRibbon{width:.68em;height:1em}
+ .letterBook .allClear{margin-top:.58em;padding-block:.49em}
+}
+@media(orientation:portrait) and (min-height:631px) and (max-height:726px) and (max-width:700px){
+ .letterBook{--cover:clamp(10em,calc(100dvh - 42em),14em);padding-block:.8em}
+ .letterBook:has(.allClear){--cover:clamp(9.5em,calc(100dvh - 43.5em),13em)}
+ .letterBook .albumArt{height:var(--cover)}
+ .letterBook .albumArt .pagePic{width:min(100%,calc(var(--cover) * var(--pic-ratio)))}
+ .letterBook .chapterNav{margin-top:.4em}
+ .letterBook .allClear{margin-top:.55em;padding-block:.51em}
+}
+@media(orientation:landscape) and (max-height:369px){
+ .letterBook{padding-block:.56em}
+ .letterBook .spread{margin-block:.3em}
+ .letterBook .allClear{margin:0;position:absolute;top:1em;right:1.4em;padding:.72em .9em}
+ .letterBook .collection{margin-block:.24em .32em}
+}

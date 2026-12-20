@@ -10,6 +10,17 @@ function storyRecord(){
   try{data=JSON.parse(localStorage.getItem(key))}catch{}
   if(!Array.isArray(data?.done)||data.done.length!==10)data={done:Array(10).fill(false),focus:0,marks:{}}
   if(!Array.isArray(data.bells)||data.bells.length!==10)data.bells=Array(10).fill(false)
+  if(!Number.isInteger(data.focus)||!chapters[data.focus])data.focus=0
+  const marks={}
+  for(const [i,c] of chapters.entries()){
+   const mark=data.marks?.[i]
+   if(mark?.side==='mission')marks[i]={side:'mission'}
+   else if(mark?.side==='before'||(mark?.side==='after'&&data.done[i])){
+    const lines=c[mark.side]
+    marks[i]={side:mark.side,index:Number.isInteger(mark.index)?range(mark.index,0,lines.length-1):0}
+   }
+  }
+  data.marks=marks
   readingCache.set(key,data)
  }
  return readingCache.get(key)
@@ -26,10 +37,23 @@ function artPanel(code,inside=''){
  return '<div class="pagePic" style="--pic-ratio:'+ratio+';background-image:url('+ART[src]+');background-position:'+pos+';background-size:'+size+'">'+inside+'</div>'
 }
 const chapterNumber=i=>'第'+(i+1)+'話'
+function bookmarkText(i,mark){
+ if(mark.side==='mission')return 'ステージ'
+ return (mark.side==='before'?'前半':'後半')+' '+(mark.index+1)+' / '+chapters[i][mark.side].length
+}
+function resumeChapter(){
+ const mark=storyRecord().marks[openPage]
+ if(mark?.side==='mission')missionPage()
+ else readChapter(mark?.side,mark?.index)
+}
 const playName=kind=>({stairs:openPage===6?'光の門':'星の階段',catch:'星ふりキャッチ',puzzle:'ことばパズル',coop:'ジャンプ協力'})[kind]
 function chapterStrip(selected,buttons){
- const tag=buttons?'button':'span',bells=storyRecord().bells
- return '<div class="chapterStrip">'+storyRecord().done.map((cleared,i)=>'<'+tag+(buttons?' data-do="talePick" data-page="'+i+'" aria-label="'+chapterNumber(i)+' '+chapters[i].title+(cleared?' クリア':'')+(bells[i]?' 金の鈴':'')+'" aria-pressed="'+(selected===i)+'"':'')+' class="seal'+(cleared?' stamped':'')+(selected===i?' chosen':'')+'"><small>'+(i+1)+'</small><b>'+(cleared?letterText[i]:icon('star'))+'</b>'+(bells[i]?goldBell:'')+'</'+tag+'>').join('')+'</div>'
+ const tag=buttons?'button':'span',{done,bells,marks}=storyRecord()
+ return '<div class="chapterStrip">'+done.map((cleared,i)=>{
+  const ribbon=buttons&&marks[i]
+  const label=chapterNumber(i)+' '+chapters[i].title+(cleared?' クリア':'')+(bells[i]?' 金の鈴':'')+(ribbon?' しおり '+bookmarkText(i,ribbon):'')
+  return '<'+tag+(buttons?' data-do="talePick" data-page="'+i+'" aria-label="'+label+'" aria-pressed="'+(selected===i)+'"':'')+' class="seal'+(cleared?' stamped':'')+(selected===i?' chosen':'')+'">'+(ribbon?'<i class="pageRibbon"></i>':'')+'<small>'+(i+1)+'</small><b>'+(cleared?letterText[i]:icon('star'))+'</b>'+(bells[i]?goldBell:'')+'</'+tag+'>'
+ }).join('')+'</div>'
 }
 function taleSelect(key,label,entries,value=settings[key]){
  return '<label>'+label+'<select data-setting="'+key+'" aria-label="'+label+'">'+entries.map((txt,i)=>'<option value="'+i+'" '+(i===value?'selected':'')+'>'+txt+'</option>').join('')+'</select></label>'
@@ -39,17 +63,19 @@ function showChapters(i=storyRecord().focus){
  openPage=range(i||0,0,9)
  const c=chapters[openPage],mark=rec.marks[openPage]
  const count=rec.done.filter(Boolean).length
+ const tabs=subjects.map((txt,n)=>'<button data-do="taleSubject" data-value="'+n+'" aria-pressed="'+(s.subject===n)+'">'+txt+'</button>').join('')
+ const tag=mark?'<div class="savedPage"><i class="pageRibbon"></i>'+bookmarkText(openPage,mark)+'</div>':''
  setScene('chapters');match=null;reading=null
  $('#panel').innerHTML=`<section class="card letterBook">${backButton}
  <h2>星降る夜の手紙</h2>
- <div class="collection">${subjectName()}　・　文字 <b>${count} / 10</b>　${goldBell} 金の鈴 <b>${rec.bells.filter(Boolean).length} / 10</b></div>
- <div class="spread"><div class="albumArt">${artPanel(c.art,rec.bells[openPage]?diaryButton(openPage):rec.done[openPage]?'<div class="cleared">クリア！</div>':'')}</div>
+ <div class="collection"><div class="taleSubjects" role="group" aria-label="教科">${tabs}</div><span>文字 <b>${count} / 10</b></span><span>${goldBell}金の鈴 <b>${rec.bells.filter(Boolean).length} / 10</b></span></div>
+ <div class="spread"><div class="albumArt">${artPanel(c.art,tag+(rec.bells[openPage]?diaryButton(openPage):rec.done[openPage]?'<div class="cleared">クリア！</div>':''))}</div>
  <div class="chapterInfo">
  <div class="chapterNav"><button data-do="talePick" data-page="${(openPage+9)%10}" aria-label="前の話">${icon('left')}</button>
  <b>${chapterNumber(openPage)}</b>
  <button data-do="talePick" data-page="${(openPage+1)%10}" aria-label="次の話">${icon('right')}</button></div>
  <h3>${c.title}</h3><p>${c.task}</p><div class="stageName">${playName(c.kind)}　・　${c.count}${c.kind==='catch'?'語':'問'}</div>
- <button class="primary red" data-do="taleRead">${icon('play')}${mark?'つづきから':rec.done[openPage]?'もう一度読む':'お話を読む'}</button>
+ <button class="primary red" data-do="taleRead">${icon('play')}${mark?.side==='mission'?'ステージへ':mark?'つづきから':rec.done[openPage]?'通して読む':'お話を読む'}</button>
  <div class="quickStory">${mark?'<button data-do="taleReset">最初から読む</button>':''}${mark?.side==='mission'?'':'<button data-do="taleMission">ステージへ</button>'}</div></div></div>
  ${chapterStrip(openPage,true)}
  <div class="bookOptions">${taleSelect('grade','学年',grades)+taleSelect('players','人数',['ひとり＋CPU','ふたり'],s.players-1)+taleSelect('first','１人目',names)+taleSelect('level','ヒント',levels)}</div>
@@ -65,7 +91,7 @@ function readChapter(side='before',index=0){
  const art=lines.slice(0,index+1).reverse().find(line=>line[2])?.[2]||c.art
  const encore=side==='after'&&openPage===9
  const join=encore&&index===1
- const next=side==='before'?'ステージへ':openPage<9?'次の話へ':'エンディング'
+ const next=side==='before'?(rec.done[openPage]?'後半へ':'ステージへ'):openPage===9?'エンディング':rec.marks[openPage+1]?'次のしおりへ':'次の話へ'
  reading={side,index,speaker,mood:mood||'idle'}
  if(join||body.startsWith('ドン、ドン、……')){storyBeat();reading.drum=stageTime+.39}
  if(encore&&index===2)clap()
@@ -78,15 +104,17 @@ function readChapter(side='before',index=0){
  <button class="scenePic" data-do="taleFlip" aria-label="挿絵を押して次へ">${artPanel(art,speaker===2?'<div class="kingPortrait">'+kingArt+'</div>':'')}</button>
  <div class="dialogue voice${speaker}"><div class="actor">${speaker===2?bolt:hero(speaker)}</div>
  <div class="speech"><b>${names[speaker]||'カミナリ大王'}</b><p aria-live="polite">${body}</p></div></div>
- <div class="pageBtns"><button class="soft" data-do="talePrev" ${index?'':'disabled'}>戻る</button>
- <span id="beatCue">${join?'ドン、ドン':(index+1)+' / '+lines.length}</span>
+ <div class="pageBtns"><button class="soft" data-do="talePrev" ${index||side==='after'?'':'disabled'}>戻る</button>
+ <span id="beatCue">${join?'ドン、ドン':bookmarkText(openPage,reading)}</span>
  <button class="soft ${join?'applause':''}" data-do="taleNext">${join?'手をたたく':end?next:'つぎへ'}${icon('play')}</button></div></section>`
  reading.sprite=$('.actor .sprite')
  if(reading.sprite)pose(reading.sprite,0,0,reading.mood)
 }
 function missionPage(){
  const c=chapters[openPage],s=settings
- const record=storyRecord();record.focus=openPage;record.marks[openPage]={side:'mission'};saveTale()
+ const record=storyRecord();record.focus=openPage
+ if(!record.done[openPage]||!record.marks[openPage])record.marks[openPage]={side:'mission'}
+ saveTale()
  const goal=chapterGoal(c),puz=c.kind==='puzzle',catching=c.kind==='catch'
  const objective=c.kind==='stairs'?c.count+' 問を完成させよう':catching?'ふたりで '+c.count+' 語を完成させよう':c.count+' 問中 '+goal+' 問でクリア'
  const controls=c.kind==='stairs'?stairGuide(openPage):catching?'上下左右に動いて、文字を順にキャッチ！<br>'+(openPage===9?'星４つで大王が登場。赤い帯の中でダッシュして雷をはね返そう！':'雲はダッシュで倒せるよ。交代で取るとパワー２倍！'):puz?'好きな順に文字を当てよう。同じ文字はまとめて開くよ。<br>電球で１文字ヒント。'+(s.players===2?'１問ごとに交代！':''): '交代で正しい文字の下からジャンプ！<br>文字をタップしても遊べるよ。時間制限はないよ。'
@@ -119,7 +147,8 @@ function chapterResults(){
  openPage=m.episode
  const badge=awardBell(m,win)
  if(win){
-  rec.done[openPage]=true;rec.marks[openPage]={side:'after',index:0};saveTale()
+  if(!rec.done[openPage]||rec.marks[openPage]?.side==='mission')rec.marks[openPage]={side:'after',index:0}
+  rec.done[openPage]=true;saveTale()
  }
  setScene('results')
  const caption=win?'手紙に「'+letterText[openPage]+'」が戻った！':'あと少し！'
@@ -135,12 +164,14 @@ function chapterResults(){
 }
 function finishChapter(toShelf=false){
  const rec=storyRecord()
- delete rec.marks[openPage];rec.focus=rec.done.findIndex(done=>!done)
+ delete rec.marks[openPage]
+ rec.focus=openPage<9?openPage+1:rec.done.findIndex((_,i)=>rec.marks[i])
+ if(rec.focus<0)rec.focus=rec.done.findIndex(done=>!done)
  if(rec.focus<0)rec.focus=0
  saveTale()
  if(openPage===9){endingCard();return}
  if(toShelf){showChapters(openPage+1);return}
- openPage++;readChapter()
+ openPage++;resumeChapter()
 }
 function endingCard(){
  const rec=storyRecord(),all=rec.done.every(Boolean)
@@ -155,20 +186,31 @@ function endingCard(){
  fx('victory')
 }
 function storyAction(d){
- const mark=storyRecord().marks[openPage]
  switch(d.do){
+ case 'taleSubject':
+  if(+d.value!==settings.subject){
+   chooseSubject(+d.value);showChapters()
+   $('.taleSubjects [aria-pressed=true]').focus({preventScroll:true})
+  }
+  break
  case 'taleDiary':bellDiary(openPage);break
  case 'taleOpen':showChapters();break
  case 'talePick':showChapters(+d.page);break
  case 'taleShelf':showChapters(openPage);break
- case 'taleRead':if(mark?.side==='mission')missionPage();else readChapter(mark?.side,mark?.index);break
+ case 'taleRead':resumeChapter();break
  case 'taleReset':readChapter();break
  case 'taleFlip':case 'taleNext':
   if(reading.index+1<chapters[openPage][reading.side].length)readChapter(reading.side,reading.index+1)
-  else if(reading.side==='before')missionPage()
+  else if(reading.side==='before'){
+   if(storyRecord().done[openPage])readChapter('after')
+   else missionPage()
+  }
   else finishChapter()
   break
- case 'talePrev':if(reading.index)readChapter(reading.side,reading.index-1);break
+ case 'talePrev':
+  if(reading.index)readChapter(reading.side,reading.index-1)
+  else if(reading.side==='after')readChapter('before',chapters[openPage].before.length-1)
+  break
  case 'taleMission':missionPage();break
  case 'taleStart':playChapter();break
  case 'taleAfter':readChapter('after');break

@@ -213,6 +213,11 @@ function results(){
  if(match.rush)drawPortraits()
  fx(win||tie?'end':'point')
 }
+function chooseSubject(n){
+ if(settings.subject===n)return
+ settings.subject=n;settings.group=6;settings.level=settings['level'+n]??(n?1:0)
+ save();syncSubject()
+}
 function doAction(button){
  const d=button.dataset,action=d.do;
  initAudio();
@@ -235,10 +240,7 @@ function doAction(button){
  case 'tPass':towerPass();break
  case 'tPortal':case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
  case 'tower':case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
- case 'subject':{
- const n=+d.value;
- if(settings.subject!==n){settings.subject=n;settings.group=6;settings.level=settings['level'+n]??(n?1:0);save();syncSubject()}break
- }
+ case 'subject':chooseSubject(+d.value);break
  case 'pick':if(d.key==='grade'&&settings.grade!==+d.value)settings.group=6;
  settings[d.key]=Number(d.value);settings['level'+settings.subject]=settings.level;save();setup(true);
  $('#panel [data-key="'+d.key+'"][data-value="'+d.value+'"]')?.focus({preventScroll:true});break
