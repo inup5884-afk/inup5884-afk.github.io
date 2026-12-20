@@ -1287,6 +1287,8 @@ function popupX(anchor,width,top,bottom){
  function reserve(x,r,y,h){
   if(top<y+h&&bottom>y-h)blocked.push([x-r-width,x+r+width])
  }
+ const mirror=mirrorTag();
+ if(mirror)reserve(mirror.x,18*mirror.k/deckScale,mirror.y,8*mirror.k);
  if(lesson)for(const it of items)if(!it.taken){
   const z=letterScale(it.row===-1);
   reserve(it.x,13*z/deckScale,Y(it.row)-14*z,15*z)
@@ -1493,16 +1495,22 @@ function tailIcon(c,x,y,z){
  star5(c,-5,-5,4,'#fff684','#ff962b');star(c,7,3,1,'#fffdea');c.restore()
 }
 function tailSwirl(c,x,y,dir,t){
- c.save();c.translate(x,y);c.scale(dir*zoom(),zoom());
- c.globalAlpha=Math.min(1,(1-t)*3);c.lineCap='round';
- const sweep=motion?Math.min(t*1.45,1):.65;
- c.rotate(-1.23+1.68*sweep);
- glow(c,26,0,23,'#ff67b899');
- for(let j=0;j<3;j++){
-  c.beginPath();c.arc(0,0,26+j*5,-1.64+j*.25,.17);
-  c.strokeStyle=['#ff8adaaa','#fff2da','#f38cde'][j];c.lineWidth=[5,2.2,1.1][j];c.stroke()
+ // The reach is in world units. Only the vertical curve grows in tall rooms.
+ const sweep=motion?Math.min(1,t*1.48):.59;
+ c.save();c.translate(x,y);c.scale(dir*tailReach/39,zoom());
+ c.globalAlpha=Math.min(1,(1-t)*3);c.lineCap='round';c.lineJoin='round';
+ c.rotate(-1.02+1.24*(1-(1-sweep)**2));
+ glow(c,27,0,20,'#ff68bb9c');
+ for(let i=0;i<3;i++){
+  c.beginPath();c.arc(0,0,26+i*6,-1.55+i*.24,-.16);
+  c.strokeStyle=['#ff88cdab','#fff0da','#ff9cda'][i];c.lineWidth=[4,2,1][i];c.stroke()
  }
- star5(c,35,1,4.2,'#fff586','#ffb635');c.restore()
+ const bend=motion?3*Math.sin(pi*t):2;
+ const fur='M4 -1Q13 5 19 -1Q26 -9 31 -6L30 -8Q40 -6 38 1L39 0Q38 8 31 6Q26 '+(4-bend)+' 21 4Q10 9 4 -1Z';
+ path(c,fur,grad(c,-8,16,['#ffeafa','#ff9ad1','#ef4d97']),'#802454',1.6);
+ path(c,'M30 -7Q39 -5 37.5 2Q36 6 31 5L33 3L29 1L32 0L28 -3L32 -3Z','#fff4df');
+ line(c,'M20 0Q25 -6 28 -5','#fff7f5',1.3);
+ star5(c,37,-6,3.7,'#fff586','#ff962b');c.restore()
 }
 function showPower(c,p=player){
  if(!energy(p)||p.air&&p.air.pad>4)return;
@@ -1510,7 +1518,7 @@ function showPower(c,p=player){
  c.save();c.translate(x,y);c.scale(zoom(),zoom());
  glow(c,0,0,26,'#ff5aab99');
  for(let i=0;i<5;i++){
-  let a=tick*3+i*1.257;
+  let a=(motion?tick*3:0)+i*1.257;
   star(c,Math.cos(a)*17,Math.sin(a)*10-2,i%2+1,'#ffcef5')
  }
  c.lineWidth=1.8;c.strokeStyle='#ffefb3';c.beginPath();c.ellipse(0,11,16,3,0,0,Math.PI*2);c.stroke();
@@ -1605,7 +1613,7 @@ function drawActor(c,e){
  if(!mine&&e.sky&&e.sky.big){
    for(let i=0;i<3;i++){
     let p=x-e.sky.dir*(11+i*7),q=y-15+Math.sin(24*e.sky.t+i*1.3)*9;
-    rect(c,p-3,q,7,1,'#ffe471');star(c,p,q,1,'#fffad2')
+    rect(c,p-3,q,7,1,e.sky.tail?'#ff90d7':'#ffe471');star(c,p,q,1,e.sky.tail?'#ffecff':'#fffad2')
    }
   }
  if(!mine&&e.stun>0){
@@ -2292,17 +2300,26 @@ function powerUp(p){
    sayTo(p,'tail',1.8);
  }
 }
+const tailReach=39,tailPoints=250;
+function tailTouches(p,e){
+ return !e.gone&&!e.sky&&!e.air&&p.row===e.row&&abs(p.x-e.x)<=tailReach
+}
 function tailSpin(p){
  if(energy(p)<=0||p.air||p.stun>0||mode!=='run')return;
  const sides=new Set();
+ let hits=0,center=0;
  for(const e of foes){
-   if(e.gone||e.sky||e.air||e.row!==p.row||abs(p.x-e.x)>39)continue;
+   if(!tailTouches(p,e))continue;
    let dir=Math.sign(e.x-p.x)||p.face;
-   e.sky={x:e.x,row:e.row,t:0,dir,big:true,num:1};e.stun=0;e.run=false;
-   sides.add(dir);burst(e.x,e.y-.24,'#ff8fd0',10);addPoints(250);
-   popup(e.x,e.y,'+250','#ffd0ee');p.flash=.28;p.gesture={kind:"tail",at:tick,dir,step:p.step};impact=.11
+   e.sky={x:e.x,row:e.row,t:0,dir,big:true,num:1,tail:true};e.stun=0;e.run=false;
+   sides.add(dir);burst(e.x,e.y-.24,'#ff8fd0',10);addPoints(tailPoints);
+   hits++;center+=e.x;
+   p.flash=.28;p.gesture={kind:"tail",at:tick,dir,step:p.step,hits};impact=.11
  }
- if(sides.size)sound('swish');
+ if(!hits)return;
+ // A single swing can catch a pack. Keep its score legible over the group.
+ popup(center/hits,p.row,(hits>1?hits+'匹 ':'')+'+'+hits*tailPoints,'#ffd0ee');
+ sound('swish');
  for(const dir of sides)whips.push({dir,x:p.x,row:p.row,t:0})
 }
 function fallOut(p){
@@ -3741,12 +3758,12 @@ function positionScout(e,a){
   e.x=a.from+(a.x-a.from)*u;e.y=e.row-.68*Math.sin(u*pi)
  }
 }
-function scoutFlight(e,dt){
+function scoutFlight(e,dt,land=scoutLanding){
  const a=e.air;
  a.t+=dt;positionScout(e,a);
- if(a.t>=a.duration)scoutLanding(e,a.x,a.row)
+ if(a.t>=a.duration)land(e,a.x,a.row)
 }
-function useScoutSkill(e,dt){
+function useScoutSkill(e,dt,forecast=false){
  const s=e.skill;
  s.t+=dt;
  if(s.kind==='dash'){
@@ -3760,6 +3777,8 @@ function useScoutSkill(e,dt){
  if(s.kind==='charge'){
   e.skill={...s,kind:'dash',t:0};e.cooldown=4.4
  }else if(s.kind==='portal'){
+  // The door wave stays on this floor. Its forecast ends at the portal.
+  if(forecast)return;
   const open=doors.some(d=>d.row===s.row&&d.x===s.x&&!d.cool);
   if(open&&clearExit(s.x,s.row)){
    burst(e.x,e.row-.28,scouts[level].color,9);scoutLanding(e,s.x,s.row);e.cooldown=6
@@ -4017,6 +4036,17 @@ function traceSkater(sample,dt){
 function iceChaser(f){
  return level===2&&f?.id===4&&!f.sky&&!f.air&&!f.gone&&!f.stun&&f.row>=0
 }
+// Project only the two timers needed by a stationary hero's automatic
+// tail. Age them with the same substeps as stepHero, including expiry.
+function traceTail(p){
+ if(!p||!hpOf(p)||p.air||!energy(p))return null;
+ return {x:p.x,row:p.row,left:energy(p),stun:p.stun}
+}
+function tailBeatsWave(t,f,dt){
+ if(!t)return false;
+ t.left-=dt;t.stun-=dt;
+ return t.left>0&&t.stun<=0&&tailTouches(t,f)
+}
 function counterIntercept(d){
  if(!d||d.cool||!foes.length)return null;
  const f=foes[foes.length-1],gliding=iceChaser(f);
@@ -4024,31 +4054,25 @@ function counterIntercept(d){
  if(f.skill?.kind==='portal'&&d.row!==f.row)return null;
  const strong=strongDoor(d),dir=iceStage()?Math.sign(f.x-d.x)||1:doorDir(d);
  const dt=1/120,speed=waveSpeed(strong),distance=waveReach(strong);
- const s=f.skill,delay=s&&s.kind!=='dash'?Math.max(0,s.duration-s.t):0;
- const flight=f.air?.scout?{...f.air}:s&&(s.kind==='vault'||s.kind==='bubble')?
-   {scout:s.kind,from:f.x,x:s.x,row:s.row,t:-delay,duration:scoutFlightTime[s.kind]}:null;
- const freeze=frozenTime(),sample=gliding||flight||f.replyLeft>0?{...f}:{x:f.x,y:f.y,row:f.row};
- let front=d.x,travel=0;
- while(travel<distance){
-  const prev=front;
-  front+=dir*speed*dt;
-  if(waveTouches(sample,d.row,dir,prev,front))return (!gliding||counterActive(sample))?sample.x:null;
-  travel+=speed*dt;
+ const sample={...f,skill:f.skill&&{...f.skill},air:f.air&&{...f.air}};
+ const own=traceTail(player),other=traceTail(ally),until=frozenTime()?quest.until:0;
+ let front=d.x,now=tick;
+ while(abs(front-d.x)<distance){
+  // stepWaves precedes movement. A tie with a tail therefore wins the bonus.
+  const prev=front;front+=dir*speed*dt;now+=dt;
+  if(waveTouches(sample,d.row,dir,prev,front))return counterActive(sample)?sample.x:null;
   if((sample.x-front)*dir < -17)return null;
-  const t=travel/speed-freeze;
-  if(t<=0)continue;
-  if(sample.replyLeft>0){
-   if(!traceReply(sample,dt))return null
-  }else if(gliding){
-   if(!traceSkater(sample,dt))return null
-  }else if(flight){
-   flight.t=(f.air?.t??-delay)+t;
-   if(flight.t>=flight.duration)settleScout(sample,flight.x,flight.row);
-   else if(flight.t>0)positionScout(sample,flight)
-  }else if(t>=delay){
-   if(s.kind==='portal'||(t-delay)*114>=abs(s.x-f.x))return null;
-   sample.x=f.x+s.dir*114*(t-delay)
+  if(now>=until){
+   if(sample.air)scoutFlight(sample,dt,settleScout);
+   else if(sample.skill){
+    useScoutSkill(sample,dt,true);
+    if(!sample.skill&&!sample.air)return null
+   }else if(gliding){
+    if(!traceSkater(sample,dt))return null
+   }else if(!traceReply(sample,dt))return null
   }
+  // The clock stops the mice, but not a hero's automatic swing.
+  if(tailBeatsWave(own,sample,dt)||tailBeatsWave(other,sample,dt))return null
  }
  return null
 }
@@ -4483,11 +4507,16 @@ function mirrorNotice(){
  return ''
 }
 // Each client previews its own destination orientation.
-function mirrorCue(c){
+function mirrorTag(){
  if(!nearMirror())return;
  const [row,x]=mirrorSpot(),k=portrait?1.4:1;
  if(ally&&[player,ally].some(p=>abs(p.y-row)<.62&&abs(p.x-x)<31*k/deckScale))return;
- c.save();c.translate(x,Y(row)-34*k);c.scale(k/deckScale,k);
+ return {x,y:Y(row)-34*k,k}
+}
+function mirrorCue(c){
+ const tag=mirrorTag();if(!tag)return;
+ const {x,y,k}=tag;
+ c.save();c.translate(x,y);c.scale(k/deckScale,k);
  path(c,'M-13 -6H13L16 -3V3L13 6H-13L-16 3V-3Z','#101637','#2a123e',2.5);
  line(c,'M-13 -6H13L16 -3V3L13 6H-13L-16 3V-3Z','#88ffff',1);
  const w=portrait?9:5,h=portrait?5:9;
@@ -4987,7 +5016,7 @@ function strike(c,f){
  const s=f.sky;
  if(!s||!motion||s.t>.32)return;
  const t=s.t/.32,r=8+22*t*(2-t),z=zoom();
- const [edge,light]=s.big&&!iceStage()?sunWave:poolWave;
+ const [edge,light]=s.tail?['#ff69c5','#ffdcf4']:s.big&&!iceStage()?sunWave:poolWave;
  c.save();c.translate(s.x,Y(s.hitY??s.row)-14*z);c.scale(z/deckScale,z);
  c.globalAlpha=(1-t)*.9;
  c.beginPath();c.arc(0,0,r*.76,0,Math.PI*2);
@@ -6973,6 +7002,12 @@ function updateHUD(){
  $('hp').replaceChildren();for(let i=0;i<3;i++){let el=document.createElement('i');el.className='icon';icon(el,hearts>i?'heart':'lost');$('hp').append(el)}
  $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length);spellHUD();updateCall();if(rush)updateRushHUD()
 }
+function tailReport(){
+ const g=player.gesture;
+ if(mode!=='run'||g?.kind!=='tail'||tick<g.at||tick-g.at>=cheerDuration)return '';
+ if(!g.hits)return 'しっぽで反撃！';
+ return (g.hits>1?'しっぽで'+g.hits+'匹！':'しっぽで反撃！')+'　＋'+g.hits*tailPoints+'点'
+}
 function updateHint(){
  showChain();
  const tailOnly=power>0&&!chapter;
@@ -6996,8 +7031,8 @@ function updateHint(){
  frame.classList.toggle('counterReady',counter);
  const vine=player.air?.climb?(player.air.to===1?'つたを登って４階へ':'つたを降りて２階へ'):'';
  const rescue=rescueNotice(),arrival=incomingFoe(),danger=roofWarning(d),descent=roofDescent(landing);
- const alertText=landingWarning(arrival),escape=guardAdvice(d);
- let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:escape&&player.inv<=1?escape:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
+ const alertText=landingWarning(arrival),escape=guardAdvice(d),swipe=tailReport();
+ let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:escape&&player.inv<=1?escape:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:swipe?swipe:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  escape?escape:warning?warning:
