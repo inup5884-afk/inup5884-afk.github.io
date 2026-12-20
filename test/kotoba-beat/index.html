@@ -1565,34 +1565,102 @@ const done=new Set(),weak=new Set();
 let slow=false,reviewBatch=null,storageAvailable=true,previousTrios=[];
 const tempo=()=>Math.round(song.bpm*(slow?.8:1));
 topic=levels[0][0];
-function syncLearning(saved){
- if(Array.isArray(saved.done))for(const t of saved.done)if(names.includes(t))done.add(t);
- if(Array.isArray(saved.weak)){
-  weak.clear();
-  for(const w of saved.weak)if(typeof w==='string'&&Object.hasOwn(voices,w))weak.add(w)
+// Keep the tab's choices separate from the last copy seen on disk. A retry must
+// only apply local edits, never replace another tab's progress with a stale list.
+const wordEdits=new Map(),optionEdits={};
+const optionGroups=[['topic','shuffleMode'],['slow'],['previousTrios']];
+const unitOptions=()=>({topic,shuffleMode,slow,previousTrios:previousTrios.slice()});
+const differs=(a,b,keys)=>keys.some(key=>JSON.stringify(a[key])!==JSON.stringify(b[key]));
+let seenWords=new Set(),lastStored=null,invalidStudy=false;
+function parseUnits(raw){
+ const saved=raw===null?{}:JSON.parse(raw);
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))throw Error('units');
+ for(const key of ['done','weak']){
+  if(Object.hasOwn(saved,key)&&(!Array.isArray(saved[key])||saved[key].some(v=>typeof v!=='string')))
+   throw Error('units')
  }
+ return saved
+}
+function readUnits(){
+ const raw=localStorage.getItem(storeKey);
+ invalidStudy=true;
+ const saved=parseUnits(raw);
+ invalidStudy=false;
+ return saved
+}
+function acknowledgeWords(words){
+ for(const [word,wanted] of wordEdits)if(words.has(word)===wanted)wordEdits.delete(word)
+}
+function syncLearning(saved,repeated=null){
+ // Newer choices made elsewhere supersede a deferred setting, but never change
+ // the speed or deck underneath a player in this tab.
+ if(lastStored)for(const keys of optionGroups){
+  if(differs(saved,lastStored,keys))for(const key of keys)delete optionEdits[key]
+ }
+ lastStored=saved;
+ for(const t of saved.done||[])if(names.includes(t))done.add(t);
+ const words=new Set(saved.weak);
+ acknowledgeWords(words);
+ for(const [word,wanted] of wordEdits)if(wanted)words.add(word);else words.delete(word);
+ // Repeated mistakes go to the end of the queue. Keep unrecognized entries on disk.
+ if(repeated)for(const word of repeated)if(words.delete(word))words.add(word);
+ weak.clear();
+ for(const w of words)if(Object.hasOwn(voices,w))weak.add(w);
+ seenWords=new Set(weak);
+ return [...words]
 }
 try{
- const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
+ const saved=readUnits();
  if(names.includes(saved.topic)){topic=saved.topic;shuffleMode=!!saved.shuffleMode}
  syncLearning(saved);
  if(Array.isArray(saved.previousTrios))previousTrios=saved.previousTrios.filter(v=>typeof v==='string').slice(0,9);
  slow=saved.slow===true
 }catch{storageAvailable=false}
-// Another open tab can import progress or finish a review. Its selections must not change the active song.
+let seenOptions=unitOptions();
 window.addEventListener('storage',event=>{
- if(!storageAvailable||event.key!==storeKey||!event.newValue)return;
+ if(event.key!==storeKey||!event.newValue)return;
  try{
-  syncLearning(JSON.parse(localStorage.getItem(storeKey)||'{}'));showUnit()
- }catch{}
-});
-function saveUnits(studyOnly=false){
- try{
-  const options=studyOnly?JSON.parse(localStorage.getItem(storeKey)||'{}'):{topic,shuffleMode,slow,previousTrios};
-  localStorage.setItem(storeKey,JSON.stringify({...options,done:[...done],weak:[...weak]}));storageAvailable=true
+  // The other tab may already have fixed an error between two queued events.
+  if(wordEdits.size)acknowledgeWords(new Set(parseUnits(event.newValue).weak));
+  syncLearning(readUnits());
  }catch{storageAvailable=false}
+ refreshStudyStatus()
+});
+function refreshStudyStatus(){
+ showUnit();renderSaveState();
+ if(logbook.open&&!$('transfer').hidden)updateExport();
+ setText('memoryNote',storageAvailable?'':'学習データを一時保存中です')
 }
-function markComplete(){done.add(topic);saveUnits();showUnit()}
+function saveUnits(studyOnly=false,repeated=null){
+ const changes={},wasAvailable=storageAvailable;
+ if(!studyOnly){
+  const choices=unitOptions();
+  for(const keys of optionGroups)if(differs(choices,seenOptions,keys)){
+   for(const key of keys)changes[key]=choices[key]
+  }
+  seenOptions=choices
+ }
+ for(const w of seenWords)if(!weak.has(w))wordEdits.set(w,false);
+ for(const w of weak)if(!seenWords.has(w))wordEdits.set(w,true);
+ seenWords=new Set(weak);
+ try{
+  const saved=readUnits(),words=syncLearning(saved,repeated);
+  Object.assign(optionEdits,changes);
+  const base=!studyOnly&&!Object.keys(saved).length?unitOptions():saved;
+  const next={...base,...optionEdits,done:[...new Set([...(saved.done||[]),...done])],weak:words};
+  const text=JSON.stringify(next);
+  if(text!==JSON.stringify(saved))localStorage.setItem(storeKey,text);
+  lastStored=next;wordEdits.clear();
+  for(const key of Object.keys(optionEdits))delete optionEdits[key];
+  storageAvailable=true
+ }catch{
+  Object.assign(optionEdits,changes);
+  storageAvailable=false
+ }
+ if(wasAvailable!==storageAvailable||logbook.open)refreshStudyStatus();
+ else showUnit()
+}
+function markComplete(){done.add(topic);saveUnits()}
 function levelIndex(name=topic){return levels[0].includes(name)?0:1}
 function two(n){return String(n).padStart(2,'0')}
 function themeLabel(name,random=false){
@@ -1614,7 +1682,7 @@ function showUnit(){
 }
 function selectUnit(name,random=false){
  if(loading)return;
- topic=name;shuffleMode=random;mix=[];reviewBatch=null;showUnit();saveUnits();
+ topic=name;shuffleMode=random;mix=[];reviewBatch=null;saveUnits();
  if($('units').open)$('units').close()
 }
 function browse(level){
@@ -1784,7 +1852,7 @@ function summarizeWords(timing){
   if(wrongWords.has(word))weak.add(word);
   else if(known)recovered++
  }
- saveUnits();showUnit();
+ saveUnits(false,wrongWords);
  const count=wrongWords.size,tip=timingTip(timing,events.length);
  const line=count?'あと'+count+'語！ ピンクの単語を聴いて復習しよう':
    recovered?'苦手な'+recovered+'語をクリア！　'+(tip||'押すと発音を聴けるよ'):
@@ -1884,7 +1952,7 @@ function showBook(isTrouble,num=0){
   tile.onclick=()=>readBook(i);group.append(tile)
  }
  changeConceal(false);
- setText('memoryNote',storageAvailable?'':'記録はこのページを閉じるまで有効です');
+ setText('memoryNote',storageAvailable?'':'学習データを一時保存中です');
  if(!$('booklet').open)$('booklet').showModal();
  $('bookWords').scrollTop=0;
 }
@@ -2764,7 +2832,9 @@ function storeBest(key,value){
 }
 // Try each group until its first storage failure. No polling while blocked or playing.
 function retryScores(){
- if(retryTimer||!pendingScores.size||loading||!['home','end'].includes(mode))return;
+ if(retryTimer||loading||!['home','end'].includes(mode))return;
+ if(!storageAvailable)saveUnits(true);
+ if(!pendingScores.size)return;
  const highs=[],runs=[];
  for(const key of pendingScores.keys())(key.startsWith(playPrefix)?runs:highs).push(key);
  runs.sort();
@@ -2784,7 +2854,7 @@ function retryScores(){
  batch()
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryScores()});
-window.addEventListener('pageshow',()=>retryScores());
+window.addEventListener('pageshow',()=>{retryScores();renderSaveState()});
 // Keep an exact, compact description of the chart. The deal changes on every play,
 // so only the set of nine English words, not their order or pad positions, belongs here.
 const scoreFields=[['correct','意味'],['rhythm','リズム'],['combo','最大コンボ']];
@@ -3043,18 +3113,20 @@ function renderSaveState(){
  let note=currentLogTab===1?'テーマと速さを固定した通常演奏が対象です':'演奏を終えるとこのブラウザに自動保存します';
  if(retryTimer)note='保存中…　あと'+count+'件';
  else if(count)note='一時保存中。閉じる前に「引き継ぎ」で書き出してね';
- else if(logReadError||!storageAvailable)note='保存できないデータがあります。閉じる前に「引き継ぎ」で書き出してね';
+ else if(invalidStudy)note='学習データを読み込めません。元のデータは残しています';
+ else if(!storageAvailable)note='学習データを一時保存中。閉じる前に「引き継ぎ」で書き出してね';
+ else if(logReadError)note='保存できないデータがあります。閉じる前に「引き継ぎ」で書き出してね';
  else if(logSkipped)note=logSkipped+'件の記録を読み込めませんでした';
  setText('logMessage',note);
  $('logNote').classList.toggle('warning',!!(temporary||logReadError||logSkipped));
- $('retryLog').hidden=!count||!!retryTimer;
+ $('retryLog').hidden=!temporary||!!retryTimer;
  if($('transferStatus').dataset.merged)setText('transferStatus',retryTimer?'このブラウザに保存中…':
   temporary?'一部を一時保存しました。閉じる前に書き出してね':'引き継ぎ完了！　記録と単語帳を確認しよう')
 }
 $('retryLog').onclick=()=>{
  retryScores();
  showLogTab(currentLogTab);
- if(pendingScores.size&&!retryTimer)setText('logMessage','まだ保存できません。「引き継ぎ」で書き出してね')
+ if((pendingScores.size||!storageAvailable)&&!invalidStudy&&!retryTimer)setText('logMessage','まだ保存できません。「引き継ぎ」で書き出してね')
 };
 function showLogTab(tab){
  logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
@@ -3092,8 +3164,9 @@ $('openLog').onclick=$('afterLog').onclick=openLog;
 $('closeLog').onclick=()=>logbook.close();
 logTabs.forEach((b,i)=>b.onclick=()=>showLogTab(i));
 
-let stagedLog=null,importToken=0;
-function updateExport(scores){
+let stagedLog=null,importToken=0,exportScoreCount=0;
+function updateExport(scores=exportScoreCount){
+ exportScoreCount=scores;
  const available=!!(done.size+weak.size);
  $('exportOption').hidden=!available;
  setText('studyCount','達成 '+done.size+'テーマ　·　苦手 '+weak.size+'語');
@@ -3180,7 +3253,7 @@ $('mergeLog').onclick=()=>{
  if($('importUnits').checked||$('importWeak').checked){
   if($('importUnits').checked)for(const name of completed)done.add(name);
   if($('importWeak').checked)for(const en of pending)weak.add(en);
-  saveUnits(true);showUnit()
+  saveUnits(true)
  }
  // An import can arrive during recovery. Rebuild a single queue without overwriting newer scores.
  clearTimeout(retryTimer);retryTimer=0;
