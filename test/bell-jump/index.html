@@ -2282,7 +2282,7 @@ function tailSpin(p){
    let dir=Math.sign(e.x-p.x)||p.face;
    e.sky={x:e.x,row:e.row,t:0,dir,big:true,num:1};e.stun=0;e.run=false;
    sides.add(dir);burst(e.x,e.y-.24,'#ff8fd0',10);addPoints(250);
-   popup(e.x,e.y,'+250','#ffd0ee');p.flash=.28;p.gesture={kind:"tail",at:tick,dir};impact=.11
+   popup(e.x,e.y,'+250','#ffd0ee');p.flash=.28;p.gesture={kind:"tail",at:tick,dir,step:p.step};impact=.11
  }
  if(sides.size)sound('swish');
  for(const dir of sides)whips.push({dir,x:p.x,row:p.row,t:0})
@@ -2461,7 +2461,7 @@ function openDoor(p=player){
  if(d.cool>0){sayTo(p,'cool',1);sound('no');return}
  d.face=doorDir(d,p);
  p.face=d.face;d.lunar=moonlit();d.swing=.58;d.cool=recharge(d);
- p.inv=Math.max(p.inv,.48);p.flash=.33;p.gesture={kind:"push",at:tick,dir:d.face};
+ p.inv=Math.max(p.inv,.48);p.flash=.33;p.gesture={kind:"push",at:tick,dir:d.face,step:p.step};
  const strong=strongDoor(d);
  fireWave(d.x,d.row,d.face,strong,false,p);
  if(iceStage())fireWave(d.x,d.row,-d.face,strong,false,p);
@@ -2699,7 +2699,8 @@ function touching(e,p){
 }
 function moveHero(p,dt){
  if(p.cue&&tick>=p.cue.until)delete p.cue;
- if(p.gesture&&tick-p.gesture.at>.3)delete p.gesture;
+ // Retain the timestamp until an interrupted celebration cannot resume.
+ if(p.gesture&&tick-p.gesture.at>cheerDuration)delete p.gesture;
  if(!hpOf(p))return;
  p.inv=Math.max(0,p.inv-dt);p.flash=Math.max(0,p.flash-dt);p.stun=Math.max(0,p.stun-dt);
  if(hunt){moveHunt(p,dt);return}
@@ -3334,6 +3335,16 @@ function airbornePose(p,e){
  }
  return cell(p,'flight',col,dir)
 }
+const cheerDuration=.62;
+function cheerPose(sample,t,dir){
+ const p=sample('cheer',t);
+ if(motion){
+  if(t<.07||t>.59)return sample('jump',.81);
+  p.tilt=.052*dir*Math.sin(2*pi*t/.66);
+  p.rise=.126*Math.sin(pi*(t-.07)/.52)
+ }
+ return p
+}
 function actorPose(e,hero){
  const who=hero?'sol':'serena',dir=e.face,side=dir===1?'right':'left';
  const sample=(action,t,direction='down',phase)=>sampleHero({who,direction,motion:action,phase,time:t,reduced:!motion});
@@ -3351,30 +3362,18 @@ function actorPose(e,hero){
   const p=sample('jump',.33);
   return motion?airbornePose(p,e):p
  }
- if(mode==='won'||tick-e.celebrated<.62){
-  const t=mode==='won'?(1.1-finish)%.66:tick-e.celebrated;
-  const p=sample('cheer',t);
-  if(motion){
-   if(t<.07||t>.59)return sample('jump',.81);
-   p.tilt=.052*dir*Math.sin(2*pi*t/.66);
-   p.rise=.126*Math.sin(pi*(t-.07)/.52)
-  }
-  return p
- }
- if(!e.run&&!e.gesture&&tick-e.revivedAt<.62)return sample('smile',tick-e.revivedAt);
- const reply=tick-e.counterAt;
- if(!e.run&&reply>=.09&&reply<.52){
-  const t=(reply-.09)/.43,p=sample('cheer',.12+t*.29);
-  if(motion){p.rise=.08*Math.sin(pi*t);p.tilt=.045*dir*Math.sin(pi*2*t)}
-  return p
- }
- if(!e.run&&tick-e.picked<.37)return sample('place',tick-e.picked);
- const g=e.gesture;
+ if(mode==='won')return cheerPose(sample,(1.1-finish)%.66,dir);
+ // A gesture keeps its own short playback time. Its timestamp also tells
+ // us which older reactions have already been interrupted.
+ const g=e.gesture,lastAction=g?.at??-1;
+ const happy=e.celebrated>=lastAction&&tick-e.celebrated<cheerDuration;
  if(g){
-  const tail=g.kind==='tail',duration=tail?.28:.24;
-  const u=clamp((tick-g.at)/duration,0,1);
-  if(u<1){
-   if(tail&&motion&&u>.74)return sample('idle',0,'up');
+  const tail=g.kind==='tail',u=(tick-g.at)/(tail ? .28 : .24);
+  // Distance is monotonic even on a turn. Releasing a direction in the
+  // recovery frames must not bring back the push we just stepped out of.
+  const stepped=motion&&u>=.74&&e.step-g.step>=.6;
+  if(u>=0&&u<1&&!stepped){
+   if(tail&&motion&&u>=.74)return sample('idle',0,'up');
    const p=cell(sample(g.kind,u),'tricks',tail?2:1,g.dir);
    if(motion){
     const push=Math.sin(pi*Math.sqrt(u));
@@ -3402,11 +3401,22 @@ function actorPose(e,hero){
   const [sheet,col]=runCycle[floor(phase*runCycle.length)];
   cell(p,sheet,col,dir);
   const beat=cycle(phase*2);
-  p.rise=.022*Math.sin(pi*beat)**2;
+  // Keep the planted foot at ground level, even on a successful pickup.
+  const bounce=happy?Math.sin(pi*(tick-e.celebrated)/cheerDuration):0;
+  p.rise=(.022+.024*bounce)*Math.sin(pi*beat)**2;
   p.stretch=1-.018*Math.cos(2*pi*beat);
   p.tilt=.017*dir*Math.sin(2*pi*beat);
   return p
  }
+ if(happy)return cheerPose(sample,tick-e.celebrated,dir);
+ if(e.revivedAt>=lastAction&&tick-e.revivedAt<cheerDuration)return sample('smile',tick-e.revivedAt);
+ const reply=tick-e.counterAt;
+ if(e.counterAt>=lastAction&&reply>=.09&&reply<.52){
+  const t=(reply-.09)/.43,p=sample('cheer',.12+t*.29);
+  if(motion){p.rise=.08*Math.sin(pi*t);p.tilt=.045*dir*Math.sin(pi*2*t)}
+  return p
+ }
+ if(e.picked>=lastAction&&tick-e.picked<.37)return sample('place',tick-e.picked);
  return facePose(who,'idle',mode==='ready'?time:tick)
 }
 function drawHero(c,p,h){
@@ -6288,6 +6298,12 @@ function carryPadMarker(f,prev){
   f.padLane=prev.padLane
  }
 }
+// Older hosts drop the gesture after .30 s. Retain its timestamp
+// through the remaining reaction window so a cancelled cheer stays cancelled.
+function rememberAction(p,before){
+ const g=before?.gesture;
+ if(!p.gesture&&g&&p.id===before.id&&tick-g.at>=.3&&tick-g.at<cheerDuration)p.gesture=g
+}
 function receiveState(f,reset=false){
  const n=net,now=performance.now(),oldDone=done,oldHP=hearts,otherHP=ally.hp;
  const validHP=h=>Number.isInteger(h)&&h>=0&&h<=3;
@@ -6303,7 +6319,10 @@ function receiveState(f,reset=false){
  n.previous=reset?null:prev;
  player=f.ally;ally=f.player;hearts=player.hp;power=player.power;ally.hp=f.hearts;ally.power=f.power;
  tick=f.tick;foes=f.foes;springs=f.springs;doors=f.doors;waves=f.waves;whips=f.whips;hunt=f.hunt;syncQuest(f.quest);
- if(!hunt&&(!reset||f.mode==='pause'))for(let i=0;i<foes.length;i++)carryPadMarker(foes[i],prev.foes[i]);
+ if(!reset||f.mode==='pause'){
+  rememberAction(player,prevPlayer);rememberAction(ally,prev.ally);
+  if(!hunt)for(let i=0;i<foes.length;i++)carryPadMarker(foes[i],prev.foes[i])
+ }
  items.forEach((i,j)=>i.taken=f.items[j]);charms.forEach((i,j)=>i.taken=f.charms[j]);
  chain=clamp(f.chain|0,0,5);chainTimer=Number.isFinite(f.chainTimer)?clamp(f.chainTimer,0,4):0;
  score=f.score;done=f.done;bonus=f.bonus;labels=f.labels;impact=f.impact;
