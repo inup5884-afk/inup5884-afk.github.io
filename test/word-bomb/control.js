@@ -11,13 +11,24 @@ function setDir(d){
  if(d!==undefined){inputs.buffer=d;game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.marker=-1}
  $$('#pad button').forEach(b=>b.classList.toggle('held',+b.dataset.dir===d));
 }
-function dirAt(x,y){return Math.abs(x)>Math.abs(y)?(x<0?3:1):(y<0?0:2)}
+function clearTurn(){
+ inputs.buffer=undefined;
+ if(game)game.corner=null
+}
+function dirAt(x,y,previous){
+ // Keep the current axis through small deviations around 45 degrees.
+ // Only bias the axis, never the sign, so reversing stays immediate.
+ if(previous!==undefined){
+  if(previous%2)x*=1.24;else y*=1.24
+ }
+ return Math.abs(x)>Math.abs(y)?(x<0?3:1):(y<0?0:2)
+}
 function capture(el,e){try{el.setPointerCapture(e.pointerId)}catch{}}
 function dragPad(e){
  if(!inputs.pad||inputs.pad.id!==e.pointerId)return;
  const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
- const d=Math.hypot(x,y)<r.width*.1?undefined:dirAt(x,y);
- if(inputs.pad.dir!==d){inputs.pad.dir=d;setDir(d);if(d===undefined)inputs.buffer=undefined}
+ const d=Math.hypot(x,y)<r.width*.1?undefined:dirAt(x,y,inputs.pad.dir);
+ if(inputs.pad.dir!==d){inputs.pad.dir=d;setDir(d);if(d===undefined)clearTurn()}
 }
 pad.addEventListener('pointerdown',e=>{
  if(popup||!game||inputs.pad)return;e.preventDefault();capture(pad,e);inputs.pad={id:e.pointerId};dragPad(e)
@@ -34,25 +45,22 @@ board.addEventListener('pointerdown',e=>{
  // A tap on the escape marker keeps the selected letter until the fire is gone.
  // Dragging instead still cancels it in setDir, just like a manual move.
  const escape=game.bombs.length&&$('#evade').hidden&&safestRoute(blastTimes()).at(-1)===p&&!warningCells().has(p);
- inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape,hunt:marker?.enemy};
+ // Preserve the tolerance for taps. Once moving, keep the origin close
+ // to the finger so turns don't require a long drag on zoomed-in boards.
+ const range=Math.max(10,board.getBoundingClientRect().width/view.cols*.4);
+ inputs.swipe={x:e.clientX,y:e.clientY,id:e.pointerId,p,moved:false,escape,hunt:marker?.enemy,
+  slop:Math.min(10,range*.63),radius:Math.min(9,range*.54)};
  if(!escape){stopTrip();game.flee=false;game.corner=null}
 });
 board.addEventListener('pointermove',e=>{
- let o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
- const dx=e.clientX-o.x,dy=e.clientY-o.y,r=Math.hypot(dx,dy),range=Math.max(10,board.getBoundingClientRect().width/view.cols*.4);
- if(!o.moved&&r<Math.min(10,range*.63))return;
+ const o=inputs.swipe;if(!o||o.id!==e.pointerId)return;
+ const dx=e.clientX-o.x,dy=e.clientY-o.y,r=Math.hypot(dx,dy);
+ if(!o.moved&&r<o.slop)return;
  o.moved=true;
- if(r<range*.26){o.dir=undefined;inputs.buffer=undefined;setDir();return}
- let d=dirAt(dx,dy);
- // Let the finger turn a corner without having to return to its starting point.
- if(o.dir!==undefined){
-  const vertical=o.dir%2===1;
-  const lateral=vertical?dy:dx;
-  const forward=vertical?dx:dy;
-  if(Math.abs(lateral)>.58*range&&Math.abs(lateral)>.68*Math.abs(forward))d=vertical?(dy<0?0:2):(dx<0?3:1);
- }
+ if(r<o.radius*.46){o.dir=undefined;clearTurn();setDir();return}
+ const d=dirAt(dx,dy,o.dir);
  if(o.dir!==d){o.dir=d;setDir(d)}
- if(r>range){o.x=e.clientX-dx/r*range;o.y=e.clientY-dy/r*range}
+ if(r>o.radius){o.x=e.clientX-dx/r*o.radius;o.y=e.clientY-dy/r*o.radius}
 });
 for(const ev of ['pointerup','pointercancel','lostpointercapture']){
  board.addEventListener(ev,e=>{
@@ -64,9 +72,9 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
    }else if(o.hunt)approachEnemy(o.p);
    else selectDestination(o.p)
   }
-  if(ev!=='pointerup')inputs.buffer=undefined;
+  if(ev!=='pointerup')clearTurn();
  });
- pad.addEventListener(ev,e=>{if(inputs.pad?.id===e.pointerId){inputs.pad=null;setDir();if(ev!=='pointerup')inputs.buffer=undefined}});
+ pad.addEventListener(ev,e=>{if(inputs.pad?.id===e.pointerId){inputs.pad=null;setDir();if(ev!=='pointerup')clearTurn()}});
  bombBtn.addEventListener(ev,()=>bombBtn.classList.remove('held'))
 }
 bombBtn.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();capture(bombBtn,e);pressBomb();bombBtn.classList.add('held')});
