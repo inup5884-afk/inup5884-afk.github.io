@@ -1,8 +1,25 @@
 {
   "schema": 1,
-  "generation": 45,
-  "apps": [],
+  "generation": 46,
+  "apps": [
+    {
+      "id": "auto_874f9289edf1ce3ca98d",
+      "path": "/cat-run-play/",
+      "title": "CAT RUN 3D | にゃんこグランプリ",
+      "category": "play",
+      "description": "タップしてアプリを開こう",
+      "icon": "",
+      "version": "0.9.1",
+      "day": "2026-12-21"
+    }
+  ],
   "releases": {
+    "auto_874f9289edf1ce3ca98d": {
+      "version": "0.9.1",
+      "day": "2026-12-21",
+      "updated": 1797804536000,
+      "revision": "c86fffd10f9974e7f303cb12"
+    },
     "beat": {
       "version": null,
       "day": "2026-12-21",
