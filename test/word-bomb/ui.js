@@ -12,7 +12,39 @@ const data=LIST.map(([en,ja,phrase,meaning],id)=>({id,en,ja,phrase,meaning,level
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const memory='sol-serena-word-bomb-1';
 let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},review:{},best:[0,0,0,0],chapters:{},storyHero:0};
-try{Object.assign(opts,JSON.parse(localStorage.getItem(memory)||'{}'))}catch{}
+function restoreProgress(){
+ const v=readLocalObject(memory);
+ if(!v)return;
+ const grade=n=>inRange(n,grades.length),count=n=>Number.isSafeInteger(n)&&n>=0;
+ if(grade(v.level))opts.level=v.level;
+ if(inRange(v.storyHero,2))opts.storyHero=v.storyHero;
+ for(const k of ['sound','music','guide','peace'])if(typeof v[k]==='boolean')opts[k]=v[k];
+ if(Array.isArray(v.best))opts.best=grades.map((_,i)=>count(v.best[i])?v.best[i]:0);
+ for(const k of ['words','review','spelled']){
+  if(!isRecord(v[k]))continue;
+  opts[k]={};
+  for(const {id} of data)if(k==='words'?count(v[k][id]):v[k][id]===true)opts[k][id]=v[k][id]
+ }
+ for(const k of ['tourBest','stageStars']){
+  if(!isRecord(v[k]))continue;
+  opts[k]={};
+  for(const [key,n] of Object.entries(v[k])){
+   const [level,index]=key.split('-').map(Number);
+   if(key===level+'-'+index&&grade(level)&&inRange(index,stages.length)&&count(n))opts[k][key]=n
+  }
+ }
+ if(isRecord(v.chapters))stories.forEach((_,i)=>{
+  const c=v.chapters[i];
+  if(!validMarks(c?.marks))return;
+  const earned=Array.isArray(c.earned)?c.earned.filter(wordId):[];
+  opts.chapters[i]={marks:c.marks,word:wordId(c.word)?c.word:null,earned}
+ });
+ const r=v.reading;
+ if(isRecord(r)&&inRange(r.i,stories.length)&&count(r.page)&&grade(r.level)&&inRange(r.player,2)){
+  const flag=k=>typeof r[k]==='boolean'?r[k]:opts[k];
+  opts.reading={i:r.i,page:r.page,outro:r.outro===true,level:r.level,player:r.player,guide:flag('guide'),peace:flag('peace')}
+ }
+}
 function save(){storeLocal(memory,opts)}
 let saveToast;
 function showSaveOK(){
@@ -378,6 +410,7 @@ function backgroundURL(src){
  return URL.createObjectURL(new Blob([bytes],{type:src.slice(5,src.indexOf(';'))}))
 }
 function initUI(){
+ restoreProgress();restoreSaves();
  $('#art').src=ART.cover;$('#logo').src=ART.logo;
  for(const [key,name] of [['bg','cover'],['heroes','heroes'],['town','town'],['library','arena3'],['garden','arena5'],['chapter1','chapter1'],['chapter2','chapter2']])$('#app').style.setProperty('--'+key,'url("'+backgroundURL(ART[name])+'")');
  $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));

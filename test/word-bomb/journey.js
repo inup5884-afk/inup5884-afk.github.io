@@ -4,20 +4,69 @@ const saveKey='word-bomb-checkpoint-v2';
 // by the single-save version. Old records go into their original course.
 const saves=[null,null];
 let bookmark=null;
-function restoreSlot(trial){
- if(!trial)return;
- const {other,...record}=trial,saved=record.state;
- const story=Number.isInteger(saved?.episode)&&saved.episode>=0&&saved.episode<10;
- const s=stages[saved?.round],size=saved?.set?.length;
- const valid=story?size===1&&saved.round<3:(size===3||size===stages.length)&&saved.round<size;
- if(s&&valid&&Number.isInteger(saved.round)&&saved.grid?.length===s.cols*s.rows){
-  saves[+story]=record;bookmark=record
- }
+const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const inRange=(n,length)=>Number.isInteger(n)&&n>=0&&n<length;
+const wordId=id=>inRange(id,data.length);
+const validMarks=v=>Array.isArray(v)&&v.length===3&&v.every(x=>typeof x==='boolean');
+function readLocalObject(key){
+ try{
+  const v=JSON.parse(localStorage.getItem(key));
+  return isRecord(v)?v:null
+ }catch{return null}
 }
-try{
- const trial=JSON.parse(localStorage.getItem(saveKey));
+function savedWord(entry){
+ const id=entry?.id??entry;
+ if(wordId(id))return data[id];
+ return data.find(w=>w.en===entry?.en)
+}
+function playableState(g,s){
+ const count=s.cols*s.rows,cell=p=>inRange(p,count),cells=list=>Array.isArray(list)&&list.every(cell);
+ const actor=a=>cell(a?.p)&&cell(a.was)&&Number.isFinite(a.progress);
+ const power=n=>Number.isInteger(n)&&n>0&&n<=count;
+ if(!Array.isArray(g.grid)||g.grid.length!==count||!cell(g.door)||!actor(g.hero)||
+    !isRecord(g.power)||!power(g.power.radius)||!power(g.power.capacity)||
+    !isRecord(g.tiles)||!isRecord(g.items)||!Object.values(g.tiles).every(v=>typeof v==='string')||
+    !inRange(g.player,2)||!inRange(g.next,g.word.en.length+1)||
+    ![g.score,g.lives,g.remaining,g.time].every(Number.isFinite)||g.lives<1)return false;
+ if(!Array.isArray(g.mobs)||!g.mobs.every(actor)||
+    !Array.isArray(g.bombs)||!g.bombs.every(b=>cell(b?.p)&&Number.isFinite(b.t)&&power(b.radius))||
+    !Array.isArray(g.flames)||!g.flames.every(f=>cells(f?.cells)&&Number.isFinite(f.t)))return false;
+ const b=g.boss;
+ if(b&&(!bossInfo[g.episode]||!['sealed','duel','won'].includes(b.phase)))return false;
+ if(b?.phase==='duel'&&(!Array.isArray(b.attacks)||!b.attacks.every(a=>cells(a?.cells)&&(a.kind!=='gear'||cells(a.route)))))return false;
+ return true
+}
+function restoreSlot(trial){
+ if(!isRecord(trial)||!isRecord(trial.state))return;
+ const {other,...record}=trial,g=record.state,story=isStory(g);
+ if((g.episode!=null&&!story)||!Array.isArray(g.set)||!inRange(g.round,stages.length))return;
+ const validCourse=story?g.set.length===1&&g.round<3:
+  (g.set.length===3||isTour(g))&&g.round<g.set.length;
+ if(!validCourse)return;
+ // Use the word list from this build. Either stored copy can identify the current word.
+ const i=story?0:g.round;
+ g.set=g.set.map((v,k)=>savedWord(v)||(k===i?savedWord(g.word):null));
+ if(g.set.some(w=>!w))return;
+ g.word=g.set[i];
+ if(!playableState(g,stages[g.round]))return;
+ if(!inRange(g.first,g.round+1))g.first=0;
+ const report=r=>validMarks(r?.marks)&&Number.isFinite(r.points)&&Number.isFinite(r.bricks);
+ g.results=Array.isArray(g.results)?g.results.map(r=>report(r)?r:null):[];
+ if(record.cleared&&!hasClear(record))return;
+ const c=g.chest;
+ if(c&&(!inRange(c.p,g.grid.length)||!wordId(c.id)||!Array.isArray(c.choices)||
+    c.choices.length!==3||!c.choices.every(wordId)||!c.choices.includes(c.id)))g.chest=null;
+ Object.assign(g,{particles:[],pops:[],route:[],trip:null,flee:false,corner:null});
+ if(!inRange(record.level,grades.length))record.level=g.word.level;
+ for(const k of ['guide','peace'])if(typeof record[k]!=='boolean')record[k]=opts[k];
+ if(typeof record.note!=='string')record.note=null;
+ saves[+story]=record;bookmark=record
+}
+function restoreSaves(){
+ // Run after the dictionary and story have loaded. Never rewrite storage on startup.
+ const trial=readLocalObject(saveKey);
  restoreSlot(trial?.other);restoreSlot(trial)
-}catch{}
+}
 // Only retry the latest change to each key. The checkpoint value already
 // contains both courses, even after leaving the maze or switching modes.
 const pendingWrites=new Map();
