@@ -107,7 +107,7 @@ function drawExpression(c,who,role,pose,t,size){
 
 // Short English reactions use the same game clock as the maze, independent of audio.
 const calls={
- ready:['Ready?',null,'start'],bomb:['Run!','worry','alert'],foe:['Watch out!','worry','alert'],
+ ready:['Ready?',null,'start'],bomb:['Run!','worry','alert'],foe:['Watch out!','worry','alert'],stop:['Stop!','worry','alert'],
  dodge:['Dodge!','worry','alert'],ouch:['Ouch!','worry','alert'],wrong:['Oops!','think','start'],
  look:['Look!','think','start'],spark:['Nice!','hooray','win'],win:['Great!','hooray','win'],
  fire:['Fire!','speak','flame'],ice:['Freeze!','speak','ice'],go:['Go!','speak','win']
@@ -120,6 +120,7 @@ function chooseCall(g,danger,approach){
  if(g.ouch>0)return 'ouch';
  if(r?.main==='hurt'&&age<.9)return r.buddy==='cheer'?'spark':'ouch';
  if(!opts.peace&&!fireproof()&&danger&&(danger.has(a.p)||danger.has(currentCell(a))))return 'bomb';
+ if(blockedCell(g)>=0)return 'stop';
  if(approach)return 'foe';
  if(empowered()&&g.skillUntil-g.time>4.3)return g.player?'ice':'fire';
  if(age<1.16){

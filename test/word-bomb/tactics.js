@@ -79,8 +79,7 @@ function showTactics(){
     else if(letter)label='「'+glyph+'」へ進む';
     action=()=>{
      if(hunt){approachEnemy(p);return}
-     navigate(p,true);
-     if(!follow&&g.trip)g.trip.waypoint=true
+     followTap(p,follow)
     }
    }
   }

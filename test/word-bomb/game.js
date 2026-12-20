@@ -141,7 +141,7 @@ function react(main,buddy='wave'){
 }
 function notice(text,seconds=2.3){
  const el=$('#note');if(el.textContent!==text)el.textContent=text;
- game.noteUntil=game.time+seconds;game.warnEscape=false;
+ game.noteUntil=game.time+seconds;game.warnEscape=false;game.blocked=-1;
 }
 function completed(){return game.next===game.word.en.length}
 function objective(){
@@ -291,7 +291,13 @@ function selectDestination(p){
  // Follow only an explicitly selected letter or revealed goal, never a hidden exit.
  const follow=!!g.tiles[p]||(completed()&&p===g.door);
  if(follow&&g.flee)return;
- navigate(p,follow)
+ // A tap to escape a live blast must remain responsive even inside the red zone.
+ if(!follow&&(g.bombs.length||g.flames.length))navigate(p);
+ else followTap(p,follow)
+}
+function followTap(p,follow){
+ navigate(p,true);
+ if(!follow&&game.trip)game.trip.waypoint=true
 }
 function stopTrip(){
  const g=game;
@@ -325,6 +331,10 @@ function continueTrip(){
  if(g.route.length)notice('道が開いたよ！',.9)
 }
 function beginMove(a,p,d){
+ if(a===game.hero&&game.blocked>=0){
+  game.blocked=-1;
+  if(game.noteUntil>game.time){game.noteUntil=0;$('#note').textContent=objective()}
+ }
  a.was=a.p;a.p=p;a.progress=0;a.dir=d;if(d===1||d===3)a.face=d
 }
 function safestRoute(danger){
@@ -475,10 +485,40 @@ function collect(p){
  }
  if(g.next===1&&!g.bricks)notice('ボムで壁を\nこわそう！',3.6);else notice('いいね！',.7);
 }
+function heroStepTime(g){
+ return g.trip?.evade ? .10 : (g.power.boots?.125:.157)*(g.player?1:.88)
+}
+const patrolStepTime=m=>m.kind==='mouse'?.286:.56;
+function patrolTurns(m){
+ const exits=dirs.filter(d=>{
+  const q=neighbor(m.p,d);
+  return free(q)&&!game.mobs.some(n=>n!==m&&n.p===q)
+ });
+ return exits.length>1?exits.filter(d=>d!==(m.dir+2)%4):exits
+}
+// Only anticipate a turn if the actual patrol rule fixes its direction.
+// Random branches are left to moveFoe. This query never consumes randomness.
+function crossingFoe(q){
+ const g=game;
+ if(g.mobs.some(m=>m.p===q||currentCell(m)===q))return true;
+ if(frozen()||g.inv>0)return false;
+ for(const m of g.mobs){
+  if(dist(m.p,q)!==1)continue;
+  const arrives=(1-m.progress)*patrolStepTime(m)+Math.max(0,m.wait);
+  if(arrives>heroStepTime(g))continue;
+  const turns=patrolTurns(m);
+  const next=m.kind==='mouse'&&turns.includes(m.dir)?m.dir:turns.length===1?turns[0]:null;
+  if(next!=null&&neighbor(m.p,next)===q)return true
+ }
+ return false
+}
+function blockedCell(g){
+ return g.blocked>=0&&g.noteUntil>g.time&&g.hero.progress===1?g.blocked:-1
+}
 function walk(dt){
  const g=game,a=g.hero;
  if(a.progress<1){
-  a.progress=Math.min(1,a.progress+dt/(g.trip?.evade ? .10 : (g.power.boots?.125:.157)*(g.player?1:.88)));
+  a.progress=Math.min(1,a.progress+dt/heroStepTime(g));
   if(a.progress===1){
    a.arrived=g.time;
    if((g.warnEscape||g.flee)&&g.bombs.length&&!blastTimes().has(a.p)){
@@ -522,8 +562,10 @@ function walk(dt){
  }else if(g.route.length){
   const q=g.route[0];d=step.indexOf(q-a.p);
   if(g.trip&&!g.trip.evade&&!opts.peace){
-   if(g.mobs.some(m=>m.p===q||currentCell(m)===q)){
-    stopTrip();notice('敵がいるよ！\nボムで倒そう',1.25);return
+   if(crossingFoe(q)){
+    const occupied=g.mobs.some(m=>currentCell(m)===q);
+    stopTrip();notice(occupied?'敵がいるよ！\nボムで倒そう':'敵が通るよ！\n手前でストップ',1.25);
+    g.blocked=q;return
    }
    const danger=blastTimes();
    if(g.flames.some(f=>f.cells.includes(q))||danger.has(q)){
@@ -537,12 +579,11 @@ function walk(dt){
 function locationOf(a){return [xof(a.was)+(xof(a.p)-xof(a.was))*a.progress,yof(a.was)+(yof(a.p)-yof(a.was))*a.progress]}
 function currentCell(a){return a.progress>.5?a.p:a.was}
 function moveFoe(m,dt){
- if(m.progress<1){m.progress=Math.min(1,m.progress+dt/(m.kind==='mouse'?.286:.56));return}
+ if(m.progress<1){m.progress=Math.min(1,m.progress+dt/patrolStepTime(m));return}
  if((m.wait-=dt)>0)return;
- let choices=dirs.filter(d=>{let q=neighbor(m.p,d);return free(q)&&!game.mobs.some(n=>n!==m&&n.p===q)});
+ const choices=patrolTurns(m);
  if(!choices.length){m.wait=.2;return}
  const ahead=choices.includes(m.dir);
- if(choices.length>1)choices=choices.filter(d=>d!==(m.dir+2)%4);
  let d=pick(choices);
  if(m.kind==='mouse'){
   if(ahead)d=m.dir;else m.wait=.35;

@@ -349,6 +349,29 @@ function highlightPath(){
   imageAt('bomb',X(stop),Y(stop),62,68)
  }
 }
+// Put the warning at the crossing, clear of the hero and the tile's letter.
+function drawBlocked(p){
+ const x=X(p),y=Y(p);
+ ctx.save();
+ rounded(x-46,y-46,92,92,13,'#ff46362b','#561634',11);
+ rounded(x-46,y-46,92,92,13,'transparent','#ff8b6c',6);
+ // When an enemy occupies a letter, its smaller glyph uses the top right.
+ const letter=game.tiles[p]&&game.mobs.some(m=>currentCell(m)===p);
+ const left=x-view.x,top=y-view.y;
+ const sx=left>board.width-90||letter&&left>=90?-1:1;
+ const sy=top<82||letter&&top<=board.height-82?1:-1;
+ ctx.translate(x+sx*39,y+sy*37);
+ ctx.beginPath();
+ for(let i=0;i<8;i++){
+  const theta=(i+.5)*Math.PI/4;
+  ctx.lineTo(Math.cos(theta)*30,Math.sin(theta)*30)
+ }
+ ctx.closePath();ctx.lineJoin='round';
+ ctx.strokeStyle='#42142e';ctx.lineWidth=12;ctx.stroke();
+ ctx.strokeStyle='#fff1c7';ctx.lineWidth=6;ctx.stroke();
+ ctx.fillStyle='#ec2936';ctx.fill();
+ rounded(-4,-17,8,21,3,'#fffef2');oval(0,13,4.8,4.8,'#fffef2');ctx.restore()
+}
 function paintBomb(b,fuse){
  const x=X(b.p),y=Y(b.p),t=reduced.matches?0:game.time;
  const r=81+Math.sin(t*15)*6;
@@ -443,6 +466,8 @@ function draw(){
   const k=currentCell(actor);if(!g.tiles[k])continue;
   ctx.save();ctx.translate(X(k)+21,Y(k)-21);ctx.scale(.6,.6);ctx.translate(-X(k),-Y(k));tile(k,g.tiles[k]);ctx.restore()
  }
+ const blocked=blockedCell(g);
+ if(blocked>=0&&activeCall==='stop')drawBlocked(blocked);
  paintPops();
  for(const r of g.particles){ctx.globalAlpha=Math.min(1,r.life*4);starburst(r.x*100,r.y*100,12,5,r.color,t*7+r.x)}
  ctx.globalAlpha=1;
