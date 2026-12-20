@@ -34,6 +34,46 @@
       } catch { report.textContent = url; }
     };
   }
+  // A catalog refresh can replace a card or move a release while it has
+  // focus, including while the launcher is hidden underneath a running app.
+  window.rememberHidamariPosition = (trigger, focus = true) => {
+    const list = trigger.closest('#history');
+    const star = trigger.matches('.favorite');
+    const id = star ? trigger.closest('.tile').querySelector('a').dataset.app :
+      trigger.dataset.openApp || trigger.dataset.app;
+    const selector = list ? '[data-open-app="' + CSS.escape(id) + '"]' :
+      '.grid a[data-app="' + CSS.escape(id) + '"]';
+    const topY = window.scrollY;
+    const width = window.innerWidth;
+    const listY = list?.scrollTop;
+    const rect = trigger.getBoundingClientRect();
+    const bounds = list?.getBoundingClientRect();
+    const visible = rect.bottom > Math.max(bounds?.top || 0, 0) &&
+      rect.top < Math.min(bounds?.bottom ?? innerHeight, innerHeight);
+    return () => {
+      const link = document.querySelector(selector);
+      const next = star ? link?.closest('.tile')?.querySelector('.favorite') : link;
+      if (!next?.getClientRects().length) {
+        window.scrollTo(0,topY);
+        if (!focus) return;
+        const fallback = list ? document.querySelector('#updates summary') :
+          document.querySelector('#empty:not([hidden]) #browse') || document.querySelector('.filters [aria-pressed=true]');
+        fallback?.focus();
+        return;
+      }
+      if (focus) next.focus({preventScroll:true});
+      if (list) list.scrollTop = listY;
+      if (list || !visible) window.scrollTo(0,topY);
+      if (!visible) return;
+      if (focus && (innerWidth !== width || rect.top >= innerHeight)) {
+        next.scrollIntoView({block:'center'});
+        return;
+      }
+      const shift = next.getBoundingClientRect().top - rect.top;
+      if (list) list.scrollTop += shift;
+      else window.scrollBy(0,shift);
+    };
+  };
   // Keep the launcher alive while the app is visible, including in Safari.
   window.openHidamariApp = (link, onClose, trigger = link, onReady = () => {}) => {
     const page = document.querySelector('.page');
@@ -56,9 +96,7 @@
     retry.innerHTML = '<svg aria-hidden="true"><use href="#refresh"/></svg>再読み込み';
     loading.append(link.querySelector('.appicon').cloneNode(true),name,message);
     let frame, timer;
-    const topY = window.scrollY;
-    const list = trigger.closest('#history');
-    const listY = list?.scrollTop;
+    const restore = window.rememberHidamariPosition(trigger);
     const marker = Date.now();
     let pushed = false;
     try {
@@ -68,7 +106,6 @@
     function close() {
       if (!wrap.isConnected) return;
       clearTimeout(timer);
-      window.removeEventListener('popstate', pop);
       onClose();
       // Drop large 3D render targets before another game is opened on a phone.
       try {
@@ -83,19 +120,23 @@
       frame.src = 'about:blank';
       wrap.remove();
       page.hidden = false;
-      const previous = trigger.isConnected ? trigger :
-        list?.querySelector('[data-open-app="' + CSS.escape(link.dataset.app) + '"]') ||
-        document.querySelector('#updates summary');
-      if (list) list.scrollTop = listY;
-      previous.focus({preventScroll:true});
-      window.scrollTo(0, topY);
+      restore();
     }
     function pop() {
-      if (history.state?.hidamariApp !== marker) close();
+      if (history.state?.hidamariApp === marker) return;
+      window.removeEventListener('popstate', pop);
+      close();
+      // Browsers can apply an old numeric scroll offset after popstate.
+      // Re-align the same card once the browser has restored its history entry.
+      const active = document.activeElement;
+      requestAnimationFrame(() => {
+        if (!page.hidden && active === document.activeElement) restore();
+      });
     }
     function leave() {
       close();
       if (pushed && history.state?.hidamariApp === marker) history.back();
+      else window.removeEventListener('popstate', pop);
     }
     function offerRetry(reason) {
       clearTimeout(timer);

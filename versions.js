@@ -138,13 +138,14 @@
       const card = item.icon.closest('a');
       if (card) card.classList.toggle('updated-today',item.day === today);
     }
-    const focused = document.activeElement?.dataset.openApp;
+    const active = document.activeElement;
+    const restore = active?.dataset.openApp && window.rememberHidamariPosition?.(active);
     const scroll = history.scrollTop;
     headline(entries[0]);
     history.replaceChildren(...Array.from(groups, ([day,items]) => dayGroup(day,items)));
-    if (focused) history.querySelector('[data-open-app="' + CSS.escape(focused) + '"]')?.focus({preventScroll:true});
     history.scrollTop = scroll;
     updates.hidden = false;
+    restore?.();
   }
 
   async function refresh(item, signal) {

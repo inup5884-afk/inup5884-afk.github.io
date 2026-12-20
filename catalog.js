@@ -58,7 +58,15 @@
     if (serial === last) return;
     const seen = new Set(pinned);
     const news = [];
-    document.querySelectorAll('a[data-app^="auto_"]').forEach(link => (link.closest('.tile') || link).remove());
+    const previous = [...document.querySelectorAll('.grid a[data-app^="auto_"]')];
+    const active = document.activeElement;
+    const focused = active?.closest('.grid') && active.matches('a[data-app], .favorite');
+    const anchor = focused ? active : window.scrollY > 0 && previous.find(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < innerHeight;
+    });
+    const restore = anchor ? window.rememberHidamariPosition?.(anchor, !!focused) : null;
+    previous.forEach(link => (link.closest('.tile') || link).remove());
     for (const app of data.apps) {
       if (!valid(app) || seen.has(app.path) || seen.has(app.id)) continue;
       seen.add(app.path);
@@ -69,6 +77,7 @@
     }
     last = serial;
     document.dispatchEvent(new CustomEvent('hidamari:catalog', {detail:news}));
+    restore?.();
   }
   async function loadCatalog(force) {
     const controller = new AbortController();
