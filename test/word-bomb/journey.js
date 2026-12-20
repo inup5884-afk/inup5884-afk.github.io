@@ -19,13 +19,50 @@ function savedWord(entry){
  if(wordId(id))return data[id];
  return data.find(w=>w.en===entry?.en)
 }
+// A valid ID may still point to the wrong word. Compare both copies with
+// the letters left on the board, counting repeated letters separately.
+function savedRoundWord(g,index,backup){
+ if(!Array.isArray(g.grid))return null;
+ function letters(tiles){
+  if(!isRecord(tiles))return null;
+  const chars=[];
+  for(const [key,c] of Object.entries(tiles)){
+   const p=Number(key);
+   if(!inRange(p,g.grid.length)||String(p)!==key||g.grid[p]&&g.grid[p]!=='box')return null;
+   if(typeof c!=='string'||!/^[a-z]$/.test(c))return null;
+   chars.push(c)
+  }
+  return chars.sort().join('')
+ }
+ const matches=(w,s)=>w&&inRange(g.next,w.en.length+1)&&[...w.en.slice(g.next)].sort().join('')===s;
+ const votes=new Map();
+ function add(w){if(w)votes.set(w,(votes.get(w)||0)+1)}
+ for(const entry of [g.set[index],g.word]){
+  const id=entry?.id??entry;
+  if(wordId(id))add(data[id]);
+  add(data.find(w=>w.en===entry?.en))
+ }
+ const copy=data.find(w=>w.en===backup?.en);
+ const usable=matches(copy,letters(backup?.tiles))&&(!votes.size||votes.has(copy));
+ if(usable)add(copy);
+ const board=letters(g.tiles);
+ let chosen=null;
+ for(const [w,count] of votes){
+  if(matches(w,board)&&count>(votes.get(chosen)||0))chosen=w
+ }
+ if(chosen)return chosen;
+ // Only restore known positions from this checkpoint. Never invent a tile or advance the player.
+ if(!usable)return null;
+ g.tiles=backup.tiles;
+ return copy
+}
 function playableState(g,s){
  const count=s.cols*s.rows,cell=p=>inRange(p,count),cells=list=>Array.isArray(list)&&list.every(cell);
  const actor=a=>cell(a?.p)&&cell(a.was)&&Number.isFinite(a.progress);
  const power=n=>Number.isInteger(n)&&n>0&&n<=count;
  if(!Array.isArray(g.grid)||g.grid.length!==count||!cell(g.door)||!actor(g.hero)||
     !isRecord(g.power)||!power(g.power.radius)||!power(g.power.capacity)||
-    !isRecord(g.tiles)||!isRecord(g.items)||!Object.values(g.tiles).every(v=>typeof v==='string')||
+    !isRecord(g.items)||
     !inRange(g.player,2)||!inRange(g.next,g.word.en.length+1)||
     ![g.score,g.lives,g.remaining,g.time].every(Number.isFinite)||g.lives<1)return false;
  if(!Array.isArray(g.mobs)||!g.mobs.every(actor)||
@@ -43,9 +80,10 @@ function restoreSlot(trial){
  const validCourse=story?g.set.length===1&&g.round<3:
   (g.set.length===3||isTour(g))&&g.round<g.set.length;
  if(!validCourse)return;
- // Use the word list from this build. Either stored copy can identify the current word.
  const i=story?0:g.round;
- g.set=g.set.map((v,k)=>savedWord(v)||(k===i?savedWord(g.word):null));
+ const word=savedRoundWord(g,i,record.spelling);
+ if(!word)return;
+ g.set=g.set.map((v,k)=>k===i?word:savedWord(v));
  if(g.set.some(w=>!w))return;
  g.word=g.set[i];
  if(!playableState(g,stages[g.round]))return;
@@ -100,6 +138,8 @@ function checkpoint(cleared=false){
  if(!game||mode!=='play'||!['','pause','help','treasure','treasureResult'].includes(popup))return;
  const state={...game,particles:[],pops:[],trip:null,flee:false,route:[],corner:null,blockGoal:false,marker:-1};
  const record={state,note:game.trip?null:$('#note').textContent,level:opts.level,guide:opts.guide,peace:opts.peace};
+ // Keep a small independent copy of the remaining letters in the same atomic save.
+ record.spelling={en:game.word.en,tiles:game.tiles};
  if(cleared)record.cleared=true;
  writeSlot(isStory(game),JSON.parse(JSON.stringify(record)))
 }
