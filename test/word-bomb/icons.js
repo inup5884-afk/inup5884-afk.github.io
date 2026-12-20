@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const names=['ソル','セレナ'],colors=['#57f3ee','#ff8eb9'];
 const icons={
+slow:'<g stroke="#102b41" stroke-width="1.4"><path d="M5 19l-4-3 1 5 4 1q-1 6 4 5l2-4h4l1 4q5 1 5-5c9 0 10-6 8-10-3-5-10-3-11 2Z" fill="#a1ffba"/><path d="M3 20C3 5 21 4 22 20Z" fill="#37b797"/><path d="M6 12l4 2 3-5 3 5 4-1m-10 1-1 5m7-5 2 5" stroke="#156674"/><path d="M3 19h19q3 4-10 4T3 19Z" fill="#ffe174"/></g><circle cx="26" cy="14" r="1.6" fill="#152942"/><path d="M27 18q1 1 3-.5" stroke="#152942" stroke-width="1.2"/>',
 magnify:'<g stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M8 13h10M13 8v10"/></g>',
 overview:'<g stroke="currentColor" stroke-width="3"><circle cx="13" cy="13" r="10"/><path d="M21 21l8 8M8 13h10"/></g>',
 battle:'<g fill="#ecfbff" stroke="#633051" stroke-width="1.2"><path d="M4 3l6 2 16 17-4 4L5 9Z"/><path d="M28 3l-6 2L6 22l4 4L27 9Z"/></g><path d="M6 6l17 18M26 6L9 24" stroke="#73c7ff" stroke-width="2"/><path d="M5 19l8 8m6 0 8-8M8 24l-5 5m21-5 5 5" stroke="#74374e" stroke-width="6"/><path d="M8 24l-5 5m21-5 5 5" stroke="#efac59" stroke-width="3"/><path d="M5 19l8 8m6 0 8-8" stroke="#ffea81" stroke-width="3.5"/>',

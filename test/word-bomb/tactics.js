@@ -19,11 +19,7 @@ function showTactics(){
    <canvas id="tactics" width="${W*64}" height="${H*64}" tabindex="0" aria-label="迷路全体。タップか矢印キーで行き先を選択"></canvas>
   </div>
   <div class="mapTools">
-   <div class="mapStatus">${hero(g.player)}
-    <button class="mapListen minor" data-act="listen" data-i="${g.word.id}" aria-label="${g.word.ja}の英語を聞く">
-     ${icon('sound')}<span>${g.word.ja}</span><b>${g.next} / ${g.word.en.length}</b>
-    </button>
-   </div>
+   <div class="mapStatus">${hero(g.player)}${pauseAudio(g)}</div>
    <div class="mapSelect">
     <button id="mapPrev" class="circle" aria-label="前の候補">${icon('left')}</button>
     <div id="planInfo" role="status"></div>

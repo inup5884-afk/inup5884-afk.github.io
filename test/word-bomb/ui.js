@@ -15,7 +15,7 @@ let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},review:{
 try{Object.assign(opts,JSON.parse(localStorage.getItem(memory)||'{}'))}catch{}
 function save(){try{localStorage.setItem(memory,JSON.stringify(opts))}catch{}}
 let mode='home',game=null,popup='',from='',shelf=0,chapter=0,focusBefore=null;
-let ac,voice=new Audio(),voiceButton=null;
+let ac,voice=new Audio(),voiceButton=null,voiceRequest=0;
 function resetVoiceButton(){
  voiceButton?.classList.remove('speaking');
  voiceButton=null
@@ -35,15 +35,29 @@ function tone(hz,duration=.12,type='sine',delay=0,vol=.045,to=hz){
 function chime(notes){notes.forEach((n,i)=>tone(n,.27,'triangle',i*.085,.095))}
 function speak(id,part=0,manual=true,rate=1){
  if(!opts.sound&&!manual)return;
+ const request=++voiceRequest;
  voice.pause();resetVoiceButton();
  const a=rate<1?'slow':part?'sentence':'listen';
  voiceButton=popup?$('#panel [data-act="'+a+'"][data-i="'+id+'"]'):$('#field [data-act=word]');
- voiceButton?.classList.add('speaking');
+ const button=voiceButton;
+ if(popup==='pause'){
+  for(const failed of $$('.pauseAudio .audioFailed')){
+   failed.setAttribute('aria-label',failed.dataset.normalLabel);
+   failed.classList.remove('audioFailed');
+   failed.querySelector('.retryVoice')?.remove()
+  }
+ }
+ button?.classList.add('speaking');
  voice.src=VOICE[id][part];voice.volume=.93;voice.preservesPitch=true;voice.playbackRate=rate;
  voice.play().catch(error=>{
-  if(error.name==='AbortError')return;
-  resetVoiceButton();
-  if(popup==='listenQuiz')$('.quizLine p').textContent='もう一度押してね';
+  if(error.name==='AbortError'||request!==voiceRequest)return;
+  voice.pause();resetVoiceButton();
+  if(popup==='pause'&&button?.isConnected&&button.closest('.pauseAudio')){
+   button.dataset.normalLabel=button.getAttribute('aria-label');
+   button.classList.add('audioFailed');
+   button.setAttribute('aria-label','再生できませんでした。もう一度'+button.dataset.normalLabel);
+   button.insertAdjacentHTML('beforeend','<span class="retryVoice" role="status">音が出ないよ<br>もう一度</span>')
+  }else if(popup==='listenQuiz')$('.quizLine p').textContent='もう一度押してね';
   else if(manual&&mode==='play'&&!popup)notice('もう一度押してね')
  });
 }
@@ -125,7 +139,8 @@ function help(){
  [pic('bomb'),'壁の前で「ボム」→「にげる」','緑のチェックを押してもにげられるよ。爆風が消えると選んだ文字へ出発！ 敵が道をふさぐと「Stop!」の合図で止まるよ。'],
  [pic('ghost'),'おばけとねずみを全部倒そう','敵を爆風に巻き込もう。自分は星の石に隠れると安全。れんしゅうは敵も時間制限もなし。'],
  [pic('royal'),'全12面！ ４面から大きな迷路へ','キャラ選択の「面を選ぶ」でどこからでも始められるよ。虫めがねか Z キーで全体と拡大を切り替えよう。遠くの文字や扉へは、画面の端の丸い目印をタップ！'],
- [pic('brick0'),'大きな迷路では一時停止で作戦マップ','地図をタップして行き先を選ぼう。黄色い点線が道順、ボム印は最初にこわす壁。スピーカーを押せば英語を聞き直せるよ。'],
+ [pic('brick0'),'大きな迷路では一時停止で作戦マップ','地図をタップして行き先を選ぼう。黄色い点線が道順、ボム印は最初にこわす壁だよ。'],
+ [icon('slow'),'一時停止して英語を聞き直そう','どの面でも、日本語を押すとふつうの速さ、カメの「ゆっくり」は0.75倍速。時間もボムも止まるから、何度でも聞けるよ。'],
  [hero(1),'相棒の英語に注目！','Watch out! は「気をつけて！」。近づく敵に赤い矢印がつくよ。Run! は「にげて！」、Dodge! は「よけて！」、Nice! は「いいね！」。'],
  [pic('chest'),'宝箱をタップして３択クイズ','金のカギ穴の壁をこわすと宝箱が出現。正解で得点やハートをゲット！ 間違えた言葉は単語帳の「復習」へ。'],
  [pic('open'),'単語を完成させて月の扉へ','「扉へ」で星印に近づこう。扉が見えたら「敵を探す」で敵に接近。ボムを置くと「起爆」に変わるよ。'],
@@ -187,11 +202,23 @@ function practiceSet(){
  }
  return deck
 }
+// Keep the uncollected spelling hidden even when listening with the timer stopped.
+function pauseAudio(g){
+ const {id,ja,en}=g.word;
+ return `<div class="pauseAudio" role="group" aria-label="単語の発音">
+  <button class="mapListen minor" data-act="listen" data-i="${id}" aria-label="${ja}の英語を聞く　${en.length}文字のうち${g.next}文字を集めた">
+   ${icon('sound')}<span>${ja}</span><b>${g.next} / ${en.length}</b>
+  </button>
+  <button class="slowListen minor" data-act="slow" data-i="${id}" aria-label="${ja}の英語をゆっくり聞く　0.75倍速" title="0.75倍速で聞く">
+   ${icon('slow')}<span>ゆっくり</span>
+  </button>
+ </div>`
+}
 function pause(){
  if(!game||mode!=='play'||(popup&&popup!=='help'))return;
  checkpoint();
  if(loaded&&isTour(game)&&stages[game.round].layout)return showTactics();
- panel('pause','ひとやすみ',`<div>${grades[opts.level]}　${episodeLabel(game)}　${game.score} pt</div><div class="pausebtn">${btn('close',icon('play')+'つづける','primary')}<div class="pauseTools">${btn('help',icon('help')+'遊び方')}${btn('music','BGM '+(opts.music?'ON':'OFF'))}</div>${btn('restart',isStory(game)?'この話の迷路をやり直す':isTour(game)?(game.first+1)+'面からやり直す':'同じ３問で最初から')}${btn('home','保存してタイトルへ')}</div>`)
+ panel('pause','ひとやすみ',`<div>${grades[opts.level]}　${episodeLabel(game)}　${game.score} pt</div><div class="pausebtn">${pauseAudio(game)}${btn('close',icon('play')+'つづける','primary')}<div class="pauseTools">${btn('help',icon('help')+'遊び方')}${btn('music','BGM '+(opts.music?'ON':'OFF'))}</div>${btn('restart',isStory(game)?'この話の迷路をやり直す':isTour(game)?(game.first+1)+'面からやり直す':'同じ３問で最初から')}${btn('home','保存してタイトルへ')}</div>`)
 }
 function solved(){
  const g=game,w=g.word;
