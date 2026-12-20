@@ -13,20 +13,52 @@
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
     n => n.toString(16).padStart(2, '0')).join('');
   const scratch = new Map();
-  let temporary = false;
-  function load(key) {
-    try { return scratch.get(key) ?? localStorage.getItem(key); }
-    catch { temporary = true; return scratch.get(key); }
+  const unreadable = new Set();
+  let listBlocked = false;
+  function readStored(key) {
+    try {
+      const value = localStorage.getItem(key);
+      unreadable.delete(key);
+      return value;
+    } catch {
+      unreadable.add(key);
+      return undefined; // A failed read is different from a missing key.
+    }
   }
-  function save(key, value) {
+  function canRetry(key, change, stored) {
+    if (stored === change.before) return true;
+    if (stored === null) return change.before === undefined || key.startsWith(prefix);
+    if (!key.startsWith(prefix)) return false;
+    // The same play may have an older checkpoint on disk from before an outage.
+    try {
+      const prior = JSON.parse(stored);
+      if (key !== prefix + prior.id || !Number.isSafeInteger(prior.at)) return false;
+      if (change.value === null) return Number.isSafeInteger(change.ackAt) && prior.at <= change.ackAt;
+      return prior.at < JSON.parse(change.value).at;
+    } catch { return false; }
+  }
+  function load(key) {
+    const stored = readStored(key);
+    const change = scratch.get(key);
+    if (!change) return stored;
+    if (stored === undefined) return change.value;
+    if (stored === change.value || !canRetry(key, change, stored)) {
+      scratch.delete(key);
+      return stored;
+    }
+    save(key, change.value, stored);
+    return change.value;
+  }
+  function save(key, value, before) {
     try {
       if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, value);
       scratch.delete(key);
+      unreadable.delete(key);
     } catch {
-      temporary = true;
-      if (value === null) scratch.delete(key);
-      else scratch.set(key, value);
+      // Remember failed deletions too, so an acknowledged play is not resent.
+      if (before === undefined) before = readStored(key);
+      scratch.set(key, {value, before});
     }
   }
   const guestKey = namespace + 'guest';
@@ -34,26 +66,28 @@
   function currentGuest() {
     const saved = load(guestKey);
     if (valid(saved)) return saved;
+    if (saved === undefined && guest) return guest;
     const created = 'ゲスト・' + newId().slice(0, 7).toUpperCase();
-    save(guestKey, created);
+    if (saved !== undefined) save(guestKey, created);
     return created;
   }
   const dialog = byId('profile');
   const input = byId('name');
   let guest, player;
-  function showName() {
+  function showName(fallback = player) {
     guest = currentGuest();
     const saved = load(playerKey);
     const old = player;
-    player = valid(saved) ? saved : guest;
+    player = saved === undefined ? fallback || guest : valid(saved) ? saved : guest;
     byId('player').textContent = player;
     byId('change').setAttribute('aria-label', 'プレイヤーを変更　現在は' + player);
     if (old !== player) document.dispatchEvent(new Event('hidamari:player'));
   }
   function choose(name) {
     save(playerKey, name === guest ? null : name);
-    showName();
+    showName(name);
     dialog.close();
+    status();
   }
   const form = byId('rename');
   const viewport = window.visualViewport;
@@ -128,27 +162,36 @@
       e.seconds <= (e.at - e.start) / 1000 + 1 && phases.includes(e.phase) && (e.phase !== 'external' || !e.seconds);
   }
   function pending() {
-    const keys = new Set(scratch.keys());
-    try { for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) keys.add(key); }
-    catch { temporary = true; }
+    const keys = new Set([...scratch.keys(), ...unreadable]);
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) keys.add(key);
+      listBlocked = false;
+    } catch { listBlocked = true; }
     const events = [];
     for (const key of keys) {
       if (!key.startsWith(prefix)) continue;
+      const raw = load(key);
+      if (raw == null) continue;
       try {
-        const entry = JSON.parse(load(key));
+        const entry = JSON.parse(raw);
         if (entry && key === prefix + entry.id && /^[a-f0-9]{32}$/.test(entry.id) &&
             valid(entry.name) && knownApp(entry.app) && entry.expires > Date.now() && validTime(entry)) {
           events.push(entry);
           continue;
         }
       } catch { /* Discard corrupted records owned by this launcher. */ }
-      save(key, null);
+      save(key, null, raw);
     }
     return events;
   }
+  const storageProblem = () => listBlocked || unreadable.size > 0 || scratch.size > 0;
   function status() {
-    byId('sync').textContent = temporary ? 'このブラウザでは名前や送信待ちの記録が残らない場合があります。' :
-      pending().length ? '未送信の記録があります。通信の復帰時や広場を開いたときに再送します。' : '';
+    const waiting = pending().length;
+    let message = waiting ? '未送信の記録があります。' : '';
+    if (storageProblem()) message += 'このブラウザでは名前や送信待ちの記録が残らない場合があります。';
+    else if (waiting) message += '通信の復帰時や広場を開いたときに再送します。';
+    const sync = byId('sync');
+    if (sync.textContent !== message) sync.textContent = message;
   }
   // A stalled connection must not hold the queue across later online events.
   async function request(url, options, read) {
@@ -173,7 +216,18 @@
       if (reply.trim() !== 'ok') return false;
       // An acknowledgement for an earlier checkpoint must not drop a later one.
       for (const e of batch) {
-        if (load(prefix + e.id) === JSON.stringify(e)) save(prefix + e.id, null);
+        const key = prefix + e.id;
+        const expected = JSON.stringify(e);
+        const current = load(key);
+        if (current !== undefined && current !== expected) continue;
+        const before = scratch.has(key) ? scratch.get(key).before : expected;
+        if (unreadable.has(key)) {
+          // A receipt covers only checkpoints up to its timestamp. Older saved
+          // formats without a timestamp must still match the exact payload.
+          scratch.set(key, {value:null, ackAt:e.at, before:e.at === undefined ? expected : undefined});
+        } else if (before == null) {
+          scratch.delete(key);
+        } else save(key, null, before);
       }
       return true;
     } catch { return false; }
@@ -289,6 +343,12 @@
     if (document.hidden) pause();
     else resume();
   });
-  setInterval(() => { if (!document.hidden && pending().length) void retry(); }, 60000);
+  setInterval(() => {
+    if (document.hidden) return;
+    const recovering = storageProblem();
+    if (recovering) showName();
+    if (pending().length) void retry();
+    else if (recovering || storageProblem()) status();
+  }, 60000);
   void retry();
 })();
