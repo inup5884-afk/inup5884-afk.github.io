@@ -126,9 +126,17 @@
     let frame, timer;
     const restore = window.rememberHidamariPosition(trigger);
     const marker = Date.now();
+    const nav = window.navigation;
+    const here = nav?.currentEntry;
+    // Forward or reload can leave us on the previous launch's history entry.
+    const prior = here && Number.isSafeInteger(history.state?.hidamariApp)
+      ? nav.entries()[here.index - 1] : null;
+    const reuse = prior?.sameDocument && prior.url === location.href;
+    const origin = reuse ? prior : here;
     let pushed = false;
     try {
-      history.pushState({hidamariApp:marker}, '');
+      if (reuse) history.replaceState({hidamariApp:marker}, '');
+      else history.pushState({hidamariApp:marker}, '');
       pushed = true;
     } catch { /* The back button works even without session history. */ }
     function close() {
@@ -150,9 +158,12 @@
       page.hidden = false;
       restore();
     }
+    function unlisten() {
+      window.removeEventListener('popstate', pop);
+    }
     function pop() {
       if (history.state?.hidamariApp === marker) return;
-      window.removeEventListener('popstate', pop);
+      unlisten();
       close();
       // Browsers can apply an old numeric scroll offset after popstate.
       // Re-align the same card once the browser has restored its history entry.
@@ -163,8 +174,18 @@
     }
     function leave() {
       close();
-      if (pushed && history.state?.hidamariApp === marker) history.back();
-      else window.removeEventListener('popstate', pop);
+      if (!pushed || history.state?.hidamariApp !== marker) return unlisten();
+      // Child navigations share history with the launcher. Target the launcher's
+      // own entry instead of guessing how many pages the iframe has added.
+      if (origin?.sameDocument && origin.url === location.href && origin.index >= 0 &&
+          origin.index < nav.currentEntry.index && nav.traverseTo) {
+        const trip = nav.traverseTo(origin.key);
+        Promise.all([trip.committed, trip.finished]).catch(unlisten);
+      } else {
+        history.back();
+        // Older browsers may consume a child entry without a parent popstate.
+        setTimeout(unlisten, 1000);
+      }
     }
     function offerRetry(reason) {
       clearTimeout(timer);
