@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#111446">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ソルとセレナの WORD BOMB! ｜ 英語あそび</title>
-<meta name="robots" content="noindex,nofollow">
+<meta name="hidamari:version" content="1.0.0">
+<meta name="hidamari:category" content="study">
+<meta name="description" content="ソルとセレナと一緒に、ボムで道を開いて英単語を完成させよう。英語レベルを選んで、全12面の迷路と300語の発音に挑戦！">
 <link rel="preload" href="assets/cover.webp" as="image">
 <link rel="preload" href="assets/logo.webp" as="image">
-<link rel="stylesheet" href="style.css?v=3413171a43">
+<link rel="stylesheet" href="style.css?v=9769af96e3">
 </head>
 <body>
 <main id="app">
@@ -29,7 +31,10 @@
     <div class="drift" aria-hidden="true"></div>
     <div class="arena">
       <div class="quiz"><div id="charge" aria-hidden="true"></div>
-        <div class="clue"><span id="jp"></span><button id="skill" data-act="skill" hidden></button><button class="listen" data-act="word" aria-label="単語を聞く"><span data-icon="volume"></span></button></div>
+        <div class="clue">
+          <button id="skill" data-act="skill" hidden></button>
+          <button class="listen" data-act="word" aria-label="単語を聞く"><span id="jp"></span><span data-icon="volume" aria-hidden="true"></span></button>
+        </div>
         <button id="spell" data-act="target" disabled></button>
       </div>
       <div id="frame">
@@ -94,7 +99,7 @@ const ART={"cover":"assets/cover.webp","logo":"assets/logo.webp","heroes":"asset
 <script src="battle.js?v=a36280cc57"></script>
 <script src="battle-art.js?v=cfc0e34ea4"></script>
 <script src="ui.js?v=73b5879eb3"></script>
-<script src="game.js?v=e1fc75ada4"></script>
+<script src="game.js?v=9de578390b"></script>
 <script src="draw.js?v=d1c71b2856"></script>
 <script src="control.js?v=80510087ca"></script>
 </body>

@@ -102,6 +102,7 @@ function presentStage(){
  $('#avatar').innerHTML=hero(g.player,'avatar');
  $('#avatar').style.borderColor=colors[g.player];
  $('#jp').textContent=w.ja;
+ $('.clue .listen').setAttribute('aria-label','「'+w.ja+'」の英語を聞く');
  $('#grade').textContent=grades[opts.level];$('#count').textContent=isStory(g)?chapterNo(g.episode):(round+1)+' / '+g.set.length;
  syncHelper();
  restartTune();syncEvade();syncCombo();updateStats();updateSpelling();updateBombButton();resetFloor();clearEffects()
