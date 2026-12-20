@@ -140,22 +140,82 @@ function followHero(){
  view.x=Math.round(100*Math.max(0,Math.min(W-view.cols,x-5)));
  view.y=Math.round(100*Math.max(0,Math.min(H-view.rows,y-4)))
 }
+// Leave room for the arrow (59 + 9 stroke) and keep the badge close to its intended edge.
+const bearingInset=69,maxBearingShift=320;
+// Slide along the rim to keep the whole touch target clear of visible play pieces.
+function bearingSpot(g,p,origin,previous){
+ const objects=[];
+ function protect(x,y,r=98){
+  x-=view.x;y-=view.y;
+  if(Math.abs(x-origin.x)<maxBearingShift+r&&Math.abs(y-origin.y)<maxBearingShift+r)objects.push({x,y,r})
+ }
+ function cell(q,r){
+  if(q>=0&&q!==p)protect(X(q),Y(q),r)
+ }
+ for(const k in g.tiles)cell(+k);
+ for(const k in g.items)if(!g.grid[k]||g.player===1)cell(+k);
+ if(!g.grid[g.door]||completed())cell(g.door);
+ cell(g.chest?.p);cell(blockedCell(g),120);
+ if(g.grid[g.marker]&&(g.trip||g.markerUntil>=g.time))cell(g.marker);
+ for(const f of g.flames)for(const q of f.cells)cell(q);
+ for(const a of [g.hero,...g.mobs]){
+  const [x,y]=locationOf(a);
+  protect(50+x*100,50+y*100,a===g.hero?112:98);
+  if(a.progress<1)cell(a.p)
+ }
+ let best=null,cost=Infinity;
+ function edge(vertical){
+  const axis=vertical?'y':'x',across=vertical?'x':'y';
+  const extent=vertical?board.height:board.width,span=vertical?board.width:board.height;
+  const fixed=origin[across]<span/2?bearingInset:span-bearingInset;
+  if(Math.abs(fixed-origin[across])>maxBearingShift)return;
+  // A nearest free point lies either at the projection or at an obstacle boundary.
+  const candidates=[origin[axis]],blocked=[];
+  for(const o of objects){
+   const d=Math.abs(o[across]-fixed);
+   if(d>=o.r)continue;
+   const reach=Math.sqrt(o.r*o.r-d*d),lo=o[axis]-reach,hi=o[axis]+reach;
+   blocked.push([lo,hi]);candidates.push(lo,hi)
+  }
+  for(const pos of candidates){
+   if(pos<bearingInset||pos>extent-bearingInset||blocked.some(([lo,hi])=>pos>lo&&pos<hi))continue;
+   const x=vertical?fixed:pos,y=vertical?pos:fixed;
+   let score=Math.hypot(x-origin.x,y-origin.y);
+   if(score>maxBearingShift)continue;
+   // Resist swapping sides around a moving obstacle when the two paths are almost tied.
+   if(previous?.p===p)score+=Math.min(58,.55*Math.hypot(x-previous.x,y-previous.y));
+   if(score<cost){cost=score;best={x,y}}
+  }
+ }
+ edge(true);edge(false);
+ return best
+}
 // Only point out information the current spelling guide has already revealed.
 function drawBearing(){
+ const previous=view.marker;
  view.marker=null;
  const g=game;
+ // The escape route and the countdown have priority until the marker is tappable again.
+ if(g.flee||g.bombs.length)return;
  const p=g.trip?.p??guideRoute()?.p;
  if(p==null)return;
  const x=X(p)-view.x,y=Y(p)-view.y;
  if(x>=0&&y>=0&&x<=board.width&&y<=board.height)return;
- const dx=x-550,dy=y-450,scale=Math.min(489/Math.abs(dx),389/Math.abs(dy));
+ const cx=board.width/2,cy=board.height/2,dx=x-cx,dy=y-cy;
+ const scale=Math.min((cx-bearingInset)/Math.abs(dx),(cy-bearingInset)/Math.abs(dy));
+ const origin={x:cx+dx*scale,y:cy+dy*scale};
  const enemy=g.trip?!!g.trip.hunt:completed()&&!g.grid[g.door]&&g.mobs.length>0,color=enemy?'#ff9a81':'#fff19a';
- view.marker={p,enemy,x:550+dx*scale,y:450+dy*scale};
- ctx.save();ctx.translate(view.marker.x,view.marker.y);
- ctx.rotate(Math.atan2(dy,dx));
+ // On a crowded edge, leave taps to the board and draw just the arrow.
+ const spot=bearingSpot(g,p,origin,previous);
+ const at=spot||origin,angle=Math.atan2(y-at.y,x-at.x);
+ ctx.save();ctx.translate(at.x,at.y);
+ ctx.rotate(angle);
  ctx.beginPath();ctx.moveTo(45,-14);ctx.lineTo(59,0);ctx.lineTo(45,14);
  ctx.strokeStyle='#25122d';ctx.lineWidth=18;ctx.lineJoin='round';ctx.stroke();
- ctx.lineWidth=10;ctx.strokeStyle=color;ctx.stroke();ctx.rotate(-Math.atan2(dy,dx));
+ ctx.lineWidth=10;ctx.strokeStyle=color;ctx.stroke();
+ if(!spot){ctx.restore();return}
+ view.marker={p,enemy,...spot};
+ ctx.rotate(-angle);
  oval(0,0,42,42,'#221646');oval(0,0,37,37,color);oval(0,0,31,31,'#2e2157');
  if(g.tiles[p]&&!enemy){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 55px Arial';ctx.fillStyle=color;ctx.fillText(g.tiles[p],0,-2)
