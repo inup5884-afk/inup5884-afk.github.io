@@ -35,7 +35,7 @@
     };
   }
   // Keep the launcher alive while the app is visible, including in Safari.
-  window.openHidamariApp = (link, onClose, trigger = link) => {
+  window.openHidamariApp = (link, onClose, trigger = link, onReady = () => {}) => {
     const page = document.querySelector('.page');
     const wrap = document.createElement('div');
     wrap.className = 'app-view';
@@ -123,6 +123,8 @@
       // Keep that content visible and offer a retry beside the back button.
       if (!doc || (!status && /^(?:[45]\d\d\b.*|(?:Service (?:Temporarily )?)?Unavailable|Bad Gateway|Gateway Timeout|Internal Server Error|Not Found)$/i.test(doc.title.trim()))) {
         bar.append(retry);
+      } else {
+        onReady();
       }
     }
     function start() {

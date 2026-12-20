@@ -74,7 +74,7 @@
   let endpoint = '';
   const notice = byId('notice').querySelector('span');
   const activeNotice = Array.from(notice.childNodes);
-  let busy = false;
+  let busy = false, retryOnReturn = false;
   const phases = ['open', 'pause', 'end', 'external'];
   function validTime(e) {
     if (e.start === undefined) return e.at === undefined && e.seconds === undefined && e.phase === undefined;
@@ -105,17 +105,27 @@
     byId('sync').textContent = temporary ? 'このブラウザでは名前や送信待ちの記録が残らない場合があります。' :
       pending().length ? '未送信の記録があります。広場を開いたときに再送します。' : '';
   }
+  // A stalled connection must not hold the queue across later online events.
+  async function request(url, options, read) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(url, {...options,signal:controller.signal});
+      if (!response.ok) throw Error('collector');
+      return await read(response);
+    } finally { clearTimeout(timer); }
+  }
   async function send(events) {
     if (!endpoint || !events.length) return false;
     const batch = events.slice(0, 16);
     try {
-      const response = await fetch(endpoint, {
+      const reply = await request(endpoint, {
         method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify(batch.map(({id,name,app,start,at,seconds,phase}) =>
           ({id,name,app,start,at,seconds,phase})))
-      });
-      if (!response.ok || (await response.text()).trim() !== 'ok') return false;
+      }, r => r.text());
+      if (reply.trim() !== 'ok') return false;
       // An acknowledgement for an earlier checkpoint must not drop a later one.
       for (const e of batch) {
         if (load(prefix + e.id) === JSON.stringify(e)) save(prefix + e.id, null);
@@ -128,8 +138,7 @@
     busy = true;
     try {
       if (!endpoint) {
-        const r = await fetch('collector.json', {cache:'no-store'});
-        const config = await r.json();
+        const config = await request('collector.json', {cache:'no-store'}, r => r.json());
         if (/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(config.endpoint)) {
           endpoint = config.endpoint;
           notice.replaceChildren(...activeNotice);
@@ -141,7 +150,14 @@
         for (let n = 0; n < 4; n++) if (!await send(pending())) break;
       }
     } catch { /* Navigation always works, even when the collector is offline. */ }
-    finally { busy = false; status(); }
+    finally {
+      busy = false;
+      status();
+      if (retryOnReturn) {
+        retryOnReturn = false;
+        void retry();
+      }
+    }
   }
   let session = null;
   function checkpoint(phase) {
@@ -149,7 +165,8 @@
     const s = session;
     const now = performance.now();
     if (s.since !== null) s.ms += Math.max(0, now - s.since);
-    s.since = phase === 'open' ? now : null;
+    s.phase = phase;
+    s.since = phase === 'open' && s.ready ? now : null;
     s.at = Math.max(Date.now(), s.at + 1, s.start + Math.floor(s.ms));
     const entry = {id:s.id, name:s.name, app:s.app, start:s.start, at:s.at,
       seconds:Math.floor(s.ms / 1000), phase, expires:Date.now() + 7 * 86400000};
@@ -163,11 +180,11 @@
     else void retry();
   }
   function pause() {
-    if (session && session.since !== null) checkpoint('pause');
+    if (session?.phase === 'open') checkpoint('pause');
   }
   function resume() {
     if (document.hidden) return;
-    if (session && session.since === null) checkpoint('open');
+    if (session?.phase === 'pause') checkpoint('open');
     else void retry();
   }
   function record(event) {
@@ -182,9 +199,16 @@
       !event.shiftKey && !event.altKey && typeof window.openHidamariApp === 'function';
     if (session) return;
     const start = Date.now();
-    session = {id:newId(), name:player, app:link.dataset.app, start, at:start-1, since:null, ms:0};
+    session = {id:newId(), name:player, app:link.dataset.app, start, at:start-1, ready:false, since:null, ms:0};
     if (!embedded) return checkpoint('external');
-    window.openHidamariApp(link, () => checkpoint('end'), trigger);
+    // Count the tap immediately. Start the clock only when the app is visible,
+    // even if loading took multiple attempts or finished in a background tab.
+    const play = session;
+    window.openHidamariApp(link, () => checkpoint('end'), trigger, () => {
+      if (session !== play || play.ready) return;
+      play.ready = true;
+      if (play.phase === 'open' && !document.hidden) play.since = performance.now();
+    });
     event.preventDefault();
     session.timer = setInterval(() => {
       if (!document.hidden && session && session.since !== null) checkpoint('open');
@@ -200,7 +224,10 @@
   });
   document.addEventListener('freeze', pause);
   document.addEventListener('resume', resume);
-  window.addEventListener('online', retry);
+  window.addEventListener('online', () => {
+    if (busy) retryOnReturn = true;
+    else void retry();
+  });
   window.addEventListener('storage', event => {
     if (event.key === playerKey || event.key === null) showName();
   });
