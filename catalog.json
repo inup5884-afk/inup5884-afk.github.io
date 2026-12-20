@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 24,
+  "generation": 25,
   "apps": [],
   "releases": {
     "beat": {
@@ -94,10 +94,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.16.1",
+      "version": "2.16.2",
       "day": "2026-12-21",
-      "updated": 1797787022000,
-      "revision": "9df5de613a2669031ffec587"
+      "updated": 1797788230000,
+      "revision": "18dda9f7d2c7181f342f3afb"
     },
     "walk": {
       "version": "0.4.7",
