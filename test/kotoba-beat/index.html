@@ -618,6 +618,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #setup .utility{gap:clamp(4px,1.35vw,9px)}
 #setup .utility #openLog{color:#fff4ba;border-color:#ffd774;background:linear-gradient(#722962,#3c194d);flex:.83}
 #setup .utility #openLog svg,#logTitle svg{color:var(--yellow)}
+#openLog.temporary:after{content:'!';position:absolute;right:-3px;top:-6px;border-radius:50%;font:bold 13px/18px var(--reading);width:18px;color:#3b1246;background:#ffce86;box-shadow:0 1px 4px #230947}
 #setup .utility #tracks{flex:1.13}
 #setup .utility #slower{flex:1.1}
 #afterLog{display:inline-flex;justify-content:center;align-items:center;max-width:100%;min-height:34px;gap:4px;margin-top:clamp(5px,1.15dvh,12px);padding:2px 10px 2px 3px;border-radius:22px;background:#1f124c;border:1px solid #c3a5ff7d;font:800 clamp(11px,min(3.1vw,1.63dvh),15px)/1.36 var(--reading)}
@@ -701,8 +702,9 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .blankLog{margin:auto;display:flex;align-items:center;flex-direction:column;gap:10px;padding:14px 5%;max-width:24em;line-height:1.7;color:#e0d4ff}
 .blankLog strong{color:#fff1a1;font:1.15em var(--font)}
 .blankLog svg{width:54px;height:54px;color:#ffdc66;filter:drop-shadow(0 3px #ec738a) drop-shadow(0 0 12px #fbdc6640)}
-#logNote{font-size:clamp(11px,3vw,13px);color:#dad0f6;flex:none}
+#logNote{font-size:clamp(11px,3vw,13px);color:#dad0f6;flex:none;display:flex;align-items:center;justify-content:center;gap:8px}
 #logNote.warning{color:#ffce86}
+#logbook #retryLog{background:#634293;color:#fff;border:1px solid #ffdb95;border-radius:20px;min-height:36px;padding:0 1em;white-space:nowrap}
 #transfer{text-align:left;padding:6px 8px 10px;line-height:1.6}
 #transfer h3{color:var(--yellow);margin:0;font-size:1.1em}
 #transfer button+h3{border-top:1px solid #bdaad844;padding-top:1em;margin-top:1.25em}
@@ -884,7 +886,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   <label class="studyOption" id="weakOption" hidden><input id="importWeak" type="checkbox"><span><span id="addWeakLabel"></span><small>前に復習した単語が戻ることがあります。</small></span></label>
   <button id="mergeLog" hidden>この記録を追加する</button>
  </div>
- <div id="logNote"></div>
+ <div id="logNote"><span id="logMessage"></span><button id="retryLog" hidden>再保存</button></div>
 </dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
  <div class="unitHead"><h2 id="libraryTitle">曲を選ぶ</h2><button id="closeTracks" class="circle" aria-label="曲一覧を閉じる">×</button></div>
@@ -1330,7 +1332,7 @@ function choose(i){
  updateSpeed();
  if(sampling)playSample();else sampleLabel()
 }
-function home(){stopReading();silence();reviewBatch=null;showUnit();screen('home');choose(index);setText('error','')}
+function home(){stopReading();silence();reviewBatch=null;showUnit();screen('home');choose(index);setText('error','');retryScores();renderSaveState()}
 function readSong(raw){
  const {name,bpm,style,chords,keys,patterns,offsets}=raw;
  const rows=(m,count,n,lo,hi)=>Array.isArray(m)&&m.length===count&&m.every(row=>
@@ -1527,6 +1529,7 @@ document.addEventListener('keydown',e=>{
 });
 function finish(){
  screen('end');
+ retryScores();
  const correct=events.filter(v=>v.hit?.right).length,rhythm=events.filter(v=>v.hit?.timed).length;
  wrongWords=new Set(events.filter(v=>!v.hit?.right).map(v=>v.word[0]));
  $('mean').innerHTML=correct+'<small> / '+events.length+'</small>';
@@ -2709,19 +2712,79 @@ $('add').onclick=()=>{if(!loading){closeLibrary();$('pickFile').click()}};
 // Each finished run owns a key. Finishing in another tab cannot erase the first one.
 const playPrefix='kotobabeat.play.v1.';
 const pendingScores=new Map();
+let retryTimer=0;
+function bestValue(raw){
+ const n=Number(raw);
+ return Number.isInteger(n)&&n>0&&n<=27?n:0
+}
 function readBest(key){
  if(!key)return 0;
  let n=0;
- try{n=Number(localStorage.getItem(key))}catch{}
- return Math.max(Number.isInteger(n)&&n>0&&n<=27?n:0,Number(pendingScores.get(key))||0)
+ try{n=bestValue(localStorage.getItem(key))}catch{}
+ return Math.max(n,bestValue(pendingScores.get(key)))
+}
+function samePerformance(a,b){
+ if(a===b)return true;
+ // Old backups lack optional chart and timing fields. Keep the existing copy.
+ try{
+  const {sheet:sa,timing:ta,...first}=validRun(JSON.parse(a));
+  const {sheet:sb,timing:tb,...second}=validRun(JSON.parse(b));
+  return JSON.stringify(first)===JSON.stringify(second)&&(!sa||!sb||sa===sb)&&
+    (!ta||!tb||JSON.stringify(ta)===JSON.stringify(tb))
+ }catch{return false}
 }
 function writeScore(key,value){
- try{localStorage.setItem(key,value);pendingScores.delete(key);return true}
+ try{
+  const existing=localStorage.getItem(key);
+  if(key.startsWith(playPrefix)){
+   if(existing!==null&&!samePerformance(existing,value)){
+    // Keep both if a different or unreadable entry arrived while this one was in memory.
+    const row=JSON.parse(value),oldId=row.id;
+    let suffix=parseInt(oldId.slice(-10),36),other,copy,occupied;
+    do{
+     suffix=(suffix+1)%(36**10);
+     row.id=oldId.slice(0,14)+suffix.toString(36).padStart(10,'0');
+     other=playPrefix+row.id;copy=JSON.stringify(row);
+     occupied=pendingScores.get(other)??localStorage.getItem(other)
+    }while(occupied!==null&&!samePerformance(occupied,copy));
+    if(resultId===oldId)resultId=row.id;
+    pendingScores.delete(key);
+    if(occupied!==null)return true;
+    key=other;value=copy
+   }else if(existing!==null){pendingScores.delete(key);return true}
+  }else if(bestValue(existing)>=Number(value)){
+   pendingScores.delete(key);return true
+  }
+  localStorage.setItem(key,value);pendingScores.delete(key);return true
+ }
  catch{pendingScores.set(key,value);return false}
 }
 function storeBest(key,value){
  if(value>readBest(key))writeScore(key,String(value))
 }
+// Try each group until its first storage failure. No polling while blocked or playing.
+function retryScores(){
+ if(retryTimer||!pendingScores.size||loading||!['home','end'].includes(mode))return;
+ const highs=[],runs=[];
+ for(const key of pendingScores.keys())(key.startsWith(playPrefix)?runs:highs).push(key);
+ runs.sort();
+ function batch(){
+  retryTimer=0;
+  if(!loading&&['home','end'].includes(mode)){
+   const start=performance.now();
+   for(let n=0;n<80&&(highs.length||runs.length);n++){
+    const group=highs.length?highs:runs,key=group.pop();
+    if(pendingScores.has(key)&&!writeScore(key,pendingScores.get(key)))group.length=0;
+    if(performance.now()-start>=5)break
+   }
+   if(highs.length||runs.length)retryTimer=setTimeout(batch,0)
+  }
+  renderSaveState()
+ }
+ batch()
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryScores()});
+window.addEventListener('pageshow',()=>retryScores());
 // Keep an exact, compact description of the chart. The deal changes on every play,
 // so only the set of nine English words, not their order or pad positions, belongs here.
 const scoreFields=[['correct','意味'],['rhythm','リズム'],['combo','最大コンボ']];
@@ -2769,11 +2832,8 @@ function savePerformance(correct,rhythm,timing){
   bpm:tempo(),speed:changedTempo?'途中変更':slow?'ゆっくり':'標準',n:events.length,correct,rhythm,combo:best,
   medals:medalCount(),miss:[...wrongWords],timing};
  if(recordKey)run.sheet=arrangement(song,new Set(events.map(v=>v.word[0])));
- const saved=writeScore(playPrefix+id,JSON.stringify(run))&&!pendingScores.has(recordKey);
- resultId=id;showProgress(run);
- setText('saveMark',saved?'記録済み':'一時保存');
- $('afterLog').classList.toggle('temporary',!saved);
- $('afterLog').setAttribute('aria-label',(saved?'保存しました':'ページを閉じるまで一時保存')+'　演奏の記録を見る')
+ resultId=id;writeScore(playPrefix+id,JSON.stringify(run));run.id=resultId;
+ showProgress(run);renderSaveState()
 }
 const logbook=$('logbook'),logList=$('logList');
 const logTabs=Array.from($('logTabs').children);
@@ -2967,6 +3027,35 @@ function appendLogPage(rows,render,offset=0){
   more.onclick=()=>{more.remove();appendLogPage(rows,render,offset+20)}
  }
 }
+let currentLogTab=0,logReadError=false,logSkipped=0;
+function renderSaveState(){
+ const count=pendingScores.size,temporary=!!count||!storageAvailable;
+ $('openLog').classList.toggle('temporary',temporary);
+ $('openLog').setAttribute('aria-label',temporary?'記録　一時保存のデータあり':'記録');
+ if(resultId){
+  const current=pendingScores.has(playPrefix+resultId)||pendingScores.has(recordKey);
+  const state=current?'一時保存':temporary?'一部未保存':'記録済み';
+  setText('saveMark',state);
+  $('afterLog').classList.toggle('temporary',temporary);
+  $('afterLog').setAttribute('aria-label',state+'　演奏の記録を見る')
+ }
+ if(!logbook.open)return;
+ let note=currentLogTab===1?'テーマと速さを固定した通常演奏が対象です':'演奏を終えるとこのブラウザに自動保存します';
+ if(retryTimer)note='保存中…　あと'+count+'件';
+ else if(count)note='一時保存中。閉じる前に「引き継ぎ」で書き出してね';
+ else if(logReadError||!storageAvailable)note='保存できないデータがあります。閉じる前に「引き継ぎ」で書き出してね';
+ else if(logSkipped)note=logSkipped+'件の記録を読み込めませんでした';
+ setText('logMessage',note);
+ $('logNote').classList.toggle('warning',!!(temporary||logReadError||logSkipped));
+ $('retryLog').hidden=!count||!!retryTimer;
+ if($('transferStatus').dataset.merged)setText('transferStatus',retryTimer?'このブラウザに保存中…':
+  temporary?'一部を一時保存しました。閉じる前に書き出してね':'引き継ぎ完了！　記録と単語帳を確認しよう')
+}
+$('retryLog').onclick=()=>{
+ retryScores();
+ showLogTab(currentLogTab);
+ if(pendingScores.size&&!retryTimer)setText('logMessage','まだ保存できません。「引き継ぎ」で書き出してね')
+};
 function showLogTab(tab){
  logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
  const {runs,highs,unreadable,skipped}=snapshotLog();
@@ -2974,11 +3063,7 @@ function showLogTab(tab){
  setText('logFull',runs.filter(r=>r.combo===27).length);
  setText('logMedals',runs.reduce((sum,r)=>sum+r.medals,0));
  logList.replaceChildren();logList.hidden=tab===2;$('transfer').hidden=tab!==2;
- let note=tab===1?'テーマと速さを固定した通常演奏が対象です':'演奏を終えるとこのブラウザに自動保存します';
- if(unreadable||pendingScores.size||!storageAvailable)note='保存できない記録があります。閉じる前に「引き継ぎ」で書き出してね';
- else if(skipped)note=skipped+'件の記録を読み込めませんでした';
- setText('logNote',note);
- $('logNote').classList.toggle('warning',!!(unreadable||pendingScores.size||skipped||!storageAvailable));
+ currentLogTab=tab;logReadError=unreadable;logSkipped=skipped;renderSaveState();
  updateExport(runs.length+highs.length);
  if(tab===2){$('transfer').scrollTop=0;return}
  const rows=tab===0?runs:bestGroups(highs);
@@ -3000,7 +3085,7 @@ function showLogTab(tab){
 }
 function openLog(){
  if(loading||!['home','end'].includes(mode))return;
- stopSample();stopReading();resetTransfer();
+ stopSample();stopReading();resetTransfer();retryScores();
  logbook.showModal();showLogTab(0)
 }
 $('openLog').onclick=$('afterLog').onclick=openLog;
@@ -3019,6 +3104,7 @@ $('exportStudy').onchange=()=>{
 };
 function resetTransfer(message=''){
  stagedLog=null;importToken++;$('mergeLog').hidden=true;
+ delete $('transferStatus').dataset.merged;
  $('unitsOption').hidden=$('weakOption').hidden=true;
  setText('transferStatus',message);
  if(message&&logbook.open&&!$('transfer').hidden)$('transferStatus').scrollIntoView({block:'nearest'})
@@ -3091,14 +3177,20 @@ $('logFile').onchange=async e=>{
 $('mergeLog').onclick=()=>{
  if(!stagedLog||$('mergeLog').disabled)return;
  const {runs,highs,completed,pending}=stagedLog;
- for(const row of runs)writeScore(playPrefix+row.id,JSON.stringify(row));
- for(const [key,value] of highs)storeBest(key,value);
  if($('importUnits').checked||$('importWeak').checked){
   if($('importUnits').checked)for(const name of completed)done.add(name);
   if($('importWeak').checked)for(const en of pending)weak.add(en);
   saveUnits(true);showUnit()
  }
- resetTransfer(pendingScores.size||!storageAvailable?'一部を一時保存しました。閉じる前に書き出してね':'引き継ぎ完了！　記録と単語帳を確認しよう');
+ // An import can arrive during recovery. Rebuild a single queue without overwriting newer scores.
+ clearTimeout(retryTimer);retryTimer=0;
+ for(const [key,value] of highs)if(value>readBest(key))pendingScores.set(key,String(value));
+ for(const row of runs){
+  const key=playPrefix+row.id;
+  if(!pendingScores.has(key))pendingScores.set(key,JSON.stringify(row))
+ }
+ resetTransfer();$('transferStatus').dataset.merged='true';
+ retryScores();
  showLogTab(2);$('transferStatus').scrollIntoView({block:'nearest'})
 };
 
