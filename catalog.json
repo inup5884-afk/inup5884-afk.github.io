@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 5,
+  "generation": 6,
   "apps": [],
   "releases": {
     "beat": {
@@ -18,8 +18,8 @@
     "bomb": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797782501000,
-      "revision": "b7677e694fb87e68bf92d619"
+      "updated": 1797783570000,
+      "revision": "280a3b6555a91ca7eea4c1d8"
     },
     "books": {
       "version": "1.22.0",
