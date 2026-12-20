@@ -186,23 +186,41 @@
       }).finally(() => { clearTimeout(timer); pending = null; });
     return pending;
   }
-  reload.addEventListener('click', async () => {
+  let reconnected = false;
+  function resumeRefresh() {
+    if (reconnected && !document.hidden && !reload.disabled) void refreshAll();
+  }
+  async function refreshAll() {
     if (reload.disabled) return;
+    const automatic = reconnected;
+    reconnected = false;
     reload.disabled = true;
     status.textContent = '更新を確認中…';
     const before = rendered;
     try {
-      const [catalog, sites] = await Promise.all([window.refreshHidamariCatalog?.(), check()]);
+      const [catalog, sites] = await Promise.all([
+        window.refreshHidamariCatalog?.(automatic),
+        automatic && pending ? pending.then(check) : check()
+      ]);
       if (!catalog || !sites.all) {
         status.textContent = !catalog && !sites.any ? '確認できません。前回の情報を表示中' : '一部の更新を確認できませんでした';
       } else {
         status.textContent = '確認済み　' + japan(Date.now()).slice(11,16);
       }
-      if (before !== rendered) history.scrollTop = 0;
+      if (!automatic && before !== rendered) history.scrollTop = 0;
     } catch {
       status.textContent = '前回の情報を表示中';
-    } finally { reload.disabled = false; }
+    } finally {
+      reload.disabled = false;
+      resumeRefresh();
+    }
+  }
+  reload.addEventListener('click', () => void refreshAll());
+  window.addEventListener('online', () => {
+    reconnected = true;
+    resumeRefresh();
   });
+  document.addEventListener('visibilitychange',resumeRefresh);
   const rollover = () => {
     if (!document.hidden && today !== japan(Date.now()).slice(0,10)) show();
   };

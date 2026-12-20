@@ -91,13 +91,14 @@
     pending = loadCatalog(force === true).finally(() => { pending = null; });
     return pending;
   }
-  window.refreshHidamariCatalog = () => refresh(true);
+  // A request from the previous connection may still be waiting for its timeout.
+  window.refreshHidamariCatalog = (reconnected = false) =>
+    reconnected && pending ? pending.then(() => refresh(true)) : refresh(true);
   try {
     const recent = JSON.parse(localStorage.getItem(cache));
     if (recent && Date.now() - recent.checked < 86400000) show(recent.data);
   } catch {}
   window.addEventListener('pageshow', refresh);
-  window.addEventListener('online', refresh);
   document.addEventListener('visibilitychange', refresh);
   setInterval(refresh, 10 * 60 * 1000);
   void refresh();
