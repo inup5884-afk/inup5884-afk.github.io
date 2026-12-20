@@ -175,6 +175,12 @@ function deal(){
  let set=review.concat(order.filter(w=>!review.includes(w))).slice(0,5);
  return settings.level===0?set.sort((a,b)=>a.en.length-b.en.length):shuffle(set)
 }
+function reviewEntry({word,review,focus}){
+ const letters=markedLetter(word.en,focus)
+ return '<div class="wordReview"><b class="'+(review?'repeat':'')+'">'+(review?'復習':'★')+'</b>'+
+  '<strong lang="'+(jp()?'ja':'en')+'">'+(jp()?word.ja:letters)+'</strong>'+
+  '<span>'+(jp()?letters:word.ja)+'</span>'+voiceButton(word)+'</div>'
+}
 function results(){
  if(match.episode!=null)return chapterResults()
  if(special())return arcadeResults();
@@ -183,10 +189,10 @@ function results(){
  let again=history.filter(x=>x.review).length;
  let head=mode==='tower'&&match.coop?(match.rush?'ボスラッシュ制覇！':deck.length===5?'ことばタワー制覇！':'復習クリア！'):vs?(tie?'ひきわけ！':playerName(+!win)+'の勝ち！'):win?'ふたりでクリア！':'あと少し！'
  let sum=mode==='tower'?towerSummary(match):vs?playerName(0)+'　★ '+score[0]+'　―　★ '+score[1]+'　'+playerName(1):'ふたりの星　'+score[0]+' / '+deck.length+'　（目標 '+goal+'）'
- $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
+ $('#panel').innerHTML=`<section class="card results${match.jumpMode?' jumpResults':''}">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
  ${title(head,sum)}${match.rush?rushReport(match):mode==='tower'?towerBadges(match):''}
- <div class="reviewList">${history.map(x=>'<div><b class="'+(x.review?'repeat':'')+'">'+(x.review?'復習':'★')+'</b><strong lang="'+(jp()?'ja':'en')+'">'+(jp()?x.word.ja:x.word.en)+'</strong><span>'+(jp()?x.word.en:x.word.ja)+'</span>'+voiceButton(x.word)+'</div>').join('')}</div>
- ${mode==='tower'?postButton(history):''}
+ <div class="reviewList">${history.map(reviewEntry).join('')}</div>
+ ${mode==='tower'||(match.jumpMode&&again)?postButton(history):''}
  <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${again?'<button class="soft" data-do="retry">復習 '+again+'問</button>':''}
  <button class="soft" data-do="settings">設定へ</button></div></section>`
  if(match.rush)drawPortraits()
@@ -208,9 +214,13 @@ function doAction(button){
  case 'postAgain':startPost(match.previous,match.deck);break
  case 'postMemo':postMemo(+d.at);break
  case 'postPick':postPick(+d.lane);break
- case 'postFull':mode='tower';startTower(match.deck);break
+ case 'postFull':
+  mode=match.previous?.jumpMode||'tower'
+  if(mode==='tower')startTower(match.deck)
+  else startMatch(match.deck)
+  break
  case 'postReturn':{
-  const back=match.previous;mode='tower'
+  const back=match.previous;mode=back?.jumpMode||'tower'
   if(back){match=back;results()}else setup()
   break
  }

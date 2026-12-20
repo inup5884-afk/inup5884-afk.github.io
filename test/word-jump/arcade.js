@@ -68,8 +68,11 @@ function startArcade(replay,practice=false,episode=null){
  setScene('play');beat=tickMusic=0
  if(puzzling())puzzleRound();else beginCatch()
 }
-function markStudy(w,review){
- const rec=stats[w.en]||{seen:0,good:0};rec.seen++;if(!review)rec.good++
+function markStudy(w,review,slip){
+ const rec=stats[w.en]||{}
+ rec.seen=(rec.seen||0)+1;rec.good??=0
+ if(!review){rec.good++;delete rec.slip}
+ else if(slip&&(slip.wrong||rec.slip?.at!==slip.at))rec.slip=slip
  rec.review=review;stats[w.en]=rec;save()
 }
 function arcHeader(label,center){

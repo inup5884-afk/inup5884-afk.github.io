@@ -31,7 +31,7 @@ function windTick(m,dt){
 function windSlip(m,p,d){
  const w=windFor(m,p)
  w.n=0;w.left=0;w.air=false
- if(!m.slip||!m.slip.wrong)m.slip={at:towerAt(p),wrong:d.c}
+ focusLetter(m,p,towerAt(p),d.c)
 }
 function windTake(m,p){
  const w=windFor(m,p),was=windBoost(w)
@@ -83,11 +83,6 @@ function windLand(p,dt){
  p.vy-=20*dt;p.y+=p.vy*dt
  if(p.vy<=0&&p.y<=floor){p.y=floor;p.vy=0;p.ground=true}
 }
-function rememberSlip(m,review){
- if(!review){delete stats[m.w.en].slip}
- else if(m.slip)stats[m.w.en].slip=m.slip
- save()
-}
 
 // ベルの速達便。一文字の練習結果と、言葉全体の習得記録は別に扱う。
 const postLabel='ベルの速達便'
@@ -119,7 +114,7 @@ const postLetter=towerPic(280,186,`
  <path d="m140 131 4 8 9 2-6 6 1 9-8-5-8 5 1-9-6-6 9-2Z" fill="#fff7b2" stroke="none"/>`)
 function postButton(history){
  const count=history?.filter(h=>h.review).length
- return '<button class="postLink" data-do="postStart">'+postIcon+' '+postLabel+' <small>'+(count?'復習 '+count+'語':'１文字クイズ')+'</small></button>'
+ return '<button class="postLink" data-do="postStart">'+postIcon+' '+postLabel+' <small>'+(count?'１文字ずつ '+count+'語':'１文字クイズ')+'</small></button>'
 }
 function postDeck(history){
  if(history){const hard=history.filter(h=>h.review);return (hard.length?hard:history).map(h=>h.word)}
@@ -183,7 +178,7 @@ function postListen(){
  postCoach(m,m.t.retry?'読みを聞いたら、最後は自分で！':'読みを聞いたら、あとで再配達！')
 }
 function postMarked(h){
- return [...capWord(h.word)].map((c,i)=>i===h.at?'<mark>'+c+'</mark>':c).join('')
+ return markedLetter(capWord(h.word),h.at)
 }
 function postMemo(at){
  if(scene!=='results'||mode!=='post')return
@@ -218,8 +213,9 @@ function postMemo(at){
  }
 }
 function letterTask(w){
- const word=capWord(w),slip=stats[w.en]?.review?stats[w.en].slip:null
- const at=Number.isInteger(slip?.at)&&word[slip.at]?slip.at:Math.floor(Math.random()*word.length)
+ const word=capWord(w),saved=stats[w.en]?.review?stats[w.en].slip:null
+ const slip=Number.isInteger(saved?.at)&&word[saved.at]?saved:null
+ const at=slip?.at??Math.floor(Math.random()*word.length)
  const correct=word[at]
  const families=jp()?['はばぱ','ひびぴ','ふぶぷ','へべぺ','ほぼぽ','じぢし','きぎけ','しちつ','つづっ','ゃゅょ','やゃゆ','ゆゅよ','よょゆ','せぜそ','すずつ','わをは','うおを','ねわれ','あおめ','ろるら']:['AEIOU','BPV','CKQ','DTG','MNW','RLY','FSZ','GHJ','IYE','VWX']
  const similar=families.find(f=>f.includes(correct))||''

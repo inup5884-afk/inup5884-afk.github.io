@@ -2,7 +2,7 @@ let lastFrame=0,held=new Map();
 const range=(n,lo,hi)=>Math.max(lo,Math.min(n,hi)),isCPU=i=>i===1&&settings.players===1;
 function playerName(i){return names[i?1-settings.first:settings.first]}
 function startMatch(deck,episode=null){
- match={episode,history:[],used:new Set(),score:[0,0],deck,phase:'loading',players:[]};
+ match={episode,jumpMode:mode,history:[],used:new Set(),score:[0,0],deck,phase:'loading',players:[]};
  setScene('play');beat=0;tickMusic=0;beginRound()
 }
 function makeBoards(w){
@@ -22,7 +22,7 @@ function beginRound(){
  stopVoice();releaseAll();
  const m=match,idx=m.history.length,w=m.deck[idx],coop=mode==='coop',letters=w.en.toUpperCase(),L=letters.length;
  const duration=coop&&(m.episode!=null||!settings.clock)?0:Math.ceil(10+L*[3.4,2.9,2.55][settings.level]);
- m.relayCount=0
+ m.relayCount=0;m.slip=null
  Object.assign(m,{w,idx,letters,coop,duration,left:duration,phase:'ready',progress:0,heard:false,start:coop?idx%2:0,players:[player(0),player(1)],boards:makeBoards(letters),elapsed:0,countdown:1.95,msg:'',outcome:[],clockValue:-1,flash:0})
  $('#sky').style.backgroundImage='linear-gradient(180deg,#0d0d2fba,#1106294d 46%,#0e0a26a1),url('+ART[m.episode!=null?chapters[m.episode].place:locations[jp()?(w.group+3*(w.grade%2))%6:w.group]]+')'
  const role=i=>isCPU(i)?'CPU':(i+1)+'P';
@@ -141,9 +141,16 @@ function drawTime(){
  if(m.duration){$('#bar').style.transform='scaleX('+fraction+')';$('#mouse').style.left=(100*fraction)+'%'}
 }
 function canAct(p){return (match?.phase==='running'||match?.phase==='ready')&&!modal&&p&&!isCPU(p.i)&&!p.stun&&(!p.jump||p.hit)}
+// A hint can choose a practice position. The first actual human mistake
+// takes priority, even when two players land during the same frame.
+function focusLetter(m,p,at,wrong){
+ if(isCPU(p.i)||m.slip?.wrong||(!wrong&&m.slip))return
+ m.slip=wrong?{at,wrong}:{at}
+}
 function hint(id){
  const p=match.players[id]
  if(!canAct(p)||!allowed(p)||p.reveal)return
+ focusLetter(match,p,placeOf(p))
  p.reveal=true;p.helped++;fx('hint');refresh()
 }
 function target(id,k){
@@ -240,6 +247,7 @@ function hitBlock(p){
  }
  if(!ok){
   if(!reduced.matches)block.animate([{translate:'0 0'},{translate:'0 -16%',background:'#ff7081'},{translate:'0 0'}],{duration:390})
+  focusLetter(m,p,idx,ch)
   p.stun=1.03;p.errors++;p.misses++;p.ui.el.classList.add('ouch')
   fx('bad')
   if(p.misses>=2){p.reveal=true;refresh()}
@@ -282,10 +290,9 @@ function finishRound(){
  m.msg=success?win:'時間切れ！'
  let mistakes=m.players.reduce((sum,p)=>sum+p.errors+p.helped,0)
  const review=!!(mistakes||m.heard||!success||(vs&&isCPU(1)&&!a.won))
- m.history.push({word:m.w,review})
+ m.history.push({word:m.w,review,focus:m.slip?.at})
  updateBell(m)
- let rec=stats[m.w.en]||{seen:0,good:0};
- rec.seen++;if(!review)rec.good++;rec.review=review;stats[m.w.en]=rec;save()
+ markStudy(m.w,review,m.slip)
  signal(m.msg);fx(success?'point':'miss')
  for(const p of m.players){
   p.ui.el.classList.toggle('won',vs?p.won:success)
@@ -308,8 +315,18 @@ function storyArt(w,i){
  const sheet=tag.slice(0,-1),idx=Number(tag.at(-1)),rows=sheet==='kitFriends'?3:2
  return '<div class="illustration" style="aspect-ratio:'+(rows===3?'3/2':'16/9')+';background-image:url('+ART[sheet]+');background-size:202% '+(rows*101)+'%;background-position:'+(idx%2*100)+'% '+(Math.floor(idx/2)*100/(rows-1))+'%"></div>'
 }
+function markedLetter(word,at){
+ return [...word].map((c,i)=>i===at?'<mark>'+c+'</mark>':c).join('')
+}
+function answerFocus(m){
+ const {at,wrong}=m.slip||{},word=capWord(m.w),correct=word[at]
+ if(!wrong||!correct||wrong===correct)return ''
+ const clue=postClue({word,at,correct},wrong)
+ return '<div class="letterFocus"><span aria-label="'+(at+1)+'文字目、'+wrong+' から '+correct+' に直そう"><s>'+wrong+'</s>'+icon('right')+'<strong>'+correct+'</strong></span><b>'+clue+'</b></div>'
+}
 function answer(){
  const m=match,w=m.w;
+ const focus=answerFocus(m),at=focus?m.slip.at:null
  m.phase='answer'
  let line=m.coop?'ふたりの星　★ '+m.score[0]+' / '+Math.ceil(m.deck.length*.6):playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1);
  if(mode==='tower')line=m.coop?'完成 '+m.score[0]+' / '+m.deck.length+'　合体技 '+m.combos+' 回':line
@@ -321,7 +338,8 @@ function answer(){
  ${m.episode!=null?bellAnswer(m,storyArt(w,m.idx)):storyArt(w,m.idx)}
  <div class="solution">
  <h2>${m.msg}</h2><div class="note">${line}</div>${m.rush?rushAnswer(m):''}
- <div class="spelling">${jp()?w.ja:m.letters}</div><div class="answerWord"><b lang="${jp()?'ja':'en'}" style="--size:${jp()?Math.min(2.05,17/w.en.length):Math.min(3,30/w.en.length)}em">${w.en}</b>${voiceButton(w)}</div><div class="answerJa">${jp()?w.translation:w.ja}</div>
+ <div class="spelling">${jp()?w.ja:markedLetter(m.letters,at)}</div><div class="answerWord"><b lang="${jp()?'ja':'en'}" style="--size:${jp()?Math.min(2.05,17/w.en.length):Math.min(3,30/w.en.length)}em">${markedLetter(w.en,at)}</b>${voiceButton(w)}</div><div class="answerJa">${jp()?w.translation:w.ja}</div>
+ ${focus}
  <div class="phrase"><div><span lang="${jp()?'ja':'en'}">${example(w)}</span>${voiceButton(w,1)}</div>${jp()?'':'<small>'+w.translation+'</small>'}</div>
  <button class="primary blue" data-do="next">${next?'結果を見る':'つぎの問題へ'}${icon('play')}</button>
  </div></section></div>`)

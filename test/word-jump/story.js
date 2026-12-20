@@ -157,7 +157,7 @@ function chapterResults(){
  <h2>${caption}</h2><div class="collection">${sub}</div>
  ${chapterStrip(openPage,false)}
  <div class="award">${badge}</div>
- <div class="reviewList arcadeList">${m.history.map(h=>'<div><b class="'+(h.review?'repeat':'')+'">'+(h.review?'復習':'★')+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
+ <div class="reviewList arcadeList">${m.history.map(reviewEntry).join('')}</div>
  <div class="endBtns"><button class="soft" data-do="${win?'taleAfter':'taleStart'}">${win?'お話のつづき':'もう一度'}${icon('play')}</button>${win&&!rec.bells[openPage]?'<button class="soft" data-do="taleStart">鈴に挑戦</button>':''}<button class="soft" data-do="taleShelf">話を選ぶ</button></div>
  </section>`
  fx(win?'end':'miss')

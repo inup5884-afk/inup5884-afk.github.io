@@ -2286,3 +2286,56 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .stairPrize{animation:stairReward .26s ease-out both}
 }
 @keyframes stairReward{from{scale:.58;opacity:.2}65%{scale:1.15}}
+
+/* The highlighted answer and the courier's missing letter are the same. */
+.solution:has(.letterFocus) .spelling{margin-top:.46em}
+.solution .spelling mark,.solution .answerWord mark,.wordReview mark{
+ background:#ffdf78;color:#331c42;border-radius:.16em;box-shadow:0 .05em 0 #e3835c
+}
+.wordReview mark{padding:0 .04em}
+.wordReview>b,.wordReview>.voice{flex:none}
+.reviewList .wordReview>strong{white-space:nowrap;flex:none}
+.reviewList .wordReview>span{overflow-wrap:anywhere;text-wrap:balance}
+@media(max-height:480px) and (orientation:landscape) and (min-width:530px){
+ .card.jumpResults{
+  display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);
+  align-items:center;column-gap:1em;width:min(100%,48em);max-width:none;
+  padding:.8em 1.1em;font-size:clamp(12px,min(2.15vw,3.84dvh),16px)
+ }
+ .jumpResults h2,.jumpResults .sub{grid-column:1/-1}
+ .jumpResults .sub{margin:.14em auto .48em}
+ .jumpResults .reviewList{grid-area:3/1/5/2;margin:0}
+ .jumpResults .wordReview{gap:.36em;padding:.3em .58em}
+ .jumpResults .wordReview>strong{font-size:1.08em}
+ .jumpResults .postLink{margin:0 0 .55em;align-self:end;gap:.3em;padding:.5em .21em}
+ .jumpResults .endBtns{grid-column:2;flex-direction:column;margin:0;gap:.55em}
+ .jumpResults .postLink+.endBtns{align-self:start}
+ .jumpResults .endBtns .soft{padding:.5em}
+}
+.solution .spelling mark{letter-spacing:normal;padding:0 .12em;margin:0 .12em 0 -.10em}
+.letterFocus,.letterFocus>span{display:flex;align-items:center;justify-content:center}
+.letterFocus{
+ margin:.52em auto 0;padding:.36em .54em;gap:.72em;border-radius:.8em;
+ background:linear-gradient(105deg,#512746,#38234e 47%,#2b2249);
+ border:1px solid #eaa7649c;color:#fff0c4;line-height:1.42
+}
+.letterFocus>span{flex:none;gap:.24em;font:900 1.44em/1.23 Arial,var(--base)}
+.letterFocus s{color:#ffb3c1;text-decoration:none;border-bottom:.08em dashed #ff8196}
+.letterFocus .ico{width:.77em;height:.77em}
+.letterFocus strong{border-radius:.22em;color:#321c46;background:#ffdf78;min-width:1.24em}
+.letterFocus>b{text-align:left;font-size:.98em;text-wrap:pretty}
+.letterFocus+.phrase{margin-top:.48em;padding:.66em .5em}
+.letterFocus~.primary{margin:.72em auto .3em}
+@media(max-height:700px) and (orientation:portrait){
+ .answerCard:has(.letterFocus) .illustration{max-width:min(100%,33dvh)}
+ .solution:has(.letterFocus){padding:.54em 0 0}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .card.answerCard:has(.letterFocus){font-size:clamp(10.5px,3.4dvh,13px);padding:.72em .85em;gap:.84em}
+ .solution:has(.letterFocus){padding:0}
+ .solution:has(.letterFocus) .spelling,.solution:has(.letterFocus) .note{margin-block:.12em}
+ .solution:has(.letterFocus) .answerJa{margin-block:.2em}
+ .letterFocus{margin-top:.3em;padding:.22em .4em}
+ .letterFocus+.phrase{margin-top:.32em;padding:.34em .46em}
+ .letterFocus~.primary{margin:.45em auto .1em}
+}

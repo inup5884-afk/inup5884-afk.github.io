@@ -48,7 +48,7 @@ function stairRound(){
  const players=[player(0),player(1)]
  players.forEach((p,i)=>Object.assign(p,{x:i+1,goal:i+1}))
  Object.assign(m,{idx,letters,w,boards,players,progress:0,start:idx%2,phase:'running',
-  clock:0,scroll:0,hop:null,prize:null,autoAt:.88,ticket:null,heard:false,wrong:0,failAt:0,
+  clock:0,scroll:0,hop:null,prize:null,autoAt:.88,ticket:null,heard:false,wrong:0,failAt:0,slip:null,
   ring:idx%4,ringTime:0,ringDir:1,ringDelay:m.episode===6?.54:.68})
  const gate=m.episode===6
  arcSky(chapters[m.episode].place)
@@ -194,6 +194,7 @@ function stairLight(){
 function stairHint(){
  const m=match,p=m.players[turnIndex()]
  if(m.phase!=='running'||m.hop||isCPU(p.i)||p.reveal)return
+ focusLetter(m,p,m.progress)
  p.reveal=true;p.helped++;fx('hint');stairLight()
 }
 function stairGate(k){
@@ -245,6 +246,7 @@ function stairLeap(m,p){
 function landStair(m,h){
  const {p,k,gem,ok}=h
  if(!ok){
+  focusLetter(m,p,m.progress,gem.textContent)
   ++p.errors;++m.wrong
   gem.classList.add('cracked');wobble(gem);fx('bad')
   if(m.wrong>=2)p.reveal=true
@@ -284,7 +286,7 @@ function settleStair(m,h){
   m.msg='頂上に着いたよ！'
   $('#stairText').textContent=m.msg
   const review=!!(m.heard||m.players.some(q=>q.errors||q.helped))
-  m.history.push({word:m.w,review});markStudy(m.w,review)
+  m.history.push({word:m.w,review,focus:m.slip?.at});markStudy(m.w,review,m.slip)
   releaseAll();fx('victory');return
  }
  m.rows.push(stairRow(m.progress+2))
