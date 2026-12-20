@@ -16,12 +16,13 @@ function makeBoards(w){
  return out
 }
 function player(i){
- return {i,id:i===0?settings.first:1-settings.first,x:2,goal:2,auto:false,jump:0,stun:0,hit:false,dir:0,done:0,errors:0,misses:0,helped:0,reveal:false,step:0,aiDelay:0,won:false,queued:false}
+ return {i,id:i===0?settings.first:1-settings.first,x:2,goal:2,auto:false,jump:0,stun:0,hit:false,dir:0,done:0,errors:0,misses:0,helped:0,reveal:false,step:0,aiDelay:0,won:false,queued:false,reserve:null,relayFlash:0}
 }
 function beginRound(){
  stopVoice();releaseAll();
  const m=match,idx=m.history.length,w=m.deck[idx],coop=mode==='coop',letters=w.en.toUpperCase(),L=letters.length;
  const duration=coop&&(m.episode!=null||!settings.clock)?0:Math.ceil(10+L*[3.4,2.9,2.55][settings.level]);
+ m.relayCount=0
  Object.assign(m,{w,idx,letters,coop,duration,left:duration,phase:'ready',progress:0,heard:false,start:coop?idx%2:0,players:[player(0),player(1)],boards:makeBoards(letters),elapsed:0,countdown:1.95,msg:'',outcome:[],clockValue:-1,flash:0})
  $('#sky').style.backgroundImage='linear-gradient(180deg,#0d0d2fba,#1106294d 46%,#0e0a26a1),url('+ART[m.episode!=null?chapters[m.episode].place:locations[jp()?(w.group+3*(w.grade%2))%6:w.group]]+')'
  const role=i=>isCPU(i)?'CPU':(i+1)+'P';
@@ -44,7 +45,7 @@ function beginRound(){
  <div class="feedback"></div></div>
  <div class="controls">${isCPU(i)?'<span class="cpuText">'+icon('paw')+' コンピューター</span>':[['left',i?'←':'A'],['jump',i?'↑':'W'],['right',i?'→':'D']].map(([key,letter])=>'<button class="padkey" data-do="control" data-id="'+i+'" data-key="'+key+'" aria-label="'+role(i)+' '+({left:'左',jump:'ジャンプ',right:'右'})[key]+'">'+icon(key)+'<small>'+letter+'</small></button>').join('')}</div>
  </section>`).join('')}</div>
- <div class="playTip">${settings.players===1?'← → で移動　↑ でジャンプ':'1P　A・D で移動 ／ W でジャンプ　　 2P　←・→ で移動 ／ ↑ でジャンプ'}<span>　✦　文字をタップしても OK！</span></div>
+ <div class="playTip">${settings.players===1?'← → で移動　↑ でジャンプ':'1P　A・D で移動 ／ W でジャンプ　　 2P　←・→ で移動 ／ ↑ でジャンプ'}<span>${coop?'　✦　次の文字を先にタップで予約！':'　✦　文字をタップしても OK！'}</span></div>
  </div>`
  if(!m.duration)$('.timeTrack').classList.add('infinite')
  mountBell(m)
@@ -80,9 +81,7 @@ function refresh(force=false){
   const ui=p.ui,idx=placeOf(p),active=allowed(p),row=m.boards[idx];
   if(!m.coop)fillSlots('#slots'+p.i,p.done,p)
   if(m.coop){
-   ui.turn.textContent=active?'ジャンプ！':row?'つぎの番':'応援中'
    ui.el.classList.toggle('waiting',!active)
-   if(ui.jump)ui.jump.disabled=!active
    const h=ui.el.querySelector('.hint');if(h)h.disabled=!active
   }
   if(force||p.row!==idx||p.lastHint!==p.reveal){
@@ -90,6 +89,49 @@ function refresh(force=false){
    p.row=idx;p.lastHint=p.reveal;p.selection=-1
   }
  }
+ if(m.coop)relayGuide()
+}
+// A reservation belongs to one specific upcoming row, never to the column alone.
+function relayGuide(){
+ const m=match,finished=m.phase==='celebrate'||m.progress>=m.letters.length
+ const shared=$('#shared')
+ shared.querySelector('.booked')?.classList.remove('booked')
+ let pending=false,canReserve=false
+ for(const p of m.players){
+  const ui=p.ui,active=allowed(p),i=placeOf(p),row=m.boards[i]
+  if(p.reserve&&(finished||p.reserve.row!==i||!row?.[p.reserve.col]))p.reserve=null
+  const ticket=p.reserve,canBook=!finished&&!active&&!!row&&!isCPU(p.i)
+  const passed=!ticket&&!active&&p.relayFlash>0
+  if(canBook)canReserve=true
+  ui.el.classList.toggle('hasTicket',!!ticket)
+  ui.el.classList.toggle('canBook',canBook)
+  ui.el.classList.toggle('passed',passed)
+  if(ticket)ui.turn.textContent='「'+row[ticket.col]+'」予約中'
+  else if(passed)ui.turn.textContent=p.refunded?'リレー ＋1秒':'リレー成功！'
+  else ui.turn.textContent=finished?'':active?'ジャンプ！':canBook?'次を予約OK':row?'つぎの番':'応援中'
+  if(ui.jump){
+   ui.jump.disabled=finished||!row
+   ui.jump.setAttribute('aria-label',(p.i+1)+'P '+(ticket?'予約を取り消す':canBook?'次のジャンプを予約':'ジャンプ'))
+  }
+  const old=ui.tiles.querySelector('.booked')
+  if(old){old.classList.remove('booked');old.removeAttribute('aria-pressed')}
+  if(ticket){
+   pending=true
+   const block=ui.tiles.children[ticket.col]
+   block.classList.add('booked');block.setAttribute('aria-pressed','true')
+   shared.children[i]?.classList.add('booked')
+  }
+ }
+ const tip=finished?(m.relayCount?'リレー '+m.relayCount+' 回！':''):pending?'同じ文字をもう一度押すと予約解除':m.progress===m.letters.length-1?'あと１文字！':canReserve?'次の文字を先にタップで予約！':'相棒の番に次の文字を予約できるよ'
+ $('.playTip span').textContent=tip?'　✦　'+tip:''
+}
+function bookJump(p,col){
+ const row=placeOf(p)
+ if(!match.boards[row]?.[col])return
+ const cancel=allowed(p)||(p.reserve?.row===row&&p.reserve.col===col)
+ p.goal=col;p.auto=p.queued=false;p.relayFlash=0
+ p.reserve=cancel?null:{row,col,at:Infinity}
+ relayGuide();fx(cancel?'ready':'tap')
 }
 function drawTime(){
  const m=match,s=Math.ceil(m.left),fraction=m.duration?m.left/m.duration:1;
@@ -107,6 +149,8 @@ function hint(id){
 function target(id,k){
  const p=match.players[id]
  if(!canAct(p)||!match.boards[placeOf(p)])return
+ if(match.coop&&(!allowed(p)||p.reserve?.col===k)){bookJump(p,k);return}
+ if(p.reserve){p.reserve=null;relayGuide()}
  p.goal=k;p.auto=allowed(p);p.queued=false
  if(match.phase==='ready')signal(allowed(p)?'スタートで ジャンプ！':'つぎの番を待とう')
 }
@@ -116,10 +160,14 @@ function control(i,key){
  if(mode==='stairs')return stairControl(i,key)
  const p=match?.players[i]
  if(!canAct(p))return
- if(key==='jump'){if(!allowed(p))return;p.queued=true;p.auto=false}
+ if(key==='jump'&&match.coop&&(!allowed(p)||p.reserve)){bookJump(p,p.goal);return}
+ if(p.reserve){p.reserve=null;relayGuide()}
+ if(key==='jump'){p.queued=true;p.auto=false}
  else{p.auto=false;p.queued=false;p.goal=range(p.goal+(key==='right'?1:-1),0,4);p.step=.29}
 }
 function jump(p){
+ p.relayJump=!!p.reserve
+ if(p.reserve){p.reserve=null;relayGuide()}
  p.jump=.43;p.hit=false;p.queued=p.auto=false;fx('jump')
 }
 function releaseAll(){
@@ -129,6 +177,10 @@ function releaseAll(){
 function heldDir(i){let d=0;for(const a of held.values())if(i===a.i&&a.key!=='jump')d=a.key==='right'?1:-1;return d}
 function walk(p,dt){
  p.step=Math.max(0,p.step-dt);p.stun=Math.max(0,p.stun-dt)
+ if(p.relayFlash>0){
+  p.relayFlash=Math.max(0,p.relayFlash-dt)
+  if(!p.relayFlash)relayGuide()
+ }
  if(p.flash>0){p.flash-=dt;if(p.flash<=0){p.ui.feedback.className='feedback';p.ui.feedback.textContent='';p.ui.el.classList.remove('ouch')}}
  if(p.stun&&!p.jump)return
  if(p.jump>0){
@@ -145,7 +197,10 @@ function walk(p,dt){
   p.aiDelay-=dt;
   if(p.aiDelay<=0){p.auto=true;p.aiDelay=-1}
  }
- if(!ai&&!p.auto&&!p.queued&&!p.step){
+ if(p.reserve&&(p.reserve.row!==placeOf(p)||p.reserve.col!==p.goal)){
+  p.reserve=null;relayGuide()
+ }
+ if(!ai&&!p.auto&&!p.queued&&!p.step&&!p.reserve){
   const d=heldDir(p.i)
   if(d&&Math.abs(p.goal-p.x)<.12){p.goal=range(p.goal+d,0,4);p.step=.15}
  }
@@ -154,7 +209,7 @@ function walk(p,dt){
  if(diff)p.x+=Math.sign(diff)*Math.min(Math.abs(diff),dt*(ai?4.4:6.8))
  if(Math.abs(p.x-p.goal)<.005){
   p.x=p.goal;p.dir=0;
-  if((p.auto||p.queued)&&allowed(p)){jump(p);p.aiDelay=0}
+  if((p.auto||p.queued||p.reserve&&m.elapsed>=p.reserve.at)&&allowed(p)){jump(p);p.aiDelay=0}
  }
 }
 function sendLetter(p,idx,block,ch){
@@ -200,9 +255,18 @@ function hitBlock(p){
    spark.animate([{transform:'translate(-50%,-50%) scale(.65)'},{opacity:1,offset:.6},{transform:'translate(-50%,-50%) translate('+Math.cos(a)*amount+'em,'+Math.sin(a)*amount+'em) rotate(95deg) scale(.28)',opacity:0}],{duration:430,easing:'ease-out'}).onfinish=()=>spark.remove()
   }
  }
- if(m.coop)m.progress++
+ if(m.coop){
+  m.progress++
+  const ticket=m.players[turnIndex()].reserve
+  if(ticket&&ticket.row===m.progress)ticket.at=m.elapsed+.14
+  if(p.relayJump){
+   m.relayCount++;p.relayFlash=.94
+   p.refunded=m.duration>0&&m.left+1<=m.duration
+   if(m.duration)m.left=Math.min(m.duration,m.left+1)
+  }
+ }
  p.done++;p.misses=0;p.reveal=false;
- fx('coin',Math.min(6,idx))
+ fx(p.relayJump?'link':'coin',Math.min(6,idx))
  if((m.coop?m.progress:p.done)===m.letters.length){p.won=true;m.endPending=true}
  else if(m.coop)objective()
  refresh()
@@ -210,6 +274,7 @@ function hitBlock(p){
 function finishRound(){
  const m=match,vs=!m.coop,[a,b]=m.players;
  m.phase='celebrate';m.delay=.78;releaseAll();
+ if(m.coop)relayGuide()
  const success=a.won||b.won;
  if(vs){if(a.won)m.score[0]++;if(b.won)m.score[1]++}
  else if(success)m.score[0]++
@@ -250,6 +315,7 @@ function answer(){
  if(mode==='tower')line=m.coop?'完成 '+m.score[0]+' / '+m.deck.length+'　合体技 '+m.combos+' 回':line
  if(mode==='stairs')line='完成 '+m.score[0]+' / '+m.deck.length+' 問　✦　鈴 '+m.bells+' 個'
  if(mode==='puzzle')line='正解 '+m.score[0]+' / '+m.deck.length+'　✦　'+m.points+' 点';
+ if(mode==='coop'&&m.relayCount)line+='　リレー '+m.relayCount+' 回'
  let next=m.history.length===m.deck.length;
  $('#playfield').insertAdjacentHTML('beforeend',`<div class="answerLayer"><section class="card answerCard">
  ${m.episode!=null?bellAnswer(m,storyArt(w,m.idx)):storyArt(w,m.idx)}
@@ -290,7 +356,7 @@ function renderMotion(now){
   runner.style.bottom=(10+bounce)+'%';runner.style.setProperty('--rise',rise);
   const ready=m.phase==='ready'&&m.countdown<.35
   const happy=m.phase==='celebrate'&&(p.won||m.coop&&m.players.some(a=>a.won))
-  const state=happy?'wave':p.stun?'surprise':ready?'place':p.dir?'run':p.flash>0?'smile':'idle'
+  const state=happy?'wave':p.stun?'surprise':ready?'place':p.dir?'run':p.reserve?'place':p.relayFlash?'wave':p.flash>0?'smile':'idle'
   pose(sprite,p.jump,p.dir?(p.dir===1?3:1):0,state);
   shadow.style.opacity=String(.65-rise*.45)
   const select=Math.round(p.x);

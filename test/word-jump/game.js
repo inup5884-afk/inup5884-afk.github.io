@@ -114,7 +114,7 @@ function setup(keep=false){
  const s=settings,solo=s.players===1,vs=mode==='vs';
  $('#panel').innerHTML=`<section class="card menu ${vs?'red':'blue'}">${backButton}
  <h2 class="cap">${icon(vs?'battle':'team')}${vs?'対戦':'協力'}モード</h2>
- <div class="sub">${vs?'先に単語を完成させて、星の数で勝負！':'１文字ずつ交代でジャンプ！ ふたりで星を集めよう'}</div>
+ <div class="sub">${vs?'先に単語を完成させて、星の数で勝負！':'交代でジャンプ！　次の文字を先に押してリレー！'}</div>
  <div class="players"><div class="person">${hero(s.first)}<span>1P　${names[s.first]}</span></div>
  <div class="middle"><div class="pick">${pill('players',1,'ひとり ＋ CPU')+pill('players',2,'ふたり')}</div>
  <button data-do="swap" class="swap">${icon('swap')}キャラを入れかえ</button></div>
@@ -142,6 +142,7 @@ function help(){
  <p><strong>カミナリ大王</strong>星が４つになると登場！ 赤い帯をよけるか、帯の中でダッシュして反撃。最後の言葉を完成させて大王を倒そう！</p>
  <div class="howkeys">1P　WASD で移動、スペースでダッシュ<br>2P　矢印キーで移動、Enter でダッシュ<br>ひとりなら文字をタップして追いかけよう。</div>
  <p><strong>ジャンプ対戦・協力</strong>文字の下からジャンプ！ ブロックをタップしても OK。対戦では先に完成すると星１つ。協力では交代で１文字ずつ。５問中３問できたらクリア！</p>
+ <p>次の番の人は先に文字を押して、ジャンプを予約できるよ。キーボードなら文字の下でジャンプキー。もう一度押すか、左右に動くと解除。予約が当たるとリレー成功！　時間ありなら最大１秒回復するよ。</p>
  <div class="howkeys">1P　A・D で移動、W でジャンプ<br>2P　←・→ で移動、↑ でジャンプ</div>
  <p><strong>ことばパズル</strong>上下左右に動いて、好きな順に文字を当てよう。同じ文字はまとめて開くよ。電球のヒントはチャンスを１つ使うよ。</p></div>
   <button class="soft" data-do="close">わかった！</button>`,true)
@@ -154,7 +155,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='post'?postKeys():mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellHelp(match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='post'?postKeys():mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():mode==='coop'?'次の文字を先に押してジャンプを予約！<br>同じ文字を押すか左右に動くと解除。<br>1P　A・D・W　／　2P　←・→・↑':'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellHelp(match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0,label=''){
  return '<button class="voice" data-do="voice" aria-label="'+(label||(t?'例文を聞く':'発音を聞く'))+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+(label?'<span>'+label+'</span>':'')+'</button>'

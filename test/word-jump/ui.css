@@ -1990,3 +1990,33 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .pop:has(.bellHelp) .howkeys{line-height:1.4;padding:.67em}
  .pop:has(.bellHelp) .lineBtn{margin:.55em auto 0}
 }
+
+/* ジャンプ協力の次の手。予約は正誤に関係なく同じ印にする。 */
+.together .turn{white-space:nowrap}
+.together .canBook .turn{color:#e2d9fc}
+.together .hasTicket .turn,.together .passed .turn{
+ display:inline-flex;align-items:center;justify-content:center;padding:.22em .72em;
+ background:var(--tone);color:#221939;line-height:1.25;border-radius:2em;box-shadow:0 .15em 0 #381339
+}
+.together .passed .turn{background:linear-gradient(#fff4b4,#ffbd54);color:#652240}
+.together .hasTicket:before{border-color:var(--tone);background:linear-gradient(#392449db,#17133575)}
+.together .block.booked{
+ opacity:1;color:#291534;background:linear-gradient(150deg,#fff 5%,var(--tone) 72%);
+ border-color:#ffffe7;box-shadow:0 0 0 .078em var(--lo),0 .15em 0 .077em var(--edge),0 .2em 0 .1em #291439,0 .1em .63em var(--tone)
+}
+.together .block.booked:after{
+ content:"";width:.69em;height:.4em;left:50%;top:calc(100% + .36em);translate:-50% 0;
+ background:var(--tone);border-radius:0;clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none
+}
+.together .slot.booked{box-shadow:0 0 0 .074em var(--tone),0 0 .32em var(--tone);border-color:#fff6ca}
+.together .slot.booked:not(.now){border-top:2px solid var(--tone)}
+.together :is(.canBook,.hasTicket) .padkey[data-key=jump]{border-color:var(--tone);background:linear-gradient(#423657,#251a40);color:var(--tone);gap:.32em}
+.together .canBook .padkey[data-key=jump]:before{content:'予約';font-size:.98em}
+.together .hasTicket .padkey[data-key=jump]:before{content:'解除';font-size:.98em}
+.together :is(.canBook,.hasTicket) .padkey[data-key=jump] .ico{display:none}
+.together .hasTicket .padkey[data-key=jump]{background:linear-gradient(#fff4bd,#ffb453);border-color:#fffbaa;color:#5e2942;text-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+ .together .block.booked:after{animation:queueHop .54s ease-in-out infinite alternate}
+ .together .passed .turn{animation:pop .21s ease-out}
+ @keyframes queueHop{to{translate:-50% .13em}}
+}

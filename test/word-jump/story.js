@@ -117,7 +117,7 @@ function missionPage(){
  saveTale()
  const goal=chapterGoal(c),puz=c.kind==='puzzle',catching=c.kind==='catch'
  const objective=c.kind==='stairs'?c.count+' 問を完成させよう':catching?'ふたりで '+c.count+' 語を完成させよう':c.count+' 問中 '+goal+' 問でクリア'
- const controls=c.kind==='stairs'?stairGuide(openPage):catching?'上下左右に動いて、文字を順にキャッチ！<br>'+(openPage===9?'星４つで大王が登場。赤い帯の中でダッシュして雷をはね返そう！':'雲はダッシュで倒せるよ。交代で取るとパワー２倍！'):puz?'好きな順に文字を当てよう。同じ文字はまとめて開くよ。<br>電球で１文字ヒント。'+(s.players===2?'１問ごとに交代！':''): '交代で正しい文字の下からジャンプ！<br>文字をタップしても遊べるよ。時間制限はないよ。'
+ const controls=c.kind==='stairs'?stairGuide(openPage):catching?'上下左右に動いて、文字を順にキャッチ！<br>'+(openPage===9?'星４つで大王が登場。赤い帯の中でダッシュして雷をはね返そう！':'雲はダッシュで倒せるよ。交代で取るとパワー２倍！'):puz?'好きな順に文字を当てよう。同じ文字はまとめて開くよ。<br>電球で１文字ヒント。'+(s.players===2?'１問ごとに交代！':''): '交代で正しい文字の下からジャンプ！<br>次の文字を先にタップで予約！　時間制限はないよ。'
  const keyInfo=c.kind==='stairs'?stairKeys():catching?'1P　WASD・スペース　／　2P　矢印キー・Enter':puz?'矢印キー・スペース　／　文字をタップ':'1P　A・D・W　／　2P　←・→・↑'
  setScene('mission');match=null
  $('#panel').innerHTML=`<section class="card mission">
