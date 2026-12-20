@@ -601,6 +601,114 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  #menu #resume{min-height:47px}
 }
 @media(prefers-reduced-motion:reduce){#coverNow{transition:none}.playingSample .listenRing{background:#ffe98c}}
+
+/* Use the same jackets, gold trim and illuminated controls as the song shelf. */
+#setup .utility{gap:clamp(4px,1.35vw,9px)}
+#setup .utility #openLog{color:#fff4ba;border-color:#ffd774;background:linear-gradient(#722962,#3c194d);flex:.83}
+#setup .utility #openLog svg,#logTitle svg{color:var(--yellow)}
+#setup .utility #tracks{flex:1.13}
+#setup .utility #slower{flex:1.1}
+#afterLog{display:inline-flex;justify-content:center;align-items:center;max-width:100%;min-height:34px;gap:4px;margin-top:clamp(5px,1.15dvh,12px);padding:2px 10px 2px 3px;border-radius:22px;background:#1f124c;border:1px solid #c3a5ff7d;font:800 clamp(11px,min(3.1vw,1.63dvh),15px)/1.36 var(--reading)}
+#afterLog #record{margin:0;padding:.27em .65em;font-size:inherit;white-space:normal}
+#afterLog #record:not(.recordUp){border:0;background:none}
+#afterLog #saveMark{color:var(--aqua);white-space:nowrap;padding-left:3px}
+#afterLog #saveMark:before{content:'✓ ';font-weight:900}
+#afterLog.temporary #saveMark{color:#ffce82}
+#afterLog.temporary #saveMark:before{content:'! '}
+#afterLog svg{width:.85em;height:.85em;color:var(--aqua)}
+#afterLog:has([hidden]){padding-left:10px}
+#afterLog+#prizes{margin-top:clamp(4px,1dvh,10px)}
+#logbook{width:min(94%,512px);height:min(91dvh,786px);max-height:94dvh;border-radius:26px;padding:clamp(11px,2.15dvh,19px) clamp(10px,3.4vw,18px) 12px;overflow:hidden;font:750 clamp(13px,3.6vw,16px)/1.4 var(--reading);background:radial-gradient(ellipse at 15% -15%,#7244a7,transparent 50%),linear-gradient(145deg,#271453,#131039 74%);border:2px solid #dab6ff;box-shadow:0 0 24px #b975ff44,inset 0 1px 0 #fff7da70}
+#logbook[open]{display:flex;flex-direction:column;gap:clamp(7px,1.35dvh,12px)}
+#logbook button{width:auto;margin:0;font:inherit!important}
+#logbook button:disabled{opacity:.55;cursor:default}
+#logbook .unitHead{display:flex;align-items:center;justify-content:space-between}
+#logTitle{display:flex;gap:.45em;align-items:center;font:clamp(18px,5.6vw,25px)/1.4 var(--font);color:#fff8d6;text-shadow:0 3px #350f50;letter-spacing:.03em}
+#logTitle svg{filter:drop-shadow(0 2px #a54f50)}
+#logbook #closeLog{width:38px;height:38px;flex:none;font-size:24px!important}
+#logStats{position:relative;display:flex;align-items:center;justify-content:center;flex:none;background:linear-gradient(110deg,#45257e,#703479 40%,#482772 72%,#313377);border:1px solid #e8b778;border-radius:17px;box-shadow:inset 0 2px #ffe89d28,0 3px 0 #1c093d;padding:clamp(7px,1.25dvh,13px) 0}
+#logStats:before,#logStats:after{content:'✦';position:absolute;left:5%;top:-.6em;color:#fff0a0;font-size:1.35em;text-shadow:0 0 7px #ffdb76}
+#logStats:after{left:auto;right:4%;top:auto;bottom:-.6em}
+#logStats div{width:33.33%;font-size:clamp(11px,3.14vw,15px);line-height:1.5;color:#fff8ed;font-weight:800}
+#logStats div+div{border-left:1px solid #d0b4ee66}
+#logStats b{display:block;font:clamp(19px,min(6.2vw,3.5dvh),28px)/1.28 var(--font);color:#ffed8c;text-shadow:0 2px #b74862,0 3px 6px #381447}
+#logTabs{display:flex;flex:none;background:#100c30a8;border:1px solid #cbb5ff66;padding:3px;border-radius:24px}
+#logTabs button{flex:1;min-height:clamp(33px,4.6dvh,41px);border-radius:22px;background:transparent;color:#dfd3fa}
+#logTabs button[aria-pressed=true]{color:#20183f;background:linear-gradient(#c9fffc,#75f7eb 50%,#56d8ee);box-shadow:0 1px 10px #67fdff44}
+#logList,#transfer{min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-color:#aa8ce1 transparent;scrollbar-width:thin;touch-action:pan-y;padding:3px}
+#logList{display:flex;flex-direction:column;gap:9px}
+.logEntry{flex:none;background:linear-gradient(112deg,#49317d,#292052 83%);color:#fff;text-align:left;border:1px solid #ab86de9c;border-radius:16px;box-shadow:0 3px #100724;overflow:hidden}
+.logEntry.goldEntry{border-color:#ffdb73;background:linear-gradient(115deg,#773665,#452169 51%,#342152)}
+.logEntry summary{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:clamp(7px,2.3vw,12px);cursor:pointer;padding:9px clamp(8px,2.75vw,15px);list-style:none}
+.logEntry summary::-webkit-details-marker{display:none}
+.logEntry summary:focus-visible{outline:2px solid #aafffa;outline-offset:-3px;border-radius:15px}
+.logEntry .jacket{width:clamp(38px,11.4vw,53px);height:auto;aspect-ratio:1;outline-width:1px}
+.logSong{line-height:1.4;min-width:0}
+.logSong strong,.logSong small{display:block;overflow-wrap:anywhere}
+.logSong strong{font-size:1.065em;color:#fff9ec}
+.logSong .logUnit,.logSong .logMeta{font-size:clamp(11px,2.94vw,13px);color:#e1daff}
+.logSong .logMeta{color:#9afbf6;font-variant-numeric:tabular-nums}
+.logGrade{display:block;text-align:center;text-shadow:0 2px #46193b}
+.logGrade b,.logGrade small{display:block;font:clamp(22px,6.8vw,30px)/1.18 var(--font);color:#ffe891}
+.logGrade small{font-size:10px;letter-spacing:.035em;color:#ffe2ac}
+.goldEntry .logGrade b{color:#fff69f;text-shadow:0 2px #f16b47,0 0 11px #ffcf5066}
+.logArrow{color:#dfc5ff;font:700 21px/1 var(--base)}
+.logEntry[open] .logArrow{transform:rotate(90deg)}
+.logScores{margin-top:7px;grid-column:1/-1;display:flex;background:#160e38a6;padding:5px 1px;border-radius:10px;justify-content:space-evenly;color:#e8e1ff;font-size:clamp(11px,3.1vw,14px)}
+.logScores b{font:1.1em var(--font);color:white}
+.logScores small{font-size:.94em;color:#e3d3ff}
+.logFold{background:#1a103aab;padding:8px 12px 11px;border-top:1px solid #ba9ff437;font-size:.92em}
+.runInfo{color:#c8c0ff;margin-bottom:6px}
+.missCaption{color:#ffc4d9}
+.missList{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.missList span{background:#782e61;border:1px solid #ffaadd5e;border-radius:9px;padding:4px 7px}
+#logbook .logReview{display:block;border-radius:22px;background:linear-gradient(#bbfff7,#5decf1);color:#27204d;width:100%;margin:10px auto 0;min-height:40px}
+.allRight{color:#ffdf73}
+.highLine{display:flex;align-items:center;gap:6px;min-height:43px}
+.highLine+.highLine{border-top:1px solid #af9bdd55;margin-top:4px;padding-top:4px}
+.highLine span{flex:1}
+.highLine small{display:block;color:#a5fbff;font-size:.9em}
+.highLine b{color:var(--yellow)}
+#logbook .replayScore,#logbook .moreLog,#transfer button{background:linear-gradient(#6a459f,#452776);border-radius:24px;color:#fffcdd;border:1px solid #cfaeff;min-height:40px;padding:0 1.3em}
+#logbook .replayScore{padding:0 .82em;min-height:36px;color:#ffeea1;border-color:#ffcb65}
+#logbook .moreLog{align-self:center}
+.blankLog{margin:auto;display:flex;align-items:center;flex-direction:column;gap:10px;padding:14px 5%;max-width:24em;line-height:1.7;color:#e0d4ff}
+.blankLog strong{color:#fff1a1;font:1.15em var(--font)}
+.blankLog svg{width:54px;height:54px;color:#ffdc66;filter:drop-shadow(0 3px #ec738a) drop-shadow(0 0 12px #fbdc6640)}
+#logNote{font-size:clamp(11px,3vw,13px);color:#dad0f6;flex:none}
+#logNote.warning{color:#ffce86}
+#transfer{text-align:left;padding:6px 8px 10px;line-height:1.6}
+#transfer h3{color:var(--yellow);margin:0;font-size:1.1em}
+#transfer button+h3{border-top:1px solid #bdaad844;padding-top:1em;margin-top:1.25em}
+#transfer p{font-size:.95em;color:#e9e1ff;margin:.46em 0 .78em}
+#transfer button{min-height:44px;width:100%}
+#transfer #mergeLog,#transfer #downloadLog{background:linear-gradient(#fff8a1,#ffd059);color:#2c174e;border-color:#fff0a1}
+#transferStatus:not(:empty){margin:.75em 0;color:var(--aqua);font-size:.96em}
+@media(max-width:365px){
+ #setup .utility button{font-size:11.5px;gap:.18em}
+ #setup .utility svg{width:1.02em;height:1.02em}
+ #afterLog{font-size:10.8px;gap:1px;padding-right:6px}
+ .logEntry summary{padding:8px;column-gap:7px}
+ .logSong strong{font-size:12.6px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #afterLog{margin:2px 0 0;min-height:22px;font-size:11px}
+ #afterLog #record{padding-block:.03em}
+ #afterLog+#prizes{margin-top:2px}
+ #logbook[open]{display:grid;grid-template-columns:33% 1fr;grid-template-rows:auto auto 1fr auto;gap:6px 10px;padding:8px 12px;width:min(95%,810px)}
+ #logbook .unitHead{grid-column:1}
+ #logbook #logTitle{font-size:15px}
+ #logbook #closeLog{width:30px;height:30px;font-size:19px!important}
+ #logStats{display:block;grid-row:2/4;grid-column:1;align-self:start}
+ #logStats div{width:auto;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;font-size:12px}
+ #logStats div+div{border:0}
+ #logStats b{font-size:17px}
+ #logNote{grid-column:1;grid-row:4;font-size:11px}
+ #logTabs{grid-row:1;grid-column:2;font-size:13px}
+ #logList,#transfer{grid-column:2;grid-row:2/5;font-size:13px}
+ .logEntry .jacket{width:38px}
+ .logSong .logUnit,.logSong .logMeta,.logScores{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -614,6 +722,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 8h4l6-5v18l-6-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8M19 5q7 7 0 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
  <symbol id="speed" viewBox="0 0 24 24"><path d="M3 19a10 10 0 1 1 18 0M12 15l-4-6M3 13h2M19 13h2M12 3v2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"/><circle cx="12" cy="15" r="2.5" fill="currentColor"/></symbol>
+ <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4H2v2q0 6 6 6m10-8h4v2q0 6-6 6M12 15v5m-5 1h10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.25"/><path fill="currentColor" fill-rule="evenodd" d="M5 2h14q0 14-7 14T5 2Zm7 2-1.25 2.64L8 7l2.06 2-.5 2.8L12 10.4l2.44 1.4-.5-2.8L16 7l-2.75-.36Z"/></symbol>
 </svg>
 <main>
  <section id="home">
@@ -662,6 +771,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
     <button id="study" aria-haspopup="dialog" aria-controls="booklet"><svg><use href="#book"/></svg>単語帳<b id="todo" hidden></b></button>
     <button id="slower" aria-pressed="false"><svg><use href="#speed"/></svg>ゆっくり</button>
     <button type="button" id="tracks" aria-haspopup="dialog" aria-controls="library"><svg><use href="#playlist"/></svg>曲一覧<b id="totalSongs"></b></button>
+    <button id="openLog" aria-haspopup="dialog" aria-controls="logbook"><svg aria-hidden="true"><use href="#trophy"/></svg>記録</button>
    </div>
    <input hidden type="file" id="pickFile" accept=".json,application/json" multiple>
    <output id="error" role="status"></output>
@@ -693,13 +803,35 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   <div id="curtain"><div class="brand">✦　STAGE CLEAR　✦</div><h2 id="ending">演奏おわり！</h2></div>
   <div class="report">
    <div class="stats"><div>意味の正解<b id="mean"></b></div><div>リズム成功<b id="rhythm"></b></div><div>最大コンボ<b id="max"></b></div></div>
-   <div id="record" hidden></div>
+   <button id="afterLog" aria-haspopup="dialog" aria-controls="logbook"><span id="record" hidden></span><span id="saveMark" role="status"></span><svg aria-hidden="true"><use href="#next"/></svg></button>
    <div id="prizes"><span id="prizeCount"></span><div id="coins"></div></div>
    <p id="summary"></p><div id="review"></div>
   </div>
   <div class="actions"><button class="secondary" id="return">選曲へ</button><button id="again" class="secondary"></button><button class="primary" id="advance">次の9語へ</button></div>
  </section>
 </main>
+<dialog id="logbook" aria-labelledby="logTitle">
+ <div class="unitHead"><h2 id="logTitle"><svg aria-hidden="true"><use href="#trophy"/></svg>演奏の記録</h2><button id="closeLog" class="circle" aria-label="記録を閉じる">×</button></div>
+ <div id="logStats">
+  <div>演奏回数<b id="logCount"></b></div><div>27コンボ達成<b id="logFull"></b></div><div>獲得メダル<b id="logMedals"></b></div>
+ </div>
+ <div id="logTabs" role="group" aria-label="記録の種類">
+  <button id="recentTab">履歴</button><button id="highTab">曲別ベスト</button><button id="transferTab">引き継ぎ</button>
+ </div>
+ <div id="logList"></div>
+ <div id="transfer" hidden>
+  <h3>記録をファイルに保存</h3>
+  <p>演奏履歴と自己ベストをまとめて保存します。機種変更やブラウザのデータを消す前に使ってね。</p>
+  <button id="downloadLog">記録を書き出す</button>
+  <h3>ほかの端末から引き継ぐ</h3>
+  <p>書き出したファイルを選んでね。重複する履歴は飛ばし、自己ベストは高い方を残します。</p>
+  <button id="uploadLog">ファイルを選ぶ</button>
+  <input id="logFile" type="file" accept=".json,application/json" hidden>
+  <div id="transferStatus" role="status"></div>
+  <button id="mergeLog" hidden>この記録を追加する</button>
+ </div>
+ <div id="logNote"></div>
+</dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
  <div class="unitHead"><h2 id="libraryTitle">曲を選ぶ</h2><button id="closeTracks" class="circle" aria-label="曲一覧を閉じる">×</button></div>
  <div class="libraryHelp">曲名で選択　・　右の ▶ で試聴</div>
@@ -1229,7 +1361,7 @@ function schedule(r){
  silence();
  if(recordTempo!==tempo()){
   if(r===0)prepareRecord();
-  else{recordKey='';lastBest=0}
+  else{recordKey='';lastBest=0;changedTempo=true}
  }
  beat=60/tempo();
  document.documentElement.style.setProperty('--tempo',beat+'s');
@@ -1326,7 +1458,7 @@ function finish(){
  $('review').replaceChildren();
  const vocab=new Map(events.map(v=>v.word).sort((a,b)=>Number(wrongWords.has(b[0]))-Number(wrongWords.has(a[0]))));
  if(!practice&&!reviewBatch&&!shuffleMode&&wrongWords.size===0&&events.length===27&&new Set(events.map(v=>v.word[0])).size===9)markComplete();
- summarizeWords();finishRecord();
+ summarizeWords();finishRecord();savePerformance(correct,rhythm);
  setText('advance',reviewBatch?(weak.size?'次の復習':'選曲へ戻る'):linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
  $('advance').hidden=!!reviewBatch&&!weak.size;
  $('again').className=wrongWords.size||$('advance').hidden?'primary':'secondary';
@@ -1487,12 +1619,15 @@ function chosenGroups(){
 }
 const numPages=()=>Math.ceil(weak.size/9);
 function troubleGroups(page=0){
- const targets=[...weak].slice(page*9,page*9+9);
+ return practiceGroups([...weak].slice(page*9,page*9+9))
+}
+function practiceGroups(targets){
  const sameUnit=new Set(targets.map(w=>topicFor.get(w)));
- const options=shuffled([...sameUnit].flatMap(t=>topics[t].flat()).filter(([en])=>!weak.has(en)));
+ const available=([en])=>!weak.has(en)&&!targets.includes(en);
+ const options=shuffled([...sameUnit].flatMap(t=>topics[t].flat()).filter(available));
  if(options.length+targets.length<9){
   const others=names.filter(t=>!sameUnit.has(t)).flatMap(t=>topics[t].flat());
-  options.push(...shuffled(others.filter(([en])=>!weak.has(en))))
+  options.push(...shuffled(others.filter(available)))
  }
  // When almost every word is pending, complete the final page with other review words.
  if(options.length+targets.length<9)options.push(...[...weak].filter(en=>!targets.includes(en)).map(en=>wordByName.get(en)));
@@ -2065,29 +2200,25 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSample(
 window.addEventListener('pagehide',stopSample);
 
 // Separate records by tempo, unit and arrangement. Practice never overwrites them.
-let lastBest=0,recordKey='',recordTempo=0;
+const comboPrefix='kotobabeat.combo.v1.';
+let lastBest=0,recordKey='',recordTempo=0,changedTempo=false;
 function prepareRecord(){
- recordTempo=tempo();
+ recordTempo=tempo();changedTempo=false;
  recordKey=!practice&&!reviewBatch&&!shuffleMode&&events.length===27?
-  'kotobabeat.combo.v1.'+JSON.stringify([topic,song.name,tempo(),song.keys,song.patterns,song.offsets]):'';
- lastBest=0;
- if(recordKey)try{
-  const n=Number(localStorage.getItem(recordKey));
-  if(Number.isInteger(n)&&n>0&&n<=events.length)lastBest=n
- }catch{}
+  comboPrefix+JSON.stringify([topic,song.name,tempo(),song.keys,song.patterns,song.offsets]):'';
+ lastBest=readBest(recordKey)
 }
 function finishRecord(){
+ lastBest=Math.max(lastBest,readBest(recordKey));
  const score=$('record'),high=Math.max(best,lastBest);
  score.hidden=!recordKey||!high;
  if(score.hidden)return;
  const fresh=best>lastBest;
  score.classList.toggle('recordUp',fresh);
  const status=fresh&&lastBest?'★ 自己ベスト更新！':fresh?'★ 初記録':high===best?'★ 自己ベストタイ':'★ 自己ベスト';
- const line=fresh&&!lastBest?song.name:(fresh?lastBest+' → ':'')+high+' COMBO';
+ const line=(fresh&&lastBest?lastBest+' → ':'')+high+' COMBO';
  setText('record',status+'　'+line);
- if(fresh)try{
-  localStorage.setItem(recordKey,String(high))
- }catch{setText('record','今回の記録　'+best+' COMBO')}
+ if(fresh)storeBest(recordKey,high)
 }
 
 // Show only the corrections from the current three beats. Reserve the full
@@ -2419,6 +2550,258 @@ $('tracks').onclick=openLibrary;
 $('library').oncancel=e=>{e.preventDefault();closeLibrary()};
 $('closeTracks').onclick=()=>closeLibrary();
 $('add').onclick=()=>{if(!loading){closeLibrary();$('pickFile').click()}};
+
+// Each finished run owns a key. Finishing in another tab cannot erase the first one.
+const playPrefix='kotobabeat.play.v1.';
+const pendingScores=new Map();
+function readBest(key){
+ if(!key)return 0;
+ let n=0;
+ try{n=Number(localStorage.getItem(key))}catch{}
+ return Math.max(Number.isInteger(n)&&n>0&&n<=27?n:0,Number(pendingScores.get(key))||0)
+}
+function writeScore(key,value){
+ try{localStorage.setItem(key,value);pendingScores.delete(key);return true}
+ catch{pendingScores.set(key,value);return false}
+}
+function storeBest(key,value){
+ if(value>readBest(key))writeScore(key,String(value))
+}
+function savePerformance(correct,rhythm){
+ const id=Date.now()+'-'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
+ const run={id,title:song.name,unit:currentUnit(),type:practice||reviewBatch?'復習':shuffleMode?'おまかせ':'通常',
+  bpm:tempo(),speed:changedTempo?'途中変更':slow?'ゆっくり':'標準',n:events.length,correct,rhythm,combo:best,
+  medals:medalCount(),miss:[...wrongWords]};
+ const saved=writeScore(playPrefix+id,JSON.stringify(run))&&!pendingScores.has(recordKey);
+ setText('saveMark',saved?'記録済み':'一時保存');
+ $('afterLog').classList.toggle('temporary',!saved);
+ $('afterLog').setAttribute('aria-label',(saved?'保存しました':'ページを閉じるまで一時保存')+'　演奏の記録を見る')
+}
+const logbook=$('logbook'),logList=$('logList');
+const logTabs=Array.from($('logTabs').children);
+const scoreRange=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
+const logText=(s,n)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!/[\x00-\x1f]/.test(s);
+function validRun(row){
+ const {id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss}=row;
+ if(typeof id!=='string'||!/^\d{13}-[a-z0-9]{10}$/.test(id)||!logText(title,10)||!logText(unit,45)||
+    !['復習','通常','おまかせ'].includes(type)||!['途中変更','標準','ゆっくり'].includes(speed)||
+    !scoreRange(bpm,112)||bpm<58||!scoreRange(n,27)||!n||n%3||!scoreRange(correct,n)||
+    !scoreRange(rhythm,n)||!scoreRange(combo,Math.min(correct,rhythm))||!scoreRange(medals,Math.floor(correct/3))||
+    !Array.isArray(miss)||miss.length>Math.min(9,n-correct)||new Set(miss).size!==miss.length||
+    !miss.every(en=>wordByName.has(en)))throw Error('history');
+ return {id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss}
+}
+// Pre-existing personal bests have the unit, song, tempo and original chart in the key.
+// Validate those fields before letting a backup write anything to this site's storage.
+function validBest(pair){
+ if(!Array.isArray(pair)||pair.length!==2||!Array.isArray(pair[0])||pair[0].length!==6)throw Error('best');
+ const [[name,title,bpm,keys,patterns,offsets],value]=pair;
+ if(!names.includes(name)||!scoreRange(bpm,112)||bpm<58||!scoreRange(value,27)||!value)throw Error('best');
+ readSong({name:title,bpm:80,keys,patterns,offsets,style:'pop',chords:songs[0].chords});
+ return pair
+}
+function snapshotLog(){
+ const runs=[],highs=[],entries=new Map();
+ let unreadable=false,skipped=0;
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(key?.startsWith(playPrefix)||key?.startsWith(comboPrefix))entries.set(key,localStorage.getItem(key))
+  }
+ }catch{unreadable=true}
+ for(const [key,val] of pendingScores){
+  if(key.startsWith(comboPrefix))entries.set(key,String(readBest(key)));
+  else entries.set(key,val)
+ }
+ for(const [key,val] of entries)try{
+  if(key.startsWith(playPrefix)){
+   const run=validRun(JSON.parse(val));
+   if(playPrefix+run.id!==key)throw Error('id');
+   runs.push(run)
+  }else highs.push(validBest([JSON.parse(key.slice(comboPrefix.length)),Number(val)]))
+ }catch{skipped++}
+ runs.sort((a,b)=>b.id.localeCompare(a.id));
+ return {runs,highs,unreadable,skipped}
+}
+function addLogNode(el,tag,cls,txt){
+ const child=document.createElement(tag);
+ if(cls)child.className=cls;
+ if(txt!==undefined)child.textContent=txt;
+ el.append(child);return child
+}
+function logCard(title,meta,combo,caption,idx,full){
+ const card=addLogNode(logList,'details','logEntry'+(full?' goldEntry':''));
+ const head=addLogNode(card,'summary');
+ head.innerHTML=jacket(idx<0?builtInCount:idx);
+ const words=addLogNode(head,'span','logSong');
+ addLogNode(words,'small','logMeta',meta);
+ addLogNode(words,'strong','',title);
+ addLogNode(words,'small','logUnit',caption);
+ const grade=addLogNode(head,'span','logGrade');
+ addLogNode(grade,'b','',combo);
+ addLogNode(grade,'small','','COMBO');
+ addLogNode(head,'span','logArrow','›').setAttribute('aria-hidden','true');
+ return card
+}
+function showRun(row){
+ const d=new Date(Number(row.id.slice(0,13)));
+ const stamp=d.getFullYear()+'/'+two(d.getMonth()+1)+'/'+two(d.getDate())+'　'+two(d.getHours())+':'+two(d.getMinutes());
+ const label=row.type==='復習'&&!row.unit.includes('復習')?'復習 · '+row.unit:row.unit;
+ const detail=label+(row.speed==='標準'?'':' · '+row.speed);
+ const card=logCard(row.title,stamp,row.combo,detail,songs.findIndex(s=>s.name===row.title),row.combo===27);
+ const scores=document.createElement('div');
+ scores.className='logScores';
+ for(const [name,number] of [['意味',row.correct],['リズム',row.rhythm],['メダル',row.medals]]){
+  const cell=addLogNode(scores,'span','',name+' ');
+  addLogNode(cell,'b','',number);
+  addLogNode(cell,'small','','/'+(name==='メダル'?row.n/3:row.n))
+ }
+ card.firstElementChild.append(scores);
+ const panel=addLogNode(card,'div','logFold');
+ addLogNode(panel,'div','runInfo',row.type+'演奏　·　'+(row.speed==='途中変更'?'途中で速さを変更':row.speed+'　'+row.bpm+' BPM'));
+ if(row.miss.length){
+  addLogNode(panel,'strong','missCaption','間違えた単語　'+row.miss.length+'語');
+  const words=addLogNode(panel,'div','missList');
+  for(const word of row.miss)addLogNode(words,'span','',word+'　'+wordByName.get(word)[1])
+  const review=addLogNode(panel,'button','logReview','この'+row.miss.length+'語を中心に復習');
+  review.onclick=()=>{
+   if(loading)return;
+   logbook.close();wrongWords=new Set(row.miss);reviewBatch=practiceGroups(row.miss);
+   begin(true)
+  }
+ }else addLogNode(panel,'strong','allRight','★ 意味は全問正解！')
+}
+function bestGroups(highs){
+ const groups=new Map();
+ for(const [[unit,title,bpm,keys,patterns,offsets],combo] of highs){
+  const chart=JSON.stringify([title,keys,patterns,offsets]);
+  if(!groups.has(chart)){
+   const idx=songs.findIndex(s=>JSON.stringify([s.name,s.keys,s.patterns,s.offsets])===chart);
+   const art=songs.findIndex(s=>s.name===title);
+   groups.set(chart,{title,idx,art,rows:[]})
+  }
+  groups.get(chart).rows.push({unit,bpm,combo})
+ }
+ return [...groups.values()].sort((a,b)=>(a.idx<0?1e4:a.idx)-(b.idx<0?1e4:b.idx))
+}
+function showBest({title,idx,art,rows}){
+ rows.sort((a,b)=>b.combo-a.combo||b.bpm-a.bpm);
+ const top=rows[0],label=idx<0?(art>=0?'別の譜面':'追加曲'):(top.bpm===songs[idx].bpm?'標準':'ゆっくり');
+ const card=logCard(title,label+'　·　'+top.bpm+' BPM',top.combo,top.unit,art,top.combo===27);
+ const panel=addLogNode(card,'div','logFold');
+ for(const {unit,bpm,combo} of rows){
+  const row=addLogNode(panel,'div','highLine');
+  const canReplay=idx>=0&&[songs[idx].bpm,Math.round(songs[idx].bpm*.8)].includes(bpm);
+  const pace=canReplay?(songs[idx].bpm===bpm?'標準':'ゆっくり'):'';
+  const desc=addLogNode(row,'span','',unit);
+  addLogNode(desc,'small','',pace+' '+bpm+' BPM');
+  addLogNode(row,'b','',combo+' COMBO');
+  if(canReplay){
+   const retry=addLogNode(row,'button','replayScore','再挑戦');
+   retry.setAttribute('aria-label',title+' '+unit+' '+bpm+' BPM で再挑戦');
+   retry.onclick=()=>{
+    if(loading)return;
+    logbook.close();slow=songs[idx].bpm!==bpm;
+    selectUnit(unit);choose(idx);home();begin(false)
+   }
+  }
+ }
+}
+function appendLogPage(rows,render,offset=0){
+ for(const row of rows.slice(offset,offset+20))render(row);
+ if(rows.length>offset+20){
+  const more=addLogNode(logList,'button','moreLog','もっと見る');
+  more.onclick=()=>{more.remove();appendLogPage(rows,render,offset+20)}
+ }
+}
+function showLogTab(tab){
+ logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+ const {runs,highs,unreadable,skipped}=snapshotLog();
+ setText('logCount',runs.length);
+ setText('logFull',runs.filter(r=>r.combo===27).length);
+ setText('logMedals',runs.reduce((sum,r)=>sum+r.medals,0));
+ logList.replaceChildren();logList.hidden=tab===2;$('transfer').hidden=tab!==2;
+ let note=tab===1?'テーマと速さを固定した通常演奏が対象です':'演奏を終えるとこのブラウザに自動保存します';
+ if(unreadable||pendingScores.size)note='保存できない記録があります。閉じる前に「引き継ぎ」で書き出してね';
+ else if(skipped)note=skipped+'件の記録を読み込めませんでした';
+ setText('logNote',note);
+ $('logNote').classList.toggle('warning',!!(unreadable||pendingScores.size||skipped));
+ $('downloadLog').disabled=!runs.length&&!highs.length;
+ if(tab===2){$('transfer').scrollTop=0;return}
+ const rows=tab===0?runs:bestGroups(highs);
+ if(!rows.length){
+  const empty=addLogNode(logList,'div','blankLog');
+  empty.innerHTML='<svg aria-hidden="true"><use href="#trophy"/></svg>';
+  addLogNode(empty,'strong','',tab?'最初のコンボを決めよう！':'最初の演奏を記録しよう！');
+  addLogNode(empty,'span','',tab?'テーマを選んで1曲通して弾くと、自己ベストが残るよ。':'1曲終わると、正解数や間違えた単語をここで見返せるよ。');
+  if(!tab&&highs.length){
+   const old=addLogNode(empty,'button','moreLog','これまでの自己ベストを見る');
+   old.onclick=()=>showLogTab(1)
+  }
+ }else appendLogPage(rows,tab?showBest:showRun);
+ logList.scrollTop=0
+}
+function openLog(){
+ if(loading||!['home','end'].includes(mode))return;
+ stopSample();stopReading();resetTransfer();
+ logbook.showModal();showLogTab(0)
+}
+$('openLog').onclick=$('afterLog').onclick=openLog;
+$('closeLog').onclick=()=>logbook.close();
+logTabs.forEach((b,i)=>b.onclick=()=>showLogTab(i));
+
+let stagedLog=null,importToken=0;
+function resetTransfer(message=''){
+ stagedLog=null;importToken++;$('mergeLog').hidden=true;
+ setText('transferStatus',message)
+}
+logbook.onclose=()=>resetTransfer();
+$('downloadLog').onclick=()=>{
+ const {runs,highs}=snapshotLog();
+ const blob=new Blob([JSON.stringify({format:'kotobabeat.log.v1',runs,highs})],{type:'application/json'});
+ const link=document.createElement('a'),day=new Date();
+ link.download='KotobaBeat-'+day.getFullYear()+two(day.getMonth()+1)+two(day.getDate())+'.json';
+ link.href=URL.createObjectURL(blob);
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ resetTransfer('履歴'+runs.length+'件と自己ベスト'+highs.length+'件を書き出しました')
+};
+$('uploadLog').onclick=()=>$('logFile').click();
+$('logFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';
+ if(!file)return;
+ resetTransfer('読み込み中…');
+ const token=importToken;
+ try{
+  if(file.size>12*1024*1024)throw Error('size');
+  const raw=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+  if(token!==importToken)return;
+  if(raw.format!=='kotobabeat.log.v1'||!Array.isArray(raw.runs)||!Array.isArray(raw.highs)||
+     raw.runs.length>50000||raw.highs.length>10000)throw Error('format');
+  const rows=raw.runs.map(validRun),bests=raw.highs.map(validBest);
+  const known=new Set(snapshotLog().runs.map(r=>r.id)),runs=[],highs=new Map();
+  for(const row of rows)if(!known.has(row.id)){known.add(row.id);runs.push(row)}
+  for(const [fields,value] of bests){
+   const key=comboPrefix+JSON.stringify(fields);
+   if(value>Math.max(highs.get(key)||0,readBest(key)))highs.set(key,value)
+  }
+  if(!runs.length&&!highs.size){resetTransfer('追加する新しい記録はありません');return}
+  stagedLog={runs,highs};
+  setText('transferStatus','履歴を'+runs.length+'件追加、自己ベストを'+highs.size+'件更新します');
+  $('mergeLog').hidden=false;$('mergeLog').scrollIntoView({block:'nearest'})
+ }catch(err){
+  if(token===importToken)resetTransfer(err.message==='size'?'ファイルが大きすぎます':'このゲームで書き出した記録ファイルを選んでね')
+ }
+};
+$('mergeLog').onclick=()=>{
+ if(!stagedLog)return;
+ const {runs,highs}=stagedLog;
+ for(const row of runs)writeScore(playPrefix+row.id,JSON.stringify(row));
+ for(const [key,value] of highs)storeBest(key,value);
+ resetTransfer(pendingScores.size?'一部を一時保存しました。閉じる前に書き出してね':'引き継ぎ完了！　履歴と曲別ベストを確認しよう');
+ showLogTab(2);$('transferStatus').scrollIntoView({block:'nearest'})
+};
+
 
 let cast;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
