@@ -2227,7 +2227,10 @@ function targetFor(f){
  if(!ally||!ally.hp)return player;
  if(!hearts)return ally;
  const cost=p=>abs(p.x-f.x)+abs(p.y-f.y)*80;
- return cost(ally)<cost(player)?ally:player
+ // The guest swaps the two heroes for display. Break ties on the same
+ // hero as the host when projecting the next pursuit decision.
+ const near=cost(player),other=cost(ally);
+ return other<near||other===near&&guest()?ally:player
 }
 function save(){
  if(preview||simulating)return;
@@ -3519,6 +3522,29 @@ function scoutArrivalPose(f,p,n){
  p.lift=(p.stretch-1)*.5;
  p.lean=p.face*(down?(.11*(1-u)+weight*(n===1 ? .035 : .085)):-.095*weight)
 }
+// A braking skater still faces the direction of travel. The guide uses
+// the same poses, with a scripted turn instead of a pursuit target.
+function skatePose(f,p){
+ const brake=f.target?(f.target.x-f.x)*Math.sign(f.glide)<1:f.braking;
+ const speed=clamp(abs(f.glide)/48,0,1);
+ p.braking=!!brake;
+ p.frame=brake||speed<.27?MOUSE_LOW:MOUSE_REACH;
+ if(!motion)return;
+ if(brake){
+  const edge=Math.sin(speed*pi);
+  p.frame=speed>.42?MOUSE_REACH:MOUSE_LOW;
+  p.lean=-p.face*(.1+.19*edge)*Math.min(1,speed*5);
+  p.stretch=.88+.10*speed-.025*edge
+ }else{
+  // Long alternating pushes, with one leg extended during the glide.
+  const phase=cycle(f.step/7.2),stride=cycle(phase*2);
+  const push=Math.sin(pi*stride);
+  if(speed>.26)p.frame=stride<.18?MOUSE_LOW:phase<.5?MOUSE_REACH:MOUSE_PUSH;
+  p.lean=p.face*speed*(.115+.07*Math.sin(phase*2*pi));
+  p.stretch=.88+.08*speed+.065*push*speed
+ }
+ p.lift=(p.stretch-1)*.5
+}
 function mousePose(f,n=level,gold=!!hunt){
  const boss=!gold&&f.id===(n?3:2);
  const p={frame:MOUSE_REST,face:f.face,lift:0,lean:0,stretch:1,stride:-1,weight:boss?1.15:1,beat:0};
@@ -3572,6 +3598,8 @@ function mousePose(f,n=level,gold=!!hunt){
  }else if(f.wait>0&&f.inv>0&&f.wait<.25){
   p.frame=MOUSE_LOW;
   if(motion)p.stretch=1-.09*Math.sin(f.wait/.25*pi)
+ }else if(!gold&&n===2&&f.id===4&&f.run&&f.wait<=0&&f.glide){
+  skatePose(f,p)
  }else if(f.run&&f.wait<=0){
   p.frame=MOUSE_REACH;
   if(!motion)return p;
@@ -3740,11 +3768,12 @@ function useScoutSkill(e,dt){
 }
 // A skater can coast to the lip while turning, but only a deliberate
 // approach can enter a shaft with the current route as its destination.
-function skateScout(e,dir,pace,dt){
+const skateAccel=86,skateThreshold=40;
+function skateScout(e,dir,pace,dt,audible=true){
  const aim=dir*pace*1.5,old=e.glide;
- e.glide+=clamp(aim-e.glide,-86*dt,86*dt);
+ e.glide+=clamp(aim-e.glide,-skateAccel*dt,skateAccel*dt);
  const d=Math.sign(e.glide),v=abs(e.glide);
- if(v>=40&&abs(old)<40)sound('windup',2);
+ if(audible&&v>=skateThreshold&&abs(old)<skateThreshold)sound('windup',2);
  if(d&&d===dir){walk(e,d,v,dt,e.target);if(e.air||!e.run)e.glide=0;return}
  e.run=v>1;e.step+=v*dt*.23;
  const [a,b]=bounds(colOf(e.x),e.row);
@@ -3883,6 +3912,36 @@ function scoutTouchdown(c,e,n){
  }
  c.restore()
 }
+function skateTrail(c,e,p,t){
+ const speed=clamp(abs(e.glide)/48,0,1);
+ if(speed<.05)return;
+ c.save();c.translate(0,13);c.lineCap='round';
+ c.globalAlpha*=Math.min(1,speed*2.2);
+ if(p.braking){
+  // Ice sprays ahead of the leading blade before a change of direction.
+  const fan=.45+.55*Math.sin(pi*speed);
+  for(let j=0;j<4;j++){
+   const u=motion?cycle(t*3.3+j*.25):.58;
+   const dx=11+(7+j*2)*u,dy=-(15-j*3)*(.22+.78*u)*fan;
+   c.save();c.globalAlpha*=1-.4*u;
+   c.beginPath();c.moveTo(6+j*.8,0);c.lineTo(dx,dy);
+   c.strokeStyle='#29559bb0';c.lineWidth=2.8;c.stroke();
+   c.strokeStyle=j%2?'#ffb1e3':'#8df5ff';c.lineWidth=1.4;c.stroke();
+   if(j%2===0)star(c,dx,dy,1.6,'#fff');
+   c.restore()
+  }
+ }else{
+  const span=9+speed*17;
+  for(let j=0;j<2;j++){
+   c.beginPath();c.moveTo(-3,1-j*2);
+   c.quadraticCurveTo(-span*.8,1-j*2,4*j-span,-speed*(2+3*j));
+   c.strokeStyle=j?'#72faff':'#f7ffff';c.lineWidth=j?1.5:.85;c.stroke()
+  }
+  const u=motion?cycle(t*2.9):.76;
+  star(c,-7-(span-7)*u,-speed*(2+2*u),1.3+.65*Math.sin(pi*u),'#fff')
+ }
+ c.restore()
+}
 function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
  if(e.sky||e.stun>0)return;
  const color=scouts[n].color;
@@ -3906,10 +3965,7 @@ function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
  if(e.skill?.kind==='dash'){
   if(motion)p.lean=e.face*.24;
   for(let i=0;i<3;i++)rect(c,-22-4*Math.sin(t*14+i),-3+i*6,11,1.3,i===1?'#ff7954':'#fff288')
- }else if(n===2&&e.run&&!e.air){
-  if(motion)p.lean+=clamp(e.glide/400,-.16,.16);
-  for(let i=0;i<3;i++)star(c,-8-i*4,12+2*Math.sin(t*9+i),1.4,'#aaf6ff')
- }
+ }else if(n===2&&e.run&&!e.air&&e.glide)skateTrail(c,e,p,t);
  c.restore()
 }
 
@@ -3932,7 +3988,7 @@ function scoutNotice(d){
 const counterBonus=300;
 function counterActive(f,n=level){
  return f?.id===4&&!f.sky&&!f.gone&&!f.stun&&!!(f.skill||f.air?.scout||(!f.air&&f.replyLeft>0)||
-  (n===2&&!f.air&&abs(f.glide)>=40))
+  (n===2&&!f.air&&abs(f.glide)>=skateThreshold))
 }
 // During the short bonus window no new special can start. Project the
 // normal chase on a copy, stopping at a shaft just as counterActive does.
@@ -3945,26 +4001,35 @@ function traceReply(sample,dt){
  walk(sample,dir,foePace(sample),dt,sample.target);
  return !sample.air
 }
-// Trace only while a special is running and a door is ready. Read the
-// moving target and the swept wave in the same order as stepWaves. Skating
-// assumes the present turn until the mouse chooses its next route.
+// On ice the first wave can meet a mouse after it accelerates or turns.
+// Predict the real chase on a copy, with both heroes at their current spots.
+// A shaft ends the skating pass. Only the contact tick decides the bonus.
+function traceSkater(sample,dt){
+ sample.wait-=dt;
+ if(sample.wait>0)return true;
+ const dir=pursuitDirection(sample,foes.length-1,targetFor(sample),dt);
+ skateScout(sample,dir,foePace(sample),dt,false);
+ return !sample.air
+}
+function iceChaser(f){
+ return level===2&&f?.id===4&&!f.sky&&!f.air&&!f.gone&&!f.stun&&f.row>=0
+}
 function counterIntercept(d){
  if(!d||d.cool||!foes.length)return null;
- const f=foes[foes.length-1];
- if(!counterActive(f))return null;
+ const f=foes[foes.length-1],gliding=iceChaser(f);
+ if(gliding?f.row!==d.row:!counterActive(f))return null;
  if(f.skill?.kind==='portal'&&d.row!==f.row)return null;
  const strong=strongDoor(d),dir=iceStage()?Math.sign(f.x-d.x)||1:doorDir(d);
  const dt=1/120,speed=waveSpeed(strong),distance=waveReach(strong);
  const s=f.skill,delay=s&&s.kind!=='dash'?Math.max(0,s.duration-s.t):0;
  const flight=f.air?.scout?{...f.air}:s&&(s.kind==='vault'||s.kind==='bubble')?
    {scout:s.kind,from:f.x,x:s.x,row:s.row,t:-delay,duration:scoutFlightTime[s.kind]}:null;
- const freeze=frozenTime(),sample=flight||f.replyLeft>0?{...f}:{x:f.x,y:f.y,row:f.row};
- const gliding=level===2,edge=gliding?bounds(colOf(f.x),f.row):null;
- let speedX=f.glide,front=d.x,travel=0;
+ const freeze=frozenTime(),sample=gliding||flight||f.replyLeft>0?{...f}:{x:f.x,y:f.y,row:f.row};
+ let front=d.x,travel=0;
  while(travel<distance){
   const prev=front;
   front+=dir*speed*dt;
-  if(waveTouches(sample,d.row,dir,prev,front))return sample.x;
+  if(waveTouches(sample,d.row,dir,prev,front))return (!gliding||counterActive(sample))?sample.x:null;
   travel+=speed*dt;
   if((sample.x-front)*dir < -17)return null;
   const t=travel/speed-freeze;
@@ -3972,10 +4037,7 @@ function counterIntercept(d){
   if(sample.replyLeft>0){
    if(!traceReply(sample,dt))return null
   }else if(gliding){
-   const delta=(f.target?.x??f.x)-sample.x;
-   const aim=(abs(delta)<1?0:Math.sign(delta))*foePace(f)*1.5;
-   speedX+=clamp(aim-speedX,-86*dt,86*dt);sample.x+=speedX*dt;
-   if(abs(speedX)<40||sample.x<=edge[0]||sample.x>=edge[1])return null
+   if(!traceSkater(sample,dt))return null
   }else if(flight){
    flight.t=(f.air?.t??-delay)+t;
    if(flight.t>=flight.duration)settleScout(sample,flight.x,flight.row);
@@ -4146,10 +4208,10 @@ function sampleScout(n,t){
  if(n===2){
   // Accelerate onto the ice, coast through the turn, then skate back.
   const u=t-2.28;
-  f.glide=clamp(86*u,-Math.min(t*43,48),48);
+  f.glide=clamp(skateAccel*u,-Math.min(t*43,48),48);
   f.x=109+Math.min(abs(u),.56)**2*43+Math.max(0,abs(u)-.56)*48;
   if(t<1.1){const b=1.1-t;f.x-=b*b*21.5}
-  f.face=u<0?-1:1;f.run=abs(f.glide)>1;
+  f.braking=u>=-.56&&u<0;f.face=u<0?-1:1;f.run=abs(f.glide)>1;
   return f
  }
  if(a<0)return f;
@@ -5126,7 +5188,7 @@ function doorRange(c,d){
  }
  if(!ready)return;
  const f=foes.at(-1);
- if(!counterActive(f))return;
+ if(!counterActive(f)&&!iceChaser(f))return;
  c.save();c.translate(f.x,Y(f.y)-14*z);c.scale(z/deckScale,z);
  const radius=15.6+1.25*Math.sin(t*11);
  for(const sign of [-1,1]){
