@@ -601,7 +601,7 @@ function towerFinish(m,{p,bonus},tie=false){
  m.clouds=[]
  m.msg=tie?'同着！　ふたりに星！':m.coop?(m.final?'大王の塔を制覇！':'ふたりで完成！'):names[p.id]+' が先に完成！'
  const review=!!(m.heard||m.assisted||m.players.some(q=>q.errors)||(!m.coop&&!tie&&isCPU(p.i)))
- m.history.push({word:m.w,review,focus:m.slip?.at,winner:tie?null:p.i,tie})
+ m.history.push({word:m.w,review,focus:m.slip?.at,wrong:m.slip?.wrong,winner:tie?null:p.i,tie})
  markStudy(m.w,review,m.slip)
  for(const q of m.players){
   q.stat.querySelector('strong').innerHTML=icon('star')+' '+m.score[towerSide(q)]

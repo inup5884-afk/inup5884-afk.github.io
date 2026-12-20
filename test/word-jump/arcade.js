@@ -1,12 +1,12 @@
 // Original jumping animation and two free-movement games.
 // The game controls movement. Only sprite selection uses the shared pose clock.
 let stageTime=0
-function pose(el,remaining=0,face=0,action='idle'){
+function pose(el,remaining=0,face=0,action='idle',clock=stageTime){
  if(!artPreload.jump?.naturalWidth)remaining=0
  const who=Number(el.classList.contains('h1'))
  const state=remaining>0?'jump':action
- if(el.dataset.motion!==state){el.dataset.motion=state;el.since=stageTime}
- const t=stageTime-(el.since??stageTime)
+ if(el.dataset.motion!==state){el.dataset.motion=state;el.since=clock}
+ const t=clock-(el.since??clock)
  let key='walk',sheet='heroes',col=face,flip=false,tilt=0
  if(remaining>0){
   key=remaining>.378||remaining<.042?'bend':remaining>.145?'leap':'land'
@@ -669,7 +669,7 @@ function arcadeResults(){
  const head=puz?(best?'全問正解！':'パズルの結果'):catchTitle(m)
  const sum=puz?m.score[0]+' / '+m.deck.length+' 問正解　'+m.points+' 点':m.coop?'ふたりの星　★ ５':playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1)
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[best?'encore':'bellCover']})"></div>
- ${title(head,sum)}${puz?'':raceTally(m)}<div class="reviewList arcadeList${puz?'':' catchList'}">${m.history.map(h=>'<div><b class="'+(puz&&h.review?'repeat':'')+'">'+(puz?(h.review?'復習':'★'):m.coop?'★':isCPU(h.side)?'CPU':names[m.players[h.side].id])+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
+ ${title(head,sum)}${puz?'':raceTally(m)}<div class="reviewList arcadeList${puz?'':' catchList'}">${m.history.map(reviewEntry).join('')}</div>
  <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${puz&&m.history.some(h=>h.review)?'<button class="soft" data-do="retry">復習</button>':''}<button class="soft" data-do="${m.practice?'returnBook':'settings'}">${m.practice?(jp()?'ことば帳へ':'単語帳へ'):'設定へ'}</button></div></section>`
  if(!puz){
   const list=$('.catchList')

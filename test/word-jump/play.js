@@ -290,7 +290,7 @@ function finishRound(){
  m.msg=success?win:'時間切れ！'
  let mistakes=m.players.reduce((sum,p)=>sum+p.errors+p.helped,0)
  const review=!!(mistakes||m.heard||!success||(vs&&isCPU(1)&&!a.won))
- m.history.push({word:m.w,review,focus:m.slip?.at})
+ m.history.push({word:m.w,review,focus:m.slip?.at,wrong:m.slip?.wrong})
  updateBell(m)
  markStudy(m.w,review,m.slip)
  signal(m.msg);fx(success?'point':'miss')
@@ -386,6 +386,7 @@ function renderMotion(now){
 }
 function loop(now){
  const diff=Math.max(0,Math.min(.16,(now-lastFrame)/1000));lastFrame=now;
+ if(modal==='wordMemo'&&!document.hidden)drawMemoActor(now)
  if(!modal&&!document.hidden){
   stageTime+=diff
   if(scene==='home')welcome()
@@ -489,7 +490,7 @@ function stardust(source,id,win=false){
   const star=document.createElement('i')
   star.className='starBit';star.innerHTML=icon('star')
   Object.assign(star.style,{left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',color:['#fff8c7','#ffca56',colors[id]][i%3]})
-  $('#playfield').append(star)
+  ;(source.closest('#layer')||$('#playfield')).append(star)
   const angle=2*Math.PI*(i+.35)/count,d=(i%2?3.8:2.5)*(win?1.7:1)
   star.animate([{transform:'translate(-50%,-50%) scale(.25)'},{opacity:1,offset:.52},{transform:'translate(-50%,-50%) translate('+Math.cos(angle)*d+'em,'+Math.sin(angle)*d+'em) rotate(100deg) scale(.55)',opacity:0}],{duration:win?660:420,easing:'ease-out'}).onfinish=()=>star.remove()
  }

@@ -2449,8 +2449,66 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 }
 .wordReview mark{padding:0 .04em}
 .wordReview>b,.wordReview>.voice{flex:none}
-.reviewList .wordReview>strong{white-space:nowrap;flex:none}
-.reviewList .wordReview>span{overflow-wrap:anywhere;text-wrap:balance}
+.wordReview .reviewWord{
+ flex:1;min-width:0;align-self:stretch;justify-content:flex-start;gap:inherit;white-space:normal;text-align:left;line-height:1.25
+}
+.reviewWord>.ico{margin-left:auto;color:#ffda83;width:1.08em;flex:none}
+.reviewList .reviewWord>strong{white-space:nowrap;flex:none;min-width:0}
+.reviewList .reviewWord>span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.reviewList .reviewWord:focus-visible{outline-offset:1px}
+@media(max-width:480px){
+ .reviewList>.wordReview{gap:.31em;padding-inline:.49em}
+ .reviewList .reviewWord strong{font-size:min(3.95vw,1.1em)}
+ .reviewList .reviewWord span{font-size:.86em}
+ .reviewWord>.ico{width:.96em}
+}
+.wordMemo>.sprite{position:absolute;width:3.5em;left:1.16em;top:.32em;pointer-events:none;filter:drop-shadow(0 .15em .13em #180830)}
+.wordMemo.solved h2{color:#ffe479}
+.wordMemo .memoFoot>div{display:flex;align-items:center;gap:.72em}
+.wordMemo .memoFoot>.round{width:2.65em}
+.wordMemo .memoAction{
+ width:auto;min-height:2.4em;border:.13em solid #ffe99a;border-radius:.8em;
+ background:linear-gradient(#ffda72,#ffac4c);color:#3a174a;padding:.38em .9em;
+ box-shadow:inset 0 -.19em #e27f38,0 .18em #150e39;font-weight:950
+}
+.wordMemo .memoAction:hover{filter:brightness(1.1)}
+.wordMemo .memoAction:focus-visible{outline-offset:1px}
+.wordMemo .memoAction .ico{width:.89em}
+.wordMemo .memoFoot span{font-size:.88em;white-space:nowrap}
+.wordMemo.asking .memoMeaning{font-size:1.35em}
+.wordMemo.asking .memoWord{margin:.45em auto .85em}
+.wordMemo.asking .memoWord mark{background:#ffd96d;box-shadow:0 0 0 .06em #d77845}
+.memoPick{display:flex;align-items:center;justify-content:center;gap:1em}
+.memoPick button{
+ position:relative;flex:none;width:2.22em;aspect-ratio:1;font:950 2em/1 var(--base);
+ color:#341544;border:.065em solid #49214f;border-radius:.46em;
+ background:linear-gradient(#fff,#ffe1a3);box-shadow:inset 0 -.19em #ffb75b,0 .11em #673752
+}
+.memoPick button:nth-child(2){background:linear-gradient(#fff,#95f3ff);box-shadow:inset 0 -.19em #5bbae6,0 .11em #52345b}
+.memoPick button:nth-child(3){background:linear-gradient(#fff,#ffc8dc);box-shadow:inset 0 -.19em #fa89ab,0 .11em #623652}
+.memoPick button:focus-visible,.memoPaper button:focus-visible{outline:3px solid #6948bd;outline-offset:2px}
+.memoPick button:disabled{opacity:.54;text-decoration:line-through;text-decoration-color:#9a1842}
+.memoPick kbd{position:absolute;left:.24em;top:.17em;font:900 .37em/1 Arial}
+.memoHint{background:#ffdfa4;border-radius:.6em;color:#6c2b47;line-height:1.42;margin:1.18em 0 0;padding:.5em .25em}
+@media(prefers-reduced-motion:no-preference){
+ .wordMemo.solved>.sprite{animation:memoJump .48s ease-out}
+ @keyframes memoJump{0%,100%{translate:0 0}45%{translate:0 -.92em;rotate:9deg}}
+}
+@media(max-width:460px){
+ .wordMemo .memoFoot{gap:.72em}
+ .wordMemo .memoFoot>div{gap:.56em}
+ .wordMemo>.sprite{width:3.08em;left:.85em;top:.5em}
+ .wordMemo .memoPick button{font-size:min(7.6vw,2em)}
+ .wordMemo .memoAction{padding:.33em .6em}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .wordMemo>.sprite{width:2.8em;top:.3em}
+ .wordMemo .memoPaper{margin:.42em 0 .7em;padding:.65em .95em}
+ .wordMemo .memoAction{min-height:2.2em;padding-block:.21em}
+ .wordMemo.asking .memoWord{margin:.23em 0 .35em}
+ .wordMemo .memoHint{margin-top:.58em;padding:.21em}
+ .wordMemo .memoPick button{font-size:1.67em}
+}
 @media(max-height:480px) and (orientation:landscape) and (min-width:530px){
  .card.jumpResults{
   display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);
@@ -2461,7 +2519,7 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .jumpResults .sub{margin:.14em auto .48em}
  .jumpResults .reviewList{grid-area:3/1/5/2;margin:0}
  .jumpResults .wordReview{gap:.36em;padding:.3em .58em}
- .jumpResults .wordReview>strong{font-size:1.08em}
+ .jumpResults .reviewWord>strong{font-size:1.08em}
  .jumpResults .postLink{margin:0 0 .55em;align-self:end;gap:.3em;padding:.5em .21em}
  .jumpResults .endBtns{grid-column:2;flex-direction:column;margin:0;gap:.55em}
  .jumpResults .postLink+.endBtns{align-self:start}

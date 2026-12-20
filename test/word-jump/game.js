@@ -96,7 +96,8 @@ function openModal(kind,content,wide=false){
 }
 function closeModal(focus=true){
  if(!modal)return;
- if(modal==='postMemo')stopVoice()
+ if(modal==='postMemo'||modal==='wordMemo')stopVoice()
+ if(modal==='wordMemo'){resultQuiz=memoActor=null;memoSolved.clear()}
  modal='';$('#layer').hidden=true;$('#layer').innerHTML='';
  for(const id of ['#home','#tools','#panel','#playfield'])$(id).inert=false;
  if(focus&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true})
@@ -175,11 +176,14 @@ function deal(){
  let set=review.concat(order.filter(w=>!review.includes(w))).slice(0,5);
  return settings.level===0?set.sort((a,b)=>a.en.length-b.en.length):shuffle(set)
 }
-function reviewEntry({word,review,focus}){
+function reviewEntry({word,review,focus,side},i){
  const letters=markedLetter(word.en,focus)
- return '<div class="wordReview"><b class="'+(review?'repeat':'')+'">'+(review?'復習':'★')+'</b>'+
+ const race=mode==='catch'&&match.episode==null
+ const badge=race?(match.coop?'★':isCPU(side)?'CPU':names[match.players[side].id]):review?'復習':'★'
+ return '<div class="wordReview"><b class="'+(!race&&review?'repeat':'')+'">'+badge+'</b>'+
+  '<button class="openMemo reviewWord" data-do="wordMemo" data-at="'+i+'" aria-label="'+word.ja+'、'+word.en+'のことばメモ">'+
   '<strong lang="'+(jp()?'ja':'en')+'">'+(jp()?word.ja:letters)+'</strong>'+
-  '<span>'+(jp()?letters:word.ja)+'</span>'+voiceButton(word)+'</div>'
+  '<span>'+(jp()?letters:word.ja)+'</span>'+icon('book')+'</button>'+voiceButton(word)+'</div>'
 }
 function results(){
  if(match.episode!=null)return chapterResults()
@@ -214,6 +218,8 @@ function doAction(button){
  case 'postStart':startPost(scene==='results'?match:null);break
  case 'postAgain':startPost(match.previous,match.deck);break
  case 'postMemo':postMemo(+d.at);break
+ case 'wordMemo':wordMemo(+d.at,d.view);break
+ case 'memoPick':memoPick(button);break
  case 'postPick':postPick(+d.lane);break
  case 'postFull':
   mode=match.previous?.jumpMode||'tower'

@@ -286,7 +286,7 @@ function settleStair(m,h){
   m.msg='頂上に着いたよ！'
   $('#stairText').textContent=m.msg
   const review=!!(m.heard||m.players.some(q=>q.errors||q.helped))
-  m.history.push({word:m.w,review,focus:m.slip?.at});markStudy(m.w,review,m.slip)
+  m.history.push({word:m.w,review,focus:m.slip?.at,wrong:m.slip?.wrong});markStudy(m.w,review,m.slip)
   releaseAll();fx('victory');return
  }
  m.rows.push(stairRow(m.progress+2))

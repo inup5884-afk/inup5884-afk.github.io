@@ -198,22 +198,113 @@ function postMemo(at){
  '<div class="memoExample"><span lang="'+(jp()?'ja':'en')+'">'+example(w)+'</span>'+voiceButton(w,1)+'</div>'+
  '<p>'+w.translation+'</p></div>'+
  '<div class="memoFoot">'+(n>1?pageBtn(-1,'left','前の言葉'):'')+'<span>'+info+'　'+(at+1)+' / '+n+'</span>'+(n>1?pageBtn(1,'right','次の言葉'):'')+'</div></div>'
- if(modal==='postMemo'){
+ renderMemo('postMemo',html)
+}
+// Keep the player's result screen and scroll position behind the dialog.
+function renderMemo(kind,html){
+ if(modal===kind){
   const dir=document.activeElement?.getAttribute('aria-label')
   $('.pop').innerHTML=html
-  const next=$$('.memoFoot button').find(b=>b.getAttribute('aria-label')===dir)
-  ;(next||$('.pop .close')).focus({preventScroll:true})
+  const next=$$('.memoFoot .round').find(b=>b.getAttribute('aria-label')===dir)
+  ;(next||$('.memoPick button')||$('.memoAction')||$('.pop .close')).focus({preventScroll:true})
  }else{
-  openModal('postMemo',html)
-  if(n>1)$('.pop').addEventListener('keydown',ev=>{
-   if(ev.altKey||ev.ctrlKey||ev.metaKey||!['ArrowLeft','ArrowRight'].includes(ev.code))return
-   ev.preventDefault()
-   if(!ev.repeat)$$('.memoFoot button')[ev.code==='ArrowLeft'?0:1].click()
+  openModal(kind,html)
+  $('.pop').addEventListener('keydown',ev=>{
+   if(ev.altKey||ev.ctrlKey||ev.metaKey)return
+   const digit=ev.code.match(/^(?:Digit|Numpad)([123])$/)
+   if(digit&&modal==='wordMemo'&&resultQuiz){
+    ev.preventDefault()
+    if(!ev.repeat)$$('.memoPick button')[+digit[1]-1]?.click()
+   }else if(['ArrowLeft','ArrowRight'].includes(ev.code)){
+    ev.preventDefault()
+    if(!ev.repeat)$$('.memoFoot .round')[ev.code==='ArrowLeft'?0:1]?.click()
+   }
   })
+ }
+ $('#layer').scrollTop=0
+}
+// The quick quiz uses this round's missed letter, without changing study records.
+let resultQuiz=null,memoActor=null
+const memoSolved=new Set()
+function memoMotion(action){
+ memoActor={el:$('.wordMemo .sprite'),action,start:performance.now()}
+ drawMemoActor(memoActor.start)
+}
+function drawMemoActor(now){
+ if(!memoActor)return
+ const {el,action,start}=memoActor
+ pose(el,0,0,now-start<1300?action:'idle',now/1000)
+}
+function wordMemo(at,view='note'){
+ if(scene!=='results'||mode==='post'||modal&&modal!=='wordMemo')return
+ const list=match.history,h=list[at]
+ if(!h)return
+ stopVoice()
+ const w=h.word,n=list.length,word=capWord(w),lang=jp()?'ja':'en'
+ const quiz=view==='quiz',solved=view==='solved'
+ if(solved)memoSolved.add(at)
+ const complete=solved&&memoSolved.size===n
+ const next=step=>(at+step+n)%n
+ const pageBtn=(step,dir,label)=>'<button class="round" data-do="wordMemo" data-at="'+next(step)+'" data-view="'+(quiz||solved&&!complete?'quiz':'note')+'" aria-label="'+label+'">'+icon(dir)+'</button>'
+ const method=(title,i,action)=>'<button class="memoAction" data-do="wordMemo" data-at="'+i+'" data-view="'+action+'">'+title+'</button>'
+ const meaning=w.ja+(w.en==='いちにち'?'（期間）':'')
+ const focus=!quiz&&resultQuiz?.page===at?resultQuiz.at:h.focus
+ const correct=word[focus],wrong=correct&&focus===h.focus&&h.wrong!==correct?h.wrong:null
+ let body,action
+ resultQuiz=null
+ if(quiz){
+  const t=resultQuiz=makeLetterTask(w,{at:h.focus,wrong:h.wrong})
+  t.page=at
+  const missing=[...word].map((c,k)=>k===t.at?'<mark>？</mark>':c).join('')
+  body='<div class="memoMeaning">'+meaning+'</div><div class="memoWord"><strong lang="'+lang+'">'+missing+'</strong></div>'+
+   '<div class="memoPick">'+t.choices.map((c,i)=>'<button data-do="memoPick" data-option="'+i+'"><kbd>'+(i+1)+'</kbd>'+c+'</button>').join('')+'</div>'+
+   '<div class="memoHint" role="status">左から'+(t.at+1)+'文字目はどれ？</div>'
+  action=method('答えを見る',at,'note')
+ }else{
+  const contrast=wrong?'<s>'+wrong+'</s>'+icon('right')+'<b>'+correct+'</b>':''
+  const tip=wrong?postClue({word,at:focus,correct},wrong):correct?'左から'+(focus+1)+'文字目に注目！':''
+  const help=tip?'<div class="memoContrast">'+contrast+'<span>'+tip+'</span></div>':''
+  body='<div class="memoWord"><strong lang="'+lang+'">'+markedLetter(w.en,focus)+'</strong>'+voiceButton(w)+'</div>'+
+   '<div class="memoMeaning">'+meaning+'</div>'+help+
+   '<div class="memoExample"><span lang="'+lang+'">'+example(w)+'</span>'+voiceButton(w,1)+'</div><p>'+w.translation+'</p>'
+  if(complete)action='<button class="memoAction" data-do="close">結果に戻る</button>'
+  else if(solved){
+   let page=next(1)
+   while(memoSolved.has(page))page=(page+1)%n
+   action=method('次のクイズ'+icon('right'),page,'quiz')
+  }else action=method(icon('play')+'１文字クイズ',at,'quiz')
+ }
+ const head=complete&&n>1?n+'問クリア！':solved?'正解！':quiz?'１文字クイズ':'ことばメモ'
+ const html=xButton+'<div class="postMemo wordMemo'+(quiz?' asking':solved?' solved':'')+'">'+
+  '<h2 id="popupHeading" aria-live="polite">'+icon(solved?'star':quiz?'bulb':'book')+head+'</h2>'+hero((settings.first+at)%2)+
+  '<div class="memoPaper">'+body+'</div><div class="memoFoot">'+
+  (n>1?pageBtn(-1,'left','前の言葉'):'')+'<div>'+action+'<span>'+(solved?'★ '+memoSolved.size:at+1)+' / '+n+'</span></div>'+
+  (n>1?pageBtn(1,'right','次の言葉'):'')+'</div></div>'
+ renderMemo('wordMemo',html)
+ memoMotion(solved?'smile':quiz?'wave':'idle')
+}
+function memoPick(button){
+ const t=resultQuiz
+ if(!t||modal!=='wordMemo'||button.disabled)return
+ const choice=t.choices[+button.dataset.option]
+ if(choice===t.correct){
+  fx('point')
+  wordMemo(t.page,'solved')
+  if(!reduced.matches)stardust($('.wordMemo .memoWord strong'),settings.first)
+ }else{
+  fx('bad')
+  button.disabled=true
+  memoMotion('surprise')
+  wobble(button)
+  $('.memoHint').textContent=postClue(t,choice)
+  if(document.activeElement===button||document.activeElement===document.body)$('.memoPick button:enabled')?.focus({preventScroll:true})
  }
 }
 function letterTask(w){
- const word=capWord(w),saved=stats[w.en]?.review?stats[w.en].slip:null
+ return makeLetterTask(w,stats[w.en]?.review?stats[w.en].slip:null)
+}
+function makeLetterTask(w,saved){
+ const word=capWord(w)
  const slip=Number.isInteger(saved?.at)&&word[saved.at]?saved:null
  const at=slip?.at??Math.floor(Math.random()*word.length)
  const correct=word[at]
