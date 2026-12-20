@@ -14,10 +14,10 @@
   <link rel="apple-touch-icon" href="media/icon.png">
   <link rel="preload" href="media/maru.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=15">
   <script defer src="home.js?v=9"></script>
   <script defer src="launcher.js?v=7"></script>
-  <script defer src="shelf.js?v=2"></script>
+  <script defer src="shelf.js?v=3"></script>
   <script defer src="versions.js?v=12"></script>
   <script defer src="catalog.js?v=4"></script>
 </head>
@@ -42,18 +42,20 @@
     <div class="sky">
     <header>
       <h1><span class="appicon brand" aria-hidden="true"></span><span><em>ひだまり</em>アプリ広場</span></h1>
-      <button id="change" aria-haspopup="dialog" hidden>
-        <svg class="person" aria-hidden="true"><use href="#user"/></svg>
-        <span><small>プレイヤー</small><strong id="player">名前を設定</strong></span>
-        <svg class="pencil" aria-hidden="true"><use href="#pen"/></svg>
-      </button>
-      <div class="options">
-        <button id="menu" aria-controls="tools" aria-expanded="false" aria-label="広場のメニュー" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+      <div class="header-actions">
+        <button id="change" aria-haspopup="dialog" hidden>
+          <svg class="person" aria-hidden="true"><use href="#user"/></svg>
+          <span><small>プレイヤー</small><strong id="player">名前を設定</strong></span>
+          <svg class="pencil" aria-hidden="true"><use href="#pen"/></svg>
         </button>
-        <div class="tools" id="tools">
-          <button id="install" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加</button>
-          <a href="transfer.html" class="transfer-link"><svg aria-hidden="true"><use href="#swap"/></svg>データ引き継ぎ</a>
+        <div class="options">
+          <button id="menu" aria-controls="tools" aria-expanded="false" aria-label="広場のメニュー" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+          </button>
+          <div class="tools" id="tools">
+            <button id="install" hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加</button>
+            <a href="transfer.html" class="transfer-link"><svg aria-hidden="true"><use href="#swap"/></svg>データ引き継ぎ</a>
+          </div>
         </div>
       </div>
     </header>

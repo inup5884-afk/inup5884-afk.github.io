@@ -26,6 +26,10 @@
     const title = link.querySelector('h3').textContent;
     const id = link.dataset.app;
     card.className = 'tile';
+    // Give unusually long catalog text a full row on smaller screens.
+    if (id.startsWith('auto_') && (title.length > 18 || link.querySelector('p').textContent.length > 42)) {
+      card.classList.add('long');
+    }
     star.className = 'favorite';
     star.setAttribute('aria-label', title + 'のお気に入り');
     star.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg>';
@@ -62,7 +66,17 @@
       section.hidden = !n || !['all', 'stars', section.className].includes(filter);
       if (!section.hidden) total += n;
       count.textContent = n + '本';
-      if (n % 2) visible[n-1].classList.add('wide');
+      let unpaired;
+      for (const card of visible) {
+        if (card.classList.contains('long')) {
+          unpaired?.classList.add('wide');
+          card.classList.add('wide');
+          unpaired = null;
+        } else {
+          unpaired = unpaired ? null : card;
+        }
+      }
+      unpaired?.classList.add('wide');
       if (n % 3 === 2) visible.slice(-2).forEach(card => card.classList.add('pair'));
     }
     empty.hidden = total > 0;
