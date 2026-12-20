@@ -1858,3 +1858,13 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .tPass em{font-size:min(2.92vw,.74em)}
  .tPass:enabled em{font-size:min(3.32vw,.93em)}
 }
+/* 同着は両方の星を表示し、ガードの合図は危ない側だけに出す。 */
+.tPhoto{position:absolute;z-index:21;left:50%;top:28%;translate:-50% -50%;display:flex;align-items:center;gap:.64em;padding:.46em .7em;border:.1em solid #ffe68b;border-radius:2em;background:linear-gradient(#522950,#25133f);font:400 min(4.42cqw,6.2cqh)/1.4 var(--display);color:#fff3b0;text-shadow:0 .1em #803747;box-shadow:0 .19em #7e4a3a,0 .36em .95em #190c3f88;white-space:nowrap;pointer-events:none}
+.tPhoto b{display:flex;align-items:center;gap:.17em;background:var(--ink);border:.09em solid #fffac8;color:#23163f;text-shadow:none;border-radius:1.4em;padding:.16em .45em;font:900 .94em/1.2 Arial}
+.tPhoto .ico{color:#fff478;filter:drop-shadow(0 .08em .05em #ad5047);width:1.12em;height:1.12em}
+.tDuel .tStat.tAtRisk{border-radius:.46em;background:#833e498c;box-shadow:0 0 0 .1em #ffe060,inset 0 0 .6em #ffa243}
+.tStat.tAtRisk b{color:#fff4bd}
+@media(prefers-reduced-motion:no-preference){
+ .tPhoto{animation:finishStar .35s ease-out both}
+ @keyframes finishStar{0%{scale:.58;opacity:.1}62%{scale:1.08;opacity:1}100%{scale:1}}
+}

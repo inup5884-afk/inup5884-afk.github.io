@@ -86,8 +86,8 @@ function startRush(){
  startTower(three,true)
 }
 function rushRecord(m,h){
- const win=m.coop||!isCPU(h.winner)
- const clean=!m.assisted&&!m.players.some(p=>(m.coop||p.i===h.winner)&&p.errors)
+ const win=m.coop||h.tie||!isCPU(h.winner)
+ const clean=!m.assisted&&!m.heard&&!m.players.some(p=>(m.coop||h.tie||p.i===h.winner)&&p.errors)
  h.medals=(win?1:0)|(win&&clean?2:0)|(m.countered?4:0)
  const marks=rushCollection().slice()
  const prev=starCount(marks)

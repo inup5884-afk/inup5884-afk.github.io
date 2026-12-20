@@ -93,13 +93,15 @@ function drawTowerDefense(m){
   const defend=rescue(m,p)
   p.el.classList.toggle('defending',!!defend)
   if(!p.guardBtn)continue
-  const alert=!defend&&p.blockCd<=0&&(risk[p.i]||m.coop&&risk[1-p.i])
+  const alert=m.phase==='running'&&!defend&&p.blockCd<=0&&!p.stun&&(risk[p.i]||m.coop&&risk[1-p.i])
+  p.stat.classList.toggle('tAtRisk',!m.coop&&alert)
   p.guardBtn.classList.toggle('litGuard',alert)
   p.guardBtn.classList.toggle('reloading',p.blockCd>0&&!p.block)
   p.guardBtn.classList.toggle('blocking',!!p.block)
   p.guardBtn.style.setProperty('--fill',Math.round(100*(1-p.blockCd/2.1))+'%')
   if(m.phase==="running"&&alert&&!p.alert&&m.elapsed>1&&m.blurb<1.2){
-   towerSay(m.coop&&!risk[p.i]?'相棒に盾を！':m.coop?'いま盾で守ろう！':'いま盾でガード！',.68)
+   const who=risk.every(Boolean)&&!isCPU(1)?'ふたりとも':towerRole(p.i)
+   towerSay(m.coop&&!risk[p.i]?'相棒に盾を！':m.coop?'いま盾で守ろう！':who+'　いま盾でガード！',.68)
   }
   p.alert=alert
  }

@@ -69,13 +69,13 @@ function drawWind(m,p){
   star.animate([{opacity:1,scale:1},{opacity:0,scale:.12,translate:'-50% -150%',rotate:'135deg'}],{duration:340}).onfinish=()=>star.remove()
  }
 }
-function windCatch(m,p){
+function windTarget(m,p){
  if(p.stun||p.collect||p.waiting||p.exit>0)return
  // A jump towards a stair, door, chest or a different tile never changes course.
  const d=m.tokens.find(a=>a.c===towerNeed(p)&&Math.abs(a.x-p.x)<3.55&&Math.abs(a.y-p.y)<.265)
  if(!d||p.go&&p.go!==d||isCPU(p.i)&&p.go!==d)return
  if(p.vy>0&&p.launch===d.y&&!p.dash)return
- towerTake(m,p,d)
+ return d
 }
 function windLand(p,dt){
  if(p.ground)return

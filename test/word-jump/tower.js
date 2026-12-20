@@ -18,7 +18,7 @@ function towerSetup(keep){
  <div class="gradeRow"><b>${subjectName()}のレベル</b><div class="pick grades">${grades.map((t,i)=>pill('grade',i,t)).join('')}</div></div>
  <h3>テーマ</h3><div class="pick groups">${themes[s.subject][s.grade].map((t,i)=>pill('group',i,t)).join('')+pill('group',6,'おまかせ')}</div>
  <h3>ヒントの量</h3><div class="pick">${levels.map((t,i)=>pill('level',i,t)).join('')}</div>
- <div class="rulebook">${s.towerPair?'ふたりで３文字連続正解すると合体技が発動！':'先に言葉を完成させたら星１つ。星の数で勝負！'}<br>空中でもう一度ジャンプで特技！ 盾が光ったらガード！</div>
+ <div class="rulebook">${s.towerPair?'ふたりで３文字連続正解すると合体技が発動！':'先に完成した人に星１つ。同着なら両方に星！'}<br>空中でもう一度ジャンプで特技！ 盾が光ったらガード！</div>
  ${rushChoices()}
  <div class="postNav">${postButton()}<button class="lineBtn" data-do="towerGuide">操作としかけ</button></div><div class="keyNote">${towerControls()}</div></section>`
  drawPortraits()
@@ -154,8 +154,13 @@ function towerDeal(m){
   return {x,y,c,home:x,el,i}
  })
 }
+function towerGuideOn(m,p){
+ return m.coop?m.usedHint:!isCPU(p.i)&&p.hintAt===p.done
+}
 function towerHud(m){
  towerPassStatus(m)
+ const guided=m.players.map(p=>towerGuideOn(m,p))
+ if(!m.coop)m.usedHint=guided.some(Boolean)
  const needs=m.players.map(towerNeed)
  if(m.pass&&m.progress+1<m.letters.length)needs.push(m.letters[m.progress+1])
  // Only recycle a decoy. Existing goals and both sides of a race stay valid.
@@ -165,8 +170,8 @@ function towerHud(m){
   d.c=c;d.el.firstChild.textContent=c
  }
  for(const d of m.tokens){
-  const guide=settings.level===0||m.usedHint
-  const a=guide&&needs[0]===d.c,b=guide&&needs[1]===d.c&&!m.coop&&!isCPU(1)
+  const a=(!settings.level||guided[0])&&needs[0]===d.c
+  const b=(!settings.level||guided[1])&&needs[1]===d.c&&!m.coop&&!isCPU(1)
   d.el.classList.toggle('tWanted',a||b)
   d.el.style.setProperty('--shine',m.coop||a&&b?'#ffe279':colors[m.players[a?0:1].id])
  }
@@ -174,12 +179,12 @@ function towerHud(m){
   if(m.coop&&p.i)continue
   const at=towerAt(p)
   $('#tSlots'+p.i).innerHTML=[...m.letters].map((c,k)=>{
-   const known=k<at||!settings.level||settings.level===1&&!k||m.usedHint&&k===at
+   const known=k<at||!settings.level||settings.level===1&&!k||guided[p.i]&&k===at
    const owner=m.coop?m.log[k]??p.id:p.id
    return '<span class="slot '+(k<at?'filled':k===at?'now':'')+'" style="--tone:'+colors[owner]+'">'+(known?c:'')+'</span>'
   }).join('')
  }
- $('.tTools .hint').disabled=!settings.level||m.usedHint
+ $('.tTools .hint').disabled=!settings.level||m.players.every(p=>isCPU(p.i)||guided[p.i])
  m.box.classList.toggle('openPath',m.switched)
  if(m.coop){
   $('.tSwitch').classList.toggle('on',m.switched)
@@ -192,7 +197,10 @@ function towerAction(d,i=0){
  const m=match,p=m.players[i]
  if(!['ready','running'].includes(m.phase))return
  if(d.do==='towerHint'){
-  m.slip??={at:towerAt(p)};m.usedHint=m.assisted=true;fx('hint');towerHud(m);return
+  m.slip??={at:towerAt(p)}
+  if(m.coop)m.usedHint=true
+  else for(const q of m.players)if(!isCPU(q.i))q.hintAt=q.done
+  m.assisted=true;fx('hint');towerHud(m);return
  }
  let goal
  if(d.do==='tLetter')goal=m.tokens[+d.slot]
@@ -411,12 +419,13 @@ function towerLink(m,p){
  }
 }
 function towerTake(m,p,d){
- const k=towerAt(p)
+ const k=towerAt(p),pass=p.waiting===d
+ p.waiting=p.parked=null
  p.go=null;p.collect=.29;p.poseUntil=m.elapsed+.48
  if(d.c!==towerNeed(p)){
   windSlip(m,p,d);p.errors++;m.chain=[];fx('bad');wobble(d.el)
   towerSay('「'+d.c+'」は違うよ。'+(p.errors>=2?'次の文字を光らせたよ！':'もう一度！'))
-  if(p.errors>=2)m.usedHint=true
+  if(p.errors>=2){if(m.coop)m.usedHint=true;else p.hintAt=p.done}
   towerHud(m);return
  }
  const bat=m.enemies[0]
@@ -462,31 +471,50 @@ function towerTake(m,p,d){
    }
   }
  }
- m.usedHint=false
+ if(m.coop)m.usedHint=false
  towerHud(m)
+ if(pass){
+  if(!reduced.matches)sparkShot(m.players[1-p.i].el,p.el,colors[p.id])
+  if(!done&&!m.twin&&!windBoost(windFor(m,p)))towerSay('先回り成功！　ふたりで「'+m.letters.slice(m.progress-2,m.progress)+'」',1.26)
+ }
  if(done){
-  m.phase='celebrate';m.wait=1.18;releaseAll();m.score[towerSide(p)]++
-  for(const q of m.players)q.stat.querySelector('strong').innerHTML=icon('star')+' '+m.score[towerSide(q)]
-  m.msg=m.coop?(m.final?'大王の塔を制覇！':'ふたりで完成！'):names[p.id]+' が先に完成！'
-  const review=!!(m.heard||m.assisted||m.players.some(q=>q.errors)||!m.coop&&isCPU(p.i))
-  m.history.push({word:m.w,review,winner:p.i});markStudy(m.w,review);rememberSlip(m,review)
-  for(const q of m.players){
-   q.win=m.coop||q===p
-   q.walk=0;q.dash=0
-   if(q.win)stardust(q.el,q.id,true)
-  }
-  if(m.boss)bossDown(m)
-  if(m.rush){
-   rushRecord(m,m.history.at(-1))
-   if(m.coop)m.msg=m.boss.name+'を倒した！'
-  }
-  fx(m.boss?'victory':'point')
   const bonus=doubleBonus?'流星コンボ ＋ ツインスター':newWind?'流星コンボ':newTwin?'ツインスター':''
-  towerSay(bonus&&!m.boss?((m.coop?'':names[p.id]+'が')+bonus+'で完成！'):m.msg)
+  return {p,bonus}
  }
 }
+function towerFinish(m,{p,bonus},tie=false){
+ m.phase='celebrate';m.wait=1.18;releaseAll()
+ if(tie){m.score[0]++;m.score[1]++}
+ else m.score[towerSide(p)]++
+ for(const c of m.clouds){c.el.remove();c.mark.remove()}
+ m.clouds=[]
+ m.msg=tie?'同着！　ふたりに星！':m.coop?(m.final?'大王の塔を制覇！':'ふたりで完成！'):names[p.id]+' が先に完成！'
+ const review=!!(m.heard||m.assisted||m.players.some(q=>q.errors)||(!m.coop&&!tie&&isCPU(p.i)))
+ m.history.push({word:m.w,review,winner:tie?null:p.i,tie})
+ markStudy(m.w,review);rememberSlip(m,review)
+ for(const q of m.players){
+  q.stat.querySelector('strong').innerHTML=icon('star')+' '+m.score[towerSide(q)]
+  q.win=tie||m.coop||q===p
+  q.walk=0;q.dash=0
+  if(q.win)stardust(q.el,q.id,true)
+ }
+ if(tie){
+  const ribbon=document.createElement('div')
+  ribbon.className='tPhoto'
+  if(p.y>1.45)ribbon.style.top='74%'
+  ribbon.innerHTML='<b style="--ink:'+colors[m.players[0].id]+'">'+icon('star')+' +1</b>同時ゴール！<b style="--ink:'+colors[m.players[1].id]+'">'+icon('star')+' +1</b>'
+  m.arena.appendChild(ribbon)
+ }
+ if(m.boss)bossDown(m)
+ if(m.rush){
+  rushRecord(m,m.history.at(-1))
+  if(m.coop)m.msg=m.boss.name+'を倒した！'
+ }
+ fx(m.boss?'victory':'point')
+ towerSay(bonus&&!m.boss&&!tie?((m.coop?'':names[p.id]+'が')+bonus+'で完成！'):m.msg)
+}
 function towerContact(m,p){
- if(!p.ground){p.parked=null;if(!m.pass||p.i!==0)windCatch(m,p);return}
+ if(!p.ground){p.parked=null;return !m.pass||p.i!==0?windTarget(m,p):null}
  if(p.stun||p.collect){p.parked=null;return}
  const d=m.tokens.find(token=>token.y===p.y&&Math.abs(token.x-p.x)<3.25)
  // Unrelated tiles are safe to cross on the way to another floor.
@@ -511,13 +539,8 @@ function towerContact(m,p){
   p.waiting=d
   return
  }
- const pass=relay||p.waiting===d
- p.waiting=p.parked=null
- towerTake(m,p,d)
- if(pass){
-  if(!reduced.matches)sparkShot(m.players[1-p.i].el,p.el,colors[p.id])
-  if(m.phase==='running'&&!m.twin&&!windBoost(windFor(m,p)))towerSay('先回り成功！　ふたりで「'+m.letters.slice(m.progress-2,m.progress)+'」',1.26)
- }
+ if(relay)p.waiting=d
+ return d
 }
 function towerTick(m,dt){
  if(m.phase==='ready'){
@@ -542,13 +565,23 @@ function towerTick(m,dt){
  if(m.blurb<=0)towerSay(towerTip(m),1)
  for(const p of m.players)towerMove(m,p,dt)
  towerFoes(m,dt);towerAttacks(m,dt)
- // Alternate priority on simultaneous approaches in versus.
+ // 同着判定は同じ物理ステップの位置で行う。コウモリが文字を戻す前に両者を判定。
+ if(!m.coop&&m.players.every(p=>p.done===m.letters.length-1)){
+  const [a,b]=m.players
+  towerTrick(m,a);towerTrick(m,b)
+  const da=towerContact(m,a),db=towerContact(m,b)
+  const first=da&&towerTake(m,a,da),second=db&&towerTake(m,b,db)
+  if(first||second)towerFinish(m,first||second,!!first&&!!second)
+  return
+ }
  const order=!m.coop&&m.idx%2?[m.players[1],m.players[0]]:m.players
  for(const p of order){
   towerTrick(m,p)
-  const before=m.progress
-  towerContact(m,p)
-  if(m.phase!=='running'||m.progress!==before)break
+  const d=towerContact(m,p)
+  if(!d)continue
+  const before=m.progress,goal=towerTake(m,p,d)
+  if(goal){towerFinish(m,goal);return}
+  if(m.progress!==before)break
  }
 }
 function drawTower(){
