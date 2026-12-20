@@ -762,6 +762,9 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .highLine b{color:var(--yellow)}
 #logbook .replayScore,#logbook .moreLog,#transfer button{background:linear-gradient(#6a459f,#452776);border-radius:24px;color:#fffcdd;border:1px solid #cfaeff;min-height:40px;padding:0 1.3em}
 #logbook .replayScore{padding:0 .82em;min-height:36px;color:#ffeea1;border-color:#ffcb65}
+.bestLoader{margin-top:7px;text-align:center;border-top:1px solid #af9bdd55}
+.bestNote{margin-top:8px;color:#d6edff;font-size:max(11px,.97em);line-height:1.5;text-align:left}
+#logbook .loadBestSong{margin-top:7px;padding:0 1.45em;border-radius:22px;border:1px solid #78efe8;min-height:42px;background:linear-gradient(#295e86,#213460);color:#a9fffa}
 #logbook .moreLog{align-self:center}
 .blankLog{margin:auto;display:flex;align-items:center;flex-direction:column;gap:10px;padding:14px 5%;max-width:24em;line-height:1.7;color:#e0d4ff}
 .blankLog strong{color:#fff1a1;font:1.15em var(--font)}
@@ -1517,17 +1520,25 @@ let toast;
 function notice(s){
  setText('error',s);clearTimeout(toast);toast=setTimeout(()=>setText('error',''),4000)
 }
+async function readSongFiles(files){
+ const incoming=[];
+ for(const file of files){
+  if(file.size>300000)throw Error('ファイルサイズ');
+  const raw=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+  for(const item of Array.isArray(raw)?raw:[raw]){
+   if(incoming.length>=48)throw Error('曲数');
+   incoming.push(readSong(item))
+  }
+ }
+ if(!incoming.length)throw Error('曲数');
+ return incoming
+}
 $('pickFile').onchange=async e=>{
  if(loading)return;
  const files=Array.from(e.target.files);e.target.value='';if(!files.length)return;
- loading=true;let incoming=[];
+ loading=true;
  try{
-  for(const file of files){
-   if(file.size>300000)throw Error('ファイルサイズ');
-   const raw=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
-   for(const item of Array.isArray(raw)?raw:[raw])incoming.push(readSong(item))
-  }
-  if(!incoming.length||incoming.length>48)throw Error('曲数');
+  const incoming=await readSongFiles(files);
   const first=songs.length;songs.push(...incoming);loading=false;choose(first);
   notice(incoming.length+'曲を追加したよ。ページを閉じるまで遊べます')
  }catch(err){notice('読み込めません。'+(err instanceof SyntaxError||err instanceof TypeError?'JSON':err.message)+' を確認してね')}
@@ -3550,38 +3561,89 @@ function showRun(row,prior){
   retry.onclick=()=>playFromRecord(replay.idx,replay.unit,row.bpm)
  }
 }
+// Best scores predate the history's full arrangement field. Match exactly the
+// chart and the performed BPM encoded in the existing v1 key.
+const bestChart=s=>JSON.stringify([s.name,s.keys,s.patterns,s.offsets]);
 function bestGroups(highs){
- const groups=new Map();
+ const groups=new Map(),charts=new Map(),covers=new Map();
+ for(const [idx,s] of songs.entries()){
+  const chart=bestChart(s);
+  if(!covers.has(s.name))covers.set(s.name,idx);
+  if(!charts.has(chart))charts.set(chart,{idx,speeds:new Map()});
+  const {speeds}=charts.get(chart);
+  for(const bpm of [s.bpm,Math.round(s.bpm*.8)]){
+   if(!speeds.has(bpm))speeds.set(bpm,{});
+   const match=speeds.get(bpm);
+   if(bpm===s.bpm)match.normal??=idx;
+   else match.slow??=idx
+  }
+ }
  for(const [[unit,title,bpm,keys,patterns,offsets],combo] of highs){
-  const chart=JSON.stringify([title,keys,patterns,offsets]);
+  const chart=JSON.stringify([title,keys,patterns,offsets]),source=charts.get(chart);
   if(!groups.has(chart)){
-   const idx=songs.findIndex(s=>JSON.stringify([s.name,s.keys,s.patterns,s.offsets])===chart);
-   const art=songs.findIndex(s=>s.name===title);
+   const idx=source?.idx??-1,art=source?.idx??covers.get(title)??-1;
    groups.set(chart,{chart,title,idx,art,rows:[]})
   }
-  groups.get(chart).rows.push({unit,bpm,combo})
+  const match=source?.speeds.get(bpm),replay=match?.normal??match?.slow;
+  const pace=!match?'':match.normal===undefined?'ゆっくり':match.slow===undefined?'標準':'共通';
+  groups.get(chart).rows.push({unit,bpm,combo,replay,pace})
  }
  return [...groups.values()].sort((a,b)=>(a.idx<0?1e4:a.idx)-(b.idx<0?1e4:b.idx))
 }
+function addBestLoader(card,panel,title,chart,missing){
+ const box=addLogNode(panel,'div','bestLoader');
+ const note=addLogNode(box,'p','bestNote','再挑戦には、同じ譜面と速さの曲ファイルが必要です。');
+ note.setAttribute('role','status');
+ const input=addLogNode(box,'input');
+ input.type='file';input.accept='.json,application/json';input.hidden=true;input.multiple=true;
+ const pick=addLogNode(box,'button','loadBestSong','曲ファイルを選ぶ');
+ pick.type='button';pick.setAttribute('aria-label',title+' の曲ファイルを選ぶ');
+ pick.onclick=()=>input.click();
+ input.onchange=async()=>{
+  const files=[...input.files];input.value='';
+  if(pick.disabled||!files.length)return;
+  const current=()=>logbook.open&&card.isConnected&&card.open;
+  pick.disabled=true;note.textContent='曲を確認中…';
+  let tracks;
+  try{tracks=await readSongFiles(files)}
+  catch{note.textContent='曲のJSONファイルを選んでね。';return}
+  finally{pick.disabled=false}
+  if(!current()){note.textContent='同じ譜面と速さの曲を選んでね。';return}
+  // A collection may include unrelated tracks. Only restore versions
+  // needed for the missing rows, without changing the current selection.
+  const found=new Map();
+  for(const s of tracks)if(bestChart(s)===chart&&(missing.has(s.bpm)||missing.has(Math.round(s.bpm*.8))))found.set(s.bpm,s);
+  if(!found.size){note.textContent='曲名・譜面・速さが合いません。別の曲ファイルを選んでね。';return}
+  songs.push(...found.values());updateLibrary();
+  refreshLogView();
+  const restored=[...logList.querySelectorAll('.logEntry')].find(el=>el.dataset.logKey===chart);
+  if(!restored)return;
+  const status=addLogNode(restored.querySelector('.logFold'),'p','bestNote','曲を読み込みました。ページを閉じるまで遊べます。');
+  status.setAttribute('role','status');
+  const retry=[...restored.querySelectorAll('.replayScore')].find(el=>missing.has(Number(el.dataset.bpm)));
+  if(retry){retry.focus({preventScroll:true});retry.scrollIntoView({block:'nearest'})}
+ }
+}
 function showBest({chart,title,idx,art,rows}){
  rows.sort((a,b)=>b.combo-a.combo||b.bpm-a.bpm);
- const top=rows[0],label=idx<0?(art>=0?'別の譜面':'追加曲'):(top.bpm===songs[idx].bpm?'標準':'ゆっくり');
+ const top=rows[0],label=top.pace||(idx>=0?'別の速さ':art>=0?'別の譜面':'追加曲');
  const card=logCard(title,label+'　·　'+top.bpm+' BPM',top.combo,top.unit,art,top.combo===27);
  card.dataset.logKey=chart;
- const panel=addLogNode(card,'div','logFold');
- for(const {unit,bpm,combo} of rows){
+ const panel=addLogNode(card,'div','logFold'),missing=new Set();
+ for(const {unit,bpm,combo,replay,pace} of rows){
   const row=addLogNode(panel,'div','highLine');
-  const canReplay=idx>=0&&[songs[idx].bpm,Math.round(songs[idx].bpm*.8)].includes(bpm);
-  const pace=canReplay?(songs[idx].bpm===bpm?'標準':'ゆっくり'):'';
   const desc=addLogNode(row,'span','',unit);
-  addLogNode(desc,'small','',pace+' '+bpm+' BPM');
+  addLogNode(desc,'small','',(pace?pace+' ':'')+bpm+' BPM');
   addLogNode(row,'b','',combo+' COMBO');
-  if(canReplay){
+  if(replay!==undefined){
    const retry=addLogNode(row,'button','replayScore','再挑戦');
+   retry.dataset.bpm=bpm;
    retry.setAttribute('aria-label',title+' '+unit+' '+bpm+' BPM で再挑戦');
-   retry.onclick=()=>playFromRecord(idx,unit,bpm)
-  }
+   retry.onclick=()=>playFromRecord(replay,unit,bpm)
+  }else missing.add(bpm)
  }
+ if(rows.some(r=>r.pace==='共通'))addLogNode(panel,'p','bestNote','同じ譜面で標準とゆっくりが同じBPMならベストは共通です。再挑戦は標準で始まります。');
+ if(missing.size)addBestLoader(card,panel,title,chart,missing)
 }
 const logPageSize=20;
 function appendLogPage(rows,render,offset=0,count=logPageSize){
@@ -3693,7 +3755,7 @@ window.addEventListener('storage',event=>{
  if(!refreshLog.hidden)return;
  if(event.key.startsWith(playPrefix)||event.key.startsWith(comboPrefix))refreshLog.hidden=false
 });
-refreshLog.onclick=()=>{
+function refreshLogView(){
  const cards=new Map(),top=logList.getBoundingClientRect().top;
  const transferTop=$('transfer').scrollTop;
  let anchor=null,offset=0;
@@ -3723,7 +3785,8 @@ refreshLog.onclick=()=>{
   if(key===anchor)target=card
  }
  if(target)logList.scrollTop+=target.getBoundingClientRect().top-logList.getBoundingClientRect().top-offset
-};
+}
+refreshLog.onclick=refreshLogView;
 function showLogTab(tab,count){
  stopLogReading();
  logTabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
