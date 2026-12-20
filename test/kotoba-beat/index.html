@@ -388,16 +388,18 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #rhythmGuide:not(.reply) #listenPart,#rhythmGuide.reply #playPart{color:#241448;background:var(--glint);box-shadow:0 0 10px color-mix(in srgb,var(--glint) 40%,transparent)}
 #rhythmGuide.ready #playPart{color:#ffea95;text-shadow:0 0 10px #ffc322}
 #rhythmGuide svg{width:1.03em;height:1.03em}
-#pulses{position:relative;width:min(39vw,235px);height:3px;border-radius:4px;background:linear-gradient(to right,var(--glint) var(--position,0%),#a88dce83 var(--position,0%))}
-#pulses:before{content:'';position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:100%;height:.78em;background:linear-gradient(90deg,#e6d5ff85 2px,transparent 2px) 0 0/25% 100% repeat-x}
-#pulses i,#pulses:after{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:.68em;height:.68em;border:1.5px solid #dbc8ff;background:#382461}
-#pulses i:last-of-type{left:100%;width:3px;height:.9em;border:none;border-radius:3px;background:#cbb2f2}
+#pulses{width:min(39vw,235px)}
+.beatLine{position:relative;height:3px;border-radius:4px;background:linear-gradient(to right,var(--glint) var(--position,0%),#a88dce83 var(--position,0%))}
+.beatLine:before{content:'';position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:100%;height:.78em;background:linear-gradient(90deg,#e6d5ff85 2px,transparent 2px) 0 0/25% 100% repeat-x}
+.beatLine i,.beatLine:after{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:.68em;height:.68em;border:1.5px solid #dbc8ff;background:#382461}
+.beatLine i:last-of-type{left:100%;width:3px;height:.9em;border:none;border-radius:3px;background:#cbb2f2}
 #tapMark{position:absolute;top:50%;width:.65em;height:.48em;transform:translate(-50%,-165%);background:#ffcc93;clip-path:polygon(0 0,100% 0,50% 100%)}
 #tapMark.early{background:#a4deff}
-#pulses i.past{background:var(--glint);border-color:#ffffcb}
-#pulses i.litBeat{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 10px var(--glint)}
-#pulses:after{content:'';left:var(--position);width:.48em;height:.48em;background:white;box-shadow:0 0 8px 2px var(--glint);border:none}
-@media(prefers-reduced-motion:reduce){#pulses:after{display:none}#pulses i.litBeat{transform:translate(-50%,-50%);box-shadow:none}}
+.beatLine i.past{background:var(--glint);border-color:#ffffcb}
+.beatLine i.litBeat{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 10px var(--glint)}
+.beatLine:after{content:'';left:var(--position);width:.48em;height:.48em;background:white;box-shadow:0 0 8px 2px var(--glint);border:none}
+.beatLine.idle:after{display:none}
+@media(prefers-reduced-motion:reduce){.beatLine:after{display:none}.beatLine i.litBeat{transform:translate(-50%,-50%);box-shadow:none}}
 @media(max-width:360px){
  #setup .utility button{font-size:11.5px}
  #booklet[open]{gap:8px}
@@ -552,11 +554,15 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #menu{padding:clamp(12px,2.8dvh,24px) clamp(12px,5.2vw,24px);width:min(92%,425px);max-height:94dvh}
 #menu p{font-size:clamp(13px,1.9dvh,16px);line-height:1.48;margin:clamp(5px,1.1dvh,12px) 0}
 #menu .menuKeys{color:#ffe498;font-size:clamp(12px,1.7dvh,15px);text-align:center}
-#pausedWords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;grid-column:1}
+#phraseDemo{grid-column:1;min-width:0}
+#pausedWords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#mixGuide{--glint:#84fff1;display:flex;align-items:center;gap:1.35em;min-height:clamp(27px,4.15dvh,36px);padding:0 .9em 0 .28em;margin-top:3px;color:var(--glint);font:800 clamp(11px,1.65dvh,14px)/1.35 var(--reading)}
+#mixCue{min-width:5em;white-space:nowrap;text-align:center}
+#mixPulses{flex:1;font-size:1.18em}
 #pausedWords span{display:grid;place-items:center;min-height:clamp(33px,5.3dvh,46px);color:#f1ecff;background:#4e3279;border:1px solid #af95df94;border-radius:11px;font:800 clamp(11px,3.65vw,16px)/1.2 Arial,sans-serif;letter-spacing:-.025em}
 #pausedWords .long{font-size:clamp(10px,3vw,14px)}
 #pausedWords .sounded{background:linear-gradient(#dafff8,#62ebec);border-color:#d3fff9;color:#201647;box-shadow:0 0 13px #67f9ef6e}
-.mixTools{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1px .75em;border-radius:17px;background:#170931b8;border:1px solid #a884db77;padding:7px 12px 11px;margin-top:10px;font:800 clamp(12px,1.73dvh,15px)/1.45 var(--reading)}
+.mixTools{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1px .75em;border-radius:17px;background:#170931b8;border:1px solid #a884db77;padding:7px 12px 11px;margin-top:4px;font:800 clamp(12px,1.73dvh,15px)/1.45 var(--reading)}
 .mixTools label{text-align:left}
 .mixTools input{width:100%;accent-color:#79fff0;min-width:0;height:clamp(29px,4.2dvh,40px);margin:0;touch-action:pan-y}
 #wordLevel{accent-color:#ffce69}
@@ -591,6 +597,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  #menu .mixTools button{min-height:32px}
 }
 @media(max-height:510px) and (orientation:landscape){
+ #mixGuide{min-height:23px}
  #pausedWords span{font-size:min(1.9vw,14px)}
  #pausedWords .long{font-size:min(1.52vw,12px)}
  #coverPlaying,#coverNow{display:none}
@@ -835,7 +842,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
    <div id="rhythmGuide" hidden>
     <div id="listenPart"><svg><use href="#sound"/></svg>聴く</div>
     <span id="tapTiming" class="timingTag" hidden></span>
-    <div id="pulses" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="tapMark" hidden></b></div>
+    <div id="pulses" class="beatLine" aria-hidden="true"><i></i><i></i><i></i><i></i><b id="tapMark" hidden></b></div>
     <div id="playPart"><svg><use href="#play"/></svg>弾く</div>
    </div>
   </div>
@@ -916,11 +923,17 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  <h2>ひと休み</h2>
  <p>お手本の3音を聴いて、金色のラインに合わせて日本語を選ぼう。</p>
  <p class="menuKeys">タップ または D・F・J で演奏</p>
- <div id="pausedWords" aria-label="この小節の英単語"><span></span><span></span><span></span></div>
+ <div id="phraseDemo">
+  <div id="pausedWords" aria-label="この小節の英単語"><span></span><span></span><span></span></div>
+  <div id="mixGuide" role="img">
+   <span id="mixCue"></span>
+   <div id="mixPulses" class="beatLine idle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+ </div>
  <div class="mixTools">
   <label for="backLevel">伴奏</label><input id="backLevel" type="range" min="0" max="100" step="5"><output id="backValue" for="backLevel"></output>
   <label for="wordLevel">英語の声</label><input id="wordLevel" type="range" min="0" max="100" step="5"><output id="wordValue" for="wordLevel"></output>
-  <button type="button" id="mixPreview"><svg><use href="#sound"/></svg><span>この3語を聴く</span></button>
+  <button type="button" id="mixPreview" aria-pressed="false" aria-describedby="mixGuide"><svg><use href="#sound"/></svg><span>この3語を聴く</span></button>
   <button type="button" id="mixReset">音量を戻す</button>
  </div>
  <button id="menuSpeed" aria-pressed="false"><svg><use href="#speed"/></svg><span></span></button>
@@ -1677,7 +1690,21 @@ showUnit();
 
 // The wordbook, saved corrections and tempo control share the main game's samples.
 const wordByName=new Map(),topicFor=new Map();
-let guidePart;
+// The pause preview and both halves of the game use the same four-beat scale.
+const shownPhrases=new WeakMap();
+function drawBeatLine(line,part,base,position){
+ const fresh=shownPhrases.get(line)!==part,dots=line.children;
+ line.classList.toggle('idle',position===null);
+ const p=position??-1;
+ for(const [i,note] of part.events.entries()){
+  const at=note.at-base;
+  if(fresh)dots[i].style.left=at*25+'%';
+  dots[i].classList.toggle('past',p>=at);
+  dots[i].classList.toggle('litBeat',p>=at&&p<at+.32)
+ }
+ if(fresh)shownPhrases.set(line,part);
+ line.style.setProperty('--position',reduced.matches?'0%':Math.max(0,p)*25+'%')
+}
 function showGuide(part,phase,text,fx){
  const guide=$('rhythmGuide'),hint=$('hint');
  if(hint.hidden===!!text)hint.hidden=!text;
@@ -1693,7 +1720,7 @@ function showGuide(part,phase,text,fx){
   setText(tag.id,early?'早かった':'遅かった')
  }
  if(text){setText('hintText',text);return}
- const reply=phase>=4||!!part.events[0].hit,position=Math.min(4,reply?phase-4:phase),dots=$('pulses').children;
+ const reply=phase>=4||!!part.events[0].hit,position=Math.min(4,reply?phase-4:phase);
  if($('listenPart').hidden!==skew)$('listenPart').hidden=skew;
  guide.classList.toggle('reply',reply);
  guide.classList.toggle('ready',phase>=part.readyAt&&!reply);
@@ -1704,14 +1731,7 @@ function showGuide(part,phase,text,fx){
   mark.style.left='max(-9px,'+(fx.b-base)*25+'%)';
   mark.classList.toggle('early',fx.item.hit.offset<0)
  }
- for(const [i,note] of part.events.entries()){
-  const at=note.at-base;
-  if(part!==guidePart)dots[i].style.left=at*25+'%';
-  dots[i].classList.toggle('past',position>=at);
-  dots[i].classList.toggle('litBeat',position>=at&&position<at+.32)
- }
- guidePart=part;
- $('pulses').style.setProperty('--position',reduced.matches?'0%':Math.max(0,position)*25+'%')
+ drawBeatLine($('pulses'),part,base,position)
 }
 for(const [name,sets] of Object.entries(topics))for(const word of sets.flat()){
  wordByName.set(word[0],word);topicFor.set(word[0],name)
@@ -2512,9 +2532,18 @@ try{
 function writePrefs(){
  try{localStorage.setItem(playerSettings,JSON.stringify(prefs))}catch{}
 }
-let soundMix=null,backingRoute=null,mixSerial=0,mixTimer=0,mixStart=null;
+let soundMix=null,backingRoute=null,mixSerial=0,mixStart=null;
+function previewBeats(phase=null){
+ const group=rounds[pausedAt],base=8*pausedAt+4,first=group.events[0].at-base;
+ const intro=first?'半拍待とう':'1拍目から';
+ setText('mixCue',phase===null||phase<first?intro:Math.floor(phase)+1+'拍目');
+ drawBeatLine($('mixPulses'),group,base,phase)
+}
 function pauseWords(){
- const group=rounds[pausedAt];
+ const group=rounds[pausedAt],base=8*pausedAt+4;
+ const beats=group.events.map(v=>v.word[0]+' は '+(1+v.at-base)+'拍目');
+ $('mixGuide').setAttribute('aria-label','4拍のお手本。'+beats.join('、'));
+ previewBeats();
  for(const [i,label] of Array.from($('pausedWords').children).entries()){
   const word=group.events[i].word[0];
   label.textContent=word;label.classList.toggle('long',word.length>=9);
@@ -2522,8 +2551,11 @@ function pauseWords(){
  }
 }
 function monitorWords(){
- const pos=(ac.currentTime-mixStart)/beat+8*pausedAt+4;
- const notes=rounds[pausedAt].events;
+ // A suspended audio context can lag behind wall time. Finish on the music clock.
+ const phase=(ac.currentTime-mixStart)/beat;
+ if(phase>=4){stopMixPreview();return}
+ const notes=rounds[pausedAt].events,pos=8*pausedAt+4+phase;
+ previewBeats(phase<0?null:phase);
  for(const [i,note] of notes.entries()){
   const until=Math.min(note.at+1.24,notes[i+1]?.at??Infinity);
   $('pausedWords').children[i].classList.toggle('sounded',pos>=note.at&&pos<until)
@@ -2554,10 +2586,10 @@ function startMix(){
  vocal.gain.value=Number($('wordLevel').value)/85
 }
 function stopMixPreview(){
- mixSerial++;clearTimeout(mixTimer);
+ mixSerial++;
  mixStart=null;
  for(const el of $('pausedWords').children)el.classList.remove('sounded');
- if(mode==='pause')silence();
+ if(mode==='pause'){silence();previewBeats()}
  $('mixPreview').setAttribute('aria-pressed','false');
  $('mixPreview').querySelector('span').textContent='この3語を聴く'
 }
@@ -2575,8 +2607,9 @@ $('mixPreview').onclick=async()=>{
   beat=60/tempo();startMix();
   mixStart=ac.currentTime+.08;
   makeTrack(mixStart,pausedAt,false,true);
-  mixTimer=setTimeout(()=>{if(serial===mixSerial)stopMixPreview()},4*beat*1000+120)
+  bus.gain.setTargetAtTime(0,mixStart+4*beat,.008)
  }catch{
+  if(serial!==mixSerial||mode!=='pause')return;
   stopMixPreview();
   $('mixPreview').querySelector('span').textContent='もう一度聴く'
  }
