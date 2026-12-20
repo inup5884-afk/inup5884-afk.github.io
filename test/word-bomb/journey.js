@@ -18,13 +18,30 @@ try{
  const trial=JSON.parse(localStorage.getItem(saveKey));
  restoreSlot(trial?.other);restoreSlot(trial)
 }catch{}
+// Only retry the latest change to each key. The checkpoint value already
+// contains both courses, even after leaving the maze or switching modes.
+const pendingWrites=new Map();
+function storeLocal(key,value){
+ const pending=pendingWrites.size;
+ try{
+  if(value===null)localStorage.removeItem(key);
+  else localStorage.setItem(key,JSON.stringify(value));
+  pendingWrites.delete(key)
+ }catch{
+  pendingWrites.set(key,value)
+ }
+ if(pending||pendingWrites.size)syncSaveNotice()
+}
+function retryStorage(){
+ if(!pendingWrites.size)return;
+ for(const [key,value] of [...pendingWrites])storeLocal(key,value);
+ if(pendingWrites.size)syncSaveNotice(true);
+ else showSaveOK()
+}
 function writeSlot(story,record){
  const index=Number(story),other=saves[1-index];
  saves[index]=record;bookmark=record||other;
- try{
-  if(bookmark)localStorage.setItem(saveKey,JSON.stringify({...bookmark,other:record?other:null}));
-  else localStorage.removeItem(saveKey)
- }catch{}
+ storeLocal(saveKey,bookmark?{...bookmark,other:record?other:null}:null)
 }
 function hasClear(record){
  const g=record?.state;

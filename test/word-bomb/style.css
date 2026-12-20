@@ -990,3 +990,25 @@ canvas.hero{height:auto}
  .mapTools .primary{margin:0}
  .mapTools .pauseTools{gap:.5em}
 }
+
+/* Keep the retry bar outside all game controls. Reserve its height only on
+   menus, leaving the board and pointer coordinates alone during play. */
+#app.savePending{--saveSpace:calc(clamp(46px,11dvh,70px) + var(--safeY));--menuUnit:calc(var(--h) - var(--saveSpace) / 100)}
+.savePending #home,.savePending #layer{--h:var(--menuUnit);--u:min(var(--h),1.57vw);--trim:0px}
+.savePending.playing #layer[hidden]~#saveNotice,.playing #layer[hidden]~#saveOK{display:none}
+.savePending #pause:before{content:'!';position:absolute;top:-.35em;right:-.23em;width:1.25em;line-height:1.25;background:#ffdd78;color:#491735;box-shadow:0 0 0 .12em #511348;border-radius:50%;font-size:.85em}
+#saveNotice{position:absolute;z-index:12;bottom:0;left:0;right:0;height:var(--saveSpace);display:flex;align-items:center;justify-content:center;gap:1em;padding:0 var(--safeX) var(--safeY);background:linear-gradient(115deg,#3c193d,#281338);border-top:2px solid #ffbc76;font-size:clamp(12px,3.32dvh,20px)}
+#saveStatus{display:grid;gap:.1em;line-height:1.24;text-align:left}
+#saveStatus strong{color:#ffe391}
+#saveStatus span{font:700 .96em/1.24 "Yu Gothic UI","Hiragino Maru Gothic ProN",sans-serif;color:#fff9f1}
+#saveNotice button{background:linear-gradient(#ffdf91,#ffb94b);color:#391944;border-radius:.75em;border:1px solid #fff4bf;padding:0 .9em;height:2.72em;gap:.32em;box-shadow:0 .16em #913e28}
+#saveOK{position:absolute;z-index:13;bottom:max(1em,var(--safeY));left:50%;transform:translateX(-50%);font-size:clamp(13px,3.7dvh,20px);color:#adffe5;background:#17254d;padding:.62em 1.2em;border:.13em solid #8fffe1;box-shadow:0 .22em .6em #16092499;border-radius:2em;pointer-events:none}
+@media(orientation:landscape){
+ .savePending #panel.pause:not(.strategy),.savePending #panel.solved{font-size:min(calc(var(--h)*3.55),2.3vw,26px)}
+ .savePending #panel.tale{font-size:min(calc(var(--h)*3.53),1.8vw,32px)}
+}
+@media(orientation:portrait){
+ .savePending #panel.strategy{font-size:min(3.79vw,calc(1.97 * var(--h)),25px)}
+ #saveNotice{font-size:clamp(11px,3.55vw,16px);gap:.65em}
+ #saveNotice button{height:3em;padding:0 .7em}
+}

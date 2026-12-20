@@ -13,7 +13,28 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const memory='sol-serena-word-bomb-1';
 let opts={level:0,sound:true,music:true,guide:true,peace:false,words:{},review:{},best:[0,0,0,0],chapters:{},storyHero:0};
 try{Object.assign(opts,JSON.parse(localStorage.getItem(memory)||'{}'))}catch{}
-function save(){try{localStorage.setItem(memory,JSON.stringify(opts))}catch{}}
+function save(){storeLocal(memory,opts)}
+let saveToast;
+function showSaveOK(){
+ const el=$('#saveOK');el.hidden=false;
+ clearTimeout(saveToast);saveToast=setTimeout(()=>el.hidden=true,1600)
+}
+function syncSaveNotice(retried=false){
+ const maze=pendingWrites.has(saveKey),stats=pendingWrites.has(memory),failed=maze||stats;
+ const panel=$('#panel'),pause=$('#pause');
+ $('#app').classList.toggle('savePending',failed);
+ $('#saveNotice').hidden=!failed;
+ pause.setAttribute('aria-label',failed?'一時停止　未保存の記録があります':'一時停止');
+ if(popup==='pause'){
+  const home=panel.querySelector('[data-act=home]');
+  if(home)home.textContent=maze?'タイトルへ':'保存してタイトルへ'
+ }
+ if(!failed){panel.removeAttribute('aria-owns');return}
+ panel.setAttribute('aria-owns','saveNotice');
+ $('#saveOK').hidden=true;
+ const label=maze&&stats?'つづきと学習記録':maze?'つづき':'学習記録と設定';
+ $('#saveStatus strong').textContent=label+(retried?'を再保存できません':'が未保存です')
+}
 let mode='home',game=null,popup='',from='',shelf=0,chapter=0,focusBefore=null;
 let ac,voice=new Audio(),voiceButton=null,voiceRequest=0;
 function resetVoiceButton(){
@@ -102,6 +123,7 @@ function panel(type,head,body,allow=true){
  for(let e of [$('#field'),$('#home'),$('.tools')])e.inert=true;
  const p=$('#panel');p.className=type;
  p.innerHTML=`<h2 id="heading">${head}</h2>${allow?'<button data-act="close" class="circle close" aria-label="閉じる">'+icon('x')+'</button>':''}<div class="body">${body}</div>`;
+ if(pendingWrites.size)syncSaveNotice();
  p.querySelectorAll('canvas[data-pic]').forEach(c=>drawMini(c,c.dataset.pic));
  const first=p.querySelector('button.primary,button.pick')||p.querySelector('button');if(first)first.focus({preventScroll:true});
 }
@@ -329,6 +351,7 @@ function clickAction(a,i){
  case 'pause':pause();break;
  case 'close':dismiss();break;
  case 'home':home();break;
+ case 'saveAgain':retryStorage();break;
  case 'again':start(game.player,plan(game.set.length),null,game.first);break;
  case 'restart':start(game.player,game.set,game.episode,game.first);break;
  case 'next':if(isStory(game))openChapter(game.episode,true);else if(endOfSet(game))finish();else{game.lives=Math.min(3,game.lives+1);newRound(game.round+1)}break;
