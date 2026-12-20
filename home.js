@@ -19,19 +19,40 @@
   });
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (!standalone) {
+    const body = guide.querySelector('.dialog-body');
+    const opener = () => menu.offsetWidth ? menu : install;
+    let attempt = 0;
     install.hidden = false;
     install.onclick = () => {
-      if (menu.getAttribute('aria-expanded') === 'true') menu.focus();
+      opener().focus({preventScroll:true});
+      attempt++;
       report.textContent = '';
       guide.showModal();
+      body.scrollTop = 0;
     };
+    guide.addEventListener('close', () => {
+      // Rotation can hide the button that originally opened the dialog.
+      const active = document.activeElement;
+      if (!guide.open && (active === document.body || guide.contains(active))) opener().focus({preventScroll:true});
+    });
     document.getElementById('exit-steps').onclick = () => guide.close();
     document.getElementById('copy').onclick = async () => {
       const url = location.origin + '/';
+      const id = ++attempt;
+      let copied = false;
       try {
         await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch { /* Offer a selectable URL when clipboard access is unavailable. */ }
+      if (id !== attempt || !guide.open) return;
+      if (copied) {
         report.textContent = 'コピーしました。Safariのアドレス欄に貼り付けてください。';
-      } catch { report.textContent = url; }
+      } else {
+        const address = document.createElement('span');
+        address.textContent = url;
+        report.replaceChildren('自動でコピーできませんでした。下のURLを選んでコピーしてください。', address);
+      }
+      if (report.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom) body.scrollTop = body.scrollHeight;
     };
   }
   // A catalog refresh can replace a card or move a release while it has

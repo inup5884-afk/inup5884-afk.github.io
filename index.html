@@ -14,9 +14,9 @@
   <link rel="apple-touch-icon" href="media/icon.png">
   <link rel="preload" href="media/maru.woff2?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/apps.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=15">
-  <script defer src="home.js?v=10"></script>
-  <script defer src="launcher.js?v=8"></script>
+  <link rel="stylesheet" href="style.css?v=16">
+  <script defer src="home.js?v=11"></script>
+  <script defer src="launcher.js?v=9"></script>
   <script defer src="shelf.js?v=4"></script>
   <script defer src="versions.js?v=15"></script>
   <script defer src="catalog.js?v=6"></script>
@@ -190,27 +190,33 @@
     </footer>
   </div>
   <dialog id="steps" aria-labelledby="install-title">
-    <button type="button" id="exit-steps" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
-    <img src="media/icon.png" alt="" width="70" height="70">
-    <h2 id="install-title">ホーム画面に追加</h2>
-    <p>iPhoneに猫のアイコンを置くと、次からはタップするだけで広場が開きます。</p>
-    <ol>
-      <li>この広場を<b>Safari</b>で開きます。</li>
-      <li>ページメニューから「<svg aria-hidden="true"><use href="#share"/></svg>共有」を選びます。共有ボタンが見えていれば、直接タップします。</li>
-      <li>下にスクロールして「<svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加」を選び、右上の「追加」をタップします。</li>
-    </ol>
-    <p>項目が見当たらないときは、共有メニューの一番下にある「アクションを編集」を確認してください。</p>
-    <p>Safariでのセーブを使い続けたい場合は、「ウェブアプリとして開く」をオフにして追加してください。</p>
-    <button id="copy" class="save">広場のURLをコピー</button>
-    <p id="copied" role="status"></p>
+    <div class="dialog-top">
+      <button type="button" id="exit-steps" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      <img src="media/icon.png" alt="" width="52" height="52">
+    </div>
+    <div class="dialog-body" role="region" aria-labelledby="install-title" tabindex="0">
+      <h2 id="install-title">ホーム画面に追加</h2>
+      <p>iPhoneに猫のアイコンを置くと、次からはタップするだけで広場が開きます。</p>
+      <ol>
+        <li>この広場を<b>Safari</b>で開きます。</li>
+        <li>ページメニューから「<svg aria-hidden="true"><use href="#share"/></svg>共有」を選びます。共有ボタンが見えていれば、直接タップします。</li>
+        <li>下にスクロールして「<svg aria-hidden="true"><use href="#plus"/></svg>ホーム画面に追加」を選び、右上の「追加」をタップします。</li>
+      </ol>
+      <p>項目が見当たらないときは、共有メニューの一番下にある「アクションを編集」を確認してください。</p>
+      <p>Safariでのセーブを使い続けたい場合は、「ウェブアプリとして開く」をオフにして追加してください。</p>
+      <button id="copy" class="save">広場のURLをコピー</button>
+      <p id="copied" role="status"></p>
+    </div>
   </dialog>
   <dialog aria-labelledby="dialog-title" id="profile">
-    <form id="rename">
+    <div class="dialog-top">
       <button type="button" id="dismiss" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
       <svg class="paw" aria-hidden="true"><use href="#paw"/></svg>
+    </div>
+    <form id="rename" class="dialog-body">
       <h2 id="dialog-title">プレイヤー名の変更</h2>
       <label for="name">ニックネーム <small>16文字まで</small></label>
-      <input id="name" required maxlength="16" autocomplete="off" placeholder="例　みかん" aria-describedby="warning instructions">
+      <input id="name" required maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="例　みかん" aria-describedby="warning instructions">
       <p id="warning" role="alert"></p>
       <p id="instructions">本名は使わないでね。同じ名前なら、別の端末から開いた回数も合算します。変更は次の起動から反映されます。アプリ内で使う名前は変わりません。</p>
       <p>名前はこのブラウザに保存されます。広場から開くたびに、表示名・アプリ名・開始日時・最終記録時刻・画面を表示した時間を管理者の非公開の集計表に送ります。回答や得点は送りません。</p>

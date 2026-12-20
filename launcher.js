@@ -55,22 +55,61 @@
     showName();
     dialog.close();
   }
+  const form = byId('rename');
+  const viewport = window.visualViewport;
+  function revealInput() {
+    const field = input.getBoundingClientRect();
+    const box = form.getBoundingClientRect();
+    if (field.top < box.top + 6 || field.bottom > box.bottom - 6) {
+      form.scrollTop += field.top - box.top - 8;
+    }
+  }
+  // iOS can shrink just the visible viewport while the keyboard is open.
+  function fitKeyboard() {
+    if (!dialog.open || !viewport) return;
+    const raised = viewport.scale === 1 && viewport.height < innerHeight - 60;
+    dialog.classList.toggle('keyboard', raised);
+    if (raised) {
+      dialog.style.setProperty('--visible-top', viewport.offsetTop + 'px');
+      dialog.style.setProperty('--visible-height', viewport.height + 'px');
+    }
+    if (viewport.scale === 1 && document.activeElement === input) revealInput();
+  }
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    viewport?.removeEventListener('resize', fitKeyboard);
+    viewport?.removeEventListener('scroll', fitKeyboard);
+    dialog.classList.remove('keyboard');
+  });
   byId('change').onclick = () => {
+    byId('change').focus({preventScroll:true});
     input.value = player === guest ? '' : player;
     byId('warning').textContent = '';
+    input.removeAttribute('aria-invalid');
     dialog.showModal();
-    input.focus();
+    form.scrollTop = 0;
+    input.focus({preventScroll:true});
     input.select();
+    revealInput();
+    viewport?.addEventListener('resize', fitKeyboard);
+    viewport?.addEventListener('scroll', fitKeyboard);
+    fitKeyboard();
   };
+  input.addEventListener('input', () => {
+    input.removeAttribute('aria-invalid');
+    byId('warning').textContent = '';
+  });
   byId('guest').onclick = () => choose(guest);
   byId('dismiss').onclick = () => dialog.close();
-  byId('rename').onsubmit = event => {
+  form.onsubmit = event => {
     event.preventDefault();
     const name = input.value.normalize('NFKC').trim().replace(/\s+/gu, ' ');
     if (valid(name)) choose(name);
     else {
       byId('warning').textContent = '文字や数字で始まる16文字以内の名前にしてね。記号は「・」「_」「-」が使えます。';
-      input.focus();
+      input.setAttribute('aria-invalid','true');
+      input.focus({preventScroll:true});
+      revealInput();
     }
   };
   showName();
