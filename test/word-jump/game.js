@@ -153,7 +153,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='post'?postKeys():mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0){
  return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
@@ -206,6 +206,7 @@ function results(){
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[win||tie?'encore':'bellCover']})"></div>
  ${title(head,sum)}${match.rush?rushReport(match):mode==='tower'?towerBadges(match):''}
  <div class="reviewList">${history.map(x=>'<div><b class="'+(x.review?'repeat':'')+'">'+(x.review?'復習':'★')+'</b><strong lang="'+(jp()?'ja':'en')+'">'+(jp()?x.word.ja:x.word.en)+'</strong><span>'+(jp()?x.word.en:x.word.ja)+'</span>'+voiceButton(x.word)+'</div>').join('')}</div>
+ ${mode==='tower'?postButton(history):''}
  <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${again?'<button class="soft" data-do="retry">復習 '+again+'問</button>':''}
  <button class="soft" data-do="settings">設定へ</button></div></section>`
  if(match.rush)drawPortraits()
@@ -217,9 +218,18 @@ function doAction(button){
  if(!['voice','audio','block','control','land','hint','pause','start','next'].includes(action))fx('tap')
  if(action.startsWith('tale'))return storyAction(d)
  switch(action){
+ case 'postStart':startPost(scene==='results'?match:null);break
+ case 'postAgain':startPost(match.previous,match.deck);break
+ case 'postPick':postPick(+d.lane);break
+ case 'postFull':mode='tower';startTower(match.deck);break
+ case 'postReturn':{
+  const back=match.previous;mode='tower'
+  if(back){match=back;results()}else setup()
+  break
+ }
  case 'rushInfo':rushIntro();break
  case 'rushStart':startRush();break
- case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">塔のしかけ</h2><div class="rules">'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
+ case 'towerGuide':openModal('guide',xButton+'<h2 id="popupHeading">操作としかけ</h2><div class="rules"><p>'+towerControls()+'</p>'+towerRules()+'</div><button class="soft" data-do="close">わかった！</button>');break
  case 'tPortal':case 'towerHint':case 'tLetter':case 'tBox':case 'tSwitch':case 'tSteps':case 'tSpring':towerAction(d);break
  case 'tower':case 'puzzle':case 'catch':case 'vs':case 'coop':mode=action;setup();break
  case 'subject':{
@@ -289,5 +299,6 @@ async function boot(){
  arcadeControls();hookControls();requestAnimationFrame(loop)
  const direct=location.hash.match(/^#story-(10|[1-9])$/)
  if(direct)showChapters(Number(direct[1])-1)
+ if(location.hash==='#post'){mode='tower';startPost()}
  if(['#tower','#rush'].includes(location.hash)){mode='tower';setup();if(location.hash==='#rush')rushIntro()}
 }

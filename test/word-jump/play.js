@@ -110,6 +110,7 @@ function target(id,k){
  if(match.phase==='ready')signal(allowed(p)?'スタートで ジャンプ！':'つぎの番を待とう')
 }
 function control(i,key){
+ if(mode==='post')return postControl(i,key)
  if(mode==='tower')return towerInput(i,key)
  if(mode==='stairs')return stairControl(i,key)
  const p=match?.players[i]
@@ -305,6 +306,7 @@ function loop(now){
   if(scene==='tale'&&reading)taleMotion()
  }
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
+  if(mode==='post'){postTick(match,diff);musicStep();requestAnimationFrame(loop);return}
   if(mode==='tower'){towerLoop(diff);musicStep();requestAnimationFrame(loop);return}
   if(mode==='stairs'){
    let remaining=diff
@@ -364,7 +366,7 @@ function hookControls(){
    const items=$$(scene==='home'?'#modes button, #subject button':'#panel button').filter(x=>!x.disabled)
    if(items.length){ev.preventDefault();const cur=items.indexOf(document.activeElement);items[cur<0?0:(cur+(k==='ArrowDown'||k==='ArrowRight'?1:-1)+items.length)%items.length].focus()}
   }else if(k==='Enter'&&document.activeElement.tagName!=='BUTTON'&&!ev.repeat){
-   const item=$(scene==='home'?'[data-do="tower"]':scene==='setup'?'[data-do="start"]':scene==='results'?'[data-do="again"]':'#panel .back')
+   const item=$(scene==='results'&&mode==='post'?'[data-do=postAgain]':scene==='home'?'[data-do="tower"]':scene==='setup'?'[data-do="start"]':scene==='results'?'[data-do="again"]':'#panel .back')
    if(item){ev.preventDefault();item.click()}
   }
  })

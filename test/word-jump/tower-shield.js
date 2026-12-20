@@ -208,5 +208,5 @@ function towerFinishStats(m){
 }
 function towerBadges(m){
  const clean=m.history.filter(h=>!h.review).length
- return '<div class="tReport"><span>'+icon('star')+' 自力 '+clean+' / '+m.history.length+'</span><span>'+batPic+' × '+m.kills+'</span><span>'+chestPic+' × '+m.boxes+'</span></div>'
+ return '<div class="tReport"><span>'+icon('star')+' 自力 '+clean+' / '+m.history.length+'</span><span>'+batPic+' × '+m.kills+'</span><span>'+chestPic+' × '+m.boxes+'</span><span>'+airWings+' 空中 '+m.airCount+'</span></div>'
 }
