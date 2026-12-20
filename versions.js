@@ -28,23 +28,48 @@
       icon:link.querySelector('.appicon'), url:link.href, title:link.querySelector('h3').textContent};
   });
   const published = new Map();
+  const previews = new Map();
   const validVersion = value => typeof value === 'string' && /^\d{1,5}(?:\.\d{1,5}){0,3}$/.test(value);
   const japan = ms => new Date(ms + 9*3600000).toISOString();
+  function newerVersion(next, known) {
+    const a = next.split('.').map(Number), b = known.split('.').map(Number);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const diff = (a[i] || 0) - (b[i] || 0);
+      if (diff) return diff > 0;
+    }
+    return false;
+  }
+  // A site deployment can change Last-Modified even for an older file.
+  // Only the verified catalog can announce a rollback.
+  function advances(next, known) {
+    if (next.day < known.day || (next.updated && next.updated <= known.updated)) return false;
+    if (!next.updated && next.day === known.day && known.rollbackFrom &&
+        !newerVersion(next.version, known.rollbackFrom)) return false;
+    return !known.version || newerVersion(next.version, known.version);
+  }
   document.addEventListener('hidamari:releases', event => {
     for (const [id, item] of Object.entries(event.detail)) {
       if (!item || (item.version !== null && !validVersion(item.version)) ||
           !Number.isSafeInteger(item.updated) || item.updated < 1 || item.updated > 8640000000000000 - 86400000 ||
           item.day !== japan(item.updated).slice(0,10)) continue;
-      if ((published.get(id)?.updated || 0) > item.updated) continue;
-      published.set(id, {version:item.version,day:item.day,updated:item.updated});
+      const prior = published.get(id);
+      if (prior && prior.updated > item.updated) continue;
+      const info = {version:item.version,day:item.day,updated:item.updated};
+      const preview = previews.get(id);
+      // Do not replay a superseded date-only file after a confirmed rollback.
+      if (prior?.version && item.version && newerVersion(prior.version, item.version)) {
+        info.rollbackFrom = preview?.day === item.day ? preview.version : prior.version;
+      } else if (prior?.day === item.day && prior.version === item.version) {
+        info.rollbackFrom = prior.rollbackFrom;
+      }
+      published.set(id, info);
+      if (preview && !advances(preview, info)) previews.delete(id);
     }
     show();
   });
   function current(entry) {
-    const info = published.get(entry.id);
-    // The separate site can expose a new version before the scheduled catalog check.
-    if (!info || (entry.updated > info.updated && entry.version !== info.version)) return entry;
-    return {...entry,...info};
+    const info = previews.get(entry.id) || published.get(entry.id);
+    return info ? {...entry,...info} : entry;
   }
   const updates = document.getElementById('updates');
   const history = document.getElementById('history');
@@ -174,11 +199,17 @@
       }
     }
     if (!validVersion(version)) return false;
-    if (current(item).version === version) return true;
+    const known = current(item);
+    if (known.version === version) return true;
     const changed = Date.parse(r.headers.get('last-modified'));
     if (Number.isFinite(changed)) day = japan(changed).slice(0,10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < current(item).day) return false;
-    Object.assign(item, {version, day, updated:changed || Date.parse(day + 'T00:00:00+09:00')});
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const midnight = Date.parse(day + 'T00:00:00+09:00');
+    if (!Number.isFinite(midnight) || japan(midnight).slice(0,10) !== day) return false;
+    // Keep a date-only build untimed until its commit has been verified.
+    const next = {version, day, updated:changed || 0};
+    if (!advances(next, known) || !advances(next, published.get(item.id) || item)) return false;
+    previews.set(item.id, next);
     return true;
   }
   let pending;
