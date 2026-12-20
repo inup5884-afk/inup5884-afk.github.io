@@ -6,7 +6,7 @@
   const empty = document.getElementById('empty');
   const note = document.querySelector('.star-note');
   const announce = document.getElementById('star-status');
-  const temporary = new Map();
+  const changes = new Map();
   let filter = 'all', key, saved;
 
   // The star and the launch link are siblings so a star can never start a session.
@@ -35,12 +35,11 @@
     star.innerHTML = '<svg aria-hidden="true"><use href="#star"/></svg>';
     star.addEventListener('click', () => {
       const remove = saved.has(id);
-      // Apply the visible button's intended action to the latest set. Another
-      // tab may have changed other stars before its storage event is delivered.
-      saved = readStars(saved);
-      if (remove) saved.delete(id);
-      else saved.add(id);
-      store();
+      // Keep only this player's explicit choices, not a stale copy of all stars.
+      if (!changes.has(key)) changes.set(key, new Map());
+      changes.get(key).set(id, !remove);
+      saved = syncStars(saved);
+      showNote();
       render(star);
       announce.textContent = title + (remove ? 'をお気に入りから外しました' : 'をお気に入りに追加しました');
     });
@@ -104,31 +103,40 @@
     }
   }
   function showNote() {
-    const failed = temporary.has(key);
+    const failed = changes.has(key);
     note.hidden = false;
     note.classList.toggle('warning', failed);
-    note.lastChild.textContent = failed ? '保存できないため、今回だけのお気に入りです。' :
+    note.lastChild.textContent = failed ? '今は保存できません。このまま閉じると今回だけの変更になります。' :
       'お気に入りはこのブラウザにプレイヤー別で保存します。';
   }
-  function store() {
+  function syncStars(previous) {
+    const edits = changes.get(key);
+    let readable = false, current;
     try {
-      if (saved.size) localStorage.setItem(key, JSON.stringify([...saved]));
-      else localStorage.removeItem(key);
-      temporary.delete(key);
-    } catch { temporary.set(key, saved); }
-    showNote();
-  }
-  function readStars(previous) {
-    if (temporary.has(key)) return temporary.get(key);
-    let list;
-    try { list = JSON.parse(localStorage.getItem(key)); }
-    catch { return previous || new Set(); }
-    return new Set(Array.isArray(list) ? list : []);
+      const raw = localStorage.getItem(key);
+      readable = true;
+      const list = JSON.parse(raw);
+      current = new Set(Array.isArray(list) ? list : []);
+    } catch { current = new Set(previous); }
+    if (!edits) return current;
+    for (const [id, add] of edits) {
+      if (add) current.add(id);
+      else current.delete(id);
+    }
+    // Never replace unread data. Merge again on the next tap, resume or storage event.
+    if (readable) {
+      try {
+        if (current.size) localStorage.setItem(key, JSON.stringify([...current]));
+        else localStorage.removeItem(key);
+        changes.delete(key);
+      } catch { /* Keep the choices available in this page. */ }
+    }
+    return current;
   }
   function restore() {
     const oldKey = key;
     key = 'hidamari.square.v1.stars.' + document.getElementById('player').textContent;
-    saved = readStars(oldKey === key ? saved : null);
+    saved = syncStars(oldKey === key ? saved : null);
     render(document.activeElement);
     showNote();
   }
