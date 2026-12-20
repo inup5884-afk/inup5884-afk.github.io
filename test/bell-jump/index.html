@@ -1613,10 +1613,7 @@ function paint(c){
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
  counterMoment(c,player);if(ally)counterMoment(c,ally);
- if(mode==='run'){
-  if(near&&!near.cool&&near.row>=0)aim(c,near);
-  landingMarks(c)
- }
+ if(mode==='run'&&near&&!near.cool&&near.row>=0)aim(c,near);
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
  if(!ally&&!hunt&&!labels.length&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
@@ -1625,6 +1622,7 @@ function paint(c){
  }
  if(!hunt){frontRoof(c);lastChime(c);if(mode==='won'&&items[lastPickup]?.row===-1)closingChime(c)}
 
+ if(mode==='run')landingMarks(c);
  if(mode==='run'&&outside(player)&&!player.ridden)balconyHint(c);
  for(let s of labels){
   if(s.kind==='counter'){counterRibbon(c,s);continue}
@@ -2107,6 +2105,7 @@ const keys=new Map(),gap=19,bed=4.29;
 const iceStage=()=>level===2&&!hunt;
 const isDeck=r=>r===1||r===3;
 const outside=e=>!e.air&&isDeck(e.row)&&(e.x<0||e.x>512);
+const jumpGravity=9.55;
 const padY=row=>row===4?bed:row+.22;
 const tailSpots=[[[3,246],[1,316]],[[3,71],[1,395]],[[3,296],[1,359]],[[3,440],[1,421]],[[3,451],[1,282]]];
 let charms=[],power=0,whips=[],hunt=null;
@@ -2459,7 +2458,7 @@ function fly(e,dt){
  e.x=x-a.dir*gap*(1-Math.sin(1.570796*Math.min(1,a.t/.21)));
  let d=mine?direction(e):0;
  if(mine&&d!==a.held)a.held=0;
- a.v+=9.55*dt;e.y+=a.v*dt;
+ a.v+=jumpGravity*dt;e.y+=a.v*dt;
  if(!mine){
   // Enemies travel to their chosen landing without consuming the player's mats.
   if(e.y>=bed){e.y=bed;a.v=a.goal.row===-1?-10.32:-9.28;a.mode=1}
@@ -2473,7 +2472,7 @@ function fly(e,dt){
   if(mat.broken>0){a.pad++;a.plunge=true;a.held=0;a.v=2.2;return}
   if(mat.used>=3){breakPad(a,mat,x);return}
   mat.used++;mat.flex=.31;
-  const bounce=Math.sqrt(2*9.55*(py+1.23));
+  const bounce=Math.sqrt(2*jumpGravity*(py+1.23));
   a.v=-bounce;a.mode=1;
   sound('jump',mat.used);burst(x,py,'#ffce58',6);
   if(mat.used===3){say('赤いバネは次で破れるよ！',1.9);sound('warn')}
@@ -5348,21 +5347,47 @@ function lastChime(c){
  c.translate(0,oy);if(b.row<0)c.scale(1,-1);
  path(c,'M-5 -3H5L0 3Z','#ffe463','#381445',1.1);c.restore()
 }
-// Directional landing marks stay under the feet. The attic has its own roof pins.
-function landingMarks(c){
+// Project held input without spending a bounce or moving either player.
+// A broken mat may recover before the player reaches it.
+function landingPlan(){
  const a=player.air;
- if(!a||a.exit||a.plunge)return;
- const row=exitRow(player),z=portrait?1.25:1;
- const x=gaps[a.lane],y=Y(row);
+ if(!a||a.exit||!springs[a.lane])return;
+ const row=exitRow(player);
+ if(!a.plunge&&row<=a.pad&&(!a.held||a.mode))return {row,dir:a.held};
+ let target=a.plunge||a.held?a.pad:row;
+ let y=player.y,v=row>a.pad&&!a.plunge?Math.min(5,a.v):a.v,elapsed=0;
+ for(;target<=4;target++){
+  const m=springs[a.lane][target],dy=Math.max(0,padY(target)-y);
+  elapsed+=(Math.sqrt(v*v+2*jumpGravity*dy)-v)/jumpGravity;
+  if(m.broken>0?m.broken<=elapsed:m.used<3)break;
+  y=padY(target);v=m.broken>0?2.2:1.8
+ }
+ if(a.held&&!a.plunge&&target===a.pad)return {row,dir:a.held};
+ return {row:target,dir:a.held||direction()||a.dive,drop:true}
+}
+function airAdvice(plan){
+ if(plan?.drop){
+  return bellFloor(plan.row)+'のバネへ　左右で着地する側を選ぼう'
+ }
+ return '大ジャンプ中は左右で着地　落下中は１段下にも行けるよ'
+}
+function landingMarks(c){
+ const plan=landingPlan();
+ if(!plan||plan.row>4)return;
+ const {row,dir,drop}=plan,z=portrait?1.25:1;
+ const x=gaps[player.air.lane],y=Y(row);
  c.save();c.translate(x,y);
  for(const d of [-1,1]){
-  if(a.held&&d!==a.held)continue;
+  if(dir&&d!==dir)continue;
   c.save();c.scale(d,1);c.translate(gap,0);
-  const col=row>a.pad?'#ffdc75':'#97fff1';
+  const col=drop?'#ffdc75':'#97fff1';
   c.fillStyle=hgrad(c,0,35,[col,col+'00']);c.fillRect(0,-1.7,35,3);
   c.translate(7+(motion?Math.sin(tick*12):0),-7*z);c.scale(z,z);
-  if(row>a.pad)c.rotate(.7);
-  path(c,'M-4 -4L2 0L-4 4H0L6 0L0 -4Z',col,'#211635',1.2);
+  if(drop){
+   c.scale(1/deckScale,1);
+   dot(c,0,0,6.7,'#2a133c');dot(c,0,0,5.9,col);dot(c,0,0,5.1,'#321742');
+   path(c,'M-3 -3H-1V0H.7V-2L4 1L.7 4V2H-3Z',col)
+  }else path(c,'M-4 -4L2 0L-4 4H0L6 0L0 -4Z',col,'#211635',1.2);
   c.restore()
  }
  c.restore()
@@ -6136,20 +6161,20 @@ function updateHint(){
  if(rush)updateRushHUD();
  if(chapter)updateChapter();
  const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
- const notice=mirrorNotice(),warning=scoutNotice();
+ const notice=mirrorNotice(),warning=scoutNotice(),landing=landingPlan();
  const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
  counterTarget=mode==='run'?counterIntercept(d):null;
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
  let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':
-  counter?'ドアでカウンター！　＋300点':found?medalNews():calling()?chimeClue():notice?notice:hintTime>0?hint:
+  counter?'ドアでカウンター！　＋300点':found?medalNews():landing?.row>4?'下にバネがないよ！':calling()?chimeClue():notice?notice:hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
   player.row===-1&&!player.air&&lastTip?lastTip:
   player.row===-1&&!player.air?'顔のマークが自分の位置　穴まで歩くと下へ':
  outside(player)?(player.ridden?'館に戻ると、またつたを使えるよ':'ベランダのつたで自動移動'):
- player.air?'大ジャンプ中は左右で着地　落下中は１段下にも行けるよ':
+ player.air?airAdvice(landing):
  frozenTime()?stageTip():
  echo?echo:
  lastTip?lastTip:
@@ -6164,7 +6189,6 @@ function updateHint(){
  if($('tip').textContent!==s)$('tip').textContent=s;
  if(touch){
   const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):
-    hintTime<=0&&player.air?.plunge?'そのまま下へ　左右で着地する側を選べるよ':
     hintTime<=0&&player.air?.climb?'つたで自動移動中':s;
   if($('touchTip').textContent!==guide)$('touchTip').textContent=guide
  }
