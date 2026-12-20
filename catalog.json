@@ -45,10 +45,10 @@
       "revision": "d00e7be09bf2d1e408780083"
     },
     "jump": {
-      "version": "9.1",
+      "version": "9.2",
       "day": "2026-12-20",
-      "updated": 1797777523000,
-      "revision": "024152edb1a3b729abb2df46"
+      "updated": 1797778347000,
+      "revision": "3066dc8057a15d4776525cd8"
     },
     "mystery": {
       "version": "2.5.0",
