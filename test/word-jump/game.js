@@ -237,6 +237,7 @@ function doAction(button){
  case 'gate':stairGate(+d.to);break
  case 'land':stairTarget(+d.floor,+d.col);break
  case 'stairHint':stairHint();break
+ case 'catchResult':skipCatchFinish();break
  case 'undoTile':puzzleUndo();break
  case 'cell':puzzleGo(+d.cell);break
  case 'retry':if(mode==='tower'){startTower(match.history.filter(h=>h.review).map(h=>h.word));break}if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break

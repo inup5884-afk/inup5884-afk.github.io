@@ -2161,3 +2161,55 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .puzzleFoot #riddleNote{font-size:.89em}
  .puzzleFoot .soft{min-height:3.1em}
 }
+
+/* Final catches keep both earned stars and the words on screen together. */
+.meadow:has(>.catchFinish)>:not(.catchFinish){visibility:hidden}
+.catchList>.side0{--tone:var(--mint)}
+.catchFinish{
+ position:absolute;inset:0;z-index:163;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:min(2.8cqh,3cqw);padding:1% 2%;
+ background:radial-gradient(ellipse at center,#844073a0,#181338ee 73%),repeating-conic-gradient(#ffd76b33 0 7deg,#291244aa 7deg 16deg);
+ color:#fff6c5;animation:catchCurtain .3s ease-out both
+}
+.catchFinish>strong{font:400 min(5.6cqw,11cqh)/1.35 var(--display);display:flex;align-items:center;gap:.42em;text-shadow:0 .11em #833361,0 0 .42em #ff7649a3}
+.catchFinish>strong .ico{color:#ffd259;width:.9em}
+.catchPodium{display:flex;align-items:center;justify-content:center;gap:min(3cqw,5cqh);width:100%}
+.catchPair,.catchSolo{display:flex;align-items:center;justify-content:center;gap:1.3cqw}
+.catchFinish .sprite{position:relative;display:block;width:min(16cqw,38cqh);flex-shrink:0;filter:drop-shadow(0 .24em .1em #160d30)}
+.catchAnswer{
+ min-width:23cqw;padding:min(2.2cqh,1.75cqw) 1.1cqw;
+ display:grid;justify-items:center;gap:.25em;border-radius:min(1.85cqw,4cqh);
+ border:1.6px solid var(--tone);background:linear-gradient(#46326e,#201844);box-shadow:inset 0 0 .75em #fff3cd22,0 .22em .42em #180e3280
+}
+.catchAnswer strong{font:900 min(3.6cqw,9cqh)/1.26 Arial,var(--base);color:var(--tone)}
+.catchAnswer span{font:800 min(2.4cqw,7.5cqh)/1.38 var(--base);color:#ffedcd}
+.catchPair .catchAnswer strong{font-size:min(3.4cqw,8.3cqh)}
+.catchFinish .soft{font:900 min(2.3cqw,7cqh)/1.3 var(--base);padding:.48em 1.45em;min-height:2.4em}
+.catchList>.finishWord{background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 15%,transparent),transparent);box-shadow:inset .24em 0 var(--tone)}
+.catchList>.finishWord b{color:var(--tone)}
+.catchList>div>strong{min-width:0;overflow-wrap:anywhere}
+.catchList>div>span{min-width:0}
+.catchList>div>b,.catchList .voice{flex:none}
+@media(min-aspect-ratio:17/20) and (max-aspect-ratio:6/5){
+ .results:has(.catchList) .endPic{width:100%;height:min(16dvh,7em)}
+ .catchList{max-height:33dvh}
+ .catchList>div{padding-block:.29em}
+}
+@container (max-aspect-ratio: 7/5){
+ .catchFinish{gap:min(4cqw,2.7cqh)}
+ .catchPodium{flex-direction:column;gap:min(2.6cqh,4cqw)}
+ .catchFinish>strong{font-size:min(7.1cqw,9.5cqh)}
+ .catchFinish .sprite{width:min(22cqw,22cqh)}
+ .catchAnswer{min-width:46cqw}
+ .catchAnswer strong,.catchPair .catchAnswer strong{font-size:min(5.8cqw,7.6cqh)}
+ .catchAnswer span{font-size:min(4.6cqw,5.8cqh)}
+ .catchFinish .soft{font-size:min(4.1cqw,6cqh)}
+}
+@media(max-width:490px){
+ .catchList>div{gap:.36em;padding-inline:.45em}
+ .catchList b{width:3em;font-size:.81em}
+ .catchList strong{font-size:min(1.1em,4.5vw)}
+ .catchList .voice{font-size:.94em}
+}
+@keyframes catchCurtain{from{opacity:0;transform:translateY(4%)}}
+@media(prefers-reduced-motion:reduce){.catchFinish{animation:none}}

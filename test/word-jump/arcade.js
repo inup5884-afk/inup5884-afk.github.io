@@ -330,7 +330,8 @@ function capHud(){
   }
   const hint=!settings.level&&!isCPU(i)
   const now=el.querySelector('strong')
-  now.innerHTML=hint?'<small>つぎ</small>'+nextChoices(i).map(c=>'<i>'+c+'</i>').join(''):prefix||'<small>'+(isCPU(i)?'CPU':(i+1)+'P')+'</small>'
+  if(m.score.includes(m.goal))now.textContent=count>=m.goal?'ゴール！':count+'語完成'
+  else now.innerHTML=hint?'<small>つぎ</small>'+nextChoices(i).map(c=>'<i>'+c+'</i>').join(''):prefix||'<small>'+(isCPU(i)?'CPU':(i+1)+'P')+'</small>'
  })
  for(const d of m.drops)lightDrop(d)
 }
@@ -362,16 +363,30 @@ function replaceQuest(index){
   if(m.words.every(t=>t!==w&&!w.en.startsWith(t.en)&&!t.en.startsWith(w.en))){m.words[index]=w;return}
  }
 }
-function grab(p,d){
- const m=match,i=m.coop?0:p.i,prev=m.prefix[i],prefix=prev+d.c
+// Decide contacts on the same board before either player replaces a card.
+// Rank still settles a contested gem, and co-op shares a single prefix.
+function resolveContacts(m,contacts){
+ const picks=[]
+ for(const hit of contacts.sort((a,b)=>a.rank-b.rank)){
+  if(picks.some(q=>q.p===hit.p||q.d===hit.d))continue
+  if(hit.p.go?.valid&&!hit.correct)continue
+  picks.push(hit)
+  if(m.coop||picks.length===2)break
+ }
+ if(!picks.length)return
+ // Keep reading order stable even when two catches have different distances.
+ picks.sort((a,b)=>a.p.i-b.p.i)
+ grab(picks[0].p,picks[0].d,picks[1])
+}
+function takeLetter(m,p,d){
+ const i=m.coop?0:p.i,prev=m.prefix[i],prefix=prev+d.c
  const targets=m.words.map((w,k)=>mayCollect(m,k,i)&&capWord(w).startsWith(prefix)?k:-1).filter(k=>k>=0)
  p.go=null;p.jump=.43;p.lock=.5;p.ai=m.coop?1.5:[2.5,1.65,.9][settings.level]
  if(!targets.length){
   fx('bad');m.prefix[i]=prev.slice(0,-1);m.errors[i]++;p.el.classList.add('wrong');p.oops=stageTime+.67
   if(m.coop){m.owners.pop();m.helpReady=false}
-  else releaseCards(m,i)
   capNote(names[p.id]+'　「'+d.c+'」は違うよ。'+(prev?'１文字戻るよ！':'もう一度！'))
-  discard(d);capHud();wobble($$('.teamMeter')[p.i])
+  discard(d);wobble($$('.teamMeter')[p.i])
   return
  }
  m.prefix[i]=prefix
@@ -380,34 +395,78 @@ function grab(p,d){
   m.owners.push(p.i);m.helpReady=p.i===0
   if(!p.i)m.players[1].ai=1.05
  }
- const index=targets.find(k=>capWord(m.words[k])===prefix)??-1
- // Keep the letter's departure point while the quest rack is updated.
+ const index=targets.find(k=>capWord(m.words[k])===prefix)
  for(const k of targets)flyLetter(p,d.el,$$('.quests > .quest')[k].children[1].children[prev.length],d.c)
- stardust(d.el,p.id,index>=0);discard(d)
- if(index>=0){
-  const w=m.words[index],review=!!m.errors[i]||(!m.coop&&isCPU(i))
-  p.cheer=stageTime+1; m.history.push({word:w,review,side:i});m.score[i]++;m.errors[i]=0
-  if(m.coop||!isCPU(i))markStudy(w,review)
-  capNote('★ '+names[p.id]+'　'+w.ja+' ＝ '+w.en+'　完成！',true);fx('point');pronounce(w)
-  capHud()
-  const quest=$$('.quests > .quest')[index]
-  quest.classList.add('complete')
-  if(m.score[i]>=m.goal){m.phase='celebrate';m.wait=1.55;lastStrike(m,p);releaseAll();return}
-  m.prefix[i]='';m.owners=[];m.helpReady=false
-  settleWord(m,index,i)
-  if(m.score[i]===4&&m.goal===5)summonKing()
-  capHud()
-  // A brief overlay keeps the finished word readable without delaying the next catch.
-  const next=$$('.quests > .quest')[index]
-  next.append(quest)
-  setTimeout(()=>quest.remove(),950)
- }else{
-  if(!m.coop)releaseCards(m,i)
+ stardust(d.el,p.id,index!=null);discard(d)
+ if(index==null){
   if(linked)capNote('リレー成功！　パワー２倍 ＆ ダッシュ回復')
   else{fx('coin',Math.min(6,prev.length));capNote(names[p.id]+'　'+prefix+'　キャッチ！')}
-  capHud()
+  return
+ }
+ const word=m.words[index],review=!!m.errors[i]||(!m.coop&&isCPU(i))
+ p.cheer=stageTime+1;m.score[i]++;m.errors[i]=0
+ m.history.push({word,review,side:i})
+ return {p,word,review,side:i,index}
+}
+function grab(p,d,other=null){
+ const m=match,hits=[{p,d}]
+ if(other)hits.push(other)
+ const done=hits.map(h=>takeLetter(m,h.p,h.d)).filter(Boolean)
+ if(!m.coop)for(const h of hits)if(!done.some(f=>f.p===h.p))releaseCards(m,h.p.i)
+ capHud()
+ if(!done.length)return
+ const completed=new Map(),studyWords=new Map()
+ for(const f of done){
+  const tile=$$('.quests > .quest')[f.index]
+  tile.classList.add('complete')
+  completed.set(f.index,{tile,side:f.side})
+  // Two stars can represent a single study item. Don't let a clean
+  // second catch erase the other person's error, or count a CPU attempt.
+  if(m.coop||!isCPU(f.side))studyWords.set(f.word,studyWords.get(f.word)||f.review)
+ }
+ for(const [word,review] of studyWords)markStudy(word,review)
+ const first=done[0],w=first.word
+ capNote(done.length===2?'ふたり同時に完成！　★ ＋１ずつ':'★ '+names[first.p.id]+'　'+w.ja+' ＝ '+w.en+'　完成！',true)
+ fx('point');pronounce(w)
+ if(settings.voice&&done[1]&&done[1].word!==w){
+  audioPlayer.onended=()=>{if(scene==='play'&&match===m&&!modal)pronounce(done[1].word)}
+ }
+ const winners=done.filter(f=>m.score[f.side]>=m.goal)
+ if(winners.length){
+  m.phase='celebrate';m.finishers=winners;m.draw=winners.length===2
+  m.wait=m.episode!=null?1.55:m.draw?3.55:2.9
+  m.burstAt=m.wait-.43
+  lastStrike(m,winners[0].p);releaseAll();return
+ }
+ for(const f of done)m.prefix[f.side]=''
+ m.owners=[];m.helpReady=false
+ for(const [index,f] of completed)settleWord(m,index,f.side)
+ if(!m.king&&m.goal===5&&m.score.includes(4))summonKing()
+ capHud()
+ for(const [index,{tile}] of completed){
+  $$('.quests > .quest')[index].append(tile)
+  setTimeout(()=>tile.remove(),950)
  }
 }
+function catchTitle(m){
+ return m.draw?'同時ゴール！':m.coop?'大王を撃退！':playerName(m.score[0]>m.score[1]?0:1)+'の勝ち！'
+}
+function showCatchFinish(m){
+ const wordCard=f=>{
+  const w=f.word
+  return '<div class="catchAnswer side'+f.p.id+'"><strong>'+ (jp()?w.ja:w.en) +'</strong><span>'+(jp()?w.en:w.ja)+'</span></div>'
+ }
+ const panels=m.draw?m.finishers.map(f=>'<div class="catchPair side'+f.p.id+'">'+hero(f.p.id)+wordCard(f)+'</div>').join(''):
+  '<div class="catchSolo">'+(m.coop||m.score[0]===m.goal?hero(m.players[0].id):'')+wordCard(m.finishers[0])+(m.coop||m.score[1]===m.goal?hero(m.players[1].id):'')+'</div>'
+ m.arena.insertAdjacentHTML('beforeend','<div class="catchFinish" role="status"><strong>'+icon('star')+catchTitle(m)+icon('star')+'</strong><div class="catchPodium">'+panels+'</div><button class="soft" data-do="catchResult">結果へ　›</button></div>')
+ m.podium=$('.catchFinish')
+ m.cast=m.podium.querySelectorAll('.sprite')
+ for(const el of m.cast)stardust(el,+el.classList.contains('h1'),true)
+}
+function skipCatchFinish(){
+ if(scene==='play'&&mode==='catch'&&!modal&&match.phase==='celebrate'&&match.podium)arcadeResults()
+}
+
 function catchPlayer(p,dt){
  const m=match
  p.jump=Math.max(0,p.jump-dt);p.lock=Math.max(0,p.lock-dt);p.ai=Math.max(0,p.ai-dt)
@@ -452,7 +511,9 @@ function catchStep(dt){
  }
  if(m.phase==='celebrate'){
   m.wait-=dt;for(const p of m.players)p.jump=Math.max(0,p.jump-dt)
-  if(m.wait<=0)arcadeResults();return
+  if(m.wait<=0)arcadeResults()
+  else if(m.episode==null&&!m.podium&&m.wait<m.burstAt-.73)showCatchFinish(m)
+  return
  }
  m.elapsed+=dt;m.spawn-=dt;m.timeNote-=dt
  if(m.timeNote<0&&m.timeNote+dt>=0){$('#capMemo').textContent=capTip();$('#capMemo').classList.remove('celebration')}
@@ -481,11 +542,8 @@ function catchStep(dt){
    contacts.push({p,d,correct:ok,rank:dist+(ok?0:2)+(p.go?.track?0:1)})
   }
  }
- for(const {p,d,correct} of contacts.sort((a,b)=>a.rank-b.rank)){
-  if(p.lock>0||!m.drops.includes(d)||(correct||p.go?.valid)&&!nextChoices(p.i).includes(d.c))continue
-  grab(p,d)
-  if(m.phase!=='running'||m.coop)break
- }
+ if(contacts.length)resolveContacts(m,contacts)
+ if(m.phase!=='running')return
  const needed=[...new Set([...nextChoices(0),...nextChoices(1)])]
  if(m.spawn<.4&&needed.some(c=>!m.drops.some(d=>d.c===c&&d.y<87))){
   if(m.drops.length>=10){
@@ -499,6 +557,10 @@ function renderCatch(){
  const m=match
  renderRace()
  if(m.king)renderKing(m.king)
+ if(m.podium){
+  for(const el of m.cast)pose(el,0,0,'wave')
+  return
+ }
  const target=m.players[0].go?.track
  if(m.target!==target){m.target?.el.classList.remove('targeted');target?.el.classList.add('targeted');m.target=target}
  for(const d of m.drops)d.el.style.top=d.y+'%'
@@ -521,12 +583,20 @@ function arcadeLoop(dt,now){
 function arcadeResults(){
  if(match.episode!=null)return chapterResults()
  const m=match;setScene('results')
- const puz=puzzling(),best=puz?m.score[0]===m.deck.length:m.coop||m.score[0]>m.score[1]
- const head=puz?(best?'全問正解！':'パズルの結果'):m.coop?'大王を撃退！':playerName(m.score[0]>m.score[1]?0:1)+'の勝ち！'
+ const puz=puzzling(),best=puz?m.score[0]===m.deck.length:m.coop||m.draw||m.score[0]>m.score[1]
+ const head=puz?(best?'全問正解！':'パズルの結果'):catchTitle(m)
  const sum=puz?m.score[0]+' / '+m.deck.length+' 問正解　'+m.points+' 点':m.coop?'ふたりの星　★ ５':playerName(0)+'　★ '+m.score[0]+'　―　★ '+m.score[1]+'　'+playerName(1)
  $('#panel').innerHTML=`<section class="card results">${backButton}<div class="endPic" style="background-image:url(${ART[best?'encore':'bellCover']})"></div>
- ${title(head,sum)}${puz?'':raceTally(m)}<div class="reviewList arcadeList">${m.history.map(h=>'<div><b class="'+(puz&&h.review?'repeat':'')+'">'+(puz?(h.review?'復習':'★'):m.coop?'★':names[m.players[h.side].id])+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
+ ${title(head,sum)}${puz?'':raceTally(m)}<div class="reviewList arcadeList${puz?'':' catchList'}">${m.history.map(h=>'<div><b class="'+(puz&&h.review?'repeat':'')+'">'+(puz?(h.review?'復習':'★'):m.coop?'★':isCPU(h.side)?'CPU':names[m.players[h.side].id])+'</b><strong>'+(jp()?h.word.ja:h.word.en)+'</strong><span>'+(jp()?h.word.en:h.word.ja)+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
  <div class="endBtns"><button class="soft" data-do="again">もう一度</button>${puz&&m.history.some(h=>h.review)?'<button class="soft" data-do="retry">復習</button>':''}<button class="soft" data-do="${m.practice?'returnBook':'settings'}">${m.practice?(jp()?'ことば帳へ':'単語帳へ'):'設定へ'}</button></div></section>`
+ if(!puz){
+  const list=$('.catchList')
+  for(const f of m.finishers||[]){
+   const row=Array.from(list.children).findLast((row,i)=>m.history[i].side===f.side)
+   if(row)row.classList.add('finishWord','side'+f.p.id)
+  }
+  list.scrollTop=list.scrollHeight
+ }
  fx(best?'end':'point')
 }
 
@@ -552,7 +622,14 @@ function arcadeControls(){
   if(key!=='jump')arcHeld.set(token,{key,i})
  }
  document.addEventListener('keydown',e=>{
-  if(!ready()||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(mode==='catch'&&scene==='play'&&match.podium&&!modal&&['Enter','NumpadEnter','Space'].includes(e.code)){
+   // The results screen also uses Enter to start another game.
+   e.preventDefault();e.stopImmediatePropagation()
+   if(!e.repeat)skipCatchFinish()
+   return
+  }
+  if(!ready())return
   if(puzzling()&&e.code==='Backspace'){
    e.preventDefault()
    if(!e.repeat)puzzleUndo()

@@ -130,7 +130,7 @@ function kingStep(dt){
 }
 function renderKing(b){
  if(b.phase==='charge')b.band.style.setProperty('--charge',1-Math.max(0,b.left)/b.duration)
- if(b.phase==='defeat'&&!b.burst&&match.wait<1.05){
+ if(b.phase==='defeat'&&!b.burst&&match.wait<match.burstAt){
   b.burst=true;stardust(b.el,0,true);b.el.classList.add('banished')
   fx('victory')
  }
@@ -140,8 +140,8 @@ function lastStrike(m,p){
  if(!b)return
  b.phase='defeat';b.el.classList.remove('casting','hitBack')
  b.band.hidden=true
- for(const a of (m.coop?m.players:[p]))sparkShot(a.el,b.el,colors[a.id])
- capNote(m.episode===9?'雷がやんだ！　大王に手紙が届いたよ！':m.coop?'ふたりで大王を撃退！':names[p.id]+' が大王を撃退！',true)
+ for(const a of (m.coop||m.draw?m.players:[p]))sparkShot(a.el,b.el,colors[a.id])
+ capNote(m.episode===9?'雷がやんだ！　大王に手紙が届いたよ！':m.draw?'同時ゴール！　ふたりで大王を撃退！':m.coop?'ふたりで大王を撃退！':names[p.id]+' が大王を撃退！',true)
 }
 function chargeLetter(m,p){
  const link=m.coop&&m.owners.length>0&&m.owners.at(-1)!==p.i&&m.elapsed-m.previousHit<=3
