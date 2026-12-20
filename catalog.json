@@ -17,14 +17,14 @@
     "bomb": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797779053000,
-      "revision": "158f456511e00a2fc1fa19ca"
+      "updated": 1797779844000,
+      "revision": "8052d7c77c096900472ce27b"
     },
     "books": {
-      "version": "1.18.0",
+      "version": "1.18.1",
       "day": "2026-12-21",
-      "updated": 1797779125000,
-      "revision": "a3b261c48fc4857ca4f18ff8"
+      "updated": 1797779672000,
+      "revision": "12cb049f78f8dc526fb89288"
     },
     "dash": {
       "version": "0.23.0",
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.15.0",
-      "day": "2026-12-20",
-      "updated": 1797778594000,
-      "revision": "a3ed81e751b3b620c4ff61bc"
+      "version": "2.15.1",
+      "day": "2026-12-21",
+      "updated": 1797779748000,
+      "revision": "995cab3f4ce0cb4e62f0ed89"
     },
     "walk": {
       "version": "0.4.7",
