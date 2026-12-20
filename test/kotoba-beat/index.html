@@ -686,20 +686,30 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .timingDetail b{color:#a3ffe8}
 .missHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;color:#ffc4d9}
 .missCue{font-size:max(.92em,11px);color:#e2d5fa}
-.missList{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+.logWords{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
 .logFold{container-type:inline-size}
-@container(min-width:360px){.missList:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
-#logbook .missWord{display:grid;grid-template-columns:15px 1fr;column-gap:2px;align-items:center;align-content:center;justify-items:center;container-type:inline-size;min-width:0;min-height:48px;background:linear-gradient(150deg,#9f386f,#622053);border:1px solid #ffbede96;border-radius:11px;padding:4px 5px;box-shadow:0 2px #1d103b,inset 0 1px #ffffff22;touch-action:pan-y}
-.missWord span{font:800 clamp(11.8px,12cqi,16px)/1.26 Arial,sans-serif;letter-spacing:-.025em}
-.missWord small{font-size:clamp(11px,11.4cqi,14px);color:#ffe9f2}
-.missWord svg,.missWord[aria-busy]:before{grid-row:1/3;grid-column:1;color:#ffc7e4;width:15px;height:15px}
-#logbook .missWord:only-child{grid-column:1/-1;grid-template-columns:auto auto auto;justify-content:center;column-gap:.77em;min-height:42px}
-.missWord:only-child svg,.missWord[aria-busy]:only-child:before{grid-row:1}
-#logbook .missWord.saying{background:linear-gradient(150deg,#fff6ae,#ffd25a);color:#451840;border-color:#fffdda;box-shadow:0 0 11px #ffcc5980}
-.missWord.saying small,.missWord.saying svg{color:inherit}
-.missWord[aria-busy] svg{visibility:hidden}
-.missWord[aria-busy]:before{content:'…';color:#fff1a4;line-height:1}
+@container(min-width:360px){.logWords:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+#logbook .logWord{display:grid;grid-template-columns:15px 1fr;column-gap:2px;align-items:center;align-content:center;justify-items:center;container-type:inline-size;min-width:0;min-height:48px;background:linear-gradient(150deg,#9f386f,#622053);border:1px solid #ffbede96;border-radius:11px;padding:4px 5px;box-shadow:0 2px #1d103b,inset 0 1px #ffffff22;touch-action:pan-y}
+.logWord span{font:800 clamp(11.8px,12cqi,16px)/1.26 Arial,sans-serif;letter-spacing:-.025em}
+.logWord small{font-size:clamp(11px,11.4cqi,14px);color:#ffe9f2}
+.logWord svg,.logWord[aria-busy]:before{grid-row:1/3;grid-column:1;color:#ffc7e4;width:15px;height:15px}
+#logbook .logWord:only-child{grid-column:1/-1;grid-template-columns:auto auto auto;justify-content:center;column-gap:.77em;min-height:42px}
+.logWord:only-child svg,.logWord[aria-busy]:only-child:before{grid-row:1}
+#logbook .logWord.saying{background:linear-gradient(150deg,#fff6ae,#ffd25a);color:#451840;border-color:#fffdda;box-shadow:0 0 11px #ffcc5980}
+.logWord.saying small,.logWord.saying svg{color:inherit}
+.logWord[aria-busy] svg{visibility:hidden}
+.logWord[aria-busy]:before{content:'…';color:#fff1a4;line-height:1}
 .historyActions{display:flex;align-items:stretch;gap:6px;margin:10px auto 0}
+.clearedGroup{margin-bottom:8px}
+#logbook .clearedToggle{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;background:linear-gradient(140deg,#1a5866,#20375d);color:#a3ffdd;border:1px solid #7af3d180;border-radius:11px;min-height:42px;align-items:center;padding:6px 10px;gap:2px 5px;touch-action:pan-y}
+.clearedToggle small,.clearedCue{font-size:max(.92em,11px);color:#d0fff7}
+.clearedToggle span{grid-column:1/-1;color:#f5ffff;overflow-wrap:anywhere;white-space:normal}
+.clearedCue{display:block;margin:4px 3px 0}
+#logbook .clearedWord:not(.saying){background:linear-gradient(140deg,#197072,#14425a);border-color:#80fdd982}
+.clearedWord:not(.saying) small,.clearedWord:not(.saying) svg{color:#bcfff2}
+#review button.cleared:not(.saying){background:linear-gradient(145deg,#147572,#134865);border-color:#8effdb}
+#review button.cleared:after{content:'✓';display:block;top:-2px;right:-1px;width:13px;height:13px;border-radius:50%;color:#083b48;background:#94ffe4;font:bold 11px/13px Arial,sans-serif;box-shadow:0 1px 3px #08244999}
+#review button.cleared.wideEnglish:after{top:auto;bottom:-2px}
 #logbook .historyActions button{border-radius:22px;background:linear-gradient(#bbfff7,#5decf1);color:#27204d;flex:1;min-height:40px;white-space:nowrap}
 #logbook .historyActions .logRetry{background:linear-gradient(#fff6ac,#ffce5d);border:1px solid #ffedae}
 #logbook .historyActions .logReview+.logRetry{background:#352154;border-color:#ffda81;color:#ffeb9f}
@@ -1451,6 +1461,8 @@ async function begin(review){
   await initAudio();
   await Promise.all([castReady,preload(chosenGroups())]);
   practice=review;chart(review);saveUnits();prepareRecord();
+  // A pause can replay a measure, but it does not start a new set of goals.
+  weakAtStart=new Set(events.map(v=>v.word[0]).filter(w=>weak.has(w)));
   $('steps').innerHTML='<i></i>'.repeat(rounds.length);
   setText('track',song.name+(practice||reviewBatch?' ・ 復習':''));
   $('track').title=currentUnit();
@@ -1560,8 +1572,8 @@ function finish(){
  $('review').replaceChildren();
  const vocab=new Map(events.map(v=>v.word).sort((a,b)=>Number(wrongWords.has(b[0]))-Number(wrongWords.has(a[0]))));
  if(!practice&&!reviewBatch&&!shuffleMode&&wrongWords.size===0&&events.length===27&&new Set(events.map(v=>v.word[0])).size===9)markComplete();
- const timing=timingCounts();
- summarizeWords(timing);finishRecord();savePerformance(correct,rhythm,timing);
+ const timing=timingCounts(),cleared=summarizeWords(timing);
+ finishRecord();savePerformance(correct,rhythm,timing,cleared);
  setText('advance',reviewBatch?(weak.size?'次の復習':'選曲へ戻る'):linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
  $('advance').hidden=!!reviewBatch&&!weak.size;
  $('again').className=wrongWords.size||$('advance').hidden?'primary':'secondary';
@@ -1570,6 +1582,11 @@ function finish(){
   const btn=document.createElement('button');
   if(en.length>=8||ja.length>4)btn.classList.add('longWord');
   if(wrongWords.has(en))btn.classList.add('miss');
+  if(cleared.includes(en)){
+   btn.classList.add('cleared');
+   if(en.length>=8)btn.classList.add('wideEnglish');
+   btn.setAttribute('aria-label',en+'、'+ja+'。苦手クリア。発音を聴く')
+  }
   btn.innerHTML=en+'<span>'+ja+'</span>';btn.onclick=()=>readResult(en,btn);$('review').append(btn)
  }
  setText('again',wrongWords.size?'復習ライブ':'もう一度');
@@ -1581,6 +1598,7 @@ const levels=[names.slice(3), names.slice(0,3)],levelTitles=['中1','基礎'];
 let shuffleMode=false,mix=[],checkingLevel=0;
 const storeKey='kotobabeat.units.v1';
 const done=new Set(),weak=new Set();
+let weakAtStart=new Set();
 let slow=false,reviewBatch=null,storageAvailable=true,previousTrios=[];
 const tempo=()=>Math.round(song.bpm*(slow?.8:1));
 topic=levels[0][0];
@@ -1609,6 +1627,10 @@ function readUnits(){
 }
 function acknowledgeWords(words){
  for(const [word,wanted] of wordEdits)if(words.has(word)===wanted)wordEdits.delete(word)
+ // A correction made in a different tab belongs to that performance.
+ if(mode==='game'||mode==='pause'){
+  for(const w of weakAtStart)if(!words.has(w)&&!wordEdits.get(w))weakAtStart.delete(w)
+ }
 }
 function syncLearning(saved,repeated=null){
  // Newer choices made elsewhere supersede a deferred setting, but never change
@@ -1640,7 +1662,7 @@ window.addEventListener('storage',event=>{
  if(event.key!==storeKey||!event.newValue)return;
  try{
   // The other tab may already have fixed an error between two queued events.
-  if(wordEdits.size)acknowledgeWords(new Set(parseUnits(event.newValue).weak));
+  if(wordEdits.size||weakAtStart.size)acknowledgeWords(new Set(parseUnits(event.newValue).weak));
   syncLearning(readUnits());
  }catch{storageAvailable=false}
  refreshStudyStatus()
@@ -1864,19 +1886,22 @@ function timingTip({early,late,untapped},total){
  return ''
 }
 function summarizeWords(timing){
- let recovered=0;
- const asked=new Set(events.map(v=>v.word[0]));
- for(const word of asked){
-  const known=weak.delete(word);
-  if(wrongWords.has(word))weak.add(word);
-  else if(known)recovered++
+ // Only a word that was already pending can count. Score the final answers,
+ // including missed notes, independent of the separate rhythm judgement.
+ if(weakAtStart.size){
+  try{syncLearning(readUnits())}catch{storageAvailable=false}
  }
+ const cleared=[];
+ for(const word of weakAtStart)if(!wrongWords.has(word)&&weak.delete(word))cleared.push(word);
+ weakAtStart.clear();
+ for(const word of wrongWords)weak.add(word);
  saveUnits(false,wrongWords);
  const count=wrongWords.size,tip=timingTip(timing,events.length);
- const line=count?'あと'+count+'語！ ピンクの単語を聴いて復習しよう':
-   recovered?'苦手な'+recovered+'語をクリア！　'+(tip||'押すと発音を聴けるよ'):
+ const line=cleared.length?'苦手'+cleared.length+'語クリア！　'+(count?'次はピンクの'+count+'語':tip||'意味は全問正解！'):
+   count?'あと'+count+'語！ ピンクの単語を聴いて復習しよう':
    '意味は全問正解！　'+(tip||'単語を押して発音を確認');
- setText('summary',line)
+ setText('summary',line);
+ return cleared
 }
 function updateSpeed(){
  const speed=slow?'ゆっくり':'標準';
@@ -1904,7 +1929,7 @@ function stopReading(){
  // Cut the musical tail before playing a pronunciation, leaving the word on its own channel.
  if(mode==='end'&&bus)silence();
  for(const el of document.querySelectorAll('.saying'))el.classList.remove('saying');
- for(const el of document.querySelectorAll('.missList [aria-busy],#review [aria-busy],#bookWords [aria-busy]'))el.removeAttribute('aria-busy');
+ for(const el of document.querySelectorAll('.logWords [aria-busy],#review [aria-busy],#bookWords [aria-busy]'))el.removeAttribute('aria-busy');
  $('listenAll').querySelector('span').textContent='続けて聴く'
 }
 function sayOne(en,el,finished){
@@ -2841,10 +2866,11 @@ function readBest(key){
 }
 function samePerformance(a,b){
  if(a===b)return true;
- // Old backups lack optional chart and timing fields. Keep the existing copy.
+ // A word's learning status is not part of a performance's identity.
+ // Old backups can also lack chart and timing fields. Keep the existing copy.
  try{
-  const {sheet:sa,timing:ta,...first}=validRun(JSON.parse(a));
-  const {sheet:sb,timing:tb,...second}=validRun(JSON.parse(b));
+  const {sheet:sa,timing:ta,cleared:ca,...first}=validRun(JSON.parse(a));
+  const {sheet:sb,timing:tb,cleared:cb,...second}=validRun(JSON.parse(b));
   return JSON.stringify(first)===JSON.stringify(second)&&(!sa||!sb||sa===sb)&&
     (!ta||!tb||JSON.stringify(ta)===JSON.stringify(tb))
  }catch{return false}
@@ -2944,11 +2970,12 @@ function showProgress(run){
  }
  line.hidden=false
 }
-function savePerformance(correct,rhythm,timing){
+function savePerformance(correct,rhythm,timing,cleared=[]){
  const id=Date.now()+'-'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
  const run={id,title:song.name,unit:currentUnit(),type:practice||reviewBatch?'復習':shuffleMode?'おまかせ':'通常',
   bpm:tempo(),speed:changedTempo?'途中変更':slow?'ゆっくり':'標準',n:events.length,correct,rhythm,combo:best,
   medals:medalCount(),miss:[...wrongWords],timing};
+ if(cleared.length)run.cleared=cleared;
  if(recordKey)run.sheet=arrangement(song,new Set(events.map(v=>v.word[0])));
  resultId=id;writeScore(playPrefix+id,JSON.stringify(run));run.id=resultId;
  showProgress(run);renderSaveState()
@@ -2967,6 +2994,13 @@ function validRun(row){
     !miss.every(en=>wordByName.has(en)))throw Error('history');
  const run={id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss};
  if(logText(row.sheet,512))run.sheet=row.sheet;
+ // Ignore invalid optional progress without rejecting an otherwise usable backup.
+ const cleared=row.cleared;
+ if(Array.isArray(cleared)&&cleared.length&&cleared.length<=Math.min(9-miss.length,n===27?Math.floor(correct/3):correct)&&
+    new Set(cleared).size===cleared.length&&cleared.every(w=>wordByName.has(w)&&!miss.includes(w))){
+  const deck=run.sheet?.startsWith('v1/')?run.sheet.split('/').at(-1).split(','):null;
+  if(!deck||cleared.every(w=>deck.includes(w)))run.cleared=cleared
+ }
  if(row.timing){
   const {early,late,untapped}=row.timing;
   if([early,late,untapped].every(v=>scoreRange(v,n))&&early+late+untapped===n-rhythm&&untapped<=n-correct)
@@ -3066,16 +3100,44 @@ function addMissedWords(card,panel,miss){
  const hint=Number($('wordLevel').value)===0?'押すと音が出ます':'押すと発音';
  const cue=addLogNode(heading,'small','missCue',hint);
  cue.setAttribute('role','status');
- const words=addLogNode(panel,'div','missList');
- card.ontoggle=()=>{if(!card.open&&words.querySelector('.saying,[aria-busy]'))stopReading()};
- for(const word of miss){
-  const btn=addLogNode(words,'button','missWord'),meaning=wordByName.get(word)[1];
+ const words=addLogNode(panel,'div','missList logWords');
+ addLogWords(card,words,miss,cue,'missWord')
+}
+function addClearedWords(card,panel,row){
+ const group=addLogNode(panel,'div','clearedGroup');
+ const toggle=addLogNode(group,'button','clearedToggle');
+ toggle.type='button';
+ const list=row.cleared;
+ addLogNode(toggle,'strong','','✓ 苦手'+list.length+'語クリア');
+ const action=addLogNode(toggle,'small','','訳・発音 ▾');
+ const preview=addLogNode(toggle,'span','',list.slice(0,3).join(' · ')+(list.length>3?'　ほか'+(list.length-3)+'語':''));
+ const cue=addLogNode(group,'small','clearedCue',Number($('wordLevel').value)===0?'押すと音が出ます':'単語を押すと発音');
+ cue.setAttribute('role','status');
+ const words=addLogNode(group,'div','clearedList logWords');
+ words.id='cleared-'+row.id;
+ toggle.setAttribute('aria-controls',words.id);
+ toggle.setAttribute('aria-expanded','false');
+ cue.hidden=words.hidden=true;
+ toggle.onclick=()=>{
+  stopLogReading();
+  const open=words.hidden;
+  if(open&&!words.children.length)addLogWords(card,words,list,cue,'clearedWord');
+  toggle.setAttribute('aria-expanded',String(open));
+  action.textContent=open?'閉じる ▴':'訳・発音 ▾';
+  preview.hidden=open;
+  cue.hidden=words.hidden=!open
+ }
+}
+function addLogWords(card,words,list,cue,kind){
+ card.ontoggle=()=>{if(!card.open&&card.querySelector('.saying,[aria-busy]'))stopReading()};
+ for(const word of list){
+  const btn=addLogNode(words,'button','logWord '+kind),meaning=wordByName.get(word)[1];
   btn.type='button';
   btn.innerHTML='<svg aria-hidden="true"><use href="#sound"/></svg>';
   addLogNode(btn,'span','',word).lang='en';
   addLogNode(btn,'small','',meaning);
   btn.setAttribute('aria-label',word+'、'+meaning+'。英語の発音を聴く');
-  btn.onclick=()=>readWord(word,btn,()=>logbook.open&&card.open,cue)
+  btn.onclick=()=>readWord(word,btn,()=>logbook.open&&card.open&&!words.hidden,cue)
  }
 }
 function showRun(row,prior){
@@ -3110,6 +3172,7 @@ function showRun(row,prior){
   const tip=timingTip(row.timing,row.n);
   if(tip)addLogNode(detail,'b','',tip)
  }
+ if(row.cleared)addClearedWords(card,panel,row);
  if(row.miss.length)addMissedWords(card,panel,row.miss);
  else addLogNode(panel,'strong','allRight','★ 意味は全問正解！');
  if(!row.miss.length&&!replay)return;
