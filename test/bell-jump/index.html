@@ -1280,14 +1280,77 @@ function roofPin(c,p,hero,first){
  if(!p.air&&abs(p.x-256)<31)line(c,'M-6 5H6',color,1.25);
  c.restore()
 }
+// Use deck coordinates. Reserve the entire vertical sweep of each label so
+// a bobbing letter never makes it jump from one side to the other.
+function popupX(anchor,width,top,bottom){
+ const lo=-45+width,hi=557-width,blocked=[];
+ function reserve(x,r,y,h){
+  if(top<y+h&&bottom>y-h)blocked.push([x-r-width,x+r+width])
+ }
+ if(lesson)for(const it of items)if(!it.taken){
+  const z=letterScale(it.row===-1);
+  reserve(it.x,13*z/deckScale,Y(it.row)-14*z,15*z)
+ }
+ for(const p of ally?[player,ally]:[player]){
+  if(p.y<-.59&&hpOf(p)){
+   const z=portrait?1.34:1;
+   reserve(p.x,(ally?29:15)*z/deckScale,Y(-1)-36*z,17*z)
+  }else if(p.y>=-.59){
+   const z=zoom();
+   reserve(p.x,17*z/deckScale,Y(p.y)-21*z,(portrait?18:12)*z)
+  }
+  if(ally&&tagVisible(p)){
+   const k=portrait?1.36:1,one=(p===player)===net.host;
+   const y=p.y<-.52?Y(-1)-5*k:Y(p.y)-zoom()*(portrait&&!hunt?45:37);
+   reserve(tagPosition(p,one,k/deckScale),(!hpOf(p)||justRevived(p)?17:12)*k/deckScale,y-5*k,11*k)
+  }
+ }
+ const x=clamp(anchor,lo,hi);
+ if(!blocked.length)return x;
+ // The two boundaries of the nearest free interval are the only candidates.
+ blocked.sort((a,b)=>a[0]-b[0]);
+ let left=x,right=x;
+ for(const [l,r] of blocked)if(right>l&&right<r)right=r;
+ for(let i=blocked.length-1;i>=0;i--){
+  const [l,r]=blocked[i];if(left>l&&left<r)left=l
+ }
+ if(left<lo)return right<=hi?right:x;
+ if(right>hi)return left;
+ const delta=(x-left)-(right-x);
+ return abs(delta)<.01?(x<256?right:left):delta<0?left:right
+}
+// Only one instruction belongs to this screen. Remember its slot across
+// network frames, where the label itself is replaced on every update.
+let promptSlot=null;
+function instructionTag(c,s,door){
+ const z=portrait?1.35:1,dur=door ? .65 : s.dur,t=door?hintTime-.35:s.t;
+ const row=door?s.row:s.y,txt=door?'ドアのそばへ':s.txt;
+ const base=row===-1?Y(-1)-35*z:Y(row)-(ally?(portrait?74:65):portrait?54:46)*zoom();
+ const rise=motion?3*z:0,color=door?'#97faff':'#ffdf72';
+ c.save();c.font='bold 11.5px Dot';
+ const w=Math.ceil(c.measureText(txt).width/2)+5;
+ const same=promptSlot&&promptSlot.sx===s.x&&promptSlot.row===row&&promptSlot.txt===txt&&
+  promptSlot.pitch===floorPitch&&promptSlot.t>=t;
+ const x=popupX(same?promptSlot.x:s.x,(w+2)*z/deckScale,base-10*z-rise,base+10*z);
+ promptSlot={x,sx:s.x,row,txt,pitch:floorPitch,t};
+ c.globalAlpha=clamp(t*5,0,1);
+ c.translate(x,base-rise*(1-t/dur));c.scale(z/deckScale,z);
+ const rim='M-'+(w-3)+' -8H'+(w-3)+'L'+w+' -5V5L'+(w-3)+' 8H-'+(w-3)+'L-'+w+' 5V-5Z';
+ path(c,rim,'#1e173a','#100d2d',3);
+ line(c,rim,color,1.15);
+ c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,0,.4);
+ c.restore()
+}
+
 // A short-lived word ribbon is anchored to the last letter, clear of the HUD.
 function wordRibbon(c,label){
  const word=label.word,text=word.toUpperCase(),meaning=dictionary[word];
  const z=portrait?1.27:.81,age=label.dur-label.t;
  const width=28+text.length*8.7+meaning.length*10;
- const margin=(width*.5+7)*z*1.1/deckScale;
- const x=clamp(label.x,-48+margin,560-margin);
- const y=label.y===-1?Y(-1)+21*z:Y(label.y)-(ally?59:portrait?52:43)*zoom()-(motion?Math.min(age,1)*10:0);
+ const margin=(width*.5+7)*z*1.14/deckScale;
+ const base=label.y===-1?Y(-1)+21*z:Y(label.y)-(ally?(portrait?77:67):portrait?52:43)*zoom();
+ const rise=motion&&label.y!==-1?10:0;
+ const x=popupX(label.x,margin,base-14*z-rise,base+14*z),y=base-Math.min(age,1)*rise;
  c.save();c.translate(x,y);c.scale(z/deckScale,z);
  if(motion&&age<.32){const s=.85+Math.sin(age/.32*3.14)*.16+age/.32*.15;c.scale(s,s)}
  c.globalAlpha=clamp(label.t*3.5,0,1);
@@ -1624,7 +1687,8 @@ function paint(c){
  if(mode==='run'&&near&&!near.cool&&near.row>=0)aim(c,near);
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
- if(!ally&&!hunt&&!labels.length&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
+ const doorTag=doorPrompt?.key==='far'&&hintTime>.35&&(mode==='run'||mode==='pause');
+ if(!ally&&!hunt&&!labels.length&&!doorTag&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
   const x=player.x,y=Y(player.y)-(portrait?45:37)*zoom()+R(Math.sin(time*6));rect(c,x-9,y-12,18,9,'#ffdf67');rect(c,x-2,y-3,5,2,'#ffdf67');rect(c,x-1,y-1,3,1,'#ffdf67');
   c.fillStyle='#4b1a3a';c.textAlign='center';c.font='bold 8px Dot';c.fillText('1P',x,y-5)
  }
@@ -1632,15 +1696,23 @@ function paint(c){
 
  if(mode==='run')landingMarks(c);
  if(mode==='run'&&outside(player)&&!player.ridden)balconyHint(c);
+ let retry;
  for(let s of labels){
-  if(s.retry!=null&&s.reader!==player.id)continue;
+  if(s.retry!=null){if(s.reader===player.id)retry=s;continue}
+  // The old host broadcast the door prompt as a world label to both screens.
+  if(s.txt==='ドアのそばへ')continue;
   if(s.kind==='counter'){counterRibbon(c,s);continue}
   if(s.kind){findRibbon(c,s);continue}
   if(s.word&&Object.hasOwn(dictionary,s.word)){wordRibbon(c,s);continue}
-  const safe=clamp(s.txt.length*5.4*zoom(),30,165);
-  let x=clamp(s.x,-48+safe,560-safe),y=Math.max(portrait?74:48,Y(s.y)-((ally?57:portrait?46:39)+(motion?1-s.t/s.dur:0)*18)*zoom());
-  c.globalAlpha=Math.min(1,s.t*4);c.font='bold '+11*zoom()+'px Dot';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#221335';c.strokeText(s.txt,x,y);c.fillStyle=s.col;c.fillText(s.txt,x,y)
+  const z=zoom(),min=portrait?74:48,rise=motion?18*z:0;
+  const base=Math.max(min,Y(s.y)-(ally?(portrait?68:60):portrait?46:39)*z);
+  const y=Math.max(min,base-(1-s.t/s.dur)*rise);
+  c.font='bold '+11*z+'px Dot';
+  const x=popupX(s.x,Math.min(165,c.measureText(s.txt).width/2+3),Math.max(min,base-rise)-13*z,base+4*z);
+  c.globalAlpha=Math.min(1,s.t*4);c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#221335';c.strokeText(s.txt,x,y);c.fillStyle=s.col;c.fillText(s.txt,x,y)
  }
+ if(doorTag||retry)instructionTag(c,doorTag?doorPrompt:retry,doorTag);
+ else promptSlot=null;
  if(mode==='run'){c.globalAlpha=1;arrivalCue(c)}
  if(ally){c.globalAlpha=1;personTag(c,ally);personTag(c,player)}
  else if(mirrored&&tick>=2.6&&hpOf(player)&&player.y>-.5)mirrorPointer(c)
@@ -2321,7 +2393,19 @@ function begin(){if(mode==='ready'){mode='run';last=0;$('ready').hidden=true;upd
 function closeDoor(p=player){if(!p||!hpOf(p)||p.air||p.stun>0)return null;
  let out=null;for(const d of doors){if(d.row!==p.row||abs(d.x-p.x)>31)continue;
  if(!out||abs(d.x-p.x)<abs(out.x-p.x))out=d}return out}
-function say(t,d=1.5){if(simulating)return;hint=t;hintTime=d}
+let doorPrompt=null;
+function say(t,d=1.5,key){
+ if(simulating)return;
+ hint=t;hintTime=d;
+ doorPrompt=key==='far'||key==='cool'?{key,x:player.x,row:player.row}:null
+}
+function refreshDoorPrompt(d){
+ if(!doorPrompt)return;
+ const valid=doorPrompt.key==='far'?!d:d?.cool>0;
+ if(!valid||hintTime<=0||player.air||player.stun||!hearts||player.row!==doorPrompt.row){
+  doorPrompt=null;hintTime=0
+ }
+}
 // Only the client controlling this character needs these short instructions.
 // The guest gets a key and a simulation deadline, never a new timer per frame.
 const personalText={
@@ -2332,7 +2416,7 @@ const personalText={
 };
 function sayTo(p,key,duration){
  if(simulating)return;
- if(p===player)say(personalText[key],duration);
+ if(p===player)say(personalText[key],duration,key);
  else if(p===ally)p.cue={key,until:tick+duration}
 }
 function popup(x,y,txt,col='#fff5a2',dur=.85,word){if(simulating)return;labels.push({x,y,txt,col,t:dur,dur,word})}
@@ -2373,7 +2457,7 @@ function openDoor(p=player){
  const d=closeDoor(p);
  if((!d||d.cool>0)&&primeDoor(p,d))return;
  if(p.air)return;
- if(!d){sayTo(p,'far',1);popup(p.x,p.y,'ドアのそばへ','#bffffd',.65);sound('no');return}
+ if(!d){sayTo(p,'far',1);sound('no');return}
  if(d.cool>0){sayTo(p,'cool',1);sound('no');return}
  d.face=doorDir(d,p);
  p.face=d.face;d.lunar=moonlit();d.swing=.58;d.cool=recharge(d);
@@ -2863,8 +2947,9 @@ $('dialog').addEventListener('click',e=>{
 $('regular').onclick=()=>selectRules(false);
 $('english').onclick=()=>selectRules(true);
 $('modeReturn').onclick=()=>{sound('select');modeMenu()};
+const letterScale=attic=>portrait?(attic?1.36:1.49):1;
 function drawLetter(c,it,attic=false){
- const active=lesson.hints&&it.letter===nextLetter(),z=portrait?(attic?1.36:1.49):1;
+ const active=lesson.hints&&it.letter===nextLetter(),z=letterScale(attic);
  const x=it.x,y=Y(it.row)-13*z+(motion?Math.sin(tick*4.5+x)*1.05:0);
  c.save();c.translate(x,y);c.scale(z/deckScale,z);
  if(active)glow(c,0,0,21,'#ffde42b0');
@@ -6228,7 +6313,7 @@ function receiveState(f,reset=false){
  const cue=player.cue;
  if(cue&&Number.isFinite(cue.until)&&cue.until>tick&&cue.until<=tick+2&&
     typeof cue.key==='string'&&Object.hasOwn(personalText,cue.key)&&
-    (prevPlayer.cue?.until!==cue.until||prevPlayer.cue.key!==cue.key))say(personalText[cue.key],cue.until-tick);
+    (prevPlayer.cue?.until!==cue.until||prevPlayer.cue.key!==cue.key))say(personalText[cue.key],cue.until-tick,cue.key);
  if($('score').textContent!==fmt(score))$('score').textContent=fmt(score);
  for(const [k,v] of f.sounds)if(typeof k==='string'&&Number.isFinite(v))sound(k,v);
  for(const [x,y,c,count] of f.bursts)if(Number.isFinite(count))burst(x,y,c,clamp(count,0,24));
@@ -6551,6 +6636,7 @@ function updateHint(){
  if(rush)updateRushHUD();
  if(chapter)updateChapter();
  const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
+ refreshDoorPrompt(d);
  const notice=mirrorNotice(),warning=scoutNotice(),landing=landingPlan(),retry=retryHint();
  const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
  counterTarget=mode==='run'?counterIntercept(d):null;
