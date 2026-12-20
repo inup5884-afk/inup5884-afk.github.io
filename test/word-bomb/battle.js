@@ -43,13 +43,20 @@ function treasureReward(){
  return opts.peace?(g.power.radius<4?'500 点 ＋ 火力アップ':'600 点'):
   g.lives<3?'500 点 ＋ ハート１個':!g.shield?'500 点 ＋ シールド':'650 点'
 }
+function treasurePrompt(w,picture,answer=false){
+ const speech=`<div class="treasureAudio" role="group" aria-label="英単語の発音">
+  <button class="minor" data-act="listen" data-i="${w.id}" aria-label="${w.en} の発音を聞く">${icon('sound')}<span>発音</span></button>
+  <button class="minor" data-act="slow" data-i="${w.id}" aria-label="${w.en} をゆっくり聞く　0.75倍速">${icon('slow')}<span>ゆっくり</span></button>
+ </div>`;
+ return `<div class="treasurePrompt">${picture}<div>
+  ${answer?'':'<div>この英語の意味は？</div>'}<strong>${w.en}</strong>${answer?'<div>'+w.ja+'</div>':''}
+  ${speech}</div></div>`
+}
 function treasureQuiz(){
  const g=game,c=g?.chest;
  if(!c||popup||g.grid[c.p]||mode!=='play')return;
  const w=data[c.id];
- panel('treasure','宝箱クイズ',`<div class="treasurePrompt">${pic('chest')}<div>
- <div>この英語の意味は？</div><strong>${w.en}</strong>
- ${btn('listen',icon('sound'),'circle',w.id)}</div></div>
+ panel('treasure','宝箱クイズ',`${treasurePrompt(w,pic('chest'))}
  <div class="treasureOptions">${c.choices.map((id,k)=>btn('treasureAnswer','<b>'+(k+1)+'</b>'+data[id].ja,'minor',id)).join('')}</div>
  <div class="fine">正解で ${treasureReward()}</div>`);
  speak(w.id,0,false)
@@ -74,9 +81,9 @@ function answerTreasure(id){
   opts.review[w.id]=true;react('surprise','wave');tone(330,.23,'triangle',0,.05,220)
  }
  save();updateStats();notice(objective());draw();
- panel('treasureResult',ok?'大当たり！':'もう一度、聞いてみよう',`<div class="treasurePrompt">${ok?pic('treasure'):hero(1-g.player)}<div>
- <strong>${w.en}</strong>${btn('listen',icon('sound'),'circle',w.id)}<div>${w.ja}</div></div></div>
- <div class="example"><div class="en">${emphasize(w)} <button data-act="sentence" data-i="${w.id}" aria-label="例文を聞く" class="listen">${icon('sound')}</button></div><div class="jpLine">${w.meaning}</div></div>
+ panel('treasureResult',ok?'大当たり！':'もう一度、聞いてみよう',`${treasurePrompt(w,ok?pic('treasure'):hero(1-g.player),true)}
+ <div class="example treasureAudio"><div><div class="en">${emphasize(w)}</div><div class="jpLine">${w.meaning}</div></div>
+ <button data-act="sentence" data-i="${w.id}" aria-label="${w.en} の例文を聞く" class="minor">${icon('sound')}<span>例文</span></button></div>
  <div class="prize">${reward}</div>${btn('close','迷路に戻る'+icon('play'),'primary')}`,false);
  checkpoint();speak(w.id,0,false)
 }

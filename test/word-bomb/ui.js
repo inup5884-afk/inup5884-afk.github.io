@@ -93,8 +93,8 @@ function speak(id,part=0,manual=true,rate=1){
  const a=rate<1?'slow':part?'sentence':'listen';
  voiceButton=popup?$('#panel [data-act="'+a+'"][data-i="'+id+'"]'):$('#field [data-act=word]');
  const button=voiceButton;
- if(popup==='pause'){
-  for(const failed of $$('.pauseAudio .audioFailed')){
+ if(popup==='pause'||popup==='treasure'||popup==='treasureResult'){
+  for(const failed of $$('#panel .audioFailed')){
    failed.setAttribute('aria-label',failed.dataset.normalLabel);
    failed.classList.remove('audioFailed');
    failed.querySelector('.retryVoice')?.remove()
@@ -103,9 +103,9 @@ function speak(id,part=0,manual=true,rate=1){
  button?.classList.add('speaking');
  voice.src=VOICE[id][part];voice.volume=.93;voice.preservesPitch=true;voice.playbackRate=rate;
  voice.play().catch(error=>{
-  if(error.name==='AbortError'||request!==voiceRequest)return;
+  if(error.name==='AbortError'||request!==voiceRequest||(button&&!button.isConnected))return;
   voice.pause();resetVoiceButton();
-  if(popup==='pause'&&button?.isConnected&&button.closest('.pauseAudio')){
+  if(button?.closest('.pauseAudio,.treasureAudio')){
    button.dataset.normalLabel=button.getAttribute('aria-label');
    button.classList.add('audioFailed');
    button.setAttribute('aria-label','再生できませんでした。もう一度'+button.dataset.normalLabel);

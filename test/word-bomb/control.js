@@ -88,6 +88,12 @@ document.addEventListener('keydown',e=>{
  if(popup==='album'&&['ArrowLeft','ArrowRight'].includes(e.code)){
   e.preventDefault();if(!e.repeat)clickAction('leaf',(album.i+(e.code==='ArrowLeft'?9:1))%10);return
  }
+ if(popup==='treasure'&&!e.shiftKey&&/^(Digit|Numpad)[1-3]$/.test(e.code)){
+  e.preventDefault();
+  const id=game.chest?.choices[Number(e.code.at(-1))-1];
+  if(!e.repeat&&id!=null)clickAction('treasureAnswer',id);
+  return
+ }
  if(popup==='sortWord'&&/^Key[A-Z]$/.test(e.code)){
   e.preventDefault();if(!e.repeat&&!puzzle.done){
    const n=puzzle.letters.indexOf(e.code.slice(-1).toLowerCase());
