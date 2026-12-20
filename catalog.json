@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 18,
+  "generation": 19,
   "apps": [],
   "releases": {
     "beat": {
@@ -18,8 +18,8 @@
     "bomb": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797786271000,
-      "revision": "b1fd460db11138e5eecf787b"
+      "updated": 1797787175000,
+      "revision": "b3b78b95c07d8bb982df8937"
     },
     "books": {
       "version": "1.24.0",
@@ -52,10 +52,10 @@
       "revision": "9544753e768caccc896b07d1"
     },
     "mystery": {
-      "version": "2.14.0",
+      "version": "2.15.0",
       "day": "2026-12-21",
-      "updated": 1797785726000,
-      "revision": "5f4032d0699c5128e0bb7686"
+      "updated": 1797786590000,
+      "revision": "329042e3a1ec392d45b44384"
     },
     "night": {
       "version": "1.0.0",
@@ -94,10 +94,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.16.0",
+      "version": "2.16.1",
       "day": "2026-12-21",
-      "updated": 1797785870000,
-      "revision": "6a6fd6b8e782a59a658dc80b"
+      "updated": 1797787022000,
+      "revision": "9df5de613a2669031ffec587"
     },
     "walk": {
       "version": "0.4.7",
