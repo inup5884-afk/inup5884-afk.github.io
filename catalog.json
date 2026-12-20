@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 30,
+  "generation": 31,
   "apps": [],
   "releases": {
     "beat": {
@@ -18,14 +18,14 @@
     "bomb": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797788847000,
-      "revision": "a9cd2aa705d88d03923a929e"
+      "updated": 1797789783000,
+      "revision": "af7467a2f5321a01913a2892"
     },
     "books": {
-      "version": "1.26.0",
+      "version": "1.27.0",
       "day": "2026-12-21",
-      "updated": 1797788358000,
-      "revision": "dc3ca0b41040353e819113e9"
+      "updated": 1797789434000,
+      "revision": "fda6c89fdbcf9ecc83ec88c7"
     },
     "dash": {
       "version": "0.23.0",
@@ -52,10 +52,10 @@
       "revision": "78f67252b2cb64535983784d"
     },
     "mystery": {
-      "version": "2.17.0",
+      "version": "2.18.0",
       "day": "2026-12-21",
-      "updated": 1797788528000,
-      "revision": "a27fa0927c85e6ce41c3b9ca"
+      "updated": 1797789438000,
+      "revision": "c9b15c50fa4d2e94ba2ab830"
     },
     "night": {
       "version": "1.0.0",
@@ -94,10 +94,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.16.2",
+      "version": "2.16.3",
       "day": "2026-12-21",
-      "updated": 1797788230000,
-      "revision": "18dda9f7d2c7181f342f3afb"
+      "updated": 1797789382000,
+      "revision": "7ccc8ac1e590fa1481a88dad"
     },
     "walk": {
       "version": "0.4.7",
