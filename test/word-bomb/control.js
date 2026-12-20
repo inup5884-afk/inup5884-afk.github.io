@@ -1,10 +1,14 @@
 const inputs={keys:[],pad:null,swipe:null,buffer:undefined};
 const pad=$('#pad'),bombBtn=$('#bomb');
 const keyDir={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyW:0,KeyD:1,KeyS:2,KeyA:3};
+function releaseControls(){
+ inputs.keys=[];inputs.pad=null;inputs.swipe=null;clearTurn();
+ bombBtn.classList.remove('held');
+ $$('#pad .held').forEach(e=>e.classList.remove('held'))
+}
 function releaseInputs(keepTrip=false){
- inputs.keys=[];inputs.pad=null;inputs.buffer=undefined;inputs.swipe=null;bombBtn.classList.remove('held');
- $$('#pad .held').forEach(e=>e.classList.remove('held'));
- if(game){if(!keepTrip)game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.corner=null;game.marker=-1}
+ releaseControls();
+ if(game){if(!keepTrip)game.trip=null;game.route=[];game.flee=false;game.blockGoal=false;game.marker=-1}
 }
 function heldDirection(){return inputs.pad?.dir??inputs.swipe?.dir??keyDir[inputs.keys.at(-1)]??inputs.buffer}
 function setDir(d){
@@ -123,7 +127,9 @@ document.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{releaseInputs();if(mode==='play'&&!popup)pause()});
 window.addEventListener('pagehide',()=>checkpoint());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.pause();if(mode==='play'&&!popup)pause()}});
-window.addEventListener('resize',()=>{if(mode==='play')releaseInputs()});
+// Browser toolbars can resize the viewport mid-step. Drop stale input, but
+// keep routes and escapes, which are expressed in board cells.
+window.addEventListener('resize',()=>{if(mode==='play')releaseControls()});
 $('#field').addEventListener('contextmenu',e=>e.preventDefault());
 initUI();
 // Keep navigation playable on a slow connection while the extra poses load.
