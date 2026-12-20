@@ -21,16 +21,16 @@
       "revision": "5209eb6da2a4a8661e29b0ed"
     },
     "books": {
-      "version": "1.16.0",
+      "version": "1.17.0",
       "day": "2026-12-20",
-      "updated": 1797777214000,
-      "revision": "a3a49925c83045c12c4d3096"
+      "updated": 1797777869000,
+      "revision": "1d2855bc8b4e02299ad2f773"
     },
     "dash": {
-      "version": "0.20.0",
+      "version": "0.21.0",
       "day": "2026-12-20",
-      "updated": 1797776184000,
-      "revision": "3964fad06452c325395a6c48"
+      "updated": 1797777671000,
+      "revision": "9cb24abccfad7aa524697ea5"
     },
     "fish": {
       "version": null,
@@ -81,10 +81,10 @@
       "revision": "76d39f0c14bc8f589e17cbe3"
     },
     "study": {
-      "version": "2.11.7",
+      "version": "2.11.8",
       "day": "2026-12-20",
-      "updated": 1797724378000,
-      "revision": "440b33ad39d28ddd14deefd3"
+      "updated": 1797777671000,
+      "revision": "edc758f5cfaab3083083b78f"
     },
     "twins": {
       "version": null,
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.12.0",
+      "version": "2.13.0",
       "day": "2026-12-20",
-      "updated": 1797777446000,
-      "revision": "e23611bf5e8ef4bbe82a5b17"
+      "updated": 1797777740000,
+      "revision": "750ea2ced50e18d1f1fe87c1"
     },
     "walk": {
       "version": "0.4.7",
