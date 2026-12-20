@@ -284,10 +284,18 @@ async function boot(){
   artPreload[n]=new Image();artPreload[n].src=ART[n]
  }
  if(!document.fullscreenEnabled)$('[data-do="full"]').hidden=true
+ // Letters on two adjacent floors can be touched at the same time.
+ // Handle each contact once; leave synthetic clicks for keyboard access.
+ document.addEventListener('pointerdown',e=>{
+  if(mode!=='stairs'||scene!=='play'||modal||e.button!==0)return
+  const b=e.target.closest('[data-do="land"],[data-do="gate"]')
+  if(!b||b.disabled||b.closest('[hidden],[inert]'))return
+  e.preventDefault();doAction(b)
+ })
  document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-do]')
   if(!b||b.disabled||b.closest('[hidden],[inert]'))return
-  if((b.dataset.do==='control'&&e.detail)||(['block','cell'].includes(b.dataset.do)&&e.pointerType==='touch'))return
+  if((['control','land','gate'].includes(b.dataset.do)&&e.detail)||(['block','cell'].includes(b.dataset.do)&&e.pointerType==='touch'))return
   doAction(b)
  })
  document.addEventListener('change',e=>{if(e.target.id==='gradeFilter'){gradeFilter=+e.target.value;groupFilter=-1;book()}else if(e.target.id==='groupFilter'){groupFilter=+e.target.value;book()}else if(e.target.id==='filter'){filter=e.target.value;book()}})

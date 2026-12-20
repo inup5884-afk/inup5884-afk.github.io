@@ -2226,3 +2226,63 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 }
 @keyframes catchCurtain{from{opacity:0;transform:translateY(4%)}}
 @media(prefers-reduced-motion:reduce){.catchFinish{animation:none}}
+
+/* The bell and the two players have separate timing cues. */
+.stairGame .skyGem,.stairGame .cliff .gate{touch-action:none}
+.skyGem.planned{
+ color:#29183a;background:linear-gradient(#fff,var(--owner));
+ outline:.08em solid var(--owner);outline-offset:.12em;
+ box-shadow:0 .12em 0 #503670,0 0 .44em var(--owner)
+}
+.skyGem.planned:after{
+ content:attr(data-owner);position:absolute;top:-1.08em;left:-.58em;
+ font:900 .46em/1.25 Arial;letter-spacing:.02em;padding:.04em .35em;
+ border:1px solid #22163d;color:#1e143d;background:var(--owner);border-radius:1em;
+ box-shadow:0 .09em .14em #241641;pointer-events:none
+}
+.roamingBell{
+ display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
+ margin-left:min(7.5cqw,10.6cqh);
+ background:#301a43dd;filter:drop-shadow(0 .4cqh .32cqh #201036)
+}
+@media(max-aspect-ratio:1/1){
+ .stairGame .roamingBell{top:calc(56.3% - min(24.6cqw,23.5cqh));margin-left:min(6.55cqw,10.6cqh)}
+}
+.roamingBell:before{
+ content:"";position:absolute;inset:-7%;border-radius:50%;
+ background:conic-gradient(#fff39c var(--left-time),#483253 var(--left-time));
+ mask:radial-gradient(closest-side,transparent 82%,black 84%)
+}
+.roamingBell:after{
+ content:"";position:absolute;left:115%;top:27%;width:31%;height:43%;
+ background:#fff29c;clip-path:polygon(0 0,100% 50%,0 100%,22% 50%);rotate:-12deg
+}
+.roamingBell.west:after{left:auto;right:115%;top:44%;rotate:168deg}
+.stairGame .skyPad:has([data-signal="cancel"]){opacity:1}
+.skyPad .padkey[data-signal="cancel"]{
+ color:var(--tone);border:2px solid var(--tone);background:linear-gradient(#4d386d,#21183b);
+ box-shadow:0 0 .43em var(--tone)
+}
+.skyPad .padkey[data-signal="cancel"] .ico{display:none}
+.skyPad .padkey[data-signal="cancel"]:before{content:"取消";font:900 .91em/1.1 var(--base)}
+.stairGame .skyPad .padkey[data-signal="bell"]{
+ position:relative;
+ color:#4a243b;background:linear-gradient(#fff9b5,#ffb33e);border-color:#ffefaf;
+ box-shadow:0 0 .52em #ffbd38,inset 0 .1em .1em white
+}
+.skyPad .padkey .goldBell{display:none}
+.skyPad .padkey[data-signal="bell"] .goldBell{
+ display:block;position:absolute;right:-.12em;top:-.29em;
+ width:1.4em;height:1.4em;pointer-events:none
+}
+.stairPrize{
+ position:absolute;z-index:4;top:1.6%;translate:-50% 0;pointer-events:none;
+ display:flex;align-items:center;gap:.22em;padding:.08em .46em;
+ font:900 min(4.3cqw,5cqh)/1.15 Arial;background:#32183a;color:#fff59e;
+ border-radius:2em;border:1px solid #ffe786;box-shadow:0 0 .65em #ffac4499
+}
+.stairPrize .goldBell{width:1.03em}
+@media(prefers-reduced-motion:no-preference){
+ .stairPrize{animation:stairReward .26s ease-out both}
+}
+@keyframes stairReward{from{scale:.58;opacity:.2}65%{scale:1.15}}

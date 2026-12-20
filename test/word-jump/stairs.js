@@ -1,6 +1,7 @@
 // 星の階段. The team climbs one row per correct letter. All coordinates are
 // in columns and floors. Drawing and the shared sprites never drive a hit.
-const stairKeys=()=>settings.players===1?'← → で移動、↑ でジャンプ':'1P　A・D・W　／　2P　←・→・↑'
+const stairKeys=()=>(settings.players===1?'← → で移動、↑ でジャンプ':'1P　A・D・W　／　2P　←・→・↑')+
+ '<br>上の段をタップして予約。もう一度押すと取消。<br>鈴が真上に来たらジャンプボタンが金色に！'
 const stairGuide=i=>'交代で１段ずつジャンプ！ 文字のタップでも遊べるよ。<br>'+
  (i===6?'端の門をタップすると反対側へ！ ':'')+'鈴が正解の上に来たら跳ぼう！'
 const laneCenter=k=>12.5+25*k
@@ -47,7 +48,7 @@ function stairRound(){
  const players=[player(0),player(1)]
  players.forEach((p,i)=>Object.assign(p,{x:i+1,goal:i+1}))
  Object.assign(m,{idx,letters,w,boards,players,progress:0,start:idx%2,phase:'running',
-  clock:0,scroll:0,hop:null,autoAt:.88,ticket:null,heard:false,wrong:0,failAt:0,
+  clock:0,scroll:0,hop:null,prize:null,autoAt:.88,ticket:null,heard:false,wrong:0,failAt:0,
   ring:idx%4,ringTime:0,ringDir:1,ringDelay:m.episode===6?.54:.68})
  const gate=m.episode===6
  arcSky(chapters[m.episode].place)
@@ -73,14 +74,94 @@ function stairRound(){
  m.cliff=$('.cliff')
  m.rows=[stairRow(-1),stairRow(0),stairRow(1),stairRow(2)]
  m.bellEl=$('.roamingBell')
- players.forEach((p,i)=>{p.el=$$('.skyRunner')[i];p.spr=p.el.querySelector('.sprite')})
+ players.forEach((p,i)=>{
+  p.el=$$('.skyRunner')[i];p.spr=p.el.querySelector('.sprite')
+  p.jumpButton=$('.skyPad [data-id="'+i+'"][data-key="jump"]')
+  p.jumpButton?.insertAdjacentHTML('afterbegin',goldBell)
+ })
  stairReady()
  drawStairs()
  if(!jp())pronounce(w)
 }
 function stairTip(){
- return isCPU(turnIndex())?'CPU がジャンプ！':settings.players===2?'交代でジャンプ！　次の段もタップできるよ':match.episode===6?'端から外へ進むと反対側へワープ！':'文字をタップ！　鈴と重なるとボーナス！'
+ const m=match
+ if(m.ticket){
+  const {floor,col}=m.ticket
+  return '「'+m.boards[floor][col]+'」予約中　もう一度押すと取消'
+ }
+ if(isCPU(turnIndex()))return m.boards[m.progress+1]?'CPU の番！　上の段で次のジャンプを予約':'CPU がジャンプ！'
+ return settings.players===2&&m.boards[m.progress+1]?'交代でジャンプ！　上の段で次を予約':m.episode===6?'端から外へ進むと反対側へワープ！':'文字に鈴が重なったらジャンプ！'
 }
+function stairNotice(text,duration=1.1){
+ $('#stairText').textContent=text
+ match.noteUntil=match.clock+duration
+}
+function clearStairTicket(m){
+ if(!m.ticket)return
+ const el=m.cliff.querySelector('.planned')
+ if(el){
+  el.classList.remove('planned')
+  el.removeAttribute('aria-pressed')
+  delete el.dataset.owner
+  el.style.removeProperty('--owner')
+ }
+ m.ticket=null
+}
+function cancelStairTicket(m){
+ clearStairTicket(m)
+ stairNotice('予約を取り消したよ。鈴を待って跳べるよ！',1.5)
+}
+function stairTarget(floor,col){
+ const m=match
+ if(scene!=='play'||mode!=='stairs'||modal||m.phase!=='running')return
+ if(floor<m.progress||floor>m.progress+1||!m.boards[floor]?.[col])return
+ const p=m.players[(m.start+floor)%2]
+ if(isCPU(p.i)){
+  stairNotice(floor===m.progress?'いまは CPU の番！':'次の段は CPU におまかせ！')
+  return
+ }
+ if(floor===m.progress){
+  if(!m.hop)planStair(p,col,true)
+  return
+ }
+ // A second tap cancels the jump only. Keep the chosen column so the
+ // player can wait for the bell and launch manually after the handoff.
+ if(m.ticket?.floor===floor&&m.ticket.col===col){cancelStairTicket(m);return}
+ clearStairTicket(m)
+ planStair(p,col,false)
+ m.ticket={floor,col}
+ const gem=m.rows[2].querySelectorAll('.skyGem')[col]
+ gem.classList.add('planned');gem.setAttribute('aria-pressed','true')
+ gem.dataset.owner=(p.i+1)+'P';gem.style.setProperty('--owner',colors[p.id])
+ stairNotice(names[p.id]+'　「'+m.boards[floor][col]+'」を予約！',.72)
+ fx('coin')
+}
+function stairSignals(m,lead){
+ // The timing cue depends only on the bell and the player's own aim.
+ // It must look identical over distractors and correct letters.
+ const lit=!m.hop&&!m.bellEl.hidden&&m.phase==='running'
+ const west=m.ring===3||m.ring>0&&m.ringDir<0
+ m.bellEl.classList.toggle('west',west)
+ m.bellEl.style.setProperty('--left-time',Math.round(100*(1-m.ringTime/m.ringDelay))+'%')
+ for(const p of m.players){
+  if(!p.jumpButton)continue
+  const queued=m.ticket&&p!==lead
+  const state=queued?'cancel':p!==lead?(m.boards[m.progress+1]?'reserve':'wait'):lit&&p.goal===m.ring?'bell':'jump'
+  if(p.buttonView===state)continue
+  p.buttonView=state
+  p.jumpButton.dataset.signal=state
+  p.jumpButton.setAttribute('aria-label',(p.i+1)+'P '+(queued?'ジャンプの予約を取り消す':state==='bell'?'ジャンプ、鈴の位置':state==='reserve'?'次のジャンプを予約':state==='wait'?'待機中':'ジャンプ'))
+ }
+}
+function stairPrize(m,h){
+ const el=document.createElement('span')
+ el.className='stairPrize';el.setAttribute('aria-hidden','true')
+ el.innerHTML=goldBell+' ＋1'
+ el.style.left=laneCenter(h.k)+'%'
+ m.prize?.remove();m.cliff.append(el)
+ m.prize=el;m.prizeLeft=.85
+}
+
 function stairReady(){
  const m=match,p=m.players[turnIndex()]
  m.rows[1].classList.add('current')
@@ -115,28 +196,6 @@ function stairHint(){
  if(m.phase!=='running'||m.hop||isCPU(p.i)||p.reveal)return
  p.reveal=true;p.helped++;fx('hint');stairLight()
 }
-function stairTarget(floor,col){
- const m=match
- if(scene!=='play'||mode!=='stairs'||modal||m.phase!=='running')return
- if(floor<m.progress||floor>m.progress+1||!m.boards[floor])return
- const p=m.players[(m.start+floor)%2]
- if(isCPU(p.i)){
-  $('#stairText').textContent=floor===m.progress?'いまは CPU の番！':'次の段は CPU におまかせ！'
-  m.noteUntil=m.clock+1.4
-  return
- }
- if(floor===m.progress){
-  if(m.hop)return
-  planStair(p,col,true)
- }else{
-  // Two people can coordinate the next landing while the other is in flight.
-  m.ticket={floor,col}
-  m.rows[2].querySelectorAll('.skyGem').forEach(el=>el.classList.toggle('planned',+el.dataset.col===col))
-  planStair(p,col,false)
-  $('#stairText').textContent='次は '+names[p.id]+' が「'+m.boards[floor][col]+'」へ！'
-  m.noteUntil=m.clock+1.2
- }
-}
 function stairGate(k){
  const m=match
  if(m.episode!==6||m.hop||m.phase!=='running'||modal)return
@@ -154,7 +213,7 @@ function planStair(p,k,fire){
   if(!reduced.matches)p.el.animate([{opacity:0,transform:'translateX('+(k?70:-70)+'%) scale(.35)'},{opacity:1,transform:'translateX(0) scale(1)'}],{duration:215,easing:'ease-out'})
   if(!isCPU(p.i)){$('#stairText').textContent='光の門でワープ！';m.noteUntil=m.clock+.95}
  }
- p.goal=k;p.queued=fire
+ p.goal=k;p.queued=fire;p.fromTicket=false
  if(fire)p.rang=m.ring===k
 }
 function stairControl(i,key){
@@ -165,17 +224,14 @@ function stairControl(i,key){
   else if(m.boards[m.progress+1])stairTarget(m.progress+1,p.goal)
   return
  }
- if(!allowed(p)&&m.ticket){
-  m.ticket=null
-  m.rows[2].querySelector('.planned')?.classList.remove('planned')
- }
+ if(!allowed(p)&&m.ticket)cancelStairTicket(m)
  const k=p.goal+(key==='right'?1:-1)
  planStair(p,m.episode===6?(k+4)%4:range(k,0,3),false);p.step=.245
 }
 function stairLeap(m,p){
  const k=p.goal,gem=m.rows[1].querySelectorAll('.skyGem')[k]
  const ok=gem.textContent===m.letters[m.progress]
- m.hop={p,k,gem,ok,t:0}
+ m.hop={p,k,gem,ok,t:0,relay:p.fromTicket};p.fromTicket=false
  if(m.episode===3&&!reduced.matches){
   const trail=document.createElement('span')
   trail.className='skyPaws';trail.innerHTML=icon('paw')+icon('paw')+icon('paw')
@@ -200,11 +256,14 @@ function landStair(m,h){
  stardust(gem,p.id,p.rang)
  gem.classList.add('caught');m.rows[1].classList.add('roseUp')
  if(p.rang&&!isCPU(p.i)){
-  m.bells++
+  m.bells++;stairPrize(m,h)
   $('.bellTally b').textContent=stairBells(m)
   fx('bell')
   sparkShot(m.bellEl,$('.bellTally'),'#ffdb68')
   $('#stairText').textContent='鈴をキャッチ！'
+ }else if(h.relay){
+  fx('link');sparkShot(m.players[1-p.i].el,p.el,colors[p.id])
+  stairNotice('リレー成功！')
  }else fx('coin',Math.min(6,m.progress))
  m.bellEl.hidden=true
  $('#shared').children[m.progress].textContent=gem.textContent
@@ -213,6 +272,8 @@ function landStair(m,h){
 function settleStair(m,h){
  m.hop=null;m.scroll=0
  if(!h.ok){stairLight();return}
+ const ticket=m.ticket
+ clearStairTicket(m)
  m.progress++;h.p.reveal=false;m.wrong=0
  m.rows.shift().remove()
  m.rows[0].classList.remove('current')
@@ -229,15 +290,15 @@ function settleStair(m,h){
  m.rows.push(stairRow(m.progress+2))
  m.bellEl.hidden=false
  stairReady()
- if(m.ticket?.floor===m.progress){
-  const k=m.ticket.col;m.ticket=null
-  m.rows[1].querySelector('.planned')?.classList.remove('planned')
-  planStair(m.players[turnIndex()],k,true)
- }
+ if(ticket?.floor===m.progress){
+  const next=m.players[turnIndex()]
+  planStair(next,ticket.col,true);next.fromTicket=true
+ }else if(h.relay)stairNotice(h.p.rang?'リレー成功！　鈴もキャッチ！':'リレー成功！',.95)
 }
 
 function stepStairs(dt){
  const m=match
+ if(m.prize&&(m.prizeLeft-=dt)<=0){m.prize.remove();m.prize=null}
  if(m.phase==='celebrate'){
   m.delay-=dt
   if(m.delay<=0)answer()
@@ -261,7 +322,7 @@ function stepStairs(dt){
    planStair(p,m.boards[m.progress].indexOf(m.letters[m.progress]),true)
   }
   p.step-=dt
-  if(!p.queued&&p.step<=0&&p.x===p.goal){
+  if(!p.queued&&p.step<=0&&p.x===p.goal&&!(m.ticket&&!allowed(p))){
    const d=heldDir(p.i)
    if(d)stairControl(p.i,d===1?'right':'left')
   }
@@ -282,13 +343,14 @@ function drawStairs(){
  m.rows.forEach((el,j)=>el.style.top=(base-step*(j-scroll))+'%')
  const lead=m.players[turnIndex()]
  m.bellEl.style.left=laneCenter(m.ring)+'%'
+ stairSignals(m,lead)
  m.currentTiles.forEach((el,k)=>{
   el.classList.toggle('lockedOn',k===lead.goal)
   el.classList.toggle('ringing',!m.bellEl.hidden&&m.ring===k)
  })
  for(const p of m.players){
   const active=h?.p===p,same=Math.abs(m.players[0].x-m.players[1].x)<.48
-  let air=0,lift=0,action=p.dir?'run':p.warp>m.clock?'smile':'idle'
+  let air=0,lift=0,action=p.dir?'run':p.warp>m.clock?'smile':m.ticket&&p!==lead?'place':'idle'
   if(m.phase==='celebrate'){action='wave'}
   else if(active){
    const t=Math.min(1,h.t/.42)
