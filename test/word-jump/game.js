@@ -155,7 +155,7 @@ function soundSymbol(){
 }
 function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
- (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='post'?postKeys():mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():mode==='coop'?'次の文字を先に押してジャンプを予約！<br>同じ文字を押すか左右に動くと解除。<br>1P　A・D・W　／　2P　←・→・↑':'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellHelp(match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
+ (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='post'?postKeys():mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():mode==='coop'?'次の文字を先に押してジャンプを予約！<br>同じ文字を押すか左右に動くと解除。<br>1P　A・D・W　／　2P　←・→・↑':'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellHelp(match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':match?.practice?(jp()?'ことば帳へ':'単語帳へ'):'タイトルにもどる')+'</button>'))
 }
 function voiceButton(w,t=0,label=''){
  return '<button class="voice" data-do="voice" aria-label="'+(label||(t?'例文を聞く':'発音を聞く'))+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+(label?'<span>'+label+'</span>':'')+'</button>'
@@ -166,28 +166,6 @@ function example(w){
  if(start<0)return w.phrase
  const end=start+key.length
  return w.phrase.slice(0,start)+'<mark>'+w.phrase.slice(start,end)+'</mark>'+w.phrase.slice(end)
-}
-function bookWords(){
- return wordList.filter(w=>w.subject===settings.subject&&w.grade===gradeFilter&&(groupFilter===-1||groupFilter===w.group))
-}
-function learned(scope=bookWords()){return scope.filter(w=>stats[w.en]?.good&&!stats[w.en].review).length}
-function practice(words){
- if(!words.length)return
- mode='puzzle';startArcade(words.slice(0,10),true)
-}
-function book(keep=false){
- const old=keep?$('.bookRows').scrollTop:0;
- if(!keep)setScene('book');
- const scope=bookWords(),review=scope.filter(w=>stats[w.en]?.review)
- const done=learned(scope)
- const rows=filter==='all'?scope:filter==='seen'?scope.filter(w=>stats[w.en]):review
- $('#panel').innerHTML=`<section class="card journal">${backButton}${title(jp()?'ことば帳':'単語帳')}
- <div class="studyProgress"><label for="mastery">おぼえた言葉</label><progress id="mastery" value="${done}" max="${scope.length}"></progress><b>${done} / ${scope.length}</b></div>
- <div class="selectors"><select id="gradeFilter" aria-label="学年">${grades.map((s,i)=>'<option value="'+i+'" '+(i===gradeFilter?'selected':'')+'>'+s+'</option>').join('')}</select><select aria-label="テーマ" id="groupFilter">${['全テーマ',...themes[settings.subject][gradeFilter]].map((s,i)=>'<option value="'+(i-1)+'" '+(i-1===groupFilter?'selected':'')+'>'+s+'</option>').join('')}</select>
- <select aria-label="練習の記録" id="filter">${[['all','すべて'],['seen','遊んだ言葉'],['review','復習']].map(([k,s])=>'<option value="'+k+'" '+(k===filter?'selected':'')+'>'+s+'</option>').join('')}</select></div>
- <div class="bookRows">${rows.map(w=>`<article><div><b lang="${jp()?'ja':'en'}">${jp()?w.ja:w.en}</b>${voiceButton(w)}<span>${jp()?w.en:w.ja}</span><em>${stats[w.en]?.review?'もう一度':stats[w.en]?.good?'★':''}</em></div><div><span lang="${jp()?'ja':'en'}">${example(w)}</span>${voiceButton(w,1)}</div><small>${w.translation}</small></article>`).join('')||('<p>'+(filter==='review'?'復習する言葉はありません。':'まだ遊んだ言葉がありません。')+'</p>')}</div>
- <div class="studyActions">${review.length?'<span>もう一度　<b>'+review.length+' 語</b></span><button class="soft" data-do="practice">'+icon('play')+' 復習パズル '+Math.min(review.length,10)+'問</button>':'<span>★ はヒントやミスなしで完成できた言葉</span>'}</div></section>`
- $('.bookRows').scrollTop=old
 }
 function deal(){
  let pool=wordList.filter(w=>w.subject===settings.subject&&w.grade===settings.grade&&(settings.group===6||w.group===settings.group))
@@ -223,6 +201,7 @@ function doAction(button){
  const d=button.dataset,action=d.do;
  initAudio();
  if(!['voice','audio','block','control','land','hint','pause','start','next'].includes(action))fx('tap')
+ if(action.startsWith('study'))return studyAction(action)
  if(action.startsWith('tale'))return storyAction(d)
  switch(action){
  case 'postStart':startPost(scene==='results'?match:null);break
@@ -249,7 +228,7 @@ function doAction(button){
  case 'settings':setup();break
  case 'home':setScene('home');break
  case 'practice':practice(shuffle(bookWords().filter(w=>stats[w.en]?.review)));break
- case 'returnBook':book();break
+ case 'returnBook':book(true);break
  case 'start':case 'again':
  if(action==='again'&&match.rush){startRush();break}
  if(action==='again'&&match.practice){practice(match.deck);break}
@@ -261,13 +240,16 @@ function doAction(button){
  case 'cell':puzzleGo(+d.cell);break
  case 'retry':if(mode==='tower'){startTower(match.history.filter(h=>h.review).map(h=>h.word));break}if(mode==='puzzle'){startArcade(match.history.filter(h=>h.review).map(h=>h.word),match.practice);break}startMatch(match.history.filter(h=>h.review).map(h=>h.word));break
  case 'help':help();break
- case 'book':gradeFilter=settings.grade;groupFilter=-1;filter='all';book();break
+ case 'book':openBook();break
  case 'sound':pause(true);break
  case 'audio':settings[d.key]=!settings[d.key];save();soundSymbol();$('#audioRows').innerHTML=soundRows();$('#audioRows [data-key="'+d.key+'"]').focus({preventScroll:true});fx('tap');if(d.key==='voice'&&settings.voice)pronounce(wordList[jp()?300:0]);break
  case 'full':try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('全画面表示には対応していません'))}catch{notify('全画面表示には対応していません')}break
  case 'voice':if(jp()&&scene==='play'&&['ready','running'].includes(match.phase)){if(mode==='post')postListen();else match.heard=true}pronounce(wordList[+d.id],+d.type,true);break
  case 'pause':pause();break
- case 'leave':if(match?.episode!=null){
+ case 'leave':if(match?.practice){
+   openModal('leave','<h2 id="popupHeading">'+(jp()?'ことば帳':'単語帳')+'に戻る？</h2><p>答え合わせが終わった言葉の記録は残るよ。</p><button class="soft" data-do="returnBook">戻る</button> <button class="soft" data-do="close">つづける</button>');break
+  }
+  if(match?.episode!=null){
    openModal('leave','<h2 id="popupHeading">話を選び直す？</h2><p>次はこのステージの最初から遊べるよ。</p><button class="soft" data-do="taleShelf">話を選ぶ</button> <button class="soft" data-do="close">つづける</button>');break
   }
   openModal('leave','<h2 id="popupHeading">ここで終わる？</h2><p>このゲームの途中経過は消えるよ。</p><button class="soft" data-do="home">タイトルにもどる</button> <button class="soft" data-do="close">つづける</button>');break

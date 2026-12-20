@@ -2020,3 +2020,119 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .together .passed .turn{animation:pop .21s ease-out}
  @keyframes queueHop{to{translate:-50% .13em}}
 }
+
+/* 単語帳とことば帳の暗記カード */
+.journal .bookSwitch{
+ position:absolute;right:1.45em;top:1.6em;padding:.6em .85em;border-radius:2em;
+ color:#ffefbe;border:1.5px solid #ffcf82;background:#341d4e;box-shadow:0 .18em 0 #150e2f;font-size:.9em
+}
+.bookSwitch .ico{width:1.16em;height:1.16em}
+.studyDeck{flex:1;min-height:0;display:flex;flex-direction:column;gap:.9em}
+.studySheet{
+ flex:1;min-height:0;display:flex;flex-direction:column;gap:.62em;padding:.95em 1.16em 1.2em;
+ background:linear-gradient(127deg,#fff8e4,#fff0cf);border:2px solid #ffe493;
+ border-radius:1.25em;box-shadow:0 .24em 0 #e59f55,0 .45em 0 #37204c,inset 0 0 .6em #ffd59e;
+ color:#301e46;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+.sheetHead,.studyTray,.sheetNav,.studyWord,.studyCoach,.sheetExample>div,.studyGaps{display:flex;align-items:center;justify-content:center}
+.sheetHead{justify-content:space-between;color:#785076;font-weight:900;font-size:.94em;gap:.45em;border-bottom:1px dashed #ce9f79;padding-bottom:.6em}
+.sheetHead b{background:#543262;color:#fff6c2;padding:.23em .8em;border-radius:3em;font:900 1em/1.3 Arial}
+.sheetHead em{font-style:normal;color:#a34e21;margin-left:auto}
+.sheetBody{flex:1;display:grid;align-items:center;justify-items:center;align-content:space-evenly;gap:.65em;touch-action:pan-y;cursor:pointer}
+.sheetQuestion{width:100%;min-width:0}
+.studyCoach{gap:.62em;margin-bottom:.6em}
+.studyCoach .sprite{width:min(6.3em,10dvh);filter:drop-shadow(0 .18em .06em #9d665449)}
+.studyCoach>span:not(.sprite){position:relative;background:#543262;border-radius:.7em;color:#fff5e4;line-height:1.4;font-size:.96em;padding:.5em .88em;font-weight:900}
+.studyCoach>span:not(.sprite):before{content:"";position:absolute;top:45%;right:98%;border-block:.32em solid transparent;border-right:.6em solid #543262}
+.sheetQuestion>strong{display:block;font:400 clamp(1.38em,calc(17em / var(--length)),2.2em)/1.5 var(--display);text-wrap:balance;overflow-wrap:anywhere}
+.studyWord,.studyGaps{margin-top:.65em;gap:.54em;min-height:3em}
+.studyGaps{gap:.24em}
+.studyGaps i{width:min(6.2%,1.45em);height:1.9em;border-radius:.4em;background:#ecdbbd;box-shadow:inset 0 .13em 0 #bd906a;border-bottom:.16em solid #fffaf0}
+.studyWord b{font:900 clamp(1.34em,calc(24em / var(--length)),2.5em)/1.25 Arial;color:#aa3659;overflow-wrap:anywhere}
+[data-subject=ja] .studyWord b{font-family:var(--base);font-size:clamp(1.2em,calc(14em / var(--length)),1.92em)}
+.studySheet .voice{background:#803a60;color:#fff5df;border-color:#fff3d4;box-shadow:0 .14em 0 #4d1e4d}
+.sheetExample{width:100%;min-width:0;line-height:1.5;padding:.8em 1em}
+.sheetExample:has(div){background:#ffe4b6a3;border-radius:.85em;border:1px solid #e2b57b}
+.sheetExample>div{gap:.55em;overflow-wrap:anywhere;font-size:1.13em}
+.sheetExample mark{background:linear-gradient(transparent 58%,#ffc871 58%);color:#922749}
+.sheetExample small{display:block;font-size:.92em;color:#6a4862;margin-top:.37em;text-wrap:balance}
+.sheetExample button[data-do=studyHint]{background:#553768;color:#fff3d5;padding:.6em 1.1em;border-radius:2em;box-shadow:0 .16em 0 #331938}
+.sheetNav{gap:1em}
+.sheetNav button{min-height:2.85em;padding:.47em .92em;border-radius:2em;background:#422657;color:#ffe5af;box-shadow:0 .2em 0 #2a133c}
+.sheetNav [data-do=studyFlip]{flex:1;max-width:14em;font-size:1.06em;color:white;background:linear-gradient(#ff795a,#d13457);box-shadow:0 .2em 0 #9e2544,inset 0 0 0 2px #ffc673;text-shadow:0 .1em #92192b}
+.open .sheetNav [data-do=studyFlip]{background:linear-gradient(#945a85,#6b325e);box-shadow:0 .2em 0 #46214e,inset 0 0 0 2px #efa6a4}
+.studySheet button:focus-visible{outline-color:#156b87}
+.studyTray{gap:.7em;justify-content:space-between}
+.studyTray button{padding:.6em .95em;min-height:2.9em;border:1.5px solid #ffc770;border-radius:1em;background:#31204e;color:#fff1d9;box-shadow:0 .19em 0 #120c2f}
+.studyTray [aria-pressed=true]{background:#ffdd84;color:#491d4b}
+.studyTray [data-do=studyPractice]{flex:1;background:linear-gradient(#44c8c6,#087da3);color:white;text-shadow:0 .1em #005778}
+.studyTray .ico{width:.92em;height:.92em}
+@media(prefers-reduced-motion:no-preference){
+ .studyWord{animation:showSpelling .24s ease-out}
+ @keyframes showSpelling{from{transform:translateY(.4em);opacity:.3}to{transform:translateY(0);opacity:1}}
+}
+@media(max-width:600px){
+ .journal .bookSwitch{right:1.2em;top:1.73em;font-size:.86em;padding:.62em .8em}
+ .journal h2{font-size:1.52em}
+ .journal h2 .ico,.journal .bookSwitch .ico{display:none}
+ .studySheet{padding:.82em;gap:.38em}
+ .sheetBody{gap:.3em}
+ .sheetExample{padding:.66em}
+ .sheetNav{gap:.56em}
+ .sheetNav button{min-width:3.16em}
+ .studyTray{font-size:.95em;gap:.47em}
+}
+@media(orientation:portrait) and (max-height:740px){
+ .card.readingCards{font-size:clamp(12px,min(3.64vw,2.18dvh),15px);padding:1em}
+ .journal.readingCards .bookSwitch{top:1.06em}
+ .readingCards .studyProgress{margin:.54em 0}
+ .readingCards .selectors{margin-bottom:.58em}
+ .readingCards .back{top:.8em}
+ .studyCoach{margin-bottom:.15em}
+ .studyCoach .sprite{width:3.35em}
+ .studyWord,.studyGaps{margin-top:.17em}
+ .sheetExample>div{font-size:1em;line-height:1.38}
+ .sheetExample small{font-size:.91em;line-height:1.4}
+ .sheetQuestion>strong{font-size:clamp(1.25em,calc(17em / var(--length)),1.8em)}
+}
+@media(orientation:landscape) and (min-height:651px){
+ .journal.readingCards{padding-block:1em}
+ .journal.readingCards .bookSwitch{top:1em}
+ .readingCards .studyProgress{margin:.56em 0}
+ .readingCards .selectors{margin-bottom:.68em}
+ .studyCoach .sprite{width:4.24em}
+ .studyWord,.studyGaps{margin-top:.16em}
+ .studySheet{padding-block:.75em .95em;gap:.4em}
+ .sheetExample{padding:.55em .75em}
+}
+@media(orientation:landscape) and (max-height:650px){
+ .card.journal{width:min(95vw,58em);max-width:none;padding:.65em 1em .85em;height:calc(100dvh - var(--padT) - var(--padB));font-size:clamp(11px,min(2.16vw,3.35dvh),16px)}
+ .journal h2{font-size:1.42em}
+ .journal .bookSwitch{top:.6em}
+ .journal .back{top:.55em}
+ .journal .studyProgress{margin:.32em auto .48em;width:72%}
+ .journal .selectors{margin:0 auto .55em;width:92%}
+ .journal select{padding:.4em}
+ .studyDeck{gap:.78em}
+ .studySheet{padding:.48em .88em .65em;gap:.39em}
+ .sheetHead{font-size:.89em;padding-bottom:.3em}
+ .sheetBody{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:.65em}
+ .studyCoach{margin:0}
+ .studyCoach .sprite{width:2.64em}
+ .studyCoach>span:not(.sprite){padding:.3em .6em;font-size:.84em}
+ .sheetQuestion>strong{font-size:clamp(1.25em,calc(16em / var(--length)),1.68em)}
+ .studyWord,.studyGaps{min-height:2.14em;margin-top:.18em}
+ .studyWord b{font-size:1.8em}
+ [data-subject=ja] .studyWord b{font-size:1.28em}
+ .studyGaps i{height:1.5em}
+ .sheetExample{padding:.54em;line-height:1.33}
+ .sheetExample>div{font-size:1em}
+ .sheetNav button,.studyTray button{min-height:2.46em;padding:.32em 1em}
+ .studyTray{justify-content:center}
+ .studyTray [data-do=studyPractice]{max-width:19em}
+}
+@media(orientation:landscape) and (max-height:425px){
+ .readingCards .studyProgress{display:none}
+ .readingCards .selectors{margin-top:.46em;width:72%}
+ .readingCards .sheetHead{padding:0;border:0}
+}

@@ -371,6 +371,7 @@ function loop(now){
  if(!modal&&!document.hidden){
   stageTime+=diff
   if(scene==='home')welcome()
+  if(scene==='book'&&study.cards)studyPose()
   if(scene==='tale'&&reading)taleMotion()
  }
  if(!modal&&scene==='play'&&!document.hidden&&match.phase!=='answer'){
@@ -409,7 +410,7 @@ function release(token){
 function hookControls(){
  document.addEventListener('keydown',ev=>{
   if(ev.altKey||ev.ctrlKey||ev.metaKey)return
-  if(readKeys(ev))return
+  if(studyKeys(ev)||readKeys(ev))return
   const k=ev.code
   if(k==='Escape'&&!ev.repeat){
    ev.preventDefault()
