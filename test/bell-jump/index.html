@@ -419,6 +419,28 @@ body.portrait #dialog:has(#postcard) .points{font-size:19em}
  @keyframes cheers{0%{opacity:0;transform:scale(.91)}70%{transform:scale(1.025)}100%{opacity:1;transform:scale(1)}}
 }
 
+#goal{position:relative}
+body:not(.portrait) #goal:has(#bellCall:not([hidden])){margin-left:9em}
+body.portrait #goal:has(#bellCall:not([hidden])){gap:3.5em;font-size:1.1em}
+#bellCall{pointer-events:auto;position:absolute;inset:-5em -20em -5em -6em;justify-content:flex-end;padding-right:3em;border-radius:6em;border:1em solid #bf935d;background:linear-gradient(#ffb34221,#f0603717);box-shadow:inset 0 1em #fff3bc40,0 1.5em #100a29}
+#bellCall kbd{font:900 8em/1.25 Arial;letter-spacing:0;background:#4f3558;color:#ffdf7b;border-color:#b68e64;padding:0 .26em}
+body.touch #bellCall kbd{display:none}
+body.touch #bellCall{inset:-5em -6em}
+body.portrait #bellCall{inset:-11em -5em}
+#bellCall:hover,#bellCall:focus-visible{border-color:#ffe488}
+#goal.singing #bellCall{border-color:#fff8ad;background:#ffdf5938;box-shadow:0 0 6em #ffc63c99,inset 0 0 6em #ffa83d7a}
+#goal.singing .icon{animation:ringBell .48s ease-in-out 3;transform-origin:50% 18%}
+#frame:has(#goal.singing) #ready{opacity:0}
+#bellCall[aria-disabled=true]{cursor:default}
+#bellCall[aria-disabled=true]:after{content:"";position:absolute;bottom:0;left:7%;width:86%;height:1.9em;border-radius:2em;background:#fff3a9;animation:chimeCharge .85s linear forwards;transform-origin:left}
+@keyframes chimeCharge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ringBell{25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+
+#ready small.timeToBeat{color:#93ffed}
+#dialog .bellTime{color:#ffe590;border-left:1px solid #9a82b8;padding-left:.85em;margin-left:.85em;white-space:nowrap}
+#dialog .high:has(.bellTime){font:8.1em/1.48 var(--jp);display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+@media(prefers-reduced-motion:reduce){#goal.singing .icon,#bellCall[aria-disabled=true]:after{animation:none}}
+
 #pickHint{display:flex;align-items:center;gap:.69em;letter-spacing:normal}
 #pickHint button{height:2.45em;min-width:10.05em;padding:0 .65em;gap:.38em;font:1em var(--jp);letter-spacing:0;box-shadow:inset 0 .1em #ffffff36,inset 0 -.18em #1f103e77,0 .24em #150f2e}
 #storyPlay{background:linear-gradient(#5654a1,#40337a 55%,#362764 55%);border:.115em solid #b3a3ff;color:#fff8ef;border-radius:.44em;text-shadow:0 .13em #150c2c}
@@ -712,7 +734,7 @@ body:not(.portrait) #dialog:has(.crew){font-size:.91em}
   <div id="team" hidden></div>
   <div id="scoreWrap"><small>SCORE <b id="multiplier"></b></small><span id="score">000000</span><i id="chainTrack" hidden><i></i></i></div>
   <div id="area"><strong id="number"></strong><span id="place"></span></div>
-  <div id="power" hidden><i class="icon" data-art="tail"></i><b id="powerText"></b><i id="powerBar"></i></div><div id="goal"><i class="icon" data-art="bell"></i><span id="stars" aria-hidden="true"><i></i><i></i><i></i></span><b id="count"></b></div>
+  <div id="power" hidden><i class="icon" data-art="tail"></i><b id="powerText"></b><i id="powerBar"></i></div><div id="goal"><i class="icon" data-art="bell"></i><span id="stars" aria-hidden="true"><i></i><i></i><i></i></span><b id="count"></b><button id="bellCall" hidden aria-keyshortcuts="H"><kbd aria-hidden="true">H</kbd></button></div>
   <div id="guide"><span><kbd>←</kbd><kbd>→</kbd> 移動</span><span id="tip">左右をはなすと大ジャンプ</span>
    <button id="ringKey"><kbd>SPACE</kbd> ドア<i class="charge"></i></button></div>
  </section>
@@ -1579,27 +1601,31 @@ function paint(c){
   tile(c,'bell',x,y,Math.ceil(20*zoom()),g=>{glow(g,0,0,19*zoom(),'#ffb039a3');g.scale(1/deckScale,1);mouse(g,0,3,0,10.4*zoom(),20.8*zoom())});
   star(c,x+9,y-8,1+R(1+Math.sin(tick*6+i.x)),'#fff9a5')
  }
+ if(calling())answeringBells(c,false);
  if(!hunt&&level===4&&!rush)starLanding(c);
  if(!hunt)drawFinds(c);
  if(chapter?.echo.length){echoArt(c);echoPath(c,near)}
  if(mode==='run'&&near&&!near.cool&&near.row>=0&&!hunt&&!rush)doorRange(c,near);
  for(const w of waves)drawWave(c,w);
+ if(mode==='won'&&items[lastPickup]?.row!==-1)closingChime(c);
  for(const e of foes){if(e.id===4)scoutRoute(c,e);strike(c,e);drawActor(c,e);if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)}
  for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
  counterMoment(c,player);if(ally)counterMoment(c,ally);
- if(near&&!near.cool&&near.row>=0)aim(c,near);
- landingMarks(c);
+ if(mode==='run'){
+  if(near&&!near.cool&&near.row>=0)aim(c,near);
+  landingMarks(c)
+ }
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
  if(!ally&&!hunt&&!labels.length&&(mode==='ready'||tick<2.6&&mode==='run'&&!player.air&&player.row>=0)){
   const x=player.x,y=Y(player.y)-(portrait?45:37)*zoom()+R(Math.sin(time*6));rect(c,x-9,y-12,18,9,'#ffdf67');rect(c,x-2,y-3,5,2,'#ffdf67');rect(c,x-1,y-1,3,1,'#ffdf67');
   c.fillStyle='#4b1a3a';c.textAlign='center';c.font='bold 8px Dot';c.fillText('1P',x,y-5)
  }
- if(!hunt){frontRoof(c);lastChime(c)}
+ if(!hunt){frontRoof(c);lastChime(c);if(mode==='won'&&items[lastPickup]?.row===-1)closingChime(c)}
 
- if(outside(player)&&!player.ridden)balconyHint(c);
+ if(mode==='run'&&outside(player)&&!player.ridden)balconyHint(c);
  for(let s of labels){
   if(s.kind==='counter'){counterRibbon(c,s);continue}
   if(s.kind){findRibbon(c,s);continue}
@@ -2153,6 +2179,7 @@ function addPoints(pts){
 function fmt(s){return String(s).padStart(6,'0')}
 function createActor(x,y,id){return {x,y,id,row:y,face:x>256?-1:1,step:0,run:false,air:null,stun:0,gone:0,inv:0,sky:null,wait:0,plan:0,target:null,dir:1,flash:0}}
 function clearEffects(){
+ resetCall();lastPickup=pickupAt=-1;
  lastBell=null;tick=0;done=0;impact=finish=hitStop=spin=chain=chainTimer=bonus=hintTime=0;waves=[];sparks=[];labels=[];
  title=false;mode='ready';keys.clear();showPlay();sound('start');if(duo())roundSetup()
 }
@@ -2228,7 +2255,7 @@ function start(fresh=true,wordSet){
  if(!rush&&(!chapter||chapter.index>=5))addScout();
  clearEffects()
 }
-function begin(){if(mode==='ready'){mode='run';last=0;$('ready').hidden=true;hintTime=0;playMusic();if(lesson&&!lesson.heard){lesson.heard=true;readWord(wordAt().word)}}}
+function begin(){if(mode==='ready'){mode='run';last=0;$('ready').hidden=true;updateCall();hintTime=0;playMusic();if(lesson&&!lesson.heard){lesson.heard=true;readWord(wordAt().word)}}}
 function closeDoor(p=player){if(!p||!hpOf(p)||p.air||p.stun>0)return null;
  let out=null;for(const d of doors){if(d.row!==p.row||abs(d.x-p.x)>31)continue;
  if(!out||abs(d.x-p.x)<abs(out.x-p.x))out=d}return out}
@@ -2320,7 +2347,7 @@ function loseLife(e,p){
  burst(p.x,p.y-.3,'#ff7a98');if(!hpOf(p)){
   p.run=false;givePower(p,0);say('仲間に近づいて助けよう！',3)
  }
- if(hearts<=0&&!ally?.hp){mode='lost';finish=1.1;silence()}
+ if(hearts<=0&&!ally?.hp){mode='lost';finish=1.1;silence();updateCall()}
 }
 function collect(p){
  let contact=false;
@@ -2337,6 +2364,7 @@ function collect(p){
   else popup(i.x,i.row,pair?'協力！ +'+points:(chain>1?'×'+chain+' ':'')+'+'+points);
   burst(i.x,i.row-.3,'#ffe565',16);sound('take',chain);updateHUD();
   if(done===items.length){
+   lastPickup=items.indexOf(i);pickupAt=tick;
    if(!chapter)completeRun();
    break
   }
@@ -2344,8 +2372,9 @@ function collect(p){
  if(!contact)p.wrong=null
 }
 function completeRun(){
+ if(tick!==pickupAt)lastPickup=-1;
  bonus=(hearts+(ally?.hp||0))*250+Math.max(0,120-floor(tick))*10;addPoints(bonus);
- mode='won';finish=1.1;silence();sound('win');
+ mode='won';finish=1.1;silence();sound('win');winNotice();
  if(chapter)saveChapter();
  else{unlocked=Math.max(unlocked,Math.min(level+1,4));save()}
 }
@@ -2527,12 +2556,15 @@ function stepHero(p,dt){
  }
  moveHero(p,dt);takeRequest(p)
 }
-function step(dt){
- if(mode!=='run'&&mode!=='lost'&&mode!=='won')return;
+function advanceEffects(dt){
  impact=Math.max(0,impact-dt);spin=Math.max(0,spin-dt);
  for(let s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt/48;s.vy+=94*dt;s.t-=dt}
  for(let s of labels)s.t-=dt;
- labels=labels.filter(s=>s.t>0);sparks=sparks.filter(s=>s.t>0);
+ labels=labels.filter(s=>s.t>0);sparks=sparks.filter(s=>s.t>0)
+}
+function step(dt){
+ if(mode!=='run'&&mode!=='lost'&&mode!=='won')return;
+ advanceEffects(dt);
  if(mode!=='run'){
   finish-=dt;
   if(hunt&&mode==='won'){
@@ -2541,7 +2573,7 @@ function step(dt){
    waves=waves.filter(w=>w.x>-58&&w.x<570);
    for(const d of doors)d.swing=Math.max(0,d.swing-dt)
   }
-  if(mode==='won'&&(!hunt||bonus)&&Math.random()<.25)burst(38+Math.random()*436,Math.random()*4,'#ffd14e',8);
+  if(motion&&mode==='won'&&(hunt?bonus:rush)&&Math.random()<.25)burst(38+Math.random()*436,Math.random()*4,'#ffd14e',8);
   if(finish<=0)results(mode==='won');return
  }
  for(const lane of springs)for(const m of lane){
@@ -2567,6 +2599,7 @@ function step(dt){
 }
 // Integrate the last fraction of a frame too, including on 90/120/144 Hz displays.
 function advance(dt){
+ advanceCall(dt);
  while(dt>1e-8){const part=Math.min(dt,1/120);step(part);dt-=part}
  if(mode==='run')updateHint()
 }
@@ -4502,16 +4535,29 @@ function prizeStar(c,x,y,r,won){
  if(won){star5(c,0,0,r*.56,'#ffeb63','#ffc54a');star(c,0,-r*.46,2,'#fffdf5')}
  c.restore()
 }
-// A postcard for the current stage, rendered once on entry, not on every frame.
+// Reuse the game clock. Once the greeting settles there is no idle redraw.
+let postcard=null;
 function paintPrize(win){
  const el=$('postcard');if(!el)return;
- const c=el.getContext('2d');c.scale(4,4);
+ const bgCanvas=canvas(el.width,el.height);
+ const c=bgCanvas.getContext('2d');c.scale(4,4);
  c.imageSmoothingQuality='high';
  const bg=art['bg'+level];
  c.drawImage(bg,0,bg.height*.22,bg.width,bg.height*.48,0,0,264,62);
  rect(c,0,0,264,62,grad(c,0,62,['#1b134051','#200f437a','#160d39b0']));
+ postcard={el,bgCanvas,win,at:time};
+ animatePrize()
+}
+function animatePrize(){
+ if(!postcard)return;
+ const {el,bgCanvas,win,at}=postcard;
+ if($('shade').hidden||!el.isConnected||modalType!=='result'){postcard=null;return}
+ const t=motion?Math.min(2.2,time-at):2.2;
+ const c=el.getContext('2d');c.setTransform(4,0,0,4,0,0);c.imageSmoothingQuality='high';
+ c.drawImage(bgCanvas,0,0,264,62);
  c.save();c.translate(132,33);
  if(win){
+  c.rotate(.27*t);
   for(let i=0;i<18;i++){
    c.rotate(Math.PI/9);
    path(c,'M0 0L-9 -94H8Z','#ffe78a1a')
@@ -4522,11 +4568,21 @@ function paintPrize(win){
  for(let x of [46,218]){
   c.fillStyle='#190f38bb';c.beginPath();c.ellipse(x,58,24,3,0,0,Math.PI*2);c.fill()
  }
- const pose=(i,x,m)=>cast.draw(c,{who:i?'sol':'serena',motion:m,time:.17,x,y:60,maxRise:0,size:65});
- pose(lead,46,win?'cheer':'surprise');
- if(ally||rush||win&&level===4&&!hunt)pose(1-lead,218,win?'smile':'surprise');
- else if(hunt)goldMouse(c,218,59,54);
- else mouse(c,level,level===0?2:3,218,60,56);
+ const pose=(i,x,delay)=>{
+  const u=t-delay;
+  const action=!win?'surprise':u<0?'smile':u<.6?'cheer':u<1.76?'wave':'smile';
+  const local=action==='wave'?u-.6:Math.max(0,u);
+  drawPortrait(c,{who:i?'sol':'serena',motion:action,time:local,x,y:60,maxRise:4.2,size:61,reduced:!motion})
+ };
+ pose(lead,46,0);
+ const bounce=motion?Math.sin(pi*clamp((t-.28)/.68,0,1)):0;
+ if(ally||rush||win&&level===4&&!hunt)pose(1-lead,218,.24);
+ else if(hunt)goldMouse(c,218,59-5*bounce,54);
+ else storyMouse(c,level,level===0?2:3,218,60-5*bounce,54,bounce);
+ c.save();c.translate(132,31);
+ const u=clamp(t/.48,0,1);
+ const k=win?.65+.35*u+.24*Math.sin(u*pi):1;
+ c.scale(k,k);c.translate(-132,-31);
  if(rush){
   for(let i=0;i<3;i++)prizeStar(c,132+(i-1)*30,i===1?24:35,i===1?19:14,done>=starTargets[i]);
  }else if(quest?.open){
@@ -4540,17 +4596,31 @@ function paintPrize(win){
   c.save();c.translate(132,32);c.scale(1.5,1.5);
   if(quest?.key)goldenKey(c);else treasureBox(c);c.restore()
  }
+ c.restore();
  if(quest?.counters&&!preview){
-  glow(c,179,33,26,'#ffd054a1');medalArt(c,level,179,33,15)
+  const u=clamp((t-.4)/.38,0,1);
+  if(u>0){
+   glow(c,179,33,26,'#ffd054a1');medalArt(c,level,179,33,15*(u+.29*Math.sin(pi*u)))
+  }
  }
- for(const [x,y] of [[15,19],[84,10],[93,46],[165,15],[178,51],[244,21]])star(c,x,y,3,'#fff7b1')
+ for(const [x,y] of [[15,19],[84,10],[93,46],[165,15],[178,51],[244,21]]){
+  const radius=3+(motion?Math.sin(x+7*t)*Math.min(1,2*(2.2-t))*1.55:0);
+  star(c,x,y,radius,'#fff7b1')
+ }
+ if(win&&t<2.2)for(let j=0;j<18;j++){
+  const u=(t-.11*(j%7))/1.5;
+  if(u<0||u>=1)continue;
+  const x=4+((j*83)%257)+6*Math.sin(8*u+j);
+  festivalSpark(c,x,73*u-5,2.8,level,j+u*3)
+ }
+ if(t>=2.2)postcard=null
 }
 function post(title,head){
  return '<div class="eyebrow">'+title+(preview?'　おためし':'')+'</div><h2 id="heading">'+head+'</h2><canvas id="postcard" width="1056" height="248" aria-hidden="true"></canvas>'
 }
-function scoreLine(){
+function scoreLine(stageBest=''){
  const sub=preview?'おためし中は記録を保存しません':(record?'ベスト更新！　':'')+'BEST　'+fmt(best);
- return '<div class="points">'+fmt(score)+' 点</div><p class="high">'+sub+'</p>'
+ return '<div class="points">'+fmt(score)+' 点</div><p class="high">'+sub+stageBest+'</p>'
 }
 function medalLine(){
  if(!quest)return '';
@@ -5251,17 +5321,22 @@ function starLanding(c){
  c.restore()
 }
 function finalBell(){
- if(lesson||hunt||rush||mode!=='run'||done<1||done!==items.length-1)return;
+ if(!hasBells()||!['run','pause'].includes(mode)||done!==items.length-1)return;
  return items.find(i=>!i.taken)
+}
+function bellClue(b){
+ const side=b.x<0?'左のベランダ':b.x>512?'右のベランダ':b.x<183?'左側':b.x>329?'右側':'まんなか';
+ return '最後の鈴は'+bellFloor(b.row)+'の'+side+'！'
 }
 function lastClue(){
  const b=finalBell();
  if(!b)return '';
- const where=b.row===-1?'屋根裏':(5-b.row)+'階';
- const side=b.x<0?'左のベランダ':b.x>512?'右のベランダ':b.x<183?'左側':b.x>329?'右側':'まんなか';
- return '最後の鈴は'+where+'の'+side+'！'
+ if(b.row===-1&&player.row!==-1)return '屋根裏の'+(b.x<256?'左':'右')+'へ！　バネで手をはなそう';
+ if(player.row===-1&&b.row!==-1)return bellFloor(b.row)+'にあと１個！　穴まで歩くと下へ';
+ return bellClue(b)
 }
 function lastChime(c){
+ if(calling()){answeringBells(c,true);return}
  const b=finalBell();if(!b)return;
  const z=zoom(),u=motion?(tick*1.16)%1:.33;
  const x=b.x,y=Y(b.row)-13*z;
@@ -5291,6 +5366,210 @@ function landingMarks(c){
   c.restore()
  }
  c.restore()
+}
+
+// Each player can ask the bells to ring, even before the first move.
+// Keep the sound, timer and highlights on this display, outside the simulation.
+const chimeLength=2.85,chimeLock=.85;
+let chimeAge=Infinity;
+const hasBells=()=>!lesson&&!hunt&&!rush&&done<items.length;
+const canCall=()=>hasBells()&&(mode==='ready'||mode==='run');
+const calling=()=>chimeAge<chimeLength&&canCall();
+function resetCall(){
+ chimeAge=Infinity;
+ $('goal').classList.remove('singing');
+ $('bellCall').removeAttribute('aria-disabled')
+}
+function updateCall(){
+ const button=$('bellCall');
+ button.hidden=!canCall();
+ if(button.hidden){resetCall();return}
+ button.setAttribute('aria-label','残りの鈴'+(items.length-done)+'個を鳴らす');
+ button.title='残りの鈴を鳴らす（H）'
+}
+function advanceCall(dt){
+ if(chimeAge===Infinity||mode==='pause')return;
+ const locked=chimeAge<chimeLock;
+ chimeAge+=dt;
+ if(locked&&chimeAge>=chimeLock)$('bellCall').removeAttribute('aria-disabled');
+ if(!canCall()||chimeAge>=chimeLength){
+  resetCall();
+  if(mode==='ready')updateHint()
+ }
+}
+const chimeDelay=row=>(4-row)*.095;
+function bellFloor(row){return row<0?'屋根裏':(5-row)+'階'}
+function chimeClue(){
+ const left=items.filter(i=>!i.taken);
+ if(left.length===1)return bellClue(left[0]);
+ const floors=[...new Set(left.map(i=>i.row))].sort((a,b)=>b-a);
+ const list=floors.map(bellFloor).join('・');
+ return 'あと'+left.length+'個　'+list
+}
+function callBells(){
+ if(!canCall()||chimeAge<chimeLock||!$('shade').hidden)return;
+ chimeAge=0;
+ $('goal').classList.add('singing');
+ $('bellCall').setAttribute('aria-disabled','true');
+ $('announce').textContent=chimeClue();
+ // One note per occupied floor. The attic answers on the high octave.
+ for(const row of new Set(items.filter(i=>!i.taken).map(i=>i.row))){
+  const f=[660,784,880,988,1175,1320][4-row],delay=chimeDelay(row);
+  tone(f,.36,'sine',.075,delay);tone(2*f,.14,'sine',.024,delay)
+ }
+ updateHint()
+}
+$('bellCall').onclick=ev=>{if(ev.detail>0)ev.currentTarget.blur();callBells()};
+
+function answeringBells(c,roof){
+ if(!calling())return;
+ const z=zoom();
+ for(const b of items){
+  if(b.taken||(b.row<0)!==roof)continue;
+  const t=motion?chimeAge-chimeDelay(b.row):.43;
+  if(t<0)continue;
+  const alpha=motion?Math.min(1,t*14,(chimeLength-chimeAge)*3):1;
+  const u=cycle(t/.88);
+  c.save();c.translate(b.x,Y(b.row)-13*z);c.scale(z/deckScale,z);
+  c.lineCap='round';c.globalAlpha=alpha;
+  glow(c,0,0,25,'#ffb42690');
+  // On the roof keep the windows opaque. Mark the bell on the eaves.
+  if(b.row<0){
+   dot(c,0,0,10.8,'#391741');
+   mouse(c,0,3,0,9.6,19.2)
+  }
+  const r=11.7+1.2*Math.sin(u*pi);
+  for(const [color,w] of [['#491842',3.2],['#fff699',1.65]]){
+   c.beginPath();c.arc(0,0,r,0,2*pi);
+   c.strokeStyle=color;c.lineWidth=w;c.stroke()
+  }
+  for(const dir of [-1,1]){
+   c.save();c.scale(dir,1);
+   c.globalAlpha=alpha*(1-u);c.beginPath();c.arc(0,0,14+6*u,-.49,.49);
+   c.strokeStyle='#ffeb7d';c.lineWidth=2;c.stroke();
+   c.globalAlpha=alpha;
+   star(c,dir>0?9:10,dir>0?-9:8,2.7+Math.sin(u*pi),'#fff9c4',false);
+   c.restore()
+  }
+  c.restore()
+ }
+}
+
+// The closing chord travels out from the actual pickup. Reuse the local
+// floor geometry on each screen so a portrait guest sees the same beat.
+let lastPickup=-1,pickupAt=-1;
+const festivalInk=['#ffbf64','#77f9ed','#a9dbff','#ffd477','#ffa6d8'];
+function festivalSpark(c,x,y,r,n,angle){
+ c.save();c.translate(x,y);c.rotate(angle);
+ const ink=festivalInk[n];
+ if(n===1){
+  c.fillStyle='#66e6ff49';c.strokeStyle='#adfffa';c.lineWidth=.85;
+  c.beginPath();c.arc(0,0,r,0,pi*2);c.fill();c.stroke();
+  dot(c,-r*.38,-r*.45,r*.21,'#fff')
+ }else if(n===2){
+  c.strokeStyle='#e0fbff';c.lineCap='round';c.lineWidth=1;
+  c.beginPath();
+  for(let i=0;i<6;i++){
+   c.rotate(pi/3);c.moveTo(0,0);c.lineTo(0,r);
+   c.moveTo(-.27*r,r*.58);c.lineTo(0,r*.76);c.lineTo(.27*r,r*.58)
+  }
+  c.stroke()
+ }else if(n===3){
+  c.strokeStyle=ink;c.lineWidth=1.1;
+  c.beginPath();c.arc(0,0,r*.8,0,pi*2);
+  for(let i=0;i<8;i++){c.rotate(pi/4);c.moveTo(0,r*.77);c.lineTo(0,r*1.13)}
+  c.stroke();dot(c,0,0,r*.25,'#fffde0')
+ }else if(n===4)star5(c,0,0,r,ink,'#ffeed6');
+ else{
+  c.fillStyle=ink;c.beginPath();c.arc(0,0,r,-.31*pi,1.3*pi);
+  c.bezierCurveTo(-r*.82,r*.12,r*.55,r*.57,r*.56,-r*.83);c.fill()
+ }
+ c.restore()
+}
+function closingChime(c){
+ if(mode!=='won'||hunt||rush)return;
+ const at=items[lastPickup]||player;
+ const z=zoom(),x=at.x,y=Y(at.row)-13*z;
+ const t=motion?clamp(1.1-finish,0,1.1):.45;
+ const ink=festivalInk[level];
+ c.save();c.translate(x,y);c.scale(z/deckScale,z);
+ glow(c,0,0,64,'#ffd65288');
+ if(motion){
+  for(const delay of [0,.12]){
+   const u=(t-delay)/.74;
+   if(u<=0||u>=1)continue;
+   const radius=12+u*(2-u)*123;
+   c.globalAlpha=(1-u)*.9;c.strokeStyle=delay?ink:'#fff4bc';
+   c.lineWidth=(delay?2.3:4)*(1-u)+.25;
+   c.beginPath();c.arc(0,0,radius,0,2*pi);c.stroke();
+   if(!delay)for(let k=0;k<12;k++){
+    const a=k*pi/6+.37*u;
+    star(c,radius*Math.cos(a),radius*Math.sin(a),k%2?2:4,'#fff6bf')
+   }
+  }
+ }
+ c.restore();
+ c.save();c.lineCap='round';
+ for(let row=-1;row<5;row++){
+  const u=motion?clamp((t-abs(row-at.row)*.075)/.59,0,1):.72;
+  if(!u)continue;
+  const fy=Y(row),width=575*u*(2-u);
+  const left=Math.max(0,x-width),right=Math.min(512,x+width);
+  const peak=motion?Math.sin(pi*u):.6;
+  if(left<right&&peak>.01){
+   const width=right-left;
+   c.globalAlpha=peak*.65;c.fillStyle=grad(c,fy-20*z,20*z,[ink+'00',ink+'92']);
+   c.fillRect(left,fy-20*z,width,20*z);
+   c.globalAlpha=peak;c.strokeStyle='#fff3aa';c.lineWidth=2*z;
+   c.beginPath();c.moveTo(left,fy);c.lineTo(right,fy);c.stroke()
+  }
+  for(let j=0;j<10;j++){
+   const px=16+j*53+11*Math.sin(14*j+row);
+   const v=motion?clamp((t-.075*abs(row-at.row)-.00072*abs(px-x))/.72,0,1):.5;
+   if(v<=0||v>=1)continue;
+   c.globalAlpha=Math.min(1,5*v,3*(1-v));
+   const py=fy-z*(4+(18+17*Math.cos(j*7+row))*v+10*Math.sin(v*pi));
+   if((j+row)%3)star(c,px,py,2.35*z,'#fff7bb');
+   else festivalSpark(c,px,py,4.1*z,level,1.3*v+row)
+  }
+ }
+ c.restore()
+}
+
+function winNotice(){
+ const txt=chapter?'第'+(chapter.index+1)+'話　クリア！':lesson?'３つの単語が完成！':'鈴を'+done+'個集めたよ！　＋'+bonus+'点';
+ $('announce').textContent=$('touchTip').textContent=$('tip').textContent=txt;
+ frame.classList.remove('counterReady')
+}
+
+// The host's simulation tick is shared, but the personal best belongs to
+// this device. Never compare word sets, bonus rounds or previews.
+const canTimeBells=()=>!preview&&!chapter&&!lesson&&!hunt&&!rush;
+function bellTimeKey(){
+ return SAVE+'.bellTime.'+(duo()?'pair.':'solo.')+level
+}
+function fastestBells(){
+ if(!canTimeBells())return 0;
+ try{
+  const n=Number(localStorage.getItem(bellTimeKey()));
+  if(Number.isSafeInteger(n)&&n>0)return n
+ }catch{}
+ return 0
+}
+function timeToBeat(){
+ const n=fastestBells();
+ return n?'<small class="timeToBeat">'+(duo()?'ふたりの':'この面の')+'最速　'+clockLabel(n)+'</small>':''
+}
+function bellTimeResult(elapsed){
+ if(!canTimeBells()||elapsed<=0||done!==items.length)return '';
+ const before=fastestBells();
+ let text='最速 '+clockLabel(before||elapsed);
+ if(!before||elapsed<before){
+  try{localStorage.setItem(bellTimeKey(),String(elapsed))}
+  catch{return '<span class="bellTime">タイムを保存できませんでした</span>'}
+  if(before)text='最速更新！ '+clockLabel(before-elapsed)+'短縮'
+ }
+ return '<span class="bellTime">'+text+'</span>'
 }
 
 // The invitation is a short-lived PeerJS address. Only the two peers see the game stream.
@@ -5452,7 +5731,7 @@ function roundSetup(){
  const n=net;
  Object.assign(n,{sentAt:0,remoteDir:0,seq:0,ack:0,pending:[],incoming:[],sounds:[],bursts:[],
   clock:null,previous:null,countEnd:0,displayCount:0,latest:0});
- mode='count';$('ready').firstChild.textContent='ふたりの準備中…';
+ mode='count';updateCall();$('ready').firstChild.textContent='ふたりの準備中…';
  if(n.host){
   n.round++;
   sendPair({t:'round',round:n.round,level,set:lesson?.set,bonus:!!hunt,state:packet()});
@@ -5460,7 +5739,7 @@ function roundSetup(){
  }
 }
 function countdown(ms){
- net.countEnd=performance.now()+ms;net.displayCount=0;mode='count';$('ready').hidden=false
+ net.countEnd=performance.now()+ms;net.displayCount=0;mode='count';updateCall();$('ready').hidden=false
 }
 function pairTick(){
  const n=net;if(!n?.playing)return;
@@ -5472,7 +5751,7 @@ function pairTick(){
    if(v){
     const chr=names[lead],id=n.host?'1P':'2P';
     const tip=hunt?'星のドアで金のネズミを狙おう！':themes[level].hint;
-    $('ready').firstChild.innerHTML=id+'　'+chr+'　'+v+'<small>'+tip+'</small>';
+    $('ready').firstChild.innerHTML=id+'　'+chr+'　'+v+'<small>'+tip+'</small>'+timeToBeat();
     tone(440+110*(3-v),.075,'triangle',.08)
    }
   }
@@ -5508,7 +5787,7 @@ function processRemoteInput(){
 function packet(){
  // Send only the simulation state. The renderer generates spark particles locally.
  const n=net;
- return {at:performance.now(),tick,mode,ack:n.ack,dir:n.remoteDir,player,ally,hearts,power,
+ return {at:performance.now(),tick,mode,closing:finish>0?[finish,lastPickup]:undefined,ack:n.ack,dir:n.remoteDir,player,ally,hearts,power,
   quest:quest?[quest.key,quest.open,quest.gears,quest.until,quest.meteor,quest.paused,quest.mirrorUntil,quest.counters]:null,
   foes,doors,springs,items:items.map(i=>i.taken),charms:charms.map(i=>i.taken),hunt,score,done,bonus,chain,chainTimer,
   waves:waves.map(({x,row,dir,star,origin,t,meteor})=>({x,row,dir,star,origin,t,meteor})),whips,labels,impact,
@@ -5526,6 +5805,11 @@ function receiveState(f,reset=false){
  if(![f.score,f.tick,f.bonus,f.done,f.power,f.ally?.power].every(Number.isFinite)||
     !validHP(f.hearts)||!validHP(f.ally?.hp)||!f.player||f.sounds.length>20||f.bursts.length>20||
     !!f.hunt!==!!hunt||f.hunt&&(![9,12].includes(f.hunt.total)||f.hunt.limit!==20||!Number.isFinite(f.hunt.start)))throw Error();
+ if(f.mode==='won'||f.mode==='lost'){
+  const [remaining,index]=Array.isArray(f.closing)?f.closing:[];
+  finish=Number.isFinite(remaining)?clamp(remaining,0,1.1):finish;
+  lastPickup=Number.isInteger(index)&&index>=0&&index<items.length?index:-1
+ }
  const prev={ally,foes,waves,at:now},prevPlayer=player;
  n.previous=reset?null:prev;
  player=f.ally;ally=f.player;hearts=player.hp;power=player.power;ally.hp=f.hearts;ally.power=f.power;
@@ -5553,6 +5837,10 @@ function receiveState(f,reset=false){
  }else n.errX=n.errY=0
 }
 function guestFrame(dt){
+ advanceCall(dt);
+ if(mode==='won'||mode==='lost'){
+  finish=Math.max(0,finish-dt);advanceEffects(dt)
+ }
  const n=net;
  if(mode==='run'){
   n.replayDir=direction();predict(dt);
@@ -5628,7 +5916,10 @@ function onPair(m){
  }else if(m.t==='frame'){
   if(m.state.mode==='run'&&mode==='count'){mode='ready';begin()}
   receiveState(m.state);
-  if(['lost','won'].includes(m.state.mode)){mode=m.state.mode;silence()}
+  if(['lost','won'].includes(m.state.mode)){
+   if(mode!=='won'&&m.state.mode==='won'&&!hunt)winNotice();
+   if(mode!==m.state.mode){mode=m.state.mode;updateCall();silence()}
+  }
  }else if(m.t==='result'){
   receiveState(m.state,true);
   if(m.won===true&&!hunt){unlocked=Math.max(unlocked,Math.min(level+1,4));save()}
@@ -5704,7 +5995,8 @@ let last=0;
 function loop(m){
  let dt=last?clamp((m-last)/1000,0,.066):0;last=m;time+=dt;
  if(title){if($('shade').hidden)paintTitle(ctx)}
- else if(mode!=='pause'&&mode!=='result'){
+ else if(mode==='result')animatePrize();
+ else if(mode!=='pause'){
   if(guest())guestFrame(dt);else{advance(dt);paint(ctx)}
   music();pairTick()
  }
@@ -5814,7 +6106,7 @@ function showPlay(){
 }
 function readyMessage(){
  const tip=chapter?chapter.episode.goal:rush?'30秒！　ジャンプとドアで星あつめ':hunt?'星のドアで金のネズミを狙おう！':lesson?(lesson.hints?'金色の文字を集めて３つの単語を作ろう！':'お手本を見て、左から順に文字を取ろう！'):'鈴を'+items.length+'個集めるとクリア！';
- $('ready').firstChild.innerHTML=tip+(chapter?'<small>'+chapter.episode.guide+'</small>':rush?'<small>10個で１つ星　20個で２つ星　30個で３つ星！</small>':hunt?'':'<small>'+themes[level].hint+'</small>')+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+' でスタート'+(hunt?'　制限時間 20秒':'')+'</small>';
+ $('ready').firstChild.innerHTML=tip+(chapter?'<small>'+chapter.episode.guide+'</small>':rush?'<small>10個で１つ星　20個で２つ星　30個で３つ星！</small>':hunt?'':'<small>'+themes[level].hint+'</small>')+timeToBeat()+'<small>'+(preview?'おためし　':'')+(touch?'◀  ▶':'←  →')+(canTimeBells()?' で計測スタート':' でスタート')+(hunt?'　制限時間 20秒':'')+'</small>';
  $('tip').textContent=tip;$('announce').textContent=(hunt?'金のネズミを追え！':worlds[level])+'。'+tip;
 }
 function updateHUD(){
@@ -5827,7 +6119,7 @@ function updateHUD(){
   }).join('')
  }
  $('hp').replaceChildren();for(let i=0;i<3;i++){let el=document.createElement('i');el.className='icon';icon(el,hearts>i?'heart':'lost');$('hp').append(el)}
- $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length);spellHUD();if(rush)updateRushHUD()
+ $('hp').setAttribute('aria-label','残り'+hearts);$('count').textContent=done+' / '+(hunt?hunt.total:items.length);spellHUD();updateCall();if(rush)updateRushHUD()
 }
 function updateHint(){
  showChain();
@@ -5850,10 +6142,11 @@ function updateHint(){
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
  let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':
-  counter?'ドアでカウンター！　＋300点':found?medalNews():notice?notice:hintTime>0?hint:
+  counter?'ドアでカウンター！　＋300点':found?medalNews():calling()?chimeClue():notice?notice:hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
+  player.row===-1&&!player.air&&lastTip?lastTip:
   player.row===-1&&!player.air?'顔のマークが自分の位置　穴まで歩くと下へ':
  outside(player)?(player.ridden?'館に戻ると、またつたを使えるよ':'ベランダのつたで自動移動'):
  player.air?'大ジャンプ中は左右で着地　落下中は１段下にも行けるよ':
@@ -5866,10 +6159,11 @@ function updateHint(){
  stageTip()?stageTip():
  iceStage()&&tick<7?'氷の床は少し手前で指をはなそう！':
  lesson?(lesson.hints?'金色の「'+nextLetter()+'」を取ろう！':'お手本の左から順に集めよう！')+'　音のボタンで発音を聞けるよ':
- tick<5?'鈴を'+items.length+'個集めるとクリア！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
+ tick<3?'鈴を'+items.length+'個集めるとクリア！':
+ tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if($('tip').textContent!==s)$('tip').textContent=s;
  if(touch){
-  const guide=mode==='ready'?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):
+  const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):
     hintTime<=0&&player.air?.plunge?'そのまま下へ　左右で着地する側を選べるよ':
     hintTime<=0&&player.air?.climb?'つたで自動移動中':s;
   if($('touchTip').textContent!==guide)$('touchTip').textContent=guide
@@ -5906,8 +6200,9 @@ function help(){
  const first=chapter?'<i class="icon" data-art="book"></i><p><strong>'+chapter.episode.goal+'</strong><br>'+chapterHint()+'<br>クリアすると次のお話が読めるよ。</p>':english?
   '<i class="icon" data-art="book"></i><p><strong>英語のつづりを左から順に集めて３問クリア！</strong><br>'+(hintsEnabled()?'取れる文字が金色に光るよ。':'ヒントなし。集めた文字は緑になるよ。')+'音のボタンで発音を聞こう。屋根裏は穴まで歩くと下へ。</p>':
   '<i class="icon" data-art="bell"></i><p><strong>５フロアと屋根裏の鈴を全部集めよう！</strong><br>左右で移動。ベランダのつたで２階と４階を自動で行き来。屋根裏は左右に歩くと穴から落ちるよ。</p>';
+ const locator=(chapter?items.length:!english&&!hunt)?'<i class="icon" data-art="bell"></i><p><strong>'+ (touch?'画面上の鈴をタップ':'Ｈキーか画面上の鈴をクリック')+'で鈴さがし！</strong><br>残りの鈴が下の階から順に光るよ。</p>':'';
  const operation=touch?'右のドアボタン':'スペースキー';
- dialog('help','<h2 id="heading">あそびかた</h2><div class="rules">'+first+
+ dialog('help','<h2 id="heading">あそびかた</h2><div class="rules">'+first+locator+
  '<i class="icon" data-art="spring"></i><p><strong>左右を押し続けると１段上へ。</strong><br>バネで手をはなすと屋根裏まで大ジャンプ！ 好きな高さで左右を押して着地。元のバネまで落ちてきたら左右で１段下へ。</p>'+
  '<i class="icon" data-art="crack"></i><p><strong>同じバネで３回跳ぶと赤くなるよ。</strong><br>４回目で破れて下へ。最下段で落ちるとハートが１つ減るよ。破れたバネは７秒で復活！</p>'+
  '<i class="icon" data-art="tail"></i><p><strong>ピンクのしっぽを取ると８秒間パワーアップ！</strong><br>近づいた敵を自動で吹っ飛ばすよ。</p>'+
@@ -5952,11 +6247,12 @@ function results(won){
  let ending=won&&level===4;if(!won)sound('over');
  let head=won?ending?'全５面クリア！':'ステージクリア！':'ゲームオーバー';
  let line=['「見事な跳びっぷりだ！<br>次は水鏡の洞窟で会おう。」','「鈴の音が波に乗って、<br>氷晶の書庫まで届いたわ。」','「氷がとけて本が開いたぞ。<br>続きは時計塔にあるよ。」','「さあ、夜明けの前に<br>星降る庭へ！」','「今夜の星祭りは、<br>ふたりの鈴で始めましょう！」'][level];
- const seconds=String(Math.floor(tick/60)).padStart(2,'0')+'分'+String(Math.floor(tick%60)).padStart(2,'0')+'秒';
+ const elapsed=R(tick*100),seconds=clockLabel(elapsed);
+ const stageBest=won?bellTimeResult(elapsed):'';
  const pass='<div class="roundFacts"><b>'+seconds+'</b>'+(quest?.counters?'<b>反撃 ×'+quest.counters+'</b>':'')+'<b>クリア ＋'+bonus+'点</b></div>';
  dialog('result',post(stageName(),head)+
  (lesson?lessonResult()+(won?pass:'<p>集めた文字　'+done+' / '+items.length+'</p>'):won?'<div class="story"><p><strong>'+lords[level]+'</strong><br>'+line+'</p></div>'+pass:'<p>'+(duo()?'ふたり':names[lead])+'が集めた鈴　'+done+' / '+items.length+'</p>')+
- medalLine()+scoreLine()+
+ medalLine()+scoreLine(stageBest)+
  '<div class="line"><button id="go" class="action gold">'+(won?ending?'もう１周':hasHunt()?'ボーナスへ':'次の面へ':'もう一度')+'</button><button id="home" class="action blue">タイトルへ</button></div>',{go:()=>{closeModal();if(won&&hasHunt()){startHunt();return}if(won)level=(level+1)%5;start(!won||ending)},home});
  if(guest())guestResults();
  paintPrize(won)
@@ -5966,7 +6262,9 @@ function expand(){
  else document.documentElement.requestFullscreen?.().catch(()=>{})
 }
 function down(d,key){
- if(!['run','ready'].includes(mode))return;begin();keys.set(key,d);sendControls();$(d<0?'left':'right').classList.add('pressed')
+ if(!['run','ready'].includes(mode))return;
+ if(document.activeElement===$('bellCall'))$('bellCall').blur();
+ begin();keys.set(key,d);sendControls();$(d<0?'left':'right').classList.add('pressed')
 }
 function up(key){
  let d=keys.get(key);keys.delete(key);if(d)sendControls();if(d&&![...keys.values()].includes(d))$(d<0?'left':'right').classList.remove('pressed')
@@ -5975,6 +6273,12 @@ document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('keydown',ev=>{
  if(ev.altKey||ev.metaKey||ev.ctrlKey)return;
  let k=ev.code;
+ if(k==='KeyH'&&canCall()&&$('shade').hidden){
+  ev.preventDefault();if(!ev.repeat){unlockAudio();callBells()}return
+ }
+ if((k==='Enter'||k==='Space')&&ev.target===$('bellCall')&&canCall()){
+  ev.preventDefault();if(!ev.repeat){unlockAudio();$('bellCall').click()}return
+ }
  if(ev.target?.id==='roomToken'&&k!=='Tab'){
   if(k==='Enter'){$('joinRoom').click();ev.preventDefault()}
   else if(k==='Escape')leaveRoom();return
