@@ -1679,7 +1679,19 @@ function paint(c){
  if(mode==='run'&&near&&!near.cool&&near.row>=0&&!hunt&&!rush)doorRange(c,near);
  for(const w of waves)drawWave(c,w);
  if(mode==='won'&&items[lastPickup]?.row!==-1)closingChime(c);
- for(const e of foes){if(e.id===4)scoutRoute(c,e);strike(c,e);drawActor(c,e);if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)}
+ let arrival=mode==='run'&&incomingFoe();
+ for(const e of foes){
+  if(e.id===4){
+   scoutRoute(c,e);
+   // A rising bubble passes through the floor. Keep its face and the
+   // counter jewel in front of the landing ring during the ascent.
+   if(arrival?.special&&arrival.air&&e.row>arrival.row){
+    arrivalCue(c,arrival);arrival=null
+   }
+  }
+  strike(c,e);drawActor(c,e);
+  if(frozenTime()&&!e.sky&&!e.gone)frozenRing(c,e)
+ }
  for(const w of whips)tailSwirl(c,w.x,Y(w.row)-10*zoom(),w.dir,w.t/.35);
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
@@ -1713,7 +1725,7 @@ function paint(c){
  }
  if(doorTag||retry)instructionTag(c,doorTag?doorPrompt:retry,doorTag);
  else promptSlot=null;
- if(mode==='run'){c.globalAlpha=1;arrivalCue(c)}
+ if(mode==='run'){c.globalAlpha=1;if(arrival)arrivalCue(c,arrival)}
  if(ally){c.globalAlpha=1;personTag(c,ally);personTag(c,player)}
  else if(mirrored&&tick>=2.6&&hpOf(player)&&player.y>-.5)mirrorPointer(c)
  c.restore()
@@ -3471,6 +3483,42 @@ const mouseCells=[
 // moon sheet is still drawn exclusively as an item. All poses are foot anchored.
 const chaseArt=[art.moonRun,art.tideRun,art.iceRun,art.clockRun,art.starsRun];
 const MOUSE_REST=-1, MOUSE_REACH=0, MOUSE_LOW=1, MOUSE_PUSH=2, MOUSE_LEAP=3, MOUSE_HIT=4, MOUSE_DAZED=5;
+// The guide, host and guest all have the same flight and reply clocks.
+// Pose changes depend only on those clocks, never on the render cadence.
+function scoutFlightPose(f,p){
+ const a=f.air,u=clamp(a.t/a.duration,0,1);
+ p.frame=MOUSE_LEAP;
+ if(!motion)return;
+ const wave=Math.sin(pi*u),release=clamp(u/.14,0,1);
+ if(a.scout==='bubble'){
+  // Feet trail a rising bubble and reach down earlier on the way back.
+  const up=a.row<f.row,sway=Math.sin(2*pi*u);
+  p.frame=u<.14?MOUSE_PUSH:u<(up ? .79 : .62)?MOUSE_LEAP:MOUSE_REACH;
+  p.lean=.12*sway+p.face*((up?-.15:.09)*wave-.1*(1-release));
+  p.stretch=1-.14*(1-release)+.045*Math.sin(4*pi*u)+(up ? .023 : -.024)*wave;
+  p.lift=.045*wave-.025*sway
+ }else{
+  // Follow the slope of the jump. Unfold the leading foot before contact.
+  p.frame=u<.22?MOUSE_PUSH:u<.72?MOUSE_LEAP:MOUSE_REACH;
+  p.lean=-p.face*Math.cos(pi*u)*(.11+.24*wave);
+  p.stretch=1-.16*(1-release)+.09*Math.sin(3*pi*u);
+  p.lift=.055*wave
+ }
+ p.lift+=(p.stretch-1)*.5
+}
+function scoutArrivalPose(f,p,n){
+ const age=clamp(arrivalWindow-f.replyLeft,0,scoutWait);
+ p.frame=MOUSE_LOW;
+ if(!motion)return;
+ const land=n===1 ? .14 : n===3 ? .095 : .12;
+ const down=age<land;
+ const u=down?age/land:(age-land)/(scoutWait-land);
+ const weight=Math.sin(pi*u);
+ p.frame=down?MOUSE_LOW:u<.57?MOUSE_PUSH:MOUSE_REACH;
+ p.stretch=1+weight*(down?(n===4?-.19:-.135):.07);
+ p.lift=(p.stretch-1)*.5;
+ p.lean=p.face*(down?(.11*(1-u)+weight*(n===1 ? .035 : .085)):-.095*weight)
+}
 function mousePose(f,n=level,gold=!!hunt){
  const boss=!gold&&f.id===(n?3:2);
  const p={frame:MOUSE_REST,face:f.face,lift:0,lean:0,stretch:1,stride:-1,weight:boss?1.15:1,beat:0};
@@ -3492,6 +3540,8 @@ function mousePose(f,n=level,gold=!!hunt){
    p.stretch=.98+.045*Math.sin(t*13);
    if(t<.21){p.frame=MOUSE_LOW;p.stretch=.94+.12*(1-t/.21)}
   }
+ }else if(a?.scout){
+  scoutFlightPose(f,p)
  }else if(a){
   const exit=a.exit?.t||0;
   p.frame=MOUSE_LEAP;
@@ -3506,6 +3556,8 @@ function mousePose(f,n=level,gold=!!hunt){
    p.stretch=1+.055*clamp(abs(v)/8,0,1);
    if(p.frame===MOUSE_LOW)p.stretch=.93
   }
+ }else if(f.id===4&&f.replyLeft>arrivalWindow-scoutWait){
+  scoutArrivalPose(f,p,n)
  }else if(f.padLane!=null&&f.wait>0&&f.inv>0){
   p.frame=MOUSE_LOW;
   if(motion){
@@ -3739,6 +3791,34 @@ function scoutBubble(c,x,y,r){
  c.beginPath();c.arc(x,y,r*.83,3.6,4.53);c.strokeStyle='#fff';c.lineWidth=r*.1;c.stroke();
  dot(c,x+r*.57,y+r*.53,r*.095,'#ffcefc')
 }
+// Draw the scarf's trail in world coordinates so it follows the same arc
+// in tall rooms, in a mirror and on the miniature practice stage.
+function cometTrail(c,e,a,yAt,u){
+ const scene=yAt===Y,z=scene?zoom():1.2,scaleX=scene?deckScale:1;
+ const span=Math.min(u,.41),length=a.x-a.from,dx=length*scaleX;
+ if(span<=0)return;
+ // Offset perpendicular to the trajectory. On a phone the climb is
+ // almost vertical, so vertical offsets alone collapse into one stripe.
+ const height=.68*(yAt(e.row+1)-yAt(e.row)),curve=[];
+ for(let i=0;i<=8;i++){
+  const v=u-span*(1-i/8),dy=-height*pi*Math.cos(pi*v);
+  const x=a.from+length*v,y=yAt(e.row)-height*Math.sin(pi*v)-15*z;
+  const width=z*(.4+i*.32)/Math.hypot(dx,dy);
+  curve.push({x,y,nx:-Math.sign(dx)*dy*width/scaleX,ny:abs(dx)*width})
+ }
+ c.save();c.globalAlpha*=.92*clamp((1-u)*9,0,1);
+ for(let j=-1;j<=1;j++){
+  c.fillStyle=['#ff69a5','#ffea7c','#60fffc'][j+1];
+  c.beginPath();
+  for(const p of curve)c.lineTo(p.x+p.nx*(j-.57),p.y+p.ny*(j-.57));
+  for(let i=curve.length-1;i>=0;i--){
+   const p=curve[i];c.lineTo(p.x+p.nx*(j+.57),p.y+p.ny*(j+.57))
+  }
+  c.fill()
+ }
+ if(u>.41)star(c,curve[0].x,curve[0].y,1.7*z,'#fffadc');
+ c.restore()
+}
 function scoutRoute(c,e,n=level,yAt=Y,t=motion?mechanismTime():0){
  if(e.gone||e.sky||e.stun>0)return;
  const s=e.skill||e.air;
@@ -3757,7 +3837,10 @@ function scoutRoute(c,e,n=level,yAt=Y,t=motion?mechanismTime():0){
  }else{
   if(kind==='vault'){
    const x0=s.from??e.x;
+   const travel=motion&&s.scout&&x!==x0?clamp((e.x-x0)/(x-x0),0,1):0;
+   if(travel)cometTrail(c,e,s,yAt,travel);
    for(let i=1;i<9;i++){
+    if(i/9<travel)continue;
     const u=i/9;
     star(c,x0+(x-x0)*u,yAt(e.row-.68*Math.sin(pi*u))-9,1.45+.5*Math.sin(t*10+i),color)
    }
@@ -3777,6 +3860,29 @@ function scoutRoute(c,e,n=level,yAt=Y,t=motion?mechanismTime():0){
  }
  c.restore()
 }
+function bubbleRide(c,e){
+ const a=e.air,u=motion?clamp(a.t/a.duration,0,1):0;
+ const flex=.045*Math.sin(4*pi*u);
+ c.save();c.scale(1+flex,1-flex);
+ scoutBubble(c,0,-.6,17.5);c.restore();
+ for(const side of [-1,1]){
+  const t=cycle(u*1.6+(side>0 ? .81 : .13));
+  c.save();c.globalAlpha*=Math.min(1,t*6,(1-t)*6);
+  scoutBubble(c,side*(14+4*Math.sin(pi*t)),14-t*29,1.7+1.6*Math.sin(pi*t));
+  c.restore()
+ }
+}
+function scoutTouchdown(c,e,n){
+ const u=clamp((arrivalWindow-e.replyLeft)/scoutWait,0,1);
+ if(u>=1)return;
+ c.save();c.globalAlpha*=1-u*u;
+ for(const side of [-1,1]){
+  const x=side*(9+14*u),y=11-Math.sin(pi*u)*8;
+  if(n===1)scoutBubble(c,x,y-u*10,3.4-2.6*u);
+  else star(c,x,y,3.2-1.9*u,n===3?'#efbaff':side<0?'#ff8eb4':'#ffe885')
+ }
+ c.restore()
+}
 function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
  if(e.sky||e.stun>0)return;
  const color=scouts[n].color;
@@ -3786,17 +3892,15 @@ function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
   p.frame=MOUSE_LOW;
   const u=e.skill.t/e.skill.duration;
   p.stretch=motion?.98-.14*u:1;
-  if(motion)p.lean=-e.face*.11*u;
+  if(motion){p.lean=-e.face*.11*u;p.lift=(p.stretch-1)*.5}
   glow(c,0,0,23,color+'82')
  }
+ if(e.air?.scout==='bubble')bubbleRide(c,e);
+ else if(motion&&!e.air&&e.replyLeft>arrivalWindow-scoutWait)scoutTouchdown(c,e,n);
  if(counterActive(e,n)){
   const y=warning?-17:-19;
   const fraction=warning?clamp(e.skill.t/e.skill.duration,0,1):1;
   counterMark(c,0,y,color,fraction,warning)
- }
- if(e.air?.scout==='bubble'){
-  scoutBubble(c,0,-.6,17.5);
-  scoutBubble(c,-14,11,3);scoutBubble(c,15,-13,2)
  }
  c.scale(p.face,1);
  if(e.skill?.kind==='dash'){
@@ -3805,8 +3909,6 @@ function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
  }else if(n===2&&e.run&&!e.air){
   if(motion)p.lean+=clamp(e.glide/400,-.16,.16);
   for(let i=0;i<3;i++)star(c,-8-i*4,12+2*Math.sin(t*9+i),1.4,'#aaf6ff')
- }else if(e.air?.scout==='vault'){
-  for(let i=0;i<4;i++)star(c,-10-4*i,2+4*Math.sin(t*8+i),2.1-i*.3,['#ff8ed5','#ffe894','#8afbcc','#b3caff'][i])
  }
  c.restore()
 }
@@ -5763,9 +5865,7 @@ function landingWarning(threat){
  if(!threat)return '';
  return threat.special?scouts[level].name+'に注意！　赤い輪から離れよう':arrivalAdvice
 }
-function arrivalCue(c){
- const threat=incomingFoe();
- if(!threat)return;
+function arrivalCue(c,threat){
  const {x,row,shaft,air,delay,special}=threat,k=portrait?1.33:1;
  const ink='#35132e',red=air?'#ff6555':'#ff3155',bright='#fff1ce';
  c.save();c.translate(x,Y(row)-.5);
@@ -5778,6 +5878,9 @@ function arrivalCue(c){
  // Special landings have no shaft. Hang the countdown just under
  // the platform so an overlapping hero cannot hide the warning.
  if(special){
+  // The countdown starts at touchdown. Keep the approach clear for
+  // a bubble rising through this floor.
+  if(air){c.restore();return}
   // A partner on the floor below can put their nameplate against this
   // platform in the wide view. Leave the red ring, but keep their tag clear.
   if(ally&&abs(ally.x-x)<33*k&&ally.y>row&&Y(ally.y)-Y(row)<65*k){
