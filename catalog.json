@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.9.0",
+      "version": "2.10.0",
       "day": "2026-12-20",
-      "updated": 1797728206000,
-      "revision": "4450bff880ba63042e5e578d"
+      "updated": 1797767564000,
+      "revision": "867e2ed5d553dc58ecb3b69d"
     },
     "walk": {
       "version": "0.4.7",
