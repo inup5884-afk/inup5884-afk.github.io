@@ -264,7 +264,7 @@
     const before = rendered;
     try {
       const [catalog, sites] = await Promise.all([
-        window.refreshHidamariCatalog?.(automatic),
+        window.refreshHidamariCatalog?.(automatic,!automatic),
         automatic && pending ? pending.then(check) : check()
       ]);
       if (!catalog || !sites.all) {

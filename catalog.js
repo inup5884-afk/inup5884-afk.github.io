@@ -2,9 +2,10 @@
   'use strict';
   if (window.top !== window.self) return;
   const source = 'https://raw.githubusercontent.com/inup5884-afk/inup5884-afk.github.io/app-catalog/catalog.json';
+  const contents = 'https://api.github.com/repos/inup5884-afk/inup5884-afk.github.io/contents/catalog.json?ref=app-catalog';
   const cache = 'hidamari.square.catalog.v1';
   const pinned = new Set([...document.querySelectorAll('.grid a[data-app]')].map(link => link.pathname));
-  let last = '', pending = null, checked = 0, snapshot = null;
+  let last = '', pending = null, checked = 0, snapshot = null, nextComparison = 0;
 
   function local(path) {
     if (typeof path !== 'string' || !/^\/(?!\/)[A-Za-z0-9_.%/-]+$/.test(path)) return false;
@@ -103,14 +104,21 @@
     const detail = current ? 'current' : snapshot ? 'previous' : 'missing';
     document.dispatchEvent(new CustomEvent('hidamari:catalog-status', {detail}));
   }
-  async function loadCatalog(force) {
+  async function readCatalog(url, timeout, headers) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), timeout);
     try {
-      const r = await fetch(force ? source + '?check=' + Date.now() : source, {credentials:'omit', referrerPolicy:'no-referrer',
-        cache:'no-cache', signal:controller.signal});
-      if (!r.ok) throw Error('catalog unavailable');
-      const data = await r.json();
+      const r = await fetch(url, {credentials:'omit', referrerPolicy:'no-referrer',
+        cache:'no-cache', headers, signal:controller.signal});
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+    finally { clearTimeout(timer); }
+  }
+  async function loadCatalog(force, request) {
+    try {
+      const raw = await readCatalog(force ? source + '?check=' + Date.now() : source, 12000);
+      const other = await request.comparison;
+      const data = generation(other) > generation(raw) ? other : raw;
       // Another tab can publish a more recent result while this request is pending.
       const saved = savedCatalog();
       if (saved && generation(saved.data) > generation(data)) throw Error('stale catalog');
@@ -126,17 +134,27 @@
       report(false);
       return false;
     }
-    finally { clearTimeout(timer); }
   }
-  function refresh(force = false) {
-    if (pending) return pending;
+  function refresh(force = false, manual = false) {
+    if (pending && !manual) return pending.done;
     if (force !== true && (document.hidden || Date.now() - checked < 5 * 60 * 1000)) return;
-    pending = loadCatalog(force === true).finally(() => { pending = null; });
-    return pending;
+    // The raw file can stay cached for several minutes after publication.
+    // Only a deliberate reload checks the same public file via the Contents API.
+    // Join an in-flight fetch and limit the extra request to once per two minutes.
+    const request = pending || {};
+    if (manual && !request.comparison && performance.now() >= nextComparison) {
+      nextComparison = performance.now() + 120000;
+      request.comparison = readCatalog(contents, 3500, {Accept:'application/vnd.github.raw+json'});
+    }
+    if (!pending) {
+      pending = request;
+      request.done = loadCatalog(force === true, request).finally(() => { pending = null; });
+    }
+    return request.done;
   }
   // A request from the previous connection may still be waiting for its timeout.
-  window.refreshHidamariCatalog = (reconnected = false) =>
-    reconnected && pending ? pending.then(() => refresh(true)) : refresh(true);
+  window.refreshHidamariCatalog = (reconnected = false, manual = false) =>
+    reconnected && pending ? pending.done.then(() => refresh(true)) : refresh(true,manual);
   const recent = savedCatalog();
   if (recent && Date.now() - recent.checked < 86400000) show(recent.data);
   window.addEventListener('storage', event => {
