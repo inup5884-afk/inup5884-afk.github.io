@@ -92,8 +92,8 @@ function speak(id,part=0,manual=true,rate=1){
  voice.pause();resetVoiceButton();
  const a=rate<1?'slow':part?'sentence':'listen';
  voiceButton=popup?$('#panel [data-act="'+a+'"][data-i="'+id+'"]'):$('#field [data-act=word]');
- const button=voiceButton;
- if(popup==='pause'||popup==='treasure'||popup==='treasureResult'){
+ const button=voiceButton,retry=button?.closest('.pauseAudio,.treasureAudio,.listenTools');
+ if(retry){
   for(const failed of $$('#panel .audioFailed')){
    failed.setAttribute('aria-label',failed.dataset.normalLabel);
    failed.classList.remove('audioFailed');
@@ -105,13 +105,12 @@ function speak(id,part=0,manual=true,rate=1){
  voice.play().catch(error=>{
   if(error.name==='AbortError'||request!==voiceRequest||(button&&!button.isConnected))return;
   voice.pause();resetVoiceButton();
-  if(button?.closest('.pauseAudio,.treasureAudio')){
+  if(retry){
    button.dataset.normalLabel=button.getAttribute('aria-label');
    button.classList.add('audioFailed');
    button.setAttribute('aria-label','再生できませんでした。もう一度'+button.dataset.normalLabel);
    button.insertAdjacentHTML('beforeend','<span class="retryVoice" role="status">音が出ないよ<br>もう一度</span>')
-  }else if(popup==='listenQuiz')$('.quizLine p').textContent='もう一度押してね';
-  else if(manual&&mode==='play'&&!popup)notice('もう一度押してね')
+  }else if(manual&&mode==='play'&&!popup)notice('もう一度押してね')
  });
 }
 function syncTools(){

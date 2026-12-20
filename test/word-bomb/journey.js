@@ -200,6 +200,21 @@ function retryMissed(){
  if(popup!=='recap'||!quiz?.wrong.length||quiz.wrong.length>=quiz.full.length)return;
  quizStart(quiz.wrong,quiz.study,quiz.full)
 }
+// The question and its accessible labels must not reveal the spelling.
+function quizAudio(w,answered=false){
+ return `<button class="minor" data-act="listen" data-i="${w.id}" aria-label="単語をもう一度聞く">${icon('sound')}<span>もう一度</span></button>
+ <button class="minor" data-act="slow" data-i="${w.id}" aria-label="単語をゆっくり聞く　0.75倍速">${icon('slow')}<span>ゆっくり</span></button>
+ ${answered?`<button class="minor" data-act="sentence" data-i="${w.id}" aria-label="${w.en} の例文を聞く">${icon('sound')}<span>例文</span></button>`:''}`
+}
+function quizProgress(q){
+ if(q.deck.length===1)return '';
+ const label='ここまで正解 '+q.hits+'問、復習 '+q.wrong.length+'問';
+ return `<div class="quizProgress" role="img" aria-label="${label}">${q.deck.map((w,i)=>{
+  if(i===q.index)return '<span class="now">'+icon('sound')+'</span>';
+  if(i>q.index)return '<span>'+icon('star')+'</span>';
+  return q.wrong.includes(w)?'<span class="review">'+icon('book')+'</span>':'<span class="won">'+icon('star')+'</span>'
+ }).join('')}</div>`
+}
 function askWord(){
  const q=quiz,w=q.deck[q.index];
  q.answered=false;
@@ -209,12 +224,13 @@ function askWord(){
   if(answers.length===3)break
  }
  const variants=mix(answers);
- panel('listenQuiz',q.title+'　'+(q.index+1)+' / '+q.deck.length,`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p>どの意味かな？</p><div class="listenTools">${btn('listen',icon('sound')+'もう一度','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div></div>
- <div class="choices">${variants.map(x=>btn('answer',x.ja,'choice',x.id)).join('')}</div><div id="verdict" role="status"></div>`);
+ q.choices=variants.map(x=>x.id);
+ panel('listenQuiz',q.title+'　'+(q.index+1)+' / '+q.deck.length,`<div class="quizLine">${hero(q.study?q.index%2:1-game.player)}<div><p role="status">どの意味かな？</p><div class="listenTools" role="group" aria-label="聞き直す">${quizAudio(w)}</div></div></div>
+ <div class="choices">${variants.map((x,k)=>`<button class="choice" data-act="answer" data-i="${x.id}" aria-keyshortcuts="${k+1}"><b>${k+1}</b><span>${x.ja}</span></button>`).join('')}</div><div id="verdict" role="status">${quizProgress(q)}</div>`);
  speak(w.id,0,true)
 }
 function answerWord(id){
- const q=quiz;if(popup!=='listenQuiz'||!q||q.answered)return;
+ const q=quiz;if(popup!=='listenQuiz'||!q||q.answered||!q.choices.includes(id))return;
  q.answered=true;const w=q.deck[q.index],ok=id===w.id;
  q.respondedAt=performance.now();q.lastOK=ok;
  if(ok){delete opts.review[w.id];q.hits++;chime([660,830,990])}
@@ -222,10 +238,17 @@ function answerWord(id){
  save();
  for(const el of $$('.choice')){
   const target=+el.dataset.i;el.disabled=true;
-  if(target===w.id){el.classList.add('rightChoice');el.innerHTML=icon('check')+el.textContent}
-  else if(target===id)el.classList.add('wrongChoice')
+  if(target===w.id||target===id){
+   const correct=target===w.id;
+   el.classList.add(correct?'rightChoice':'wrongChoice');
+   el.querySelector('b').innerHTML=icon(correct?'check':'x');
+   el.setAttribute('aria-label',(correct?'正解　':'選んだ答え　')+data[target].ja)
+  }
  }
- $('#verdict').innerHTML=`<div><b>${w.en}</b>　${w.ja}</div>${btn('quizNext',q.index===q.deck.length-1?'結果を見る':'次の問題へ','primary')}`;
+ $('.quizLine p').innerHTML=`${ok?'正解！':'答えは'} <b lang="en">${w.en}</b><span>${w.ja}</span>`;
+ // Retire the question buttons so a delayed audio failure cannot change the answer.
+ $('.listenTools').innerHTML=quizAudio(w,true);
+ $('#verdict').innerHTML=`<div class="example"><div class="en" lang="en">${emphasize(w)}</div><div class="jpLine">${w.meaning}</div></div>${btn('quizNext',q.index===q.deck.length-1?'結果を見る':'次の問題へ','primary')}`;
  $('#verdict button').focus({preventScroll:true})
 }
 function nextWord(){

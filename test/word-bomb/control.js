@@ -88,10 +88,11 @@ document.addEventListener('keydown',e=>{
  if(popup==='album'&&['ArrowLeft','ArrowRight'].includes(e.code)){
   e.preventDefault();if(!e.repeat)clickAction('leaf',(album.i+(e.code==='ArrowLeft'?9:1))%10);return
  }
- if(popup==='treasure'&&!e.shiftKey&&/^(Digit|Numpad)[1-3]$/.test(e.code)){
+ if((popup==='treasure'||popup==='listenQuiz')&&!e.shiftKey&&/^(Digit|Numpad)[1-3]$/.test(e.code)){
   e.preventDefault();
-  const id=game.chest?.choices[Number(e.code.at(-1))-1];
-  if(!e.repeat&&id!=null)clickAction('treasureAnswer',id);
+  const listening=popup==='listenQuiz',index=Number(e.code.at(-1))-1;
+  const id=(listening?quiz:game.chest)?.choices[index];
+  if(!e.repeat&&id!=null&&(!listening||!quiz.answered))clickAction(listening?'answer':'treasureAnswer',id);
   return
  }
  if(popup==='sortWord'&&/^Key[A-Z]$/.test(e.code)){
