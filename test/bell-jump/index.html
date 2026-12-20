@@ -1590,7 +1590,9 @@ function drawActor(c,e){
  if(e.y<-.5){c.beginPath();c.rect(-48,Y(-1)-(portrait?45:33),608,worldH);c.clip()}
  if(!flying){c.fillStyle='#10092795';c.beginPath();c.ellipse(x,Y(e.y)-.4,10*z,1.8*z,0,0,Math.PI*2);c.fill()}
  if(mine&&iceStage()&&!flying)skateSpray(c,e,x,Y(e.y));
- if(mine&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
+ const guard=e===player?guardLeft(e):0;
+ if(guard)guardDial(c,x,y,h,guard);
+ else if(mine&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
  if(!mine&&e.inv>0)c.globalAlpha=.75;
  if(mine&&!e.air&&hpOf(e)){
   const tint=e===player?'#ffd36c4e':'#7fefff40';
@@ -1628,7 +1630,8 @@ function drawActor(c,e){
   if(e.id===4)scoutLook(c,e,pose,h);
   drawChaser(c,level,e.id,pose,h,!!hunt)
  }
- c.restore()
+ c.restore();
+ if(guard)guardBadge(c,x,y,guard)
 }
 // Render expensive paths and downsample the high-resolution art once per size.
 const tiles=new Map();
@@ -2517,7 +2520,7 @@ function stepWaves(dt){
 function loseLife(e,p){
  if(!hpOf(p)||simulating)return;
  p.vx=p.skid=0;setHP(p,hpOf(p)-1);updateHUD();sound('hit');impact=.22;hitStop=ally?0:.075;
- p.inv=3;p.stun=.28;if(e){e.stun=1.65;p.face=e.x<p.x?-1:1}chain=0;chainTimer=0;
+ p.hurtAt=tick;p.inv=3;p.stun=.28;if(e){e.stun=1.65;p.face=e.x<p.x?-1:1}chain=0;chainTimer=0;
  burst(p.x,p.y-.3,'#ff7a98');if(!hpOf(p)){
   p.run=false;givePower(p,0)
  }
@@ -5934,6 +5937,76 @@ function landingMarks(c){
  c.restore()
 }
 
+// Use the actual immunity countdown. The timestamp only identifies the
+// longer protection after losing a heart or being rescued. Short grants
+// from a spring, balcony or door should not keep restarting the dial.
+function guardLeft(p=player){
+ if(mode!=='run'||hunt||rush||!p||!hpOf(p)||p.air||p.row<0||outside(p)||energy(p)||!p.inv)return 0;
+ const age=tick-Math.max(p.hurtAt??-4,p.revivedAt??-4);
+ return age>=0&&age<3?p.inv:0
+}
+function guardAdvice(d){
+ const left=guardLeft();
+ if(!left||player.stun||player.flash||frozenTime())return '';
+ let contact=false,canClear=!!d&&!d.cool;
+ for(const f of foes){
+  if(f.row!==player.row||f.air||f.gone||f.sky||f.stun>left||f.wait>left||f.inv>left||
+    abs(f.x-player.x)>=foeContact)continue;
+  contact=true;
+  if(canClear){
+   const dir=iceStage()?Math.sign(f.x-d.x)||1:doorDir(d);
+   canClear=waveTouches(f,d.row,dir,d.x,d.x+dir*waveReach(strongDoor(d)))
+  }
+ }
+ if(!contact)return '';
+ if(left<=1)return canClear?'無敵が切れるよ！　ドアで反撃！':'無敵が切れるよ！　ネズミから離れて！';
+ return canClear?'無敵のうちにドアで反撃！':'無敵のうちにネズミから離れよう！'
+}
+// A dial behind the local hero leaves the face and the partner's nameplate
+// clear. One section per second. No flashing, bobbing or extra input.
+function guardDial(c,x,y,h,left){
+ const last=left<=1,ink='#171338',light=last?'#ffdf73':'#baffff',edge=last?'#ff7a46':'#42dcff';
+ c.save();c.translate(x,y-h*.5);c.scale(h/(40*deckScale),h/40);
+ dot(c,0,0,20,last?'#59254cb3':'#103d69b3');
+ c.beginPath();c.arc(0,0,20,0,2*pi);
+ c.strokeStyle=ink;c.lineWidth=4;c.stroke();c.strokeStyle='#786e9e';c.lineWidth=1;c.stroke();
+ const span=2*pi/3;
+ for(let i=0;i<3;i++){
+  if(left<=i)break;
+  const start=pi/2+i*span+.05;
+  c.beginPath();c.arc(0,0,20,start,start+(span-.1)*Math.min(1,left-i));
+  c.lineWidth=2.7;c.strokeStyle=edge;c.stroke();
+  c.lineWidth=1.2;c.strokeStyle=light;c.stroke()
+ }
+ c.restore()
+}
+// In a short room the partner's label can sit just under this floor.
+// Keep the little shield on the free side, including beside an SOS sign.
+function guardBadgePosition(x,y,z){
+ const cy=y+2*z;
+ if(ally&&ally.y>player.y&&tagVisible(ally)){
+  const k=portrait?1.36:1,large=!hpOf(ally)||justRevived(ally);
+  const labelY=Y(ally.y)-(portrait?45:37)*z-5*k;
+  const w=(large?17:11)*k+7*z,h=(large?11:9)*k+8*z;
+  if(abs(labelY-cy)<h){
+   const delta=(tagPosition(ally,!net.host,k/deckScale)-x)*deckScale;
+   if(abs(delta)<w)return [x+(delta>0?-1:1)*w/deckScale,y-4*z]
+  }
+ }
+ return [x,cy]
+}
+function guardBadge(c,x,y,left){
+ const z=zoom(),last=left<=1;
+ c.save();c.translate(...guardBadgePosition(x,y,z));c.scale(z/deckScale,z);
+ const shape='M0 -5L5 -3.5V0Q5 3 0 6Q-5 3 -5 0V-3.5Z';
+ path(c,shape,last?'#d23b43':'#165aa5','#1a103b',3.5);
+ path(c,shape,null,last?'#ffe284':'#9effff',1.45);
+ if(last){
+  line(c,'M0 -2.7V1','#fff',1.8);dot(c,0,3,1,'#fff')
+ }else path(c,'M0 -2.8L2.4 0L0 3.2L-2.4 0Z','#fff');
+ c.restore()
+}
+
 // An enemy can return to the same lip it jumped from. Use its committed
 // destination, not the direction it was facing when it entered the shaft.
 function incomingFoe(){
@@ -6555,6 +6628,12 @@ function carryPadMarker(f,prev){
 // Older hosts drop the gesture after .30 s. Retain its timestamp
 // through the remaining reaction window so a cancelled cheer stays cancelled.
 function rememberAction(p,before){
+ // Older hosts only send the remaining immunity. Only damage and rescue
+ // can grant more than 1.5 seconds, unlike doors, landings or a new round.
+ if(p.hurtAt==null&&p.inv>0&&p.id===before?.id){
+  if(p.inv>1.5)p.hurtAt=tick+p.inv-3;
+  else if(tick-before.hurtAt<3)p.hurtAt=before.hurtAt
+ }
  const g=before?.gesture;
  if(!p.gesture&&g&&p.id===before.id&&tick-g.at>=.3&&tick-g.at<cheerDuration)p.gesture=g
 }
@@ -6917,11 +6996,11 @@ function updateHint(){
  frame.classList.toggle('counterReady',counter);
  const vine=player.air?.climb?(player.air.to===1?'つたを登って４階へ':'つたを降りて２階へ'):'';
  const rescue=rescueNotice(),arrival=incomingFoe(),danger=roofWarning(d),descent=roofDescent(landing);
- const alertText=landingWarning(arrival);
- let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
+ const alertText=landingWarning(arrival),escape=guardAdvice(d);
+ let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:escape&&player.inv<=1?escape:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
- warning?warning:
+ escape?escape:warning?warning:
   player.row===-1&&!player.air&&lastTip?lastTip:
   player.row===-1&&!player.air?roofDoorTip(d):
  outside(player)?(player.ridden?'館に戻ると、またつたを使えるよ':'ベランダのつたで自動移動'):
@@ -6939,7 +7018,7 @@ function updateHint(){
  tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if($('tip').textContent!==s){
   $('tip').textContent=s;
-  if(s&&(s===alertText||s===danger||s===rescue))$('announce').textContent=s
+  if(s&&(s===alertText||s===danger||s===rescue||s===escape))$('announce').textContent=s
  }
  if(touch){
   const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):s;
