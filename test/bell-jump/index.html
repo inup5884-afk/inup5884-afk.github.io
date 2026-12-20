@@ -4076,8 +4076,8 @@ function applyMirror(band){
  fx.style.setProperty('--mirrorBg','url("'+art['bg'+level].src+'")');
  // Layout variables below belong only to the scene. The HUD and live
  // pointer captures continue using the unmodified outer dimensions.
- portrait=!tall;worldH=portrait?656:344;
- floorPitch=portrait?(worldH-124-17)/5.29:48;
+ portrait=!tall;worldH=mirrorHeight(portrait);
+ floorPitch=stagePitch(portrait,worldH);
  mirrorShown=-1
 }
 function paintMirror(){
@@ -4118,6 +4118,69 @@ function mirrorPointer(c){
  const z=portrait?1.25:1;c.scale(z/deckScale,z);
  path(c,'M-6 -5L0 -2L6 -5L0 2Z','#ffeb79','#331638',1.5);
  c.restore()
+}
+
+// The two cameras share the simulation, but their painted scenery has
+// different proportions. Keep only one spare view, never a gallery of levels.
+let visibleStage=null,spareStage=null;
+const mirrorHeight=tall=>tall?656:344;
+const stagePitch=(tall,h)=>tall?(h-124-17)/5.29:48;
+function fitsSpare(h,s){
+ const sky=chapter?.index===9;
+ return (512*h*(sky?2:1)+534*54)*s*s*4<=16*1024*1024
+}
+function buildStage(){
+ const bg=stageArt();
+ return {bg,roof:roofFace,sky:chapter?.sky,owner:quest,portrait,worldH,scale}
+}
+function useStage(view){
+ roofFace=view.roof;
+ if(chapter?.index===9)chapter.sky=view.sky;
+ return view.bg
+}
+function stageMatches(view){
+ return view?.owner===quest&&view.scale===scale&&view.portrait===portrait&&view.worldH===worldH
+}
+function prepareMirrorStage(){
+ if(!quest||!stageMatches(visibleStage)||spareStage||quest.mirrorUntil||mirrored||document.hidden||
+    (mode!=='ready'&&mode!=='count'))return;
+ const tall=!portrait,h=mirrorHeight(tall);
+ if(!fitsSpare(h,scale))return;
+ // stageArt uses the same world helpers as actors. Restore all live geometry
+ // synchronously, including the separate sunrise layer in the final chapter.
+ const normal=visibleStage,oldPitch=floorPitch;
+ try{
+  portrait=tall;worldH=h;floorPitch=stagePitch(tall,h);
+  const other=buildStage();
+  // Canvas can defer rasterization until first use. Resolve the layers here,
+  // while waiting for input, so the first mirror pickup benefits too.
+  const warm=canvas(1,1).getContext('2d');
+  for(const layer of [other.bg,other.roof,other.sky])if(layer)warm.drawImage(layer,0,0);
+  spareStage=other
+ }finally{
+  portrait=normal.portrait;worldH=normal.worldH;floorPitch=oldPitch;
+  useStage(normal)
+ }
+}
+function stageForView(){
+ if(!quest||title||hunt){
+  visibleStage=spareStage=null;roofFace=null;
+  return title?night():hunt?huntArt():stageArt()
+ }
+ if(stageMatches(visibleStage)){
+  if(!mirrored&&quest.mirrorUntil&&!mirrorLeft())spareStage=null;
+  return useStage(visibleStage)
+ }
+ const previous=visibleStage,next=stageMatches(spareStage)?spareStage:null;
+ spareStage=null;
+ visibleStage=next||buildStage();
+ spareStage=mirrored&&previous?.owner===quest&&previous.portrait!==portrait&&
+   previous.scale===scale&&fitsSpare(previous.worldH,scale)?previous:null;
+ if(!mirrored&&!quest.mirrorUntil&&(mode==='ready'||mode==='count')){
+  if(window.requestIdleCallback)window.requestIdleCallback(prepareMirrorStage);
+  else setTimeout(prepareMirrorStage,60)
+ }
+ return useStage(visibleStage)
 }
 
 function gearArt(c,x,y,r,angle,gold){
@@ -5994,7 +6057,7 @@ function resize(){
  }
  const growth=title&&portrait?(H-664)/320:0;
  titleRise=R(108*growth);
- floorPitch=portrait&&!title?(worldH-124-17)/5.29:48;
+ floorPitch=stagePitch(portrait&&!title,worldH);
  frame.style.setProperty('--rise',titleRise*z+'px');
  frame.style.setProperty('--menuZoom',1+.215*growth);
  frame.style.setProperty('--menuY',R(growth*139)*z+'px');
@@ -6010,8 +6073,10 @@ function resize(){
  // the world camera changes when a mirror is picked up.
  applyMirror(band);
  scale=clamp(Math.ceil(z*devicePixelRatio),2,4);
- scene.width=512*scale;scene.height=worldH*scale;ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingQuality='high';
- tiles.clear();background=title?night():hunt?huntArt():stageArt();
+ if(scene.width!==512*scale)scene.width=512*scale;
+ if(scene.height!==worldH*scale)scene.height=worldH*scale;
+ ctx.setTransform(scale,0,0,scale,0,0);ctx.imageSmoothingQuality='high';
+ tiles.clear();background=stageForView();
  if(title)paintTitle(ctx);
  else{
   $('pad').hidden=!touch;
@@ -6259,7 +6324,7 @@ function pause(){
 }
 function resume(){if(duo()){pairResume();return}closeModal();last=0;mode=returnMode;if(mode==='run')playMusic()}
 function results(won){
- mode='result';
+ mode='result';spareStage=null;
  if(chapter){episodeResult(won);return}
  if(rush){rushResults();return}
  if(lesson&&won&&!preview){sets[level]=(lesson.set+1)%wordSets[level].length;save()}
