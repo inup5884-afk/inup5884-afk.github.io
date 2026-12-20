@@ -45,16 +45,16 @@
       "revision": "d00e7be09bf2d1e408780083"
     },
     "jump": {
-      "version": "9.2",
-      "day": "2026-12-20",
-      "updated": 1797778347000,
-      "revision": "3066dc8057a15d4776525cd8"
+      "version": "9.3",
+      "day": "2026-12-21",
+      "updated": 1797779297000,
+      "revision": "ea003944242b87217ce5a299"
     },
     "mystery": {
-      "version": "2.6.0",
-      "day": "2026-12-20",
-      "updated": 1797778505000,
-      "revision": "b72bd138ca62eae80fa47f6f"
+      "version": "2.7.0",
+      "day": "2026-12-21",
+      "updated": 1797779323000,
+      "revision": "384cd5b912e193b7fc0d6da6"
     },
     "night": {
       "version": "1.0.0",
