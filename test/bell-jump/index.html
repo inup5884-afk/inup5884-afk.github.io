@@ -1637,6 +1637,7 @@ function paint(c){
   let x=clamp(s.x,-48+safe,560-safe),y=Math.max(portrait?74:48,Y(s.y)-((ally?57:portrait?46:39)+(motion?1-s.t/s.dur:0)*18)*zoom());
   c.globalAlpha=Math.min(1,s.t*4);c.font='bold '+11*zoom()+'px Dot';c.textAlign='center';c.lineWidth=2.4;c.strokeStyle='#221335';c.strokeText(s.txt,x,y);c.fillStyle=s.col;c.fillText(s.txt,x,y)
  }
+ if(mode==='run'){c.globalAlpha=1;arrivalCue(c)}
  if(ally){c.globalAlpha=1;personTag(c,ally);personTag(c,player)}
  else if(mirrored&&tick>=2.6&&hpOf(player)&&player.y>-.5)mirrorPointer(c)
  c.restore()
@@ -2160,6 +2161,8 @@ const iceStage=()=>level===2&&!hunt;
 const isDeck=r=>r===1||r===3;
 const outside=e=>!e.air&&isDeck(e.row)&&(e.x<0||e.x>512);
 const jumpGravity=9.55;
+const springExitSeconds=.154,foeLandingGrace=.48,foeLandingWait=.24,foeContact=17;
+const springExitX=(lane,dir)=>gaps[lane]+dir*(gap+4);
 const padY=row=>row===4?bed:row+.22;
 const tailSpots=[[[3,241],[1,316]],[[3,71],[1,466]],[[3,296],[1,359]],[[3,496],[1,421]],[[3,429],[1,282]]];
 let charms=[],power=0,whips=[],hunt=null;
@@ -2502,12 +2505,12 @@ function fly(e,dt){
  const a=e.air,x=gaps[a.lane],mine=e.id<0;
  a.t+=dt;
  if(a.exit){
-  const f=a.exit;f.t+=dt;const p=Math.min(f.t/.154,1);
+  const f=a.exit;f.t+=dt;const p=Math.min(f.t/springExitSeconds,1);
   const ease=p*(2-p);
-  e.x=f.x+(x+f.dir*(gap+4)-f.x)*(p*p*(2-p));e.y=f.y+(f.row-f.y)*ease-.06*Math.sin(p*Math.PI);
+  e.x=f.x+(springExitX(a.lane,f.dir)-f.x)*(p*p*(2-p));e.y=f.y+(f.row-f.y)*ease-.06*Math.sin(p*Math.PI);
   if(p>=1){e.air=null;e.row=f.row;e.y=e.row;e.plan=0;e.target=null;
    if(mine){if(e.row===-1)say('左右に歩いて、穴から下へ！',2);e.inv=Math.max(e.inv,.36);sound('step');burst(e.x,e.y,'#c0edff',4)}
-   else{e.wait=.24;e.inv=.48}
+   else{e.wait=foeLandingWait;e.inv=foeLandingGrace;e.padLane=a.lane}
   }return
  }
  e.x=x-a.dir*gap*(1-Math.sin(1.570796*Math.min(1,a.t/.21)));
@@ -2558,6 +2561,8 @@ function plan(e,i,prey){
 }
 function advanceFoe(e,i,dt){
  const prey=targetFor(e);
+ // Preserve the source of a regular landing for the short contact grace period.
+ if(e.padLane!=null&&(e.inv<=dt||e.sky||e.gone||e.air||e.stun))delete e.padLane;
  if(e.id===4){
   if(e.sky||e.gone||e.stun>0){e.skill=null;e.glide=0;e.cooldown=1;e.replyLeft=0}
   else if(e.replyLeft>0)e.replyLeft=Math.max(0,e.replyLeft-dt)
@@ -2588,7 +2593,7 @@ function advanceFoe(e,i,dt){
  if(victim)loseLife(e,victim)
 }
 function touching(e,p){
- return hpOf(p)>0&&!p.air&&energy(p)<=0&&p.inv<=0&&p.row===e.row&&abs(e.x-p.x)<17
+ return hpOf(p)>0&&!p.air&&energy(p)<=0&&p.inv<=0&&p.row===e.row&&abs(e.x-p.x)<foeContact
 }
 function moveHero(p,dt){
  if(p.gesture&&tick-p.gesture.at>.3)delete p.gesture;
@@ -3360,14 +3365,27 @@ function mousePose(f,n=level,gold=!!hunt){
  }else if(a){
   const exit=a.exit?.t||0;
   p.frame=MOUSE_LEAP;
+  // Face the planned exit on the rebound, even when returning to the entry side.
+  if(a.mode&&a.goal)p.face=a.goal.dir;
   if(motion){
    const v=a.v??exit*12;
    if(a.exit&&exit>(a.balcony?.32:.099))p.frame=MOUSE_REACH;
    else if(!a.exit&&a.t<.085)p.frame=MOUSE_PUSH;
    else if(!a.exit&&a.mode&&f.y>bed-.47)p.frame=MOUSE_LOW;
-   p.lean=f.face*.18*clamp(v/7,-1,1);
+   p.lean=p.face*.18*clamp(v/7,-1,1);
    p.stretch=1+.055*clamp(abs(v)/8,0,1);
    if(p.frame===MOUSE_LOW)p.stretch=.93
+  }
+ }else if(f.padLane!=null&&f.wait>0&&f.inv>0){
+  p.frame=MOUSE_LOW;
+  if(motion){
+   const u=clamp(1-f.wait/foeLandingWait,0,1);
+   const weight=u<.52?Math.sin(pi*u/.52):0;
+   const rise=u>.52?Math.sin(pi*(u-.52)/.48):0;
+   p.frame=u<.52?MOUSE_LOW:u<.84?MOUSE_PUSH:MOUSE_REACH;
+   p.stretch=1-.12*weight+.055*rise;
+   p.lift=(p.stretch-1)*.5;
+   p.lean=p.face*(.12*weight-.065*rise)
   }
  }else if(f.wait>0&&f.inv>0&&f.wait<.25){
   p.frame=MOUSE_LOW;
@@ -5551,6 +5569,63 @@ function landingMarks(c){
  c.restore()
 }
 
+// An enemy can return to the same lip it jumped from. Use its committed
+// destination, not the direction it was facing when it entered the shaft.
+function incomingFoe(){
+ if(mode!=='run'||hunt||rush||!hearts||player.air||player.stun||power>0||frozenTime())return;
+ let best;
+ for(const f of foes){
+  if(f.sky||f.gone||f.stun||f.skill||f.air?.scout||counterActive(f))continue;
+  const a=f.air,lane=a?a.lane:f.padLane;
+  if(gaps[lane]==null)continue;
+  let x,row,delay;
+  if(a){
+   if(!a.goal||!a.mode)continue;
+   const dest=a.exit||a.goal;
+   x=springExitX(lane,dest.dir);row=dest.row;
+   // Estimate the remaining ascent only to discard protected contacts.
+   const dy=Math.max(0,f.y-row-.17);
+   const rise=a.exit?0:2*dy/Math.max(.01,-a.v+Math.sqrt(Math.max(0,a.v*a.v-2*jumpGravity*dy)));
+   delay=foeLandingGrace+rise+springExitSeconds-(a.exit?.t||0)
+  }else{
+   if(!f.inv)continue;
+   x=f.x;row=f.row;delay=f.inv
+  }
+  if(row!==player.row||colOf(x)!==colOf(player.x)||player.inv>=delay)continue;
+  const distance=abs(x-player.x);
+  if(distance>42)continue;
+  const priority=delay+Math.max(0,distance-foeContact)/(f.pace||30);
+  if(!best||priority<best.priority)best={x,row,shaft:gaps[lane],air:!!a,delay,priority}
+ }
+ return best
+}
+const arrivalAdvice='ネズミが来る！　赤い輪から離れよう';
+function arrivalCue(c){
+ const threat=incomingFoe();
+ if(!threat)return;
+ const {x,row,shaft,air,delay}=threat,k=portrait?1.33:1;
+ const ink='#35132e',red=air?'#ff6555':'#ff3155',bright='#fff1ce';
+ c.save();c.translate(x,Y(row)-.5);
+ // Horizontal extent matches the contact test in world units, including on phones.
+ c.beginPath();c.ellipse(0,0,foeContact,3.2*k,0,0,2*pi);
+ c.fillStyle='#ff2a5157';c.fill();
+ c.lineWidth=3.4*k;c.strokeStyle=ink;c.stroke();
+ c.lineWidth=1.9*k;c.strokeStyle=red;c.stroke();
+ c.lineWidth=.75*k;c.strokeStyle=bright;c.stroke();
+ // Keep the warning inside the shaft, clear of letters and player nameplates.
+ c.translate(shaft-x,-10*k);c.scale(k/deckScale,k);
+ for(const side of [-1,1]){
+  dot(c,side*5.7,-5.6,4.4,ink);
+  dot(c,side*5.7,-5.6,3.1,red);
+  dot(c,side*5.7,-5.6,1.7,'#ffb7a6')
+ }
+ dot(c,0,0,8.8,ink);dot(c,0,0,7.5,red);dot(c,0,0,5.8,'#8c1437');
+ c.beginPath();c.arc(0,0,6.7,-pi/2,2*pi*Math.min(1,delay/foeLandingGrace)-pi/2);
+ c.strokeStyle=bright;c.lineWidth=1.6;c.stroke();
+ path(c,'M-1.5 -4H1.5L1 1H-1Z','#fffdf1');dot(c,0,3.35,1.23,'#fffdf1');
+ c.restore()
+}
+
 // Each player can ask the bells to ring, even before the first move.
 // Keep the sound, timer and highlights on this display, outside the simulation.
 const chimeLength=2.85,chimeLock=.85;
@@ -6336,8 +6411,8 @@ function updateHint(){
  counterTarget=mode==='run'?counterIntercept(d):null;
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
- const rescue=rescueNotice();
- let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':rescue?rescue:found?medalNews():calling()?chimeClue():notice?notice:hintTime>0?hint:
+ const rescue=rescueNotice(),arrival=incomingFoe();
+ let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':rescue?rescue:found?medalNews():calling()?chimeClue():arrival?arrivalAdvice:notice?notice:hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
@@ -6358,7 +6433,7 @@ function updateHint(){
  tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if($('tip').textContent!==s){
   $('tip').textContent=s;
-  if(rescue&&s===rescue)$('announce').textContent=s
+  if(s===arrivalAdvice||rescue&&s===rescue)$('announce').textContent=s
  }
  if(touch){
   const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):
