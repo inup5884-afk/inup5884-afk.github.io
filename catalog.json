@@ -4,27 +4,27 @@
   "releases": {
     "beat": {
       "version": null,
-      "day": "2026-12-20",
-      "updated": 1797778156000,
-      "revision": "170df84db0c688f8c165db3b"
+      "day": "2026-12-21",
+      "updated": 1797779057000,
+      "revision": "0397dcdcf251f267bab80d32"
     },
     "bell": {
       "version": null,
-      "day": "2026-12-20",
-      "updated": 1797778105000,
-      "revision": "19ab659ad375e89b831d86b8"
+      "day": "2026-12-21",
+      "updated": 1797779039000,
+      "revision": "e855b328b12b49f12d322c0c"
     },
     "bomb": {
       "version": null,
-      "day": "2026-12-20",
-      "updated": 1797778144000,
-      "revision": "88fa3b1b05e172571c486c04"
+      "day": "2026-12-21",
+      "updated": 1797779053000,
+      "revision": "158f456511e00a2fc1fa19ca"
     },
     "books": {
-      "version": "1.17.1",
-      "day": "2026-12-20",
-      "updated": 1797778480000,
-      "revision": "b27648805593134dfc2c0066"
+      "version": "1.18.0",
+      "day": "2026-12-21",
+      "updated": 1797779125000,
+      "revision": "a3b261c48fc4857ca4f18ff8"
     },
     "dash": {
       "version": "0.23.0",
