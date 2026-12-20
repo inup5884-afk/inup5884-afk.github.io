@@ -108,14 +108,21 @@
     const title = link.querySelector('h3').textContent;
     const loading = document.createElement('div');
     loading.className = 'app-loading';
+    const heading = document.createElement('div');
+    heading.className = 'loading-head';
     const name = document.createElement('strong');
+    name.id = 'loading-title';
     name.textContent = title;
+    loading.setAttribute('role','group');
+    loading.setAttribute('aria-labelledby',name.id);
     const message = document.createElement('p');
+    message.id = 'loading-message';
     message.setAttribute('role','status');
     const retry = document.createElement('button');
     retry.className = 'app-retry';
     retry.innerHTML = '<svg aria-hidden="true"><use href="#refresh"/></svg>再読み込み';
-    loading.append(link.querySelector('.appicon').cloneNode(true),name,message);
+    heading.append(link.querySelector('.appicon').cloneNode(true),name);
+    loading.append(heading,message);
     let frame, timer;
     const restore = window.rememberHidamariPosition(trigger);
     const marker = Date.now();
@@ -162,6 +169,7 @@
     function offerRetry(reason) {
       clearTimeout(timer);
       message.textContent = reason;
+      retry.setAttribute('aria-describedby',message.id);
       loading.append(retry);
     }
     function loaded() {
@@ -175,7 +183,7 @@
       // error title without fetching a second copy of a potentially large game.
       const status = doc?.defaultView?.performance.getEntriesByType('navigation')[0]?.responseStatus;
       if (status >= 400 || /^(Page|Site) not found\s*·\s*GitHub Pages$/i.test(doc?.title || '')) {
-        offerRetry('アプリを開けませんでした。少し待ってから、もう一度お試しください。');
+        offerRetry('アプリを開けませんでした。少し待ってからお試しください。');
         return;
       }
       if (document.activeElement === retry) back.focus();
@@ -184,6 +192,7 @@
       // A browser error page and a cross-origin redirect can both be opaque.
       // Keep that content visible and offer a retry beside the back button.
       if (!doc || (!status && /^(?:[45]\d\d\b.*|(?:Service (?:Temporarily )?)?Unavailable|Bad Gateway|Gateway Timeout|Internal Server Error|Not Found)$/i.test(doc.title.trim()))) {
+        retry.removeAttribute('aria-describedby');
         bar.append(retry);
       } else {
         onReady();
@@ -208,6 +217,7 @@
         : '通信が切れています。接続を確認して、再読み込みしてください。'),
         navigator.onLine ? 10000 : 1000);
       wrap.append(loading);
+      loading.scrollTop = 0;
       wrap.insertBefore(frame, loading);
       back.focus();
     }
