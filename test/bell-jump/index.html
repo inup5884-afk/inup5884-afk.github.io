@@ -444,6 +444,8 @@ body.portrait #bellCall{inset:-11em -5em}
 #pad :is(#left,#right).pressed{border-color:#a0fff4;background:linear-gradient(#4b89aa,#3d5c9e 55%,#2b4982 56%,#304887);box-shadow:0 .07em #090620,inset 0 .055em .21em #10163599,inset 0 0 .22em #8fffe947}
 #pad :is(#left,#right).pressed span{background:linear-gradient(#fff 50%,#9ff9ea 51%)}
 
+.teamRow strong.teamSOS{font:bold 9em/1.04 Arial,sans-serif;color:#fff4df;background:#b52b57;border-radius:.26em;padding:.06em .27em;letter-spacing:.04em}
+
 #pickHint{display:flex;align-items:center;gap:.69em;letter-spacing:normal}
 #pickHint button{height:2.45em;min-width:10.05em;padding:0 .65em;gap:.38em;font:1em var(--jp);letter-spacing:0;box-shadow:inset 0 .1em #ffffff36,inset 0 -.18em #1f103e77,0 .24em #150f2e}
 #storyPlay{background:linear-gradient(#5654a1,#40337a 55%,#362764 55%);border:.115em solid #b3a3ff;color:#fff8ef;border-radius:.44em;text-shadow:0 .13em #150c2c}
@@ -2039,18 +2041,62 @@ function skateSpray(c,e,x,y){
  c.restore()
 }
 
+function tagVisible(p){
+ return p.y<=4.55&&(p.y>=-.59||!hpOf(p)||justRevived(p))
+}
+function tagPosition(p,isOne,scale){
+ const other=p===player?ally:player;
+ const radius=q=>(!hpOf(q)||justRevived(q)?16:10)*scale;
+ const center=q=>clamp(q.x,-48+radius(q),560-radius(q));
+ let x=center(p);
+ if(tagVisible(other)&&abs(other.y-p.y)<.8){
+  const side=p.x===other.x?(isOne?-1:1):Math.sign(p.x-other.x);
+  const gap=(radius(p)+radius(other))/2;
+  if(abs(x-center(other))<gap*2){
+   const margin=gap+16*scale;
+   x=clamp((p.x+other.x)/2,-48+margin,560-margin)+side*gap
+  }
+ }
+ // Leave every attic letter readable, including in games without hints.
+ if(lesson&&p.y<-.59){
+  for(const it of items)if(it.row===-1&&!it.taken&&abs(x-it.x)<29*scale){
+   x=it.x+(x<it.x?-29:29)*scale
+  }
+ }
+ return x
+}
+function rescueTag(c,down){
+ const flash=motion?(1+Math.sin(tick*7))/2:.5;
+ glow(c,0,-6,20,down?'#ff5078b0':'#ffe78db3');
+ const plaque='M-11 -13H11Q14 -13 14 -10V-3Q14 0 11 0H3L0 3L-3 0H-11Q-14 0 -14 -3V-10Q-14 -13 -11 -13Z';
+ path(c,plaque,'#241436','#241436',3);
+ path(c,plaque,grad(c,-13,13,down?['#df214f','#97143e']:['#fffcce','#ffc562']),'#fff6d6',1);
+ c.textAlign='center';c.font='900 10px Arial,sans-serif';
+ if(down){
+  c.fillStyle='#fff';c.fillText('SOS',0,-3)
+ }else{
+  stamp(c,glyphs.heart,P,-12,-12);c.fillStyle='#572448';c.fillText('+1',6,-3)
+ }
+ star(c,12,-12,1+R(flash*1.55),'#fffabe')
+}
 function personTag(c,p){
- if(p.y>4.55||p.y<-.59&&hpOf(p))return;
- const isOne=(p===player)===net.host;
- const close=abs(player.x-ally.x)<26&&abs(player.y-ally.y)<.8;
- const x=clamp(p.x+(close?(isOne?-13:13):0),-30,542);
- const y=p.y<-.52?Y(-1)+6:Y(p.y)-zoom()*(portrait&&!hunt?45:37);
- const down=!hpOf(p),text=down?'SOS':isOne?'1P':'2P',col=down?'#ff6783':isOne?'#ffde67':'#67fff7';
- c.save();c.translate(x,y);c.scale(1/deckScale*(portrait?1.36:1),portrait?1.36:1);
- const w=down?24:17;
+ if(!tagVisible(p))return;
+ const isOne=(p===player)===net.host,k=portrait?1.36:1;
+ const x=tagPosition(p,isOne,k/deckScale);
+ const y=p.y<-.52?Y(-1)-5*k:Y(p.y)-zoom()*(portrait&&!hunt?45:37);
+ if(lesson&&p.y<-.59&&abs(x-p.x)>1){
+  const by=Y(-1)+1;
+  c.save();c.lineCap='round';
+  const d='M'+x+' '+y+'V'+by+'H'+p.x;
+  line(c,d,'#261538',3*k);line(c,d,'#fff2a0',1.3*k);
+  dot(c,p.x,by,2.4*k,'#ff6283');c.restore()
+ }
+ c.save();c.translate(x,y);c.scale(k/deckScale,k);
+ if(!hpOf(p)||justRevived(p)){rescueTag(c,!hpOf(p));c.restore();return}
+ const w=17,col=isOne?'#ffde67':'#67fff7';
  rect(c,-w/2-1,-11,w+2,12,'#22143a');rect(c,-w/2,-10,w,10,col);
  path(c,'M-3 0H3L0 3Z',col);
- c.font='bold 8px Dot';c.fillStyle='#1f1435';c.textAlign='center';c.fillText(text,0,-2);
+ c.font='bold 8px Dot';c.fillStyle='#1f1435';c.textAlign='center';c.fillText(isOne?'1P':'2P',0,-2);
  if(p===player){rect(c,-w/2,-11,w,1,'#fff');rect(c,-w/2,-1,w,1,'#fff')}
  c.restore()
 }
@@ -2076,12 +2122,17 @@ function setHP(p,n){if(p===player)hearts=n;else p.hp=n}
 function newPartner(x,row,hp){
  return Object.assign(createActor(x,row,-2),{hp,power:0,inv:1,vx:0,skid:0,face:-1})
 }
+function justRevived(p){
+ const age=tick-p.revivedAt;
+ return !!hpOf(p)&&age>=0&&age<1.65
+}
 function recoverPartner(){
  if(!ally||hunt||hearts&&ally.hp)return;
  const fallen=hearts?ally:player,helper=hearts?player:ally;
  if(helper.air||helper.stun||helper.row!==fallen.row||abs(fallen.x-helper.x)>26)return;
  setHP(fallen,1);fallen.stun=0;fallen.inv=3;helper.inv=Math.max(helper.inv,1.5);
- burst(fallen.x,fallen.row-.3,'#ff80bf',20);popup(fallen.x,fallen.row,'復活！','#ffe6f6');sound('power')
+ delete helper.revivedAt;fallen.revivedAt=tick;updateHUD();
+ burst(fallen.x,fallen.row-.3,'#ff80bf',20);sound('power')
 }
 function targetFor(f){
  if(!ally||!ally.hp)return player;
@@ -2162,7 +2213,7 @@ function fallOut(p){
  burst(gaps[lane],4.15,'#ff7f97');p.air=null;
  p.x=p===player?27:485;p.y=p.row=4;p.face=p===player?1:-1;p.run=false;
  if(rush){chainTimer=0;say('もう一度ジャンプ！',1);return}
- givePower(p,0);loseLife(null,p);say('落っこちた！ ハート −１',1.7)
+ givePower(p,0);loseLife(null,p);if(!ally||hpOf(p))say('落っこちた！ ハート −１',1.7)
 }
 function breakPad(a,mat,x){
  mat.broken=7;mat.flex=0;burst(x,padY(a.pad),'#ff666c',16);sound('snap');impact=.13;
@@ -2347,7 +2398,7 @@ function loseLife(e,p){
  p.vx=p.skid=0;setHP(p,hpOf(p)-1);updateHUD();sound('hit');impact=.22;hitStop=ally?0:.075;
  p.inv=3;p.stun=.28;if(e){e.stun=1.65;p.face=e.x<p.x?-1:1}chain=0;chainTimer=0;
  burst(p.x,p.y-.3,'#ff7a98');if(!hpOf(p)){
-  p.run=false;givePower(p,0);say('仲間に近づいて助けよう！',3)
+  p.run=false;givePower(p,0)
  }
  if(hearts<=0&&!ally?.hp){mode='lost';finish=1.1;silence();updateCall()}
 }
@@ -3180,6 +3231,7 @@ function actorPose(e,hero){
   }
   return p
  }
+ if(!e.run&&!e.gesture&&tick-e.revivedAt<.62)return sample('smile',tick-e.revivedAt);
  const reply=tick-e.counterAt;
  if(!e.run&&reply>=.09&&reply<.52){
   const t=(reply-.09)/.43,p=sample('cheer',.12+t*.29);
@@ -5389,9 +5441,19 @@ function finalBell(){
  if(!hasBells()||!['run','pause'].includes(mode)||done!==items.length-1)return;
  return items.find(i=>!i.taken)
 }
-function bellClue(b){
+function floorPosition(b){
  const side=b.x<0?'左のベランダ':b.x>512?'右のベランダ':b.x<183?'左側':b.x>329?'右側':'まんなか';
- return '最後の鈴は'+bellFloor(b.row)+'の'+side+'！'
+ return bellFloor(b.row)+'の'+side
+}
+function bellClue(b){return '最後の鈴は'+floorPosition(b)+'！'}
+function rescueNotice(){
+ if(!ally||hunt||mode!=='run')return '';
+ const buddy=names[1-lead];
+ if(!hearts)return buddy+'が近づくとハート１つで復活！';
+ if(!ally.hp)return floorPosition(ally)+'へ　'+buddy+'を助けよう！';
+ if(justRevived(player))return 'ハート１つで復活！　ありがとう、'+buddy+'！';
+ if(justRevived(ally))return buddy+'が復活！　ハート＋１';
+ return ''
 }
 function lastClue(){
  const b=finalBell();
@@ -6209,7 +6271,8 @@ function updateHUD(){
   const a=guest()?1:0;
   $('team').innerHTML=[0,1].map(i=>{
    const hp=i===a?hearts:ally.hp;
-   return '<span class="teamRow '+(i===a?'you':'')+'"><b>'+(i+1)+'P</b><span class="chibi" style="--row:'+((net.chosen^i)*100)+'%"></span><strong>'+'♥'.repeat(hp)+'<i>'+'♥'.repeat(3-hp)+'</i></strong></span>'
+   const life=hp||hunt?'<strong>'+'♥'.repeat(hp)+'<i>'+'♥'.repeat(3-hp)+'</i></strong>':'<strong class="teamSOS">SOS</strong>';
+   return '<span class="teamRow '+(i===a?'you':'')+'"><b>'+(i+1)+'P</b><span class="chibi" style="--row:'+((net.chosen^i)*100)+'%"></span>'+life+'</span>'
   }).join('')
  }
  $('hp').replaceChildren();for(let i=0;i<3;i++){let el=document.createElement('i');el.className='icon';icon(el,hearts>i?'heart':'lost');$('hp').append(el)}
@@ -6235,8 +6298,8 @@ function updateHint(){
  counterTarget=mode==='run'?counterIntercept(d):null;
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
- let s=ally&&!hearts?'仲間がそばに来ると復活するよ！':ally&&!ally.hp?'倒れた仲間に近づいて助けよう！':
-  counter?'ドアでカウンター！　＋300点':found?medalNews():landing?.row>4?'下にバネがないよ！':calling()?chimeClue():notice?notice:hintTime>0?hint:
+ const rescue=rescueNotice();
+ let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':rescue?rescue:found?medalNews():calling()?chimeClue():notice?notice:hintTime>0?hint:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
@@ -6255,10 +6318,13 @@ function updateHint(){
  lesson?(lesson.hints?'金色の「'+nextLetter()+'」を取ろう！':'お手本の左から順に集めよう！')+'　音のボタンで発音を聞けるよ':
  tick<3?'鈴を'+items.length+'個集めるとクリア！':
  tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
- if($('tip').textContent!==s)$('tip').textContent=s;
+ if($('tip').textContent!==s){
+  $('tip').textContent=s;
+  if(rescue&&s===rescue)$('announce').textContent=s
+ }
  if(touch){
   const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):
-    hintTime<=0&&player.air?.climb?'つたで自動移動中':s;
+    !rescue&&hintTime<=0&&player.air?.climb?'つたで自動移動中':s;
   if($('touchTip').textContent!==guide)$('touchTip').textContent=guide
  }
  if(touch){
