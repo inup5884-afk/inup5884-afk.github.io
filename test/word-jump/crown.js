@@ -101,11 +101,12 @@ function counterBolt(m,b,p){
  if(p.power.time)p.power.time=Math.min(5,p.power.time+1)
  else powerUp(p,2)
 }
+function inThunderLane(p,b){return Math.abs(p.x-b.x)<=8}
 function kingStep(dt){
  const m=match,b=m.king
  b.left-=dt
  if(b.phase==='charge'){
-  const across=p=>Math.abs(p.x-b.x)<=8
+  const across=p=>inThunderLane(p,b)
   const counter=m.players.find(p=>p.burst>0&&across(p))
   if(counter){counterBolt(m,b,counter);return}
   if(b.left>0)return

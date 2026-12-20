@@ -39,7 +39,7 @@ const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ',kana='あいうえおかきくけこさ�
 const arcHeld=new Map()
 function arcadeKeys(){
  if(puzzling())return '矢印キーか WASD で上下左右に移動。<br>スペースか Enter でジャンプ。文字を続けてタップすると、押した順にジャンプ！<br>「取消」か Backspace で最後の予約を取り消せるよ。方向キーで全解除。'
- return (settings.players===1?'矢印キー・WASD で移動、スペースでダッシュ。<br>タップで文字を追いかけ、雲をタップで突進！':'1P は WASD とスペース、2P は矢印キーと Enter。<br>画面下のスティックとダッシュボタンでも遊べるよ。')+'<br>文字 ＋1、雲を倒すと ＋2。３つで５秒間のフィーバー！<br>大王の赤い帯はよけるか、中でダッシュして反撃！'
+ return (settings.players===1?'矢印キー・WASD で移動、スペースでダッシュ。<br>タップで文字を追いかけ、雲をタップで突進！':'1P は WASD とスペース、2P は矢印キーと Enter。<br>画面下のスティックとダッシュボタンでも遊べるよ。')+'<br>文字 ＋1、雲を倒すと ＋2。３つで５秒間のフィーバー！<br>大王の赤い帯はよけるか、名札に「！」が出たらダッシュで反撃！'
 }
 function arcadeSetup(keep){
  const old=$('#panel').scrollTop
@@ -275,9 +275,14 @@ function beginCatch(){
  ${arcHeader('星ふりキャッチ',m.coop?'協力 ・ '+m.goal+'語　<time id="raceClock">0:00</time>':'対戦 ・ ５語先取')}
  <div class="quests"></div>
  <div class="capScores">${m.players.map(p=>'<div class="teamMeter side'+p.id+'"><span><i class="roleText">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</i>'+names[p.id]+'</span><b></b><div class="fuel">'+bolt+'<div><i></i></div></div><strong></strong></div>').join('')}</div>
- <div class="meadow">${m.players.map(p=>'<div class="chaser side'+p.id+'"><span class="tokenLabel">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</span>'+hero(p.id)+'</div>').join('')}<div class="warning" hidden></div><div class="storm" hidden>${stormArt}</div><div class="startSign">よーい！</div></div>
+ <div class="meadow">${m.players.map(p=>'<div class="chaser side'+p.id+'"><i class="catchLine"></i><span class="catchFigure"><span class="tokenLabel">'+(isCPU(p.i)?'CPU':(p.i+1)+'P')+'</span><span class="catchArt">'+hero(p.id)+'</span></span></div>').join('')}<div class="warning" hidden></div><div class="storm" hidden>${stormArt}</div><div class="startSign">よーい！</div></div>
  ${raceControls()}</div>`
- m.arena=$('.meadow');m.players.forEach((p,i)=>{p.el=$$('.chaser')[i];p.spr=p.el.querySelector('.sprite')})
+ m.arena=$('.meadow')
+ m.players.forEach((p,i)=>{
+  p.el=$$('.chaser')[i];p.spr=p.el.querySelector('.sprite')
+  p.tag=p.el.querySelector('.tokenLabel');p.line=p.el.querySelector('.catchLine')
+  p.figure=p.el.querySelector('.catchFigure')
+ })
  initRace()
  mountBell(m)
  for(let i=0;i<6;i++)rainDrop(6+i*8,i<3?capWord(m.words[i])[0]:null)
@@ -553,8 +558,82 @@ function catchStep(dt){
   if(m.drops.length<10){rainDrop();m.spawn=.71}
  }
 }
+// Collision and steering always use p.x/p.y. The foot rings keep those
+// horizontal positions, even when two figures share a landing spot.
+function catchFigures(m){
+ const [a,b]=m.players,w=m.arena.clientWidth,h=m.arena.clientHeight
+ const s=a.el.offsetWidth,tagW=Math.max(a.tag.offsetWidth,b.tag.offsetWidth),tagH=a.tag.offsetHeight
+ if(!s||!w||!h)return
+ const inset=Math.max(s*.46,tagW/2+4)
+ const pair=m.players.map(p=>{
+  const x=w*p.x/100,y=h*p.y/100
+  const cy=Math.min(y,h-s*.48-tagH-4)
+  const t=p.jump/.43,rise=4*t*(1-t)*Math.min(s*.34,Math.max(0,cy-s*.46))
+  return {p,x,y,cx:range(x,inset,w-inset),cy,rise}
+ })
+ const [u,v]=pair
+ const dx=u.x-v.x,previous=m.leftActor
+ // Retain the last side through tiny changes of direction at a crossing.
+ if(m.leftActor==null||Math.abs(dx)>s*.09)m.leftActor=+(dx>0)
+ if(previous!==m.leftActor){
+  m.arena.style.setProperty('--left-ring',colors[m.players[m.leftActor].id])
+  m.arena.style.setProperty('--right-ring',colors[m.players[1-m.leftActor].id])
+ }
+ const above=Math.min(u.cy,v.cy),below=u.cy>v.cy?u:v
+ const near=range((s*1.19+tagH+below.rise-(below.cy-above))/(s*.32),0,1)
+ const gap=near*Math.max(s*.78,tagW+5)
+ const compact=near*range(1-Math.abs(dx)/s,0,1)
+ if(Math.abs(u.cx-v.cx)<gap){
+  const middle=range((u.cx+v.cx)/2,inset+gap/2,w-inset-gap/2)
+  pair[m.leftActor].cx=middle-gap/2
+  pair[1-m.leftActor].cx=middle+gap/2
+ }
+ // Pass around each other instead of instantly switching sides. This
+ // uses the same paused clock as the poses and never creates a jump.
+ if(previous!=null&&previous!==m.leftActor&&(a.moving||b.moving||a.burst||b.burst)&&Math.abs(dx)<gap){
+  m.cross={start:stageTime,upper:+(u.cy>v.cy)}
+ }
+ if(m.cross){
+  const t=(stageTime-m.cross.start)/.15
+  if(reduced.matches||t>=1||!near||m.phase!=='running')m.cross=null
+  else{
+   const top=pair[m.cross.upper],low=pair[1-m.cross.upper]
+   const offset=(u.cx-v.cx)*(.5+.5*Math.cos(Math.PI*t))
+   u.cx-=offset;v.cx+=offset
+   const height=Math.max(0,s*.86+top.cy-low.cy)*Math.sin(Math.PI*t)
+   const room=Math.max(0,top.cy-top.rise-s*.46)
+   const down=Math.min(height-Math.min(height/2,room),h-s*.48-tagH-4-low.cy)
+   top.step=-Math.min(room,height-down);low.step=down
+  }
+ }
+ const shared=Math.abs(dx)<s*.19&&Math.abs(u.cy-v.cy)<s*.13
+ for(const {p,x,y,cx,cy,rise,step=0} of pair){
+  const offset=cx-x,feet=cy-y
+  p.figure.style.translate=offset+'px '+(feet+step)+'px'
+  p.figure.style.setProperty('--figure-scale',1-.14*compact)
+  p.spr.style.translate='0 '+(-rise)+'px'
+  p.el.style.setProperty('--foot-lift',-feet+'px')
+  p.el.classList.toggle('shareRing',shared)
+  p.line.style.width=Math.hypot(offset,step)+'px'
+  p.line.style.rotate=Math.atan2(step,offset)+'rad'
+ }
+}
+function showBoltWarning(m,p){
+ const danger=m.king?.phase==='charge'&&inThunderLane(p,m.king)
+ const ready=!!(danger&&p.button&&!p.cool&&!p.stun&&!p.burst)
+ if(danger===p.inLane&&ready===p.canCounter)return
+ p.inLane=danger;p.canCounter=ready
+ p.el.classList.toggle('inLane',danger)
+ p.tag.setAttribute('aria-label',p.tag.textContent+(danger?' 雷の予告範囲':''))
+ if(!p.button)return
+ p.button.classList.toggle('counterReady',ready)
+ p.button.querySelector('span').firstChild.data=ready?'反撃！':'ダッシュ'
+ p.button.setAttribute('aria-label',(p.i+1)+'P ダッシュ'+(ready?'で反撃':''))
+}
+
 function renderCatch(){
  const m=match
+ if(!m.podium)catchFigures(m)
  renderRace()
  if(m.king)renderKing(m.king)
  if(m.podium){
@@ -567,7 +646,7 @@ function renderCatch(){
  for(const p of m.players){
   p.el.classList.toggle('striding',!!p.moving&&!p.jump)
   p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.zIndex=5+Math.round(p.y)
-  const t=p.jump/.43;p.spr.style.translate='0 '+(-4*t*(1-t)*34)+'%'
+  showBoltWarning(m,p)
   const won=m.phase==='celebrate'&&(m.coop||m.score[p.i]===m.goal)
   const action=won?'wave':p.stun||p.oops>stageTime?'surprise':p.burst||p.moving?'run':p.cheer>stageTime?'smile':'idle'
   pose(p.spr,p.burst?0:p.jump,p.face,action)
@@ -765,7 +844,7 @@ function dashStep(p,dx,dy,dt){
  if(p.sprint){
   p.sprint=false
   const band=match.king
-  if(band?.phase==='charge'&&Math.abs(p.x-band.x)<=8&&!dx&&!dy)dx=p.x>50?-1:1
+  if(band?.phase==='charge'&&inThunderLane(p,band)&&!dx&&!dy)dx=p.x>50?-1:1
   const near=Math.hypot(c.x-p.x,(c.y-p.y)*.68)<38
   if((c.live||c.tell)&&(p.aimCloud||near&&!dx&&!dy)){
    dx=c.x-p.x+c.dx*2;dy=c.y-p.y
