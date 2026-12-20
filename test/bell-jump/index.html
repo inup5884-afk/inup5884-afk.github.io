@@ -441,6 +441,9 @@ body.portrait #bellCall{inset:-11em -5em}
 #dialog .high:has(.bellTime){font:8.1em/1.48 var(--jp);display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 @media(prefers-reduced-motion:reduce){#goal.singing .icon,#bellCall[aria-disabled=true]:after{animation:none}}
 
+#pad :is(#left,#right).pressed{border-color:#a0fff4;background:linear-gradient(#4b89aa,#3d5c9e 55%,#2b4982 56%,#304887);box-shadow:0 .07em #090620,inset 0 .055em .21em #10163599,inset 0 0 .22em #8fffe947}
+#pad :is(#left,#right).pressed span{background:linear-gradient(#fff 50%,#9ff9ea 51%)}
+
 #pickHint{display:flex;align-items:center;gap:.69em;letter-spacing:normal}
 #pickHint button{height:2.45em;min-width:10.05em;padding:0 .65em;gap:.38em;font:1em var(--jp);letter-spacing:0;box-shadow:inset 0 .1em #ffffff36,inset 0 -.18em #1f103e77,0 .24em #150f2e}
 #storyPlay{background:linear-gradient(#5654a1,#40337a 55%,#362764 55%);border:.115em solid #b3a3ff;color:#fff8ef;border-radius:.44em;text-shadow:0 .13em #150c2c}
@@ -5970,6 +5973,7 @@ async function init(){
  icons();logo();resize();$('load').hidden=true;requestAnimationFrame(loop)
 }
 function resize(){
+ padRegion=null;
  let w=window.innerWidth,h=window.innerHeight;
  portrait=layout==='portrait'||layout!=='landscape'&&h>w*1.06;
  $('screenMode').lastElementChild.textContent=layout==='portrait'?'縦画面':layout==='landscape'?'横画面':'画面切替';
@@ -6100,7 +6104,7 @@ function choose(i,chime=true){
 }
 function setLevel(n){level=(n+unlocked+1)%(unlocked+1);$('levels').hidden=!unlocked;$('pickHint').hidden=$('chooseRules').hidden;
  $('levelName').textContent='B'+(level+1)+'　'+worlds[level]}
-function resetControls(){keys.clear();requests.clear();padTouches.clear();for(let id of ['left','right','ring'])$(id).classList.remove('pressed')}
+function resetControls(){keys.clear();requests.clear();padTouches.clear();ringTouches.clear();for(let id of ['left','right','ring'])$(id).classList.remove('pressed')}
 function visibility(){
  $('titleScreen').hidden=!title;$('hud').hidden=title;$('pause').hidden=title;$('pad').hidden=title||!touch;$('ready').hidden=true;
  $('shade').hidden=true;resetControls();$('tools').inert=false;document.activeElement?.blur()
@@ -6285,13 +6289,27 @@ function expand(){
  if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
  else document.documentElement.requestFullscreen?.().catch(()=>{})
 }
+// The latest direction wins. Releasing it hands control back to the
+// remaining finger or key without sending a neutral frame to a partner.
+function syncDirection(before){
+ const dir=direction();
+ if(dir===before)return;
+ $('left').classList.toggle('pressed',dir<0);
+ $('right').classList.toggle('pressed',dir>0);
+ sendControls()
+}
 function down(d,key){
  if(!['run','ready'].includes(mode))return;
  if(document.activeElement===$('bellCall'))$('bellCall').blur();
- begin();keys.set(key,d);sendControls();$(d<0?'left':'right').classList.add('pressed')
+ begin();
+ const before=direction();
+ keys.delete(key);keys.set(key,d);
+ syncDirection(before)
 }
 function up(key){
- let d=keys.get(key);keys.delete(key);if(d)sendControls();if(d&&![...keys.values()].includes(d))$(d<0?'left':'right').classList.remove('pressed')
+ if(!keys.has(key))return;
+ const before=direction();
+ keys.delete(key);syncDirection(before)
 }
 document.addEventListener('pointerdown',unlockAudio,{capture:true});
 document.addEventListener('keydown',ev=>{
@@ -6341,32 +6359,43 @@ document.addEventListener('keydown',ev=>{
  if(k==='Escape'||k==='KeyP')pause();else if(d)down(d,k);else if(enter||k==='KeyZ'||k==='KeyX')openDoor()
 });
 document.addEventListener('keyup',ev=>up(ev.code));
-// Keep each finger independent. Sliding across the arrows changes direction
-// without a release frame (a release launches the player into a high jump).
-const padTouches=new Map();
+// A resize can move both buttons while a pointer is still captured. Read
+// the new bounds once on the next slide, without forcing layout every move.
+const padTouches=new Set(),ringTouches=new Set();
+let padRegion=null;
+function controlBounds(){
+ if(!padRegion){
+  const left=$('left').getBoundingClientRect(),right=$('right').getBoundingClientRect();
+  padRegion={left:left.left,right:right.right,mid:(left.right+right.left)/2,
+   top:Math.min(left.top,right.top),bottom:Math.max(left.bottom,right.bottom)}
+ }
+ return padRegion
+}
 for(const id of ['left','right','ring']){
  const b=$(id);
  b.onpointerdown=ev=>{
-  ev.preventDefault();b.setPointerCapture(ev.pointerId);
-  if(id==='ring'){openDoor();b.classList.add('pressed');return}
-  const left=$('left').getBoundingClientRect(),right=$('right').getBoundingClientRect();
-  padTouches.set(ev.pointerId,{left:left.left,right:right.right,mid:(left.right+right.left)/2,top:left.top,bottom:left.bottom});
+  ev.preventDefault();
+  if(mode!=='ready'&&mode!=='run')return;
+  b.setPointerCapture(ev.pointerId);
+  if(id==='ring'){
+   ringTouches.add(ev.pointerId);b.classList.add('pressed');openDoor();return
+  }
+  padTouches.add(ev.pointerId);
   down(id==='left'?-1:1,ev.pointerId)
  };
  if(id!=='ring')b.onpointermove=ev=>{
-  const r=padTouches.get(ev.pointerId);if(!r)return;
-  const x=ev.clientX,y=ev.clientY,old=keys.get(ev.pointerId);
-  if(x<r.left-16||x>r.right+16||y<r.top-24||y>r.bottom+24){if(old)up(ev.pointerId);return}
+  if(!padTouches.has(ev.pointerId))return;
+  const r=controlBounds(),x=ev.clientX,y=ev.clientY;
+  if(x<r.left-16||x>r.right+16||y<r.top-24||y>r.bottom+24){up(ev.pointerId);return}
   if(abs(x-r.mid)<3)return;
   const dir=x<r.mid?-1:1;
-  if(old===dir)return;
-  if(old)keys.delete(ev.pointerId);
-  down(dir,ev.pointerId);
-  if(![...keys.values()].includes(-dir))$(dir===1?'left':'right').classList.remove('pressed')
+  if(keys.get(ev.pointerId)!==dir)down(dir,ev.pointerId)
  };
  b.onlostpointercapture=b.onpointerup=b.onpointercancel=ev=>{
-  padTouches.delete(ev.pointerId);up(ev.pointerId);
-  if(id==='ring')b.classList.remove('pressed')
+  if(id==='ring'){
+   ringTouches.delete(ev.pointerId);
+   if(!ringTouches.size)b.classList.remove('pressed')
+  }else if(padTouches.delete(ev.pointerId))up(ev.pointerId)
  };
  b.onclick=e=>{if(!e.detail&&id==='ring')openDoor()}
 }
