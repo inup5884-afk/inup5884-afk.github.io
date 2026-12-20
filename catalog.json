@@ -11,8 +11,8 @@
     "bell": {
       "version": null,
       "day": "2026-12-20",
-      "updated": 1797776954000,
-      "revision": "0d08927e5cbf44f9d1e3a486"
+      "updated": 1797777446000,
+      "revision": "71c1e3d50f54633e917ec104"
     },
     "bomb": {
       "version": null,
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.11.0",
+      "version": "2.12.0",
       "day": "2026-12-20",
-      "updated": 1797776189000,
-      "revision": "9e96b3bd48a9698190a48463"
+      "updated": 1797777446000,
+      "revision": "e23611bf5e8ef4bbe82a5b17"
     },
     "walk": {
       "version": "0.4.7",
