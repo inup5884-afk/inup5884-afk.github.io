@@ -618,6 +618,15 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #afterLog svg{width:.85em;height:.85em;color:var(--aqua)}
 #afterLog:has([hidden]){padding-left:10px}
 #afterLog+#prizes{margin-top:clamp(4px,1dvh,10px)}
+#progressLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;color:#e3d9ff;font:800 clamp(11px,min(3.3vw,1.65dvh),15px)/1.45 var(--reading);margin-top:4px;font-variant-numeric:tabular-nums}
+#progressLine span{justify-self:center;border-radius:14px;min-width:79%;padding:1px .4em;white-space:nowrap;background:#160e38aa}
+#progressLine .improved{background:#154454;box-shadow:0 0 0 1px #77ffff59 inset;color:#9cfff5}
+.scoreChange{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px 0;margin:7px auto 10px;padding:8px 4px 9px;background:#140d34b5;border-radius:11px;text-align:center}
+.scoreChange small{grid-column:1/-1;color:#e9e3ff;font:700 clamp(11px,3vw,14px)/1.5 var(--reading)}
+.scoreChange span{font-size:clamp(11px,3.1vw,14px);color:#d9d1f4}
+.scoreChange span+span{border-left:1px solid #b99dee51}
+.scoreChange b{display:block;color:#f7f3ff;font:800 1.16em/1.45 var(--reading);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scoreChange .improved b{color:var(--aqua)}
 #logbook{width:min(94%,512px);height:min(91dvh,786px);max-height:94dvh;border-radius:26px;padding:clamp(11px,2.15dvh,19px) clamp(10px,3.4vw,18px) 12px;overflow:hidden;font:750 clamp(13px,3.6vw,16px)/1.4 var(--reading);background:radial-gradient(ellipse at 15% -15%,#7244a7,transparent 50%),linear-gradient(145deg,#271453,#131039 74%);border:2px solid #dab6ff;box-shadow:0 0 24px #b975ff44,inset 0 1px 0 #fff7da70}
 #logbook[open]{display:flex;flex-direction:column;gap:clamp(7px,1.35dvh,12px)}
 #logbook button{width:auto;margin:0;font:inherit!important}
@@ -662,7 +671,10 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 .missCaption{color:#ffc4d9}
 .missList{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .missList span{background:#782e61;border:1px solid #ffaadd5e;border-radius:9px;padding:4px 7px}
-#logbook .logReview{display:block;border-radius:22px;background:linear-gradient(#bbfff7,#5decf1);color:#27204d;width:100%;margin:10px auto 0;min-height:40px}
+.historyActions{display:flex;align-items:stretch;gap:6px;margin:10px auto 0}
+#logbook .historyActions button{border-radius:22px;background:linear-gradient(#bbfff7,#5decf1);color:#27204d;flex:1;min-height:40px;white-space:nowrap}
+#logbook .historyActions .logRetry{background:linear-gradient(#fff6ac,#ffce5d);border:1px solid #ffedae}
+#logbook .historyActions .logReview+.logRetry{background:#352154;border-color:#ffda81;color:#ffeb9f}
 .allRight{color:#ffdf73}
 .highLine{display:flex;align-items:center;gap:6px;min-height:43px}
 .highLine+.highLine{border-top:1px solid #af9bdd55;margin-top:4px;padding-top:4px}
@@ -696,7 +708,19 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  .logEntry summary{padding:8px;column-gap:7px}
  .logSong strong{font-size:12.6px}
 }
+@media(max-height:630px) and (orientation:portrait){
+ #logbook[open]{height:94dvh;padding-block:9px;gap:6px}
+ #logStats{padding-block:5px}
+ #logbook .logEntry summary{padding-block:6px}
+ .scoreChange{margin:5px 0 6px;padding-block:5px 6px}
+ .logFold{padding-block:6px 8px}
+ .historyActions{margin-top:7px}
+}
 @media(max-height:510px) and (orientation:landscape){
+ #progressLine{font-size:10px;line-height:1.18;margin-top:2px}
+ #progressLine span{min-width:0;padding-inline:1.1em}
+ #end:has(#progressLine:not([hidden])) .report{padding-block:3px}
+ #end:has(#progressLine:not([hidden])) #review{row-gap:3px}
  #afterLog{margin:2px 0 0;min-height:22px;font-size:11px}
  #afterLog #record{padding-block:.03em}
  #afterLog+#prizes{margin-top:2px}
@@ -713,6 +737,12 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  #logList,#transfer{grid-column:2;grid-row:2/5;font-size:13px}
  .logEntry .jacket{width:38px}
  .logSong .logUnit,.logSong .logMeta,.logScores{font-size:11px}
+}
+@media(max-height:350px) and (orientation:landscape){
+ #end #review button{line-height:1.15;padding-block:2px}
+ #end #review{row-gap:3px}
+ #end h2{line-height:1.3}
+ #end .stats b{line-height:1.25}
 }
 </style>
 </head>
@@ -808,6 +838,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   <div id="curtain"><div class="brand">✦　STAGE CLEAR　✦</div><h2 id="ending">演奏おわり！</h2></div>
   <div class="report">
    <div class="stats"><div>意味の正解<b id="mean"></b></div><div>リズム成功<b id="rhythm"></b></div><div>最大コンボ<b id="max"></b></div></div>
+   <div id="progressLine" hidden role="group" aria-label="同じ曲・譜面・テーマ・速さでの前回との比較"></div>
    <button id="afterLog" aria-haspopup="dialog" aria-controls="logbook"><span id="record" hidden></span><span id="saveMark" role="status"></span><svg aria-hidden="true"><use href="#next"/></svg></button>
    <div id="prizes"><span id="prizeCount"></span><div id="coins"></div></div>
    <p id="summary"></p><div id="review"></div>
@@ -1537,11 +1568,14 @@ function saveUnits(studyOnly=false){
  }catch{storageAvailable=false}
 }
 function markComplete(){done.add(topic);saveUnits();showUnit()}
-function levelIndex(){return levels[0].includes(topic)?0:1}
+function levelIndex(name=topic){return levels[0].includes(name)?0:1}
 function two(n){return String(n).padStart(2,'0')}
+function themeLabel(name,random=false){
+ return levelTitles[levelIndex(name)]+' ・ '+(random?'おまかせ':name)
+}
 function currentUnit(){
  if(reviewBatch)return '苦手な単語の復習';
- const g=levelIndex();return levelTitles[g]+' ・ '+(shuffleMode?'おまかせ':topic)
+ return themeLabel(topic,shuffleMode)
 }
 function showUnit(){
  const level=levelIndex(),n=levels[level].indexOf(topic)+1;
@@ -2614,12 +2648,55 @@ function writeScore(key,value){
 function storeBest(key,value){
  if(value>readBest(key))writeScore(key,String(value))
 }
+// Keep an exact, compact description of the chart. The deal changes on every play,
+// so only the set of nine English words, not their order or pad positions, belongs here.
+const scoreFields=[['correct','意味'],['rhythm','リズム'],['combo','最大コンボ']];
+let resultId='';
+function arrangement(s,words){
+ const pack=(rows,base)=>rows.flat().map(x=>(x-base).toString(36)).join('');
+ const offsets=s.patterns.map((_,i)=>s.offsets[i%s.offsets.length]);
+ return ['v1',s.bpm,s.style,s.voice||'',pack(s.chords,36),pack(s.keys,60),s.patterns.join(''),
+  offsets.flat().map(x=>(x*4).toString(16)).join(''),[...words].sort().join(',')].join('/')
+}
+function seriesOf(run){
+ if(run.type!=='通常'||run.n!==27||run.speed==='途中変更'||!run.sheet?.startsWith('v1/'))return '';
+ return JSON.stringify([run.title,run.unit,run.speed,run.bpm,run.sheet])
+}
+function priorScores(runs){
+ // Newest first, including imported plays. Compute links on demand, never save a stale delta.
+ const newer=new Map(),pairs=new Map();
+ for(const run of runs){
+  const series=seriesOf(run);
+  if(!series)continue;
+  const next=newer.get(series);
+  if(next)pairs.set(next.id,run);
+  newer.set(series,run)
+ }
+ return pairs
+}
+function showProgress(run){
+ const line=$('progressLine');
+ line.replaceChildren();line.hidden=true;
+ const series=seriesOf(run);
+ if(!series)return;
+ const earlier=previousRun(run.id,series);
+ if(!earlier)return;
+ for(const [field,title] of scoreFields){
+  const delta=run[field]-earlier[field];
+  const value=delta>0?'前回比 ＋'+delta:delta===0?'前回と同じ':'前回 '+earlier[field];
+  const tag=addLogNode(line,'span',delta>0?'improved':'',value);
+  tag.setAttribute('aria-label',title+'　前回'+earlier[field]+'、今回'+run[field])
+ }
+ line.hidden=false
+}
 function savePerformance(correct,rhythm){
  const id=Date.now()+'-'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
  const run={id,title:song.name,unit:currentUnit(),type:practice||reviewBatch?'復習':shuffleMode?'おまかせ':'通常',
   bpm:tempo(),speed:changedTempo?'途中変更':slow?'ゆっくり':'標準',n:events.length,correct,rhythm,combo:best,
   medals:medalCount(),miss:[...wrongWords]};
+ if(recordKey)run.sheet=arrangement(song,new Set(events.map(v=>v.word[0])));
  const saved=writeScore(playPrefix+id,JSON.stringify(run))&&!pendingScores.has(recordKey);
+ resultId=id;showProgress(run);
  setText('saveMark',saved?'記録済み':'一時保存');
  $('afterLog').classList.toggle('temporary',!saved);
  $('afterLog').setAttribute('aria-label',(saved?'保存しました':'ページを閉じるまで一時保存')+'　演奏の記録を見る')
@@ -2636,7 +2713,9 @@ function validRun(row){
     !scoreRange(rhythm,n)||!scoreRange(combo,Math.min(correct,rhythm))||!scoreRange(medals,Math.floor(correct/3))||
     !Array.isArray(miss)||miss.length>Math.min(9,n-correct)||new Set(miss).size!==miss.length||
     !miss.every(en=>wordByName.has(en)))throw Error('history');
- return {id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss}
+ const run={id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss};
+ if(logText(row.sheet,512))run.sheet=row.sheet;
+ return run
 }
 // Pre-existing personal bests have the unit, song, tempo and original chart in the key.
 // Validate those fields before letting a backup write anything to this site's storage.
@@ -2647,27 +2726,37 @@ function validBest(pair){
  readSong({name:title,bpm:80,keys,patterns,offsets,style:'pop',chords:songs[0].chords});
  return pair
 }
-function snapshotLog(){
- const runs=[],highs=[],entries=new Map();
- let unreadable=false,skipped=0;
+function logKeys(){
+ const keys=new Set(pendingScores.keys());
+ let unreadable=false;
  try{
-  for(let i=0;i<localStorage.length;i++){
-   const key=localStorage.key(i);
-   if(key?.startsWith(playPrefix)||key?.startsWith(comboPrefix))entries.set(key,localStorage.getItem(key))
-  }
+  for(const k of Object.keys(localStorage))if(k.startsWith(playPrefix)||k.startsWith(comboPrefix))keys.add(k)
  }catch{unreadable=true}
- for(const [key,val] of pendingScores){
-  if(key.startsWith(comboPrefix))entries.set(key,String(readBest(key)));
-  else entries.set(key,val)
+ return {keys:[...keys].sort().reverse(),unreadable}
+}
+function readRun(key){
+ const run=validRun(JSON.parse(pendingScores.get(key)??localStorage.getItem(key)));
+ if(playPrefix+run.id!==key)throw Error('id');
+ return run
+}
+function previousRun(id,series){
+ // Keys begin with a fixed-width timestamp. Stop parsing as soon as the most recent match is found.
+ const before=playPrefix+id;
+ for(const key of logKeys().keys){
+  if(!key.startsWith(playPrefix)||key>=before)continue;
+  try{
+   const previous=readRun(key);
+   if(seriesOf(previous)===series)return previous
+  }catch{}
  }
- for(const [key,val] of entries)try{
-  if(key.startsWith(playPrefix)){
-   const run=validRun(JSON.parse(val));
-   if(playPrefix+run.id!==key)throw Error('id');
-   runs.push(run)
-  }else highs.push(validBest([JSON.parse(key.slice(comboPrefix.length)),Number(val)]))
+}
+function snapshotLog(){
+ const {keys,unreadable}=logKeys(),runs=[],highs=[];
+ let skipped=0;
+ for(const key of keys)try{
+  if(key.startsWith(playPrefix))runs.push(readRun(key));
+  else highs.push(validBest([JSON.parse(key.slice(comboPrefix.length)),readBest(key)]))
  }catch{skipped++}
- runs.sort((a,b)=>b.id.localeCompare(a.id));
  return {runs,highs,unreadable,skipped}
 }
 function addLogNode(el,tag,cls,txt){
@@ -2690,12 +2779,30 @@ function logCard(title,meta,combo,caption,idx,full){
  addLogNode(head,'span','logArrow','›').setAttribute('aria-hidden','true');
  return card
 }
-function showRun(row){
+function playDate(row){
  const d=new Date(Number(row.id.slice(0,13)));
- const stamp=d.getFullYear()+'/'+two(d.getMonth()+1)+'/'+two(d.getDate())+'　'+two(d.getHours())+':'+two(d.getMinutes());
+ return d.getFullYear()+'/'+two(d.getMonth()+1)+'/'+two(d.getDate())+'　'+two(d.getHours())+':'+two(d.getMinutes())
+}
+function playFromRecord(idx,unit,bpm){
+ if(loading)return;
+ logbook.close();slow=songs[idx].bpm!==bpm;
+ selectUnit(unit);choose(idx);home();begin(false)
+}
+function findReplay(row){
+ if(!seriesOf(row))return null;
+ const unit=names.find(t=>themeLabel(t)===row.unit);
+ if(!unit)return null;
+ const words=topics[unit].flat().map(w=>w[0]);
+ const idx=songs.findIndex(s=>s.name===row.title&&
+  Math.round(s.bpm*(row.speed==='標準'?1:.8))===row.bpm&&arrangement(s,words)===row.sheet);
+ return idx>=0?{unit,idx}:null
+}
+function showRun(row,prior){
+ const stamp=playDate(row);
  const label=row.type==='復習'&&!row.unit.includes('復習')?'復習 · '+row.unit:row.unit;
  const detail=label+(row.speed==='標準'?'':' · '+row.speed);
- const card=logCard(row.title,stamp,row.combo,detail,songs.findIndex(s=>s.name===row.title),row.combo===27);
+ const replay=findReplay(row);
+ const card=logCard(row.title,stamp,row.combo,detail,replay?.idx??songs.findIndex(s=>s.name===row.title),row.combo===27);
  const scores=document.createElement('div');
  scores.className='logScores';
  for(const [name,number] of [['意味',row.correct],['リズム',row.rhythm],['メダル',row.medals]]){
@@ -2706,17 +2813,34 @@ function showRun(row){
  card.firstElementChild.append(scores);
  const panel=addLogNode(card,'div','logFold');
  addLogNode(panel,'div','runInfo',row.type+'演奏　·　'+(row.speed==='途中変更'?'途中で速さを変更':row.speed+'　'+row.bpm+' BPM'));
+ if(prior){
+  const diff=addLogNode(panel,'div','scoreChange');
+  addLogNode(diff,'small','','同じ条件の前回　'+playDate(prior));
+  for(const [field,title] of scoreFields){
+   const cell=addLogNode(diff,'span',row[field]>prior[field]?'improved':'',title);
+   addLogNode(cell,'b','',prior[field]+' → '+row[field])
+  }
+  if(mode==='end'&&row.id===resultId)card.open=true
+ }
  if(row.miss.length){
   addLogNode(panel,'strong','missCaption','間違えた単語　'+row.miss.length+'語');
   const words=addLogNode(panel,'div','missList');
   for(const word of row.miss)addLogNode(words,'span','',word+'　'+wordByName.get(word)[1])
-  const review=addLogNode(panel,'button','logReview','この'+row.miss.length+'語を中心に復習');
+ }else addLogNode(panel,'strong','allRight','★ 意味は全問正解！');
+ if(!row.miss.length&&!replay)return;
+ const actions=addLogNode(panel,'div','historyActions');
+ if(row.miss.length){
+  const review=addLogNode(actions,'button','logReview',row.miss.length+'語を中心に復習');
   review.onclick=()=>{
    if(loading)return;
    logbook.close();wrongWords=new Set(row.miss);reviewBatch=practiceGroups(row.miss);
    begin(true)
   }
- }else addLogNode(panel,'strong','allRight','★ 意味は全問正解！')
+ }
+ if(replay){
+  const retry=addLogNode(actions,'button','logRetry','同じ条件で再挑戦');
+  retry.onclick=()=>playFromRecord(replay.idx,replay.unit,row.bpm)
+ }
 }
 function bestGroups(highs){
  const groups=new Map();
@@ -2746,11 +2870,7 @@ function showBest({title,idx,art,rows}){
   if(canReplay){
    const retry=addLogNode(row,'button','replayScore','再挑戦');
    retry.setAttribute('aria-label',title+' '+unit+' '+bpm+' BPM で再挑戦');
-   retry.onclick=()=>{
-    if(loading)return;
-    logbook.close();slow=songs[idx].bpm!==bpm;
-    selectUnit(unit);choose(idx);home();begin(false)
-   }
+   retry.onclick=()=>playFromRecord(idx,unit,bpm)
   }
  }
 }
@@ -2785,7 +2905,11 @@ function showLogTab(tab){
    const old=addLogNode(empty,'button','moreLog','これまでの自己ベストを見る');
    old.onclick=()=>showLogTab(1)
   }
- }else appendLogPage(rows,tab?showBest:showRun);
+ }else if(tab)appendLogPage(rows,showBest);
+ else{
+  const prior=priorScores(rows);
+  appendLogPage(rows,row=>showRun(row,prior.get(row.id)))
+ }
  logList.scrollTop=0
 }
 function openLog(){
