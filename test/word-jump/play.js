@@ -418,6 +418,11 @@ function keyMap(code){
  return key?{i:settings.players===1?0:+rightHand,key}:null
 }
 function press(token,a){
+ // Two fingers on the same jump pad are one press. The other player's
+ // jump, directional input and shield remain independent.
+ if(mode==='tower'&&a.key==='jump'&&token.startsWith('touch')){
+  for(const [other,key] of held)if(other.startsWith('touch')&&key.i===a.i&&key.key==='jump')return
+ }
  held.set(token,a);control(a.i,a.key)
  document.querySelector('[data-do="control"][data-id="'+a.i+'"][data-key="'+a.key+'"]')?.classList.add('pressed')
 }

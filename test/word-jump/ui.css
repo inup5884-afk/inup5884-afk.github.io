@@ -1464,6 +1464,51 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 /* Guard and attack timing */
 .towerFoot{position:relative}
 .towerPad .padkey{gap:.16em}
+.towerPad .padkey[data-key=jump]{position:relative;container-type:size}
+.skillKey{display:none;pointer-events:none}
+.towerPad .padkey:is([data-cue=lift],[data-cue^=dash]){
+ color:#3b2142;border-color:#fff6bf;
+ background:linear-gradient(#fffad0 2%,#ffdd63 48%,#ffb239 100%);
+ box-shadow:0 0 .68em #ffc335a6,inset 0 0 0 2px #ffe48e,0 .15em #673345
+}
+.towerPad .padkey[data-cue^=dash]{
+ color:#241953;border-color:#e8ffff;
+ background:linear-gradient(#e0ffff 2%,#83fcff 48%,#57bfff 100%);
+ box-shadow:0 0 .68em #67fcffab,inset 0 0 0 2px #96ffff,0 .15em #433275
+}
+.towerPad :is([data-cue=lift],[data-cue^=dash])>.ico,.towerPad [data-cue=gate]>.ico{display:none}
+.towerPad :is([data-cue=lift],[data-cue^=dash]) .skillKey{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:4cqh;line-height:1;font:950 min(28cqh,23cqw)/1 var(--base);letter-spacing:-.045em
+}
+.towerPad .skillKey svg{height:min(42cqh,36cqw);width:auto;filter:drop-shadow(0 1px #fff8)}
+.towerPad [data-cue=dashLeft] .skillKey svg{scale:-1 1}
+.towerPad [data-cue=spent]>.ico,.towerPad [data-cue=stun]>.ico{opacity:.48}
+.towerPad [data-cue=gate]:before{content:"⇄";font:900 1.53em/1 Arial;color:#dfffff;text-shadow:0 0 .33em #62fffe}
+@container (max-width:64px){
+ .towerPad .padkey:is([data-cue=lift],[data-cue^=dash]) small{display:none}
+}
+@container (min-width:64.01px){
+ .towerPad .padkey[data-cue^=dash] .skillKey{font-size:min(28cqh,16.8cqw)}
+ .towerPad .padkey:is([data-cue=lift],[data-cue^=dash]) small{font-size:min(.82em,17cqw)}
+}
+.skillRing{
+ position:absolute;z-index:5;translate:-50% -50%;pointer-events:none;
+ width:min(20cqw,22cqh);aspect-ratio:3.65;border-radius:50%;
+ color:#ffde59;border:.53cqh solid #ffffc5;
+ box-shadow:0 0 1.1cqh currentColor,inset 0 0 1cqh currentColor
+}
+.skillRing.dashRing{rotate:90deg;color:#74fafd;border-color:#e0ffff;width:min(18cqw,15cqh)}
+.skillRing:after{
+ content:"";position:absolute;inset:-45% -11%;border-radius:inherit;
+ border:.32cqh solid currentColor;opacity:.84
+}
+@media(prefers-reduced-motion:no-preference){
+ .skillRing{animation:skillRipples .36s ease-out both}
+ .towerPad :is([data-cue=lift],[data-cue^=dash]) .skillKey{animation:showSkill .14s ease-out both}
+}
+@keyframes skillRipples{from{scale:.34;opacity:.96}55%{opacity:.85}to{scale:1.3;opacity:0}}
+@keyframes showSkill{from{scale:.82}70%{scale:1.08}to{scale:1}}
 .towerPad .padkey.starShield{position:relative;isolation:isolate;background:linear-gradient(#634891,#302151)}
 .starShield svg{width:1.45em;flex:none;display:block}
 .starShield.reloading:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to right,#fff0 var(--fill),#161337c4 var(--fill));z-index:1}

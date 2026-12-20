@@ -120,7 +120,7 @@ function warpTower(m,p,i){
  p.lockGate=.34
  stardust(m.gates[i].el,p.id)
  p.x=g.x;p.y=g.y;p.walk=0;p.vy=0;p.jumped=0;p.ground=true
- p.go=null;p.buffer=0;p.exit=0;p.airUsed=false;p.delay=.12
+ p.go=null;p.buffer=0;p.followJump=false;p.exit=0;p.airUsed=false;p.delay=.12
  p.ghost=Math.max(.62,p.ghost)
  stardust(g.el,p.id,true);fx('link')
  towerSay(names[p.id]+'　'+(g.y+1)+'階にワープ！',1.06)

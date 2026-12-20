@@ -4,7 +4,7 @@ const towerArenas=['arena5','moonHall','frostLibrary','arena3','arena4']
 const towerRole=i=>isCPU(i)?'CPU':(i+1)+'P'
 const towerAbility=id=>id?'空中ダッシュ':'二段ジャンプ'
 const towerControls=()=>settings.players===1?'← → で走る　↑ ジャンプ　↓ 降りる　F で盾<br>文字をタップしても遊べるよ。'+(settings.towerPair?' 協力は Q で相棒にパス！':''):'1P　移動 A・D・W・S　盾 F<br>2P　移動 矢印キー　盾 スラッシュ<br>自分のキャラから文字までドラッグ。協力では次の文字の上で待つと、相棒に続いて取れるよ。'
-const towerRules=()=>'<p><strong>相棒にパス</strong>１人で協力するとき、１文字取ると相棒のボタンが光るよ。タップか Q で次の１文字をまかせて、その次へ先回り！ 自分で取りたいときは移動を続けよう。</p><p><strong>流星コンボ</strong>ジャンプ中に正しい文字を通ると空中キャッチ。空中キャッチを１回以上入れて、次の文字まで3.5秒以内で３文字つなぐと、翼が生えて速く走れるよ。協力はふたりでつなごう！</p><p><strong>星の盾</strong>盾が光ったらボタンを押そう！ キーは１人目が F、２人目が ／。それぞれの側の Shift でも出せるよ。盾は少しの間だけ有効で、次に使えるまで約２秒。</p><p>協力では別の階の相棒も守れるよ。相棒が正しい文字へ向かっている間に、その次の文字をドラッグで予約できるよ。対戦では雲を一度だけ打ち返せるよ。最後の雷も盾で反撃しよう！</p><p>第２問と第４問には２階と４階をつなぐ光の門があるよ。門の前でジャンプするか、門をタップしよう。</p><p>空中でもう一度ジャンプすると、ソルは二段ジャンプ、セレナは空中ダッシュ！ ピンクのバネから跳ぶと２階分上がれるよ。</p><p>コウモリが運ぶ文字は追いかけて取ろう。氷の精が残す氷の上は足が遅くなるよ。敵は上から踏んで倒せるよ。</p><p>協力では２階のスイッチで３階の宝箱への道が開くよ。ふたりで３文字連続正解すると「ツインスター」が発動！ 対戦では１文字取ると相手に雲を送れるよ。</p>'
+const towerRules=()=>'<p><strong>相棒にパス</strong>１人で協力するとき、１文字取ると相棒のボタンが光るよ。タップか Q で次の１文字をまかせて、その次へ先回り！ 自分で取りたいときは移動を続けよう。</p><p><strong>流星コンボ</strong>ジャンプ中に正しい文字を通ると空中キャッチ。空中キャッチを１回以上入れて、次の文字まで3.5秒以内で３文字つなぐと、翼が生えて速く走れるよ。協力はふたりでつなごう！</p><p><strong>星の盾</strong>盾が光ったらボタンを押そう！ キーは１人目が F、２人目が ／。それぞれの側の Shift でも出せるよ。盾は少しの間だけ有効で、次に使えるまで約２秒。</p><p>協力では別の階の相棒も守れるよ。相棒が正しい文字へ向かっている間に、その次の文字をドラッグで予約できるよ。対戦では雲を一度だけ打ち返せるよ。最後の雷も盾で反撃しよう！</p><p>第２問と第４問には２階と４階をつなぐ光の門があるよ。門の前でジャンプするか、門をタップしよう。</p><p>空中でジャンプボタンが光ったらもう１回！ 金色の「二段」でソルはさらに上へ。水色の「ダッシュ」でセレナは矢印の方向へ進むよ。 ピンクのバネから跳ぶと２階分上がれるよ。</p><p>コウモリが運ぶ文字は追いかけて取ろう。氷の精が残す氷の上は足が遅くなるよ。敵は上から踏んで倒せるよ。</p><p>協力では２階のスイッチで３階の宝箱への道が開くよ。ふたりで３文字連続正解すると「ツインスター」が発動！ 対戦では１文字取ると相手に雲を送れるよ。</p>'
 function towerSetup(keep){
  towerArtLoad()
  const s=settings,scroll=$('#panel').scrollTop
@@ -33,7 +33,7 @@ function startTower(deck,rush=false,bossPick=null){
 }
 function towerPilot(i){
  return {i,id:i?1-settings.first:settings.first,x:i?65:35,y:0,vy:0,face:i?-1:1,ground:true,airUsed:false,done:0,go:null,brain:.85,
-  block:0,blockCd:0,lockGate:0,ghost:0,stun:0,dash:0,delay:0,errors:0,walk:0,shield:0,poseUntil:0,buffer:0,exit:0,heldTime:0,collect:0}
+  block:0,blockCd:0,lockGate:0,ghost:0,stun:0,dash:0,delay:0,errors:0,walk:0,shield:0,poseUntil:0,buffer:0,followJump:false,queuedFromGround:false,exit:0,heldTime:0,collect:0}
 }
 const towerY=y=>95-23*(y>3?3+Math.min(.32,(y-3)*.35):y)
 const towerPos=(el,x,y)=>{el.style.left=x+'%';el.style.top=towerY(y)+'%'}
@@ -43,6 +43,28 @@ const towerNeed=p=>match.letters[towerAt(p)]
 function towerPad(p){
  return '<div class="towerPad side'+p.id+'"><b>'+towerRole(p.i)+'</b>'+['left','right','down','jump'].map((key,j)=>
  '<button class="padkey" data-do="control" data-id="'+p.i+'" data-key="'+key+'" aria-label="'+towerRole(p.i)+' '+['左','右','降りる','ジャンプ'][j]+'">'+icon(['left','right','jump','jump'][j])+'<small>'+(p.i?['←','→','↓','↑']:['A','D','S','W'])[j]+'</small></button>').join('')+guardButton(p)+'</div>'
+}
+function towerSkillKey(p){
+ const el=$('.towerPad [data-key=jump][data-id="'+p.i+'"]')
+ if(!el)return
+ p.jumpButton=el
+ const glyph=p.id
+  ?'<path d="M2 5h14L12 1h7l8 7-8 7h-7l4-4H5l3-3H2zm0 6h3l-3 3z"/>'
+  :'<path d="M3 8 14 0l11 8h-7l-4-3-4 3zm0 8 11-8 11 8h-7l-4-3-4 3z"/>'
+ el.insertAdjacentHTML('afterbegin','<span class="skillKey" aria-hidden="true"><svg viewBox="0 0 28 16" fill="currentColor">'+glyph+'</svg><span>'+(p.id?'ダッシュ':'二段')+'</span></span>')
+}
+function drawTowerSkill(m,p){
+ const el=p.jumpButton
+ if(!el)return
+ const live=m.phase==='running'
+ const cue=!live?'jump':p.stun?'stun':p.ground?(!p.lockGate&&guardGateIndex(m,p)>=0?'gate':'jump'):
+  p.airUsed?'spent':!p.id?'lift':p.face<0?'dashLeft':'dashRight'
+ if(p.cue===cue)return
+ p.cue=cue
+ el.dataset.cue=cue
+ const label={jump:'ジャンプ',gate:'光の門でワープ',stun:'ジャンプ、ひるみ中',spent:'ジャンプ、着地待ち',
+  lift:'二段ジャンプ',dashLeft:'左へ空中ダッシュ',dashRight:'右へ空中ダッシュ'}
+ el.setAttribute('aria-label',towerRole(p.i)+' '+label[cue])
 }
 function towerRound(){
  stopVoice();releaseAll()
@@ -77,7 +99,7 @@ function towerRound(){
  <div class="tReady"><small>${m.bossPick!=null?'１戦チャレンジ':'第'+(idx+1)+(m.rush?'戦':'問')}</small> ${m.rush?m.boss.name:m.level[0]}</div></div>
  <div class="towerFoot">${towerPad(m.players[0])}<div class="tMemo" role="status"></div>${isCPU(1)?'':towerPad(m.players[1])}</div></div>`
  m.arena=$('.towerField');m.box=$('.tBox');m.bar=$('.tPower');m.memo=$('.tMemo')
- m.players.forEach((p,i)=>{p.el=$$('.tHero')[i];p.powerEl=p.el.querySelector('canvas');p.spr=p.el.querySelector('.sprite');p.stat=$$('.tStat')[i];p.guardBtn=$('.towerPad [data-key=guard][data-id="'+i+'"]')})
+ m.players.forEach((p,i)=>{p.el=$$('.tHero')[i];p.powerEl=p.el.querySelector('canvas');p.spr=p.el.querySelector('.sprite');p.stat=$$('.tStat')[i];p.guardBtn=$('.towerPad [data-key=guard][data-id="'+i+'"]');towerSkillKey(p)})
  m.gates.forEach((g,i)=>g.el=$$('.tPortal')[i])
  bossAttach(m);towerDrag(m);windStart(m);towerPartner(m)
  m.enemies.forEach(e=>e.el=$('.tMob.'+e.kind))
@@ -217,7 +239,7 @@ function towerAction(d,i=0){
  if(d.do==='tSpring')goal={x:+d.x,y:0,spring:true}
  if(d.do==='tSteps')goal={x:+d.rung===1?62:38,y:+d.rung+1}
  if(goal){
-  p.waiting=p.parked=null;p.go=goal;p.buffer=0;p.exit=0;p.valid=goal.c===towerNeed(p)
+  p.waiting=p.parked=null;p.go=goal;p.buffer=0;p.followJump=false;p.exit=0;p.valid=goal.c===towerNeed(p)
   if(!isCPU(1)&&!m.tapHelp){towerSay('キャラから文字までドラッグでも移動！',1.5);m.tapHelp=true}
  }
 }
@@ -225,14 +247,22 @@ function towerInput(i,key){
  const m=match,p=m.players[i]
  if(modal||isCPU(i)||!['ready','running'].includes(m.phase))return
  if(key==='guard'){guardInput(p);return}
+ if(key==='down'&&p.ground&&p.y===0)return
  p.go=null;p.waiting=p.parked=null;p.valid=false
- if(key==='jump'){p.exit=0;p.buffer=.19}
- else if(key==='down'&&(!p.ground||p.y>0)){p.buffer=0;p.exit=.17}
- else if(key==='down')return
+ if(key==='jump'){
+  // Two distinct presses may arrive between physics steps. Reserve at most
+  // one aerial move, and never turn a buffered landing into a double jump.
+  p.followJump=m.phase==='running'&&p.ground&&!p.stun&&p.buffer>0&&p.queuedFromGround
+  p.queuedFromGround=p.ground&&!p.stun&&m.phase==='running'
+  p.exit=0;p.buffer=.19
+ }
+ else if(key==='down'){p.buffer=0;p.followJump=false;p.exit=.17}
  else{p.face=key==='left'?-1:1;p.heldTime=.082}
 }
 function towerJump(m,p,spring=false){
- p.launch=p.y;p.ground=false;p.airUsed=false;p.buffer=p.exit=0;p.vy=spring?9.72:7.16
+ p.launch=p.y;p.ground=false;p.airUsed=false;p.exit=0;p.vy=spring?9.72:7.16
+ p.buffer=p.followJump ? .19 : 0
+ p.followJump=p.queuedFromGround=false
  p.jumped=m.elapsed;p.poseUntil=0
  if(spring){
   const pad=$$('.tSpring')[p.x<50?0:1]
@@ -249,10 +279,18 @@ function towerSkill(m,p,dir){
   p.face=dir||p.face;p.dash=.195;p.vy=Math.max(1.5,p.vy)
   p.ghost=Math.max(p.ghost,.32);fx('sprint')
  }
+ if(!reduced.matches){
+  const ring=document.createElement('i')
+  ring.className='skillRing'+(p.id?' dashRing':'')
+  ring.setAttribute('aria-hidden','true')
+  towerPos(ring,p.screenX??p.x,p.y+(p.id ? .24 : 0))
+  m.arena.append(ring)
+  setTimeout(()=>ring.remove(),400)
+ }
 }
 function towerFall(m,p){
  if(p.y>0){p.ground=false;p.y-=.025;p.vy=-2.2;p.airUsed=true;p.jumped=m.elapsed-.2}
- p.exit=p.buffer=0
+ p.exit=p.buffer=0;p.followJump=false
 }
 function towerBrain(m,p){
  // 操作中は相棒の自動回収を待つ。明示的なパスだけは移動しながら使える。
@@ -616,7 +654,7 @@ function drawTower(){
   p.el.classList.toggle('tDizzy',!!p.ghost&&!p.dash)
   const leap=p.ground||p.dash||p.win?0:m.elapsed-p.jumped<.055?.41:p.vy< -1?.11:.28
   const state=p.win?'wave':p.block&&p.ground&&!p.walk?'place':p.stun?'surprise':p.dash||p.walk?'run':p.poseUntil>m.elapsed?'smile':'idle'
-  towerPose(p,leap,state);drawWind(m,p)
+  towerPose(p,leap,state);drawWind(m,p);drawTowerSkill(m,p)
  }
 }
 function towerLoop(dt){
