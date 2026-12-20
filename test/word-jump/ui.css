@@ -1773,3 +1773,67 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .tClose .airChain{margin-left:.14em;padding-inline:.16em}
 .tClose .airWings{width:117%}
 .towerField .tHero>b.tParked{background:#341944;color:#fff7c6;border-color:var(--tone);box-shadow:0 0 0 .11em var(--tone),0 0 .65em var(--tone)}
+/* 速達便のヒントと配達メモ */
+.mailTitle .voice:has(span){width:auto;padding:0 .7em;gap:.27em;border-radius:2em;white-space:nowrap}
+.mailTitle .voice span{font:800 .89em/1.2 var(--base);color:#fff5bd}
+.mailTitle .voice.heard{background:#723547;border-color:#ffb275}
+.postMsg{gap:.52em}
+.postSpeaker{display:inline-block;color:#241336;background:var(--tone,#ffdb77);padding:.19em .64em .22em;font-size:.9em;border-radius:.38em 1em 1em .38em;text-shadow:none;white-space:nowrap;box-shadow:0 .14em #582054}
+.postMsg:has(.postSpeaker){font-size:min(4cqw,3.36cqh)}
+.postResults .reviewList>div{gap:.6em;padding-block:.24em}
+.postResults .openMemo{display:flex;align-items:center;justify-content:flex-start;gap:.67em;flex:1;min-width:0;padding:.38em .15em;color:#fff4d6;text-align:left}
+.postResults .openMemo>span{font-size:.89em;line-height:1.28;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.postResults .openMemo>.ico{margin-left:auto;color:#ffe49a;width:1.25em;flex:none}
+.openMemo:focus-visible,.openMemo:hover{color:#ffdf85;background:#493962;border-radius:.4em}
+.postResults .reviewList b,.postResults .reviewList .voice{flex:none}
+.pop:has(.postMemo){width:min(94vw,31em);max-width:none;padding:1.4em 1.65em 1.15em;font-size:clamp(13px,min(3.7vw,2.35dvh),23px)}
+.postMemo h2{font-size:1.45em;gap:.44em}
+.postMemo h2 svg{width:1.32em}
+.memoPaper{position:relative;background:#fff2ce;color:#351c49;padding:1.28em 1.38em 1.15em;margin:1.1em 0 1.16em;border-radius:.78em;box-shadow:0 .3em #bf7752,0 .5em .7em #1a113a66}
+.memoPaper:before{content:"";inset:.38em;position:absolute;border:.11em dashed #ce91629e;border-radius:.55em;pointer-events:none}
+.memoWord,.memoContrast,.memoExample,.memoFoot{display:flex;align-items:center;justify-content:center;gap:.55em}
+.memoWord strong{font:bold 1.75em/1.32 Arial,var(--base);letter-spacing:.04em}
+.memoWord mark{color:#621933;background:#ffcd52;border-radius:.2em;box-shadow:0 0 0 .05em #ffcd52}
+.memoMeaning{font-size:1.12em;line-height:1.42;color:#80394b;margin-top:.16em}
+.memoContrast{margin:.82em auto .9em;padding:.52em .48em;gap:.45em;line-height:1.4;background:#ffe1a5;border-radius:.58em}
+.memoContrast :is(b,s){font-weight:900;font-size:1.3em;background:#fff6d6;padding:.03em .3em;border-radius:.3em}
+.memoContrast b{color:#006350}.memoContrast s{color:#9a3654}
+.memoContrast .ico{width:1em;height:1em;color:#945238}
+.memoContrast span{font-size:.91em}
+.memoExample{border-top:1px dashed #c5865c;padding-top:.7em;justify-content:space-between;text-align:left;line-height:1.5}
+.memoExample mark{background:linear-gradient(transparent 55%,#ffd466 55%);color:#632748}
+.memoPaper .voice{position:relative;background:#5f3460;box-shadow:0 .16em #351e48;color:#fff4c2;border:1px solid #fff8dd}
+.memoPaper p{margin:.35em 0 0;font-size:.87em;color:#77464b;text-align:left;line-height:1.5}
+.memoFoot{color:#fff3c0;gap:1.48em}
+.memoFoot button{width:2.45em}
+@media(max-width:600px){
+ .postResults .reviewList>div{gap:.23em;padding-inline:.32em}
+ .postResults .openMemo{gap:.34em}
+ .postResults .openMemo>span{font-size:.79em}
+ .postResults .openMemo>.ico{width:1em}
+ .postResults .openMemo strong{font-size:min(3.65vw,1.12em)}
+ .postResults .reviewList b{font-size:.82em;width:2.25em}
+ .postMsg:has(.postSpeaker){font-size:min(3.7cqw,3.04cqh)}
+ .pop:has(.postMemo){padding:1.15em .82em 1em}
+ .memoWord strong{font-size:min(1.6em,5.8vw)}
+ .memoPaper{padding:1.25em 1em 1.05em}
+ .memoFoot{gap:1em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .pop:has(.postMemo){width:min(94vw,40em);padding:.82em 1.45em;font-size:clamp(11px,3.35dvh,16px)}
+ .memoPaper{margin:.6em 0 .88em;padding:.72em 1.05em .82em}
+ .memoMeaning{margin:0}
+ .memoContrast{margin:.43em 0;padding:.19em .45em}
+ .memoExample{padding-top:.35em}
+ .memoPaper p{margin-top:.12em}
+ .postResults .reviewList>div{padding-block:.1em}
+ .postResults .openMemo{padding:.16em}
+}
+.postMemo .memoFoot .round{position:static;flex:none;width:2.55em}
+@media(max-height:370px) and (orientation:landscape){
+ .card.postResults{max-width:41em;padding:.7em 1em}
+ .postResults .reviewList{margin:.4em auto}
+ .postResults .endBtns{margin-top:.4em}
+ .postResults .postNote br{display:none}
+ .postResults .sub{margin:.23em auto}
+}

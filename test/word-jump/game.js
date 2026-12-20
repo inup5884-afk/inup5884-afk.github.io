@@ -96,6 +96,7 @@ function openModal(kind,content,wide=false){
 }
 function closeModal(focus=true){
  if(!modal)return;
+ if(modal==='postMemo')stopVoice()
  modal='';$('#layer').hidden=true;$('#layer').innerHTML='';
  for(const id of ['#home','#tools','#panel','#playfield'])$(id).inert=false;
  if(focus&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true})
@@ -155,8 +156,8 @@ function pause(soundOnly=false){
  stopVoice();openModal(soundOnly?'sound':'pause',xButton+'<h2 id="popupHeading">'+(soundOnly?'音の設定':'ひとやすみ')+'</h2><div id="audioRows">'+soundRows()+'</div>'+
  (soundOnly?'<div class="note">音のボタンを押すと、いつでも発音を聞けるよ</div><button class="soft" data-do="close">とじる</button>':'<div class="howkeys">'+(mode==='post'?postKeys():mode==='tower'?towerControls()+'<br>空中でもう一度ジャンプで特技。盾が光ったらガード！':mode==='stairs'?stairGuide(match.episode)+'<br>'+stairKeys():special()?arcadeKeys():'ブロックをタップ、または移動してジャンプ！<br>1P　A・D・W　／　2P　←・→・↑')+'</div>'+(match?.episode!=null?bellMission(match.episode,match):'')+'<button class="primary blue" data-do="close">つづける</button><button class="lineBtn" data-do="leave">'+(match?.episode!=null?'話を選び直す':'タイトルにもどる')+'</button>'))
 }
-function voiceButton(w,t=0){
- return '<button class="voice" data-do="voice" aria-label="'+(t?'例文を聞く':'発音を聞く')+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+'</button>'
+function voiceButton(w,t=0,label=''){
+ return '<button class="voice" data-do="voice" aria-label="'+(label||(t?'例文を聞く':'発音を聞く'))+'" data-id="'+w.id+'" data-type="'+t+'">'+icon('sound')+(label?'<span>'+label+'</span>':'')+'</button>'
 }
 function example(w){
  const key=jp()?w.ja:w.en
@@ -220,6 +221,7 @@ function doAction(button){
  switch(action){
  case 'postStart':startPost(scene==='results'?match:null);break
  case 'postAgain':startPost(match.previous,match.deck);break
+ case 'postMemo':postMemo(+d.at);break
  case 'postPick':postPick(+d.lane);break
  case 'postFull':mode='tower';startTower(match.deck);break
  case 'postReturn':{
@@ -259,7 +261,7 @@ function doAction(button){
  case 'sound':pause(true);break
  case 'audio':settings[d.key]=!settings[d.key];save();soundSymbol();$('#audioRows').innerHTML=soundRows();$('#audioRows [data-key="'+d.key+'"]').focus({preventScroll:true});fx('tap');if(d.key==='voice'&&settings.voice)pronounce(wordList[jp()?300:0]);break
  case 'full':try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('全画面表示には対応していません'))}catch{notify('全画面表示には対応していません')}break
- case 'voice':if(jp()&&scene==='play'&&['ready','running'].includes(match.phase)){match.heard=true}pronounce(wordList[+d.id],+d.type,true);break
+ case 'voice':if(jp()&&scene==='play'&&['ready','running'].includes(match.phase)){if(mode==='post')postListen();else match.heard=true}pronounce(wordList[+d.id],+d.type,true);break
  case 'pause':pause();break
  case 'leave':if(match?.episode!=null){
    openModal('leave','<h2 id="popupHeading">話を選び直す？</h2><p>次はこのステージの最初から遊べるよ。</p><button class="soft" data-do="taleShelf">話を選ぶ</button> <button class="soft" data-do="close">つづける</button>');break

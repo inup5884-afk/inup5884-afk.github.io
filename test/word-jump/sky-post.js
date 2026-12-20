@@ -128,13 +128,102 @@ function postDeck(history){
  const extra=shuffle(pool.filter(w=>!stats[w.en]?.review)).sort((a,b)=>(stats[a.en]?.post||0)-(stats[b.en]?.post||0))
  return [...todo,...extra].slice(0,5)
 }
+// ベルの速達便。再配達では同じ文字を別の場所から探す。
+function postRetry(t){
+ const choices=shuffle(t.choices)
+ const lane=t.choices.indexOf(t.correct)
+ if(choices.length>1&&choices[lane]===t.correct){
+  const other=(lane+1+Math.floor(Math.random()*(choices.length-1)))%choices.length
+  ;[choices[lane],choices[other]]=[choices[other],choices[lane]]
+ }
+ return {...t,retry:true,choices}
+}
+function postSizePair(c){
+ const chars='っつゃやゅゆょよ',at=chars.indexOf(c)
+ return at<0?null:chars[at^1]
+}
+function postClue(t,wrong){
+ const {at,word,correct:c}=t
+ if(at&&word[at-1]===c)return '左と同じ字をもう１つ！'
+ if(word[at+1]===c)return '右どなりと同じ字だよ'
+ if(jp()){
+  if(c==='っ')return '一拍つまる音は小さい字だよ'
+  if('ゃゅょ'.includes(c)&&at)return '「'+word[at-1]+'」の後に小さい字だよ'
+  if(postSizePair(c)===wrong)return 'ここは大きい字で一拍だよ'
+  if('がぎぐげござじずぜぞだぢづでどばびぶべぼ'.includes(c))return '右上に点が２つあるよ'
+  if('ぱぴぷぺぽ'.includes(c))return '右上に小さな丸があるよ'
+  if('がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'.includes(wrong))return '濁点も半濁点もつかないよ'
+  if(c==='ん')return '五十音のいちばん最後だよ'
+  const row=['あいうえお','かきくけこ','さしすせそ','たちつてと','なにぬねの','はひふへほ','まみむめも','やゆよ','らりるれろ','わを'].find(s=>s.includes(c))
+  if(row)return '「'+row+'」の仲間だよ'
+ }else{
+  const same=[...word].findIndex((s,i)=>s===c&&i!==at)
+  if(same>=0)return '左から'+(same+1)+'番目と同じ字だよ'
+  const straight='AEFHIKLMNTVWXYZ'
+  if(straight.includes(c)!==straight.includes(wrong))return straight.includes(c)?'直線だけで書ける字だよ':'曲がった線がある字だよ'
+  const pos='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(c)
+  if(pos>=0)return pos?'ABCの順で「'+String.fromCharCode(64+pos)+'」の次だよ':'アルファベットの最初だよ'
+ }
+ return '音を聞いて、もう一度！'
+}
+function postCoach(m,tip){
+ const solo=isCPU(1),partner=m.players[1]
+ if(solo)partner.coach=1.45
+ const label=document.createElement('b')
+ label.className='postSpeaker '+(solo?'side'+partner.id:'')
+ label.textContent=solo?names[partner.id]:'ベル'
+ m.msg.replaceChildren(label,document.createTextNode(tip))
+}
+function postListen(){
+ const m=match
+ if(!jp()||m.phase!=='running')return
+ m.heard=true
+ const btn=$('.mailTitle .voice')
+ btn.classList.add('heard')
+ postCoach(m,m.t.retry?'読みを聞いたら、最後は自分で！':'読みを聞いたら、あとで再配達！')
+}
+function postMarked(h){
+ return [...capWord(h.word)].map((c,i)=>i===h.at?'<mark>'+c+'</mark>':c).join('')
+}
+function postMemo(at){
+ if(scene!=='results'||mode!=='post')return
+ const list=match.history,h=list[at]
+ if(!h)return
+ stopVoice()
+ const w=h.word,n=list.length,correct=capWord(w)[h.at]
+ const pageBtn=(step,dir,label)=>'<button class="round" data-do="postMemo" data-at="'+((at+step+n)%n)+'" aria-label="'+label+'">'+icon(dir)+'</button>'
+ const contrast=h.wrong?'<s>'+h.wrong+'</s>'+icon('right')+'<b>'+correct+'</b>':''
+ const info=h.fixed?'再配達で正解！':h.clean?'一発正解！':'もう一度練習しよう'
+ const tip=h.wrong?postClue({word:capWord(w),at:h.at,correct},h.wrong):h.heard?'読みのヒントを使ったよ':'左から'+(h.at+1)+'文字目に注目！'
+ const html=xButton+'<div class="postMemo">'+
+ '<h2 id="popupHeading">'+postIcon+'配達メモ</h2>'+
+ '<div class="memoPaper"><div class="memoWord"><strong>'+postMarked(h)+'</strong>'+voiceButton(w)+'</div>'+
+ '<div class="memoMeaning">'+w.ja+'</div>'+
+ '<div class="memoContrast">'+contrast+'<span>'+tip+'</span></div>'+
+ '<div class="memoExample"><span lang="'+(jp()?'ja':'en')+'">'+example(w)+'</span>'+voiceButton(w,1)+'</div>'+
+ '<p>'+w.translation+'</p></div>'+
+ '<div class="memoFoot">'+(n>1?pageBtn(-1,'left','前の言葉'):'')+'<span>'+info+'　'+(at+1)+' / '+n+'</span>'+(n>1?pageBtn(1,'right','次の言葉'):'')+'</div></div>'
+ if(modal==='postMemo'){
+  const dir=document.activeElement?.getAttribute('aria-label')
+  $('.pop').innerHTML=html
+  const next=$$('.memoFoot button').find(b=>b.getAttribute('aria-label')===dir)
+  ;(next||$('.pop .close')).focus({preventScroll:true})
+ }else{
+  openModal('postMemo',html)
+  if(n>1)$('.pop').addEventListener('keydown',ev=>{
+   if(ev.altKey||ev.ctrlKey||ev.metaKey||!['ArrowLeft','ArrowRight'].includes(ev.code))return
+   ev.preventDefault()
+   if(!ev.repeat)$$('.memoFoot button')[ev.code==='ArrowLeft'?0:1].click()
+  })
+ }
+}
 function letterTask(w){
  const word=capWord(w),slip=stats[w.en]?.review?stats[w.en].slip:null
  const at=Number.isInteger(slip?.at)&&word[slip.at]?slip.at:Math.floor(Math.random()*word.length)
  const correct=word[at]
  const families=jp()?['はばぱ','ひびぴ','ふぶぷ','へべぺ','ほぼぽ','じぢし','きぎけ','しちつ','つづっ','ゃゅょ','やゃゆ','ゆゅよ','よょゆ','せぜそ','すずつ','わをは','うおを','ねわれ','あおめ','ろるら']:['AEIOU','BPV','CKQ','DTG','MNW','RLY','FSZ','GHJ','IYE','VWX']
  const similar=families.find(f=>f.includes(correct))||''
- const choices=[...new Set([correct,slip?.wrong,...shuffle([...similar]),...shuffle([...word]),...shuffle([...(jp()?kana:abc)])].filter(c=>typeof c==='string'&&c.length===1&&(jp()?kana:abc).includes(c)))].slice(0,3)
+ const choices=[...new Set([correct,slip?.wrong,jp()?postSizePair(correct):null,...shuffle([...similar]),...shuffle([...word]),...shuffle([...(jp()?kana:abc)])].filter(c=>typeof c==='string'&&c.length===1&&(jp()?kana:abc).includes(c)))].slice(0,3)
  return {w,word,at,choices:shuffle(choices),correct}
 }
 function startPost(previous=null,again=null){
@@ -165,13 +254,13 @@ function postRound(){
  <div class="postStamps">${m.deck.map((_,idx)=>'<i class="'+(idx<m.delivered?'stamped':'')+'">'+icon('paw')+'</i>').join('')}</div>
  <button class="round" aria-label="ひとやすみ" data-do="pause">${icon('pause')}</button></div>
  <div class="postStage">
- <div class="mailClue"><div class="mailTitle">${w.ja}${jp()&&w.ja==='一日'?'（期間）':''} ${voiceButton(w)}</div>
+ <div class="mailClue"><div class="mailTitle">${w.ja}${jp()&&w.ja==='一日'?'（期間）':''} ${voiceButton(w,0,jp()?'読みヒント':'')}</div>
  <div class="mailSpell" style="--n:${t.word.length}">${[...t.word].map((c,i)=>'<span class="'+(i===t.at?'hole':'')+'">'+(i===t.at?'?':c)+'</span>').join('')}</div></div>
  <div class="flightLine"></div>
  ${t.choices.map((c,i)=>'<button class="mailChoice mail'+i+'" data-do="postPick" data-lane="'+i+'" style="left:'+postLane(i)+'%" aria-label="手紙 '+c+'"><span class="flyingMail">'+postLetter+'<strong>'+c+'</strong></span></button>').join('')}
  <div class="postPier">${[0,1,2].map(i=>'<span style="left:'+postLane(i)+'%"></span>').join('')}</div>
  ${m.players.map(p=>'<div class="postHero side'+p.id+'"><i></i>'+hero(p.id)+'<b>'+towerRole(p.i)+' '+names[p.id]+'</b></div>').join('')}
- <div class="postMsg" role="status">${t.retry?'もう一度、同じ文字に挑戦！':'「？」に入る手紙をジャンプで取ろう！'}</div>
+ <div class="postMsg" role="status">${t.retry?'手紙の場所が変わったよ。もう一度！':'「？」に入る手紙をジャンプで取ろう！'}</div>
  </div>
  <div class="postFoot">${postPad(m.players[0])}<div class="postHint">${settings.players===2?'ふたりで協力！':'手紙をタップしても遊べるよ'}</div>${isCPU(1)?'':postPad(m.players[1])}</div></div>`
  m.cards=$$('.mailChoice');m.msg=$('.postMsg');m.hole=$('.mailSpell .hole')
@@ -197,7 +286,7 @@ function postHit(m,p){
  if(c!==t.correct){
   el.disabled=true;el.classList.add('undelivered');p.miss=.45
   m.firstWrong??=c
-  m.misses++;m.msg.textContent='「'+c+'」は違うよ。もう一度！'
+  m.misses++;postCoach(m,postClue(t,c))
   wobble(el);fx('bad');return
  }
  el.classList.add('delivered')
@@ -206,9 +295,14 @@ function postHit(m,p){
  if(!t.retry){
   m.delivered++
   if(perfect)m.first++
-  else m.queue.push({...t,retry:true,choices:shuffle(t.choices)})
-  m.history.push({word:m.w,clean:perfect,at:t.at})
- }else if(perfect){m.fixed++;m.history.find(h=>h.word===m.w).fixed=true}
+  else m.queue.push({...postRetry(t),source:m.history.length})
+  m.history.push({word:m.w,clean:perfect,at:t.at,wrong:m.firstWrong,heard:m.heard})
+ }else{
+  const h=m.history[t.source]
+  if(perfect){m.fixed++;h.fixed=true}
+  if(m.firstWrong)h.wrong=m.firstWrong
+  if(m.heard)h.heard=true
+ }
  const r=stats[m.w.en]||{seen:0,good:0}
  r.post=(r.post||0)+1
  if(!perfect){
@@ -233,7 +327,7 @@ function postTick(m,dt){
  }
  const arrivals=[]
  for(const p of m.players){
-  p.cheer=Math.max(0,p.cheer-dt);p.miss=Math.max(0,p.miss-dt)
+  p.coach=Math.max(0,(p.coach||0)-dt);p.cheer=Math.max(0,p.cheer-dt);p.miss=Math.max(0,p.miss-dt)
   if(p.jump>0){
    p.jump=Math.max(0,p.jump-dt)
    if(!p.hit&&p.jump<.35){p.hit=true;arrivals.push(p)}
@@ -279,7 +373,7 @@ function drawPost(m){
   }
   p.el.style.bottom='calc(15% + '+y+' * var(--rise))'
   p.el.classList.toggle('flying',!!p.jump)
-  pose(p.spr,p.jump?(p.jump>.565?.42:p.jump<.15?.11:.28):0,p.face,p.miss?'surprise':p.cheer?'wave':p.walk?'run':'idle')
+  pose(p.spr,p.jump?(p.jump>.565?.42:p.jump<.15?.11:.28):0,p.face,p.miss?'surprise':p.cheer?'wave':p.walk?'run':p.coach?'wave':'idle')
   if(!isCPU(p.i))m.cards.forEach((el,i)=>el.classList.toggle('under'+p.i,i===p.lane))
  }
 }
@@ -288,8 +382,8 @@ function postResults(){
  releaseAll();m.phase='results';setScene('results')
  $('#panel').innerHTML=`<section class="card results postResults">${backButton}<div class="endPic" style="background-image:url(${ART.evening})"></div>
  ${title('お届け完了！','一発正解 '+m.first+' / '+m.deck.length+(m.queue.length>m.deck.length?'　再配達で正解 '+m.fixed+' / '+(m.queue.length-m.deck.length):''))}
- <div class="reviewList">${m.history.map(h=>'<div><b class="'+(h.clean||h.fixed?'':'repeat')+'">'+(h.clean?'★':h.fixed?'再○':'復習')+'</b><strong>'+[...capWord(h.word)].map((c,i)=>i===h.at?'<mark>'+c+'</mark>':c).join('')+'</strong><span>'+h.word.ja+'</span>'+voiceButton(h.word)+'</div>').join('')}</div>
- <div class="postNote">色のついた文字が今回の穴うめだよ。<br>言葉全体はタワーで復習できるよ。</div>
+ <div class="reviewList">${m.history.map((h,i)=>'<div><b class="'+(h.clean||h.fixed?'':'repeat')+'">'+(h.clean?'★':h.fixed?'再○':'復習')+'</b><button class="openMemo" data-do="postMemo" data-at="'+i+'" aria-label="'+h.word.ja+'の配達メモ"><strong>'+postMarked(h)+'</strong><span>'+h.word.ja+'</span>'+icon('book')+'</button>'+voiceButton(h.word)+'</div>').join('')}</div>
+ <div class="postNote">言葉を押すと配達メモが開くよ。<br>例文を聞いて、間違えた文字を見直そう！</div>
  <div class="endBtns"><button class="soft" data-do="postAgain">もう一度</button><button class="soft" data-do="postFull">全文字に挑戦</button>
  <button class="soft" data-do="postReturn">${m.previous?'元の結果へ':'設定へ'}</button></div></section>`
  fx('end')
