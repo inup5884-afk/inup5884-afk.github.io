@@ -137,8 +137,8 @@ h1 em{font-style:normal;color:#e86621}
 .open-release svg{width:14px;stroke-width:2.8}
 .update-bar{border-top:1px solid #ede2cb;justify-content:space-between;padding:1px 12px 1px 18px;color:#695b49;gap:8px;font-size:13px;background:#fff8e8}
 #refresh-updates{justify-content:center;color:#266761;gap:6px;padding:7px 5px;white-space:nowrap;min-height:44px;outline-offset:-3px}
-#refresh-updates:disabled{opacity:.65;cursor:progress}
-#refresh-updates:disabled svg{animation:checking 1s linear infinite}
+#refresh-updates[aria-disabled=true]{opacity:.65;cursor:progress}
+#refresh-updates[aria-disabled=true] svg{animation:checking 1s linear infinite}
 @keyframes checking{to{transform:rotate(360deg)}}
 @media(hover:hover){
   #updates summary:hover #expand{border-color:#d89f47}
@@ -385,4 +385,4 @@ input{margin-top:6px;border:2px solid #ccc9c4;background:#fffcf5;border-radius:1
   #guest:hover,#dismiss:hover{color:#c95500}
 }
 .grid a:active,.tools>*:active,#change:active,.filters button:active{transform:translateY(2px)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.app-loading:not(:has(.app-retry)):after,#refresh-updates:disabled svg{animation:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.app-loading:not(:has(.app-retry)):after,#refresh-updates[aria-disabled=true] svg{animation:none}}

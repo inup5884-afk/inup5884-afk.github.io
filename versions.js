@@ -76,12 +76,13 @@
   const latest = document.getElementById('latest');
   const reload = document.getElementById('refresh-updates');
   const status = document.getElementById('update-status');
+  const refreshing = () => reload.getAttribute('aria-disabled') === 'true';
   let catalogNotice = '';
   document.addEventListener('hidamari:catalog-status', event => {
     const prior = catalogNotice;
     catalogNotice = event.detail === 'previous' ? '前回の一覧を表示中' :
       event.detail === 'missing' ? '一覧を確認できませんでした' : '';
-    if (!reload.disabled && (catalogNotice || status.textContent === prior)) status.textContent = catalogNotice;
+    if (!refreshing() && (catalogNotice || status.textContent === prior)) status.textContent = catalogNotice;
   });
   let added = [];
   let rendered = '', today = '';
@@ -131,6 +132,7 @@
     li.dataset.entry = item.id;
     const link = el('a','release-link');
     link.dataset.openApp = item.id;
+    link.dataset.stamp = item.updated || item.day;
     link.href = item.url || item.path;
     const label = el('span','release-label');
     const meta = el('span','release-meta');
@@ -156,6 +158,30 @@
     group.append(heading,list);
     return group;
   }
+  function readingPosition(entries) {
+    const active = document.activeElement;
+    const refocus = active?.dataset.openApp && window.rememberHidamariPosition?.(active);
+    if (!updates.open || history.scrollTop <= 0) return refocus;
+    // Touch scrolling can leave focus outside the visible list. Keep an
+    // unchanged row near the middle in place when an app jumps to the top.
+    const bounds = history.getBoundingClientRect();
+    const top = Math.max(0,bounds.top), bottom = Math.min(innerHeight,bounds.bottom);
+    if (top >= bottom) return refocus;
+    const stamps = new Map(entries.map(item => [item.id,String(item.updated || item.day)]));
+    let anchor, distance = Infinity;
+    for (const link of history.querySelectorAll('[data-open-app]')) {
+      const rect = link.getBoundingClientRect();
+      if (rect.bottom <= top) continue;
+      if (rect.top >= bottom) break;
+      if (link === active) return refocus;
+      if (link.dataset.stamp !== stamps.get(link.dataset.openApp)) continue;
+      const diff = Math.abs(rect.top + rect.bottom - top - bottom);
+      if (diff < distance) { anchor = link; distance = diff; }
+    }
+    if (!anchor) return refocus;
+    const restore = window.rememberHidamariPosition?.(anchor,false);
+    return () => { refocus?.(); restore?.(); };
+  }
   function show() {
     today = japan(Date.now()).slice(0,10);
     const entries = [...added, ...releases].map(current).filter(a=>a.day)
@@ -170,8 +196,7 @@
       const card = item.icon.closest('a');
       if (card) card.classList.toggle('updated-today',item.day === today);
     }
-    const active = document.activeElement;
-    const restore = active?.dataset.openApp && window.rememberHidamariPosition?.(active);
+    const restore = readingPosition(entries);
     const scroll = history.scrollTop;
     headline(entries[0]);
     history.replaceChildren(...Array.from(groups, ([day,items]) => dayGroup(day,items)));
@@ -227,13 +252,14 @@
   }
   let reconnected = false;
   function resumeRefresh() {
-    if (reconnected && !document.hidden && !reload.disabled) void refreshAll();
+    if (reconnected && !document.hidden && !refreshing()) void refreshAll();
   }
   async function refreshAll() {
-    if (reload.disabled) return;
+    if (refreshing()) return;
     const automatic = reconnected;
     reconnected = false;
-    reload.disabled = true;
+    // Native disabled drops keyboard focus while the requests are pending.
+    reload.setAttribute('aria-disabled','true');
     status.textContent = '更新を確認中…';
     const before = rendered;
     try {
@@ -246,11 +272,12 @@
       } else {
         status.textContent = '確認済み　' + japan(Date.now()).slice(11,16);
       }
-      if (!automatic && before !== rendered) history.scrollTop = 0;
+      // A keyboard user may have moved back to a release during a slow check.
+      if (!automatic && before !== rendered && !history.contains(document.activeElement)) history.scrollTop = 0;
     } catch {
       status.textContent = '前回の情報を表示中';
     } finally {
-      reload.disabled = false;
+      reload.removeAttribute('aria-disabled');
       resumeRefresh();
     }
   }
@@ -265,7 +292,7 @@
   };
   updates.addEventListener('toggle', () => {
     if (updates.open) { rollover(); history.scrollTop = 0; }
-    else if (!reload.disabled) status.textContent = catalogNotice;
+    else if (!refreshing()) status.textContent = catalogNotice;
   });
   document.addEventListener('visibilitychange',rollover);
   setInterval(rollover,60000);
