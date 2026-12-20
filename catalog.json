@@ -21,16 +21,16 @@
       "revision": "88fa3b1b05e172571c486c04"
     },
     "books": {
-      "version": "1.17.0",
+      "version": "1.17.1",
       "day": "2026-12-20",
-      "updated": 1797777869000,
-      "revision": "1d2855bc8b4e02299ad2f773"
+      "updated": 1797778480000,
+      "revision": "b27648805593134dfc2c0066"
     },
     "dash": {
-      "version": "0.22.0",
+      "version": "0.23.0",
       "day": "2026-12-20",
-      "updated": 1797778217000,
-      "revision": "ca354601ba6c9a9baaf7347f"
+      "updated": 1797778776000,
+      "revision": "a8c1d8c3fd8cbbe6cb307eab"
     },
     "fish": {
       "version": null,
@@ -51,10 +51,10 @@
       "revision": "3066dc8057a15d4776525cd8"
     },
     "mystery": {
-      "version": "2.5.0",
+      "version": "2.6.0",
       "day": "2026-12-20",
-      "updated": 1797777577000,
-      "revision": "3d4c9f97fe36f96c2cb77c49"
+      "updated": 1797778505000,
+      "revision": "b72bd138ca62eae80fa47f6f"
     },
     "night": {
       "version": "1.0.0",
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.14.0",
+      "version": "2.15.0",
       "day": "2026-12-20",
-      "updated": 1797778253000,
-      "revision": "9cec1abf760333f04ba2d257"
+      "updated": 1797778594000,
+      "revision": "a3ed81e751b3b620c4ff61bc"
     },
     "walk": {
       "version": "0.4.7",
