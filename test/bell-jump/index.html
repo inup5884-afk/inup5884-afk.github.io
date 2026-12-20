@@ -2661,6 +2661,12 @@ function plan(e,i,prey){
  if(i%2&&b!==a&&abs(a-b)>1)dest=clamp(y+(i%3?1:-1),0,4);
  e.target={x:gaps[lane],dir:b===a?-dir:dir,row:dest}
 }
+const foePace=e=>e.pace+(done===items.length-1?5:0);
+function pursuitDirection(e,i,prey,dt){
+ e.plan-=dt;if(e.plan<=0||!e.target){plan(e,i,prey);e.plan=.35+(i%3)*.14}
+ const dif=e.target.x-e.x;
+ return abs(dif)<1?0:Math.sign(dif)
+}
 function advanceFoe(e,i,dt){
  const prey=targetFor(e);
  // Preserve the source of a regular landing for the short contact grace period.
@@ -2687,8 +2693,7 @@ function advanceFoe(e,i,dt){
   e.target={x:prey.x,row:-1,dir:1};e.plan=1;
  }
  e.wait-=dt;if(e.wait>0)return;
- e.plan-=dt;if(e.plan<=0||!e.target){plan(e,i,prey);e.plan=.35+(i%3)*.14}
- const dif=e.target.x-e.x,dir=abs(dif)<1?0:Math.sign(dif),pace=e.pace+(done===items.length-1?5:0);
+ const dir=pursuitDirection(e,i,prey,dt),pace=foePace(e);
  if(e.id!==4||!scoutStep(e,prey,dir,pace,dt))walk(e,dir,pace,dt,e.target);
  if(e.air||e.inv>0)return;
  const victim=touching(e,player)?player:ally&&touching(e,ally)?ally:null;
@@ -3621,7 +3626,7 @@ const scouts=[
 ];
 const scoutWindup=[.74,.62,0,1.05,.48];
 const scoutFlightTime={bubble:1.05,vault:.62};
-const arrivalWindow=.95;
+const arrivalWindow=.95,scoutWait=.32,scoutGrace=.65;
 function addScout(){
  const [row,x]=scouts[level].spawn;
  // In the two deepest halls replace the extra guard, keeping the five-enemy cap.
@@ -3636,10 +3641,13 @@ function prepareScout(e,kind,x,row,dir){
  e.face=dir||e.face;e.run=false;
  e.skill={kind,x,row,t:0,duration:scoutWindup[level],dir:e.face};sound('windup',level)
 }
-function scoutLanding(e,x,row){
- e.air=null;e.skill=null;e.row=e.y=row;e.x=x;e.wait=.32;e.inv=.65;
+function settleScout(e,x,row){
+ e.air=null;e.skill=null;e.row=e.y=row;e.x=x;e.wait=scoutWait;e.inv=scoutGrace;
  e.replyLeft=arrivalWindow;
  e.run=false;e.plan=0;e.target=null;
+}
+function scoutLanding(e,x,row){
+ settleScout(e,x,row);
  burst(x,row-.22,scouts[level].color,7)
 }
 function positionScout(e,a){
@@ -3803,12 +3811,16 @@ function scoutLook(c,e,p,h,n=level,t=motion?mechanismTime():0){
  c.restore()
 }
 
-function scoutNotice(){
+function scoutNotice(d){
  const f=foes[foes.length-1];
  if(f?.id!==4||f.sky||f.gone||f.stun>0||frozenTime())return '';
+ // The diamond shows bonus eligibility. Only the local wave forecast
+ // in updateHint can tell this player to open a door.
  if(counterActive(f)){
-  if(f.replyLeft>0)return '◆ が消える前にドアで反撃！';
-  const v=scouts[level];return v.name+'の'+v.move+'！'
+  if(!f.replyLeft){
+   const v=scouts[level];return v.name+'の'+v.move+'！'
+  }
+  if(d&&!d.cool&&d.row===f.row)return (strongDoor(d)?'星の':'青い')+'ドアの波は'+(doorDir(d)>0?'右':'左')+'へ！'
  }
  return ''
 }
@@ -3819,6 +3831,17 @@ const counterBonus=300;
 function counterActive(f,n=level){
  return f?.id===4&&!f.sky&&!f.gone&&!f.stun&&!!(f.skill||f.air?.scout||(!f.air&&f.replyLeft>0)||
   (n===2&&!f.air&&abs(f.glide)>=40))
+}
+// During the short bonus window no new special can start. Project the
+// normal chase on a copy, stopping at a shaft just as counterActive does.
+function traceReply(sample,dt){
+ sample.replyLeft-=dt;
+ if(sample.replyLeft<=0)return false;
+ sample.wait-=dt;
+ if(sample.wait>0)return true;
+ const dir=pursuitDirection(sample,foes.length-1,targetFor(sample),dt);
+ walk(sample,dir,foePace(sample),dt,sample.target);
+ return !sample.air
 }
 // Trace only while a special is running and a door is ready. Read the
 // moving target and the swept wave in the same order as stepWaves. Skating
@@ -3833,7 +3856,7 @@ function counterIntercept(d){
  const s=f.skill,delay=s&&s.kind!=='dash'?Math.max(0,s.duration-s.t):0;
  const flight=f.air?.scout?{...f.air}:s&&(s.kind==='vault'||s.kind==='bubble')?
    {scout:s.kind,from:f.x,x:s.x,row:s.row,t:-delay,duration:scoutFlightTime[s.kind]}:null;
- const freeze=frozenTime(),sample={x:f.x,y:f.y,row:f.row};
+ const freeze=frozenTime(),sample=flight||f.replyLeft>0?{...f}:{x:f.x,y:f.y,row:f.row};
  const gliding=level===2,edge=gliding?bounds(colOf(f.x),f.row):null;
  let speedX=f.glide,front=d.x,travel=0;
  while(travel<distance){
@@ -3844,18 +3867,16 @@ function counterIntercept(d){
   if((sample.x-front)*dir < -17)return null;
   const t=travel/speed-freeze;
   if(t<=0)continue;
-  if(f.replyLeft>0){
-   if(t>=f.replyLeft)return null;
-   if(t>=f.wait&&f.run)sample.x+=f.face*(f.pace||0)*dt
+  if(sample.replyLeft>0){
+   if(!traceReply(sample,dt))return null
   }else if(gliding){
    const delta=(f.target?.x??f.x)-sample.x;
-   const aim=(abs(delta)<1?0:Math.sign(delta))*(f.pace+(done===items.length-1?5:0))*1.5;
+   const aim=(abs(delta)<1?0:Math.sign(delta))*foePace(f)*1.5;
    speedX+=clamp(aim-speedX,-86*dt,86*dt);sample.x+=speedX*dt;
    if(abs(speedX)<40||sample.x<=edge[0]||sample.x>=edge[1])return null
   }else if(flight){
    flight.t=(f.air?.t??-delay)+t;
-   if(flight.t>=flight.duration+arrivalWindow)return null;
-   if(flight.t>=flight.duration){sample.x=flight.x;sample.y=flight.row}
+   if(flight.t>=flight.duration)settleScout(sample,flight.x,flight.row);
    else if(flight.t>0)positionScout(sample,flight)
   }else if(t>=delay){
    if(s.kind==='portal'||(t-delay)*114>=abs(s.x-f.x))return null;
@@ -5707,11 +5728,17 @@ function incomingFoe(){
  if(mode!=='run'||hunt||rush||!hearts||player.air||player.stun||power>0||frozenTime())return;
  let best;
  for(const f of foes){
-  if(f.sky||f.gone||f.stun||f.skill||f.air?.scout||counterActive(f))continue;
+  if(f.sky||f.gone||f.stun||f.skill)continue;
   const a=f.air,lane=a?a.lane:f.padLane;
-  if(gaps[lane]==null)continue;
+  // A portal checks for a clear exit at the last instant, so it can only
+  // threaten us after arrival. A bubble or vault has a committed destination.
+  const special=f.id===4&&(a?!!a.scout:f.replyLeft>0);
   let x,row,delay;
-  if(a){
+  if(special){
+   const remaining=a?a.duration-a.t:0;
+   x=a?a.x:f.x;row=a?a.row:f.row;delay=a?remaining+scoutGrace:f.inv
+  }else if(gaps[lane]==null||a?.scout||counterActive(f))continue;
+  else if(a){
    if(!a.goal||!a.mode)continue;
    const dest=a.exit||a.goal;
    x=springExitX(lane,dest.dir);row=dest.row;
@@ -5723,19 +5750,23 @@ function incomingFoe(){
    if(!f.inv)continue;
    x=f.x;row=f.row;delay=f.inv
   }
-  if(row!==player.row||colOf(x)!==colOf(player.x)||player.inv>=delay)continue;
+  if(row!==player.row||colOf(x)!==colOf(player.x)||player.inv>0&&player.inv>=delay)continue;
   const distance=abs(x-player.x);
   if(distance>42)continue;
   const priority=delay+Math.max(0,distance-foeContact)/(f.pace||30);
-  if(!best||priority<best.priority)best={x,row,shaft:gaps[lane],air:!!a,delay,priority}
+  if(!best||priority<best.priority)best={x,row,shaft:gaps[lane],air:!!a,delay,priority,special}
  }
  return best
 }
 const arrivalAdvice='ネズミが来る！　赤い輪から離れよう';
+function landingWarning(threat){
+ if(!threat)return '';
+ return threat.special?scouts[level].name+'に注意！　赤い輪から離れよう':arrivalAdvice
+}
 function arrivalCue(c){
  const threat=incomingFoe();
  if(!threat)return;
- const {x,row,shaft,air,delay}=threat,k=portrait?1.33:1;
+ const {x,row,shaft,air,delay,special}=threat,k=portrait?1.33:1;
  const ink='#35132e',red=air?'#ff6555':'#ff3155',bright='#fff1ce';
  c.save();c.translate(x,Y(row)-.5);
  // Horizontal extent matches the contact test in world units, including on phones.
@@ -5744,15 +5775,25 @@ function arrivalCue(c){
  c.lineWidth=3.4*k;c.strokeStyle=ink;c.stroke();
  c.lineWidth=1.9*k;c.strokeStyle=red;c.stroke();
  c.lineWidth=.75*k;c.strokeStyle=bright;c.stroke();
- // Keep the warning inside the shaft, clear of letters and player nameplates.
- c.translate(shaft-x,-10*k);c.scale(k/deckScale,k);
+ // Special landings have no shaft. Hang the countdown just under
+ // the platform so an overlapping hero cannot hide the warning.
+ if(special){
+  // A partner on the floor below can put their nameplate against this
+  // platform in the wide view. Leave the red ring, but keep their tag clear.
+  if(ally&&abs(ally.x-x)<33*k&&ally.y>row&&Y(ally.y)-Y(row)<65*k){
+   c.restore();return
+  }
+  c.translate(0,6*k);c.scale(.86*k/deckScale,.86*k)
+ }else{
+  c.translate(shaft-x,-10*k);c.scale(k/deckScale,k)
+ }
  for(const side of [-1,1]){
   dot(c,side*5.7,-5.6,4.4,ink);
   dot(c,side*5.7,-5.6,3.1,red);
   dot(c,side*5.7,-5.6,1.7,'#ffb7a6')
  }
  dot(c,0,0,8.8,ink);dot(c,0,0,7.5,red);dot(c,0,0,5.8,'#8c1437');
- c.beginPath();c.arc(0,0,6.7,-pi/2,2*pi*Math.min(1,delay/foeLandingGrace)-pi/2);
+ c.beginPath();c.arc(0,0,6.7,-pi/2,2*pi*Math.min(1,delay/(special?scoutGrace:foeLandingGrace))-pi/2);
  c.strokeStyle=bright;c.lineWidth=1.6;c.stroke();
  path(c,'M-1.5 -4H1.5L1 1H-1Z','#fffdf1');dot(c,0,3.35,1.23,'#fffdf1');
  c.restore()
@@ -6656,14 +6697,15 @@ function updateHint(){
  if(chapter)updateChapter();
  const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
  refreshDoorPrompt(d);
- const notice=mirrorNotice(),warning=scoutNotice(),landing=landingPlan(),retry=retryHint();
+ const notice=mirrorNotice(),warning=scoutNotice(d),landing=landingPlan(),retry=retryHint();
  const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
  counterTarget=mode==='run'?counterIntercept(d):null;
  const counter=counterTarget!==null;
  frame.classList.toggle('counterReady',counter);
  const vine=player.air?.climb?(player.air.to===1?'つたを登って４階へ':'つたを降りて２階へ'):'';
  const rescue=rescueNotice(),arrival=incomingFoe(),danger=roofWarning(d),descent=roofDescent(landing);
- let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':rescue?rescue:found?medalNews():calling()?chimeClue():arrival?arrivalAdvice:danger?danger:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
+ const alertText=landingWarning(arrival);
+ let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
  warning?warning:
@@ -6684,7 +6726,7 @@ function updateHint(){
  tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
  if($('tip').textContent!==s){
   $('tip').textContent=s;
-  if(s===arrivalAdvice||danger&&s===danger||rescue&&s===rescue)$('announce').textContent=s
+  if(s&&(s===alertText||s===danger||s===rescue))$('announce').textContent=s
  }
  if(touch){
   const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):s;
