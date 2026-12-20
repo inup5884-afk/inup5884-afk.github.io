@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 47,
+  "generation": 48,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -27,16 +27,16 @@
       "revision": "026aa2111b960b2c561ea403"
     },
     "bell": {
-      "version": null,
+      "version": "1.0.0",
       "day": "2026-12-21",
-      "updated": 1797792735000,
-      "revision": "42795dbe2f13b16b7a56d943"
+      "updated": 1797804842000,
+      "revision": "269b061e365323c3312815a9"
     },
     "bomb": {
-      "version": null,
+      "version": "1.0.0",
       "day": "2026-12-21",
-      "updated": 1797792351000,
-      "revision": "4c4cdb08de32d4a38e54347b"
+      "updated": 1797804837000,
+      "revision": "f2493d2b7e872d481b69d200"
     },
     "books": {
       "version": "1.29.0",
@@ -117,10 +117,10 @@
       "revision": "282462827f3c0f8538269ab6"
     },
     "walk": {
-      "version": "0.4.7",
-      "day": "2026-12-20",
-      "updated": 1797746746000,
-      "revision": "b79011172a8d822b881ec484"
+      "version": "0.4.28",
+      "day": "2026-12-21",
+      "updated": 1797804812000,
+      "revision": "4d27a63449613a7f46db3677"
     }
   }
 }
