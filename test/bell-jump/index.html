@@ -445,6 +445,16 @@ body.portrait #bellCall{inset:-11em -5em}
 #pad :is(#left,#right).pressed span{background:linear-gradient(#fff 50%,#9ff9ea 51%)}
 
 .teamRow strong.teamSOS{font:bold 9em/1.04 Arial,sans-serif;color:#fff4df;background:#b52b57;border-radius:.26em;padding:.06em .27em;letter-spacing:.04em}
+/* Match the bonus room's next-pack clock. */
+#pad #ring[data-state=reserve]{background:linear-gradient(#e8fff1,#72f4cd 54%,#36d9bc 55%,#2abbac);border-color:#a8ffda;box-shadow:0 .14em #1f786e,0 .23em .02em #101942,inset 0 .09em #fff,inset 0 -.13em #24b6ab}
+#pad #ring[data-state=reserved]{background:linear-gradient(#315979,#133b57);box-shadow:0 .14em #1f455e,0 .23em .02em #101942,inset 0 0 .38em #63dfda80;border-color:#8affdc}
+#pad #ring[data-state=reserve] #doorName{color:#143953;text-shadow:0 .1em #bbffe4}
+#pad #ring[data-state=reserved] #doorName{color:#aaffea;text-shadow:0 .1em #14092a}
+#pad #ring:is([data-state=hold],[data-state=taken]){background:#373456;border-color:#8474ac;box-shadow:0 .15em #221942}
+#pad #ring:is([data-state=hold],[data-state=taken]) #doorName{color:#fff4bd;text-shadow:0 .1em #18122d}
+/* Keep the aiming arrow inside the narrow side button, including three-character labels. */
+body.sidePad #pad #ring:is([data-aim=left],[data-aim=right]){gap:.1em}
+body.sidePad #pad #ring:is([data-aim=left],[data-aim=right]) .icon{width:1.3em;height:1.3em}
 
 #pickHint{display:flex;align-items:center;gap:.69em;letter-spacing:normal}
 #pickHint button{height:2.45em;min-width:10.05em;padding:0 .65em;gap:.38em;font:1em var(--jp);letter-spacing:0;box-shadow:inset 0 .1em #ffffff36,inset 0 -.18em #1f103e77,0 .24em #150f2e}
@@ -741,7 +751,7 @@ body:not(.portrait) #dialog:has(.crew){font-size:.91em}
   <div id="area"><strong id="number"></strong><span id="place"></span></div>
   <div id="power" hidden><i class="icon" data-art="tail"></i><b id="powerText"></b><i id="powerBar"></i></div><div id="goal"><i class="icon" data-art="bell"></i><span id="stars" aria-hidden="true"><i></i><i></i><i></i></span><b id="count"></b><button id="bellCall" hidden aria-keyshortcuts="H"><kbd aria-hidden="true">H</kbd></button></div>
   <div id="guide"><span><kbd>←</kbd><kbd>→</kbd> 移動</span><span id="tip">左右をはなすと大ジャンプ</span>
-   <button id="ringKey"><kbd>SPACE</kbd> ドア<i class="charge"></i></button></div>
+   <button id="ringKey"><kbd>SPACE</kbd> <b id="keyAction">ドア</b><i class="charge"></i></button></div>
  </section>
  <section id="wordBar" hidden aria-label="英語のお題">
   <div id="wordClue"><small id="wordIndex"></small><strong id="meaning"></strong></div>
@@ -1600,7 +1610,7 @@ function drawActor(c,e){
  if(mine&&iceStage()&&!flying)skateSpray(c,e,x,Y(e.y));
  const guard=e===player?guardLeft(e):0;
  if(guard)guardDial(c,x,y,h,guard);
- else if(mine&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
+ else if(mine&&!hunt&&e.inv>0&&tick>1&&(!motion||Math.floor(tick*14)%2)&&e.flash===0&&!flying)c.globalAlpha=.72;
  if(!mine&&e.inv>0)c.globalAlpha=.75;
  if(mine&&!e.air&&hpOf(e)){
   const tint=e===player?'#ffd36c4e':'#7fefff40';
@@ -1707,7 +1717,7 @@ function paint(c){
  if(ally){showPower(c,ally);drawActor(c,ally)}
  showPower(c);drawActor(c,player);
  counterMoment(c,player);if(ally)counterMoment(c,ally);
- if(mode==='run'&&near&&!near.cool&&near.row>=0)aim(c,near);
+ if(mode==='run'&&near&&!near.cool&&near.row>=0&&!['taken','hold'].includes(huntQueue(near)))aim(c,near);
  for(let s of sparks){c.globalAlpha=Math.min(s.t*5,1);star(c,s.x,Y(s.y),s.s,s.c)}
  c.globalAlpha=1;
  const doorTag=doorPrompt?.key==='far'&&hintTime>.35&&(mode==='run'||mode==='pause');
@@ -1858,12 +1868,38 @@ function huntArt(){
  c.restore();return d
 }
 function huntMeter(c){
- const y=Y(2)+(portrait?111:61),n=hunt.total;
+ const y=Y(2)+(portrait?111:66),n=hunt.total,group=n/3;
+ const wait=mode==='run'&&hunt.at>0,next=wait&&hunt.at<hunt.limit-1e-8;
+ const size=portrait?16:12;
  c.save();c.translate(256,y);
- c.scale(1/deckScale,1);c.fillStyle='#fff3c8';c.font=(portrait?'15':'10')+'px Dela';c.textAlign='center';
- c.fillText('星のドアでまとめて狙おう！',0,0);
+ c.scale(1/deckScale,1);c.font=size+'px Dela';c.textAlign='center';
+ if(next){
+  const remaining=clamp(hunt.at-tick,0,packDelay),progress=1-remaining/packDelay;
+  const r=portrait?12:9;
+  c.save();c.translate(0,-size*.4);
+  dot(c,0,0,r+1,'#673355');dot(c,0,0,r-1,'#211432');
+  c.beginPath();c.arc(0,0,r,-pi/2,pi*(2*progress-.5));c.lineWidth=2.4;c.strokeStyle='#8fffdc';c.stroke();
+  star5(c,0,0,r*.56,'#ffdf56','#fff2ba');
+  c.fillStyle='#fff2b6';c.textAlign='right';c.fillText(nextPackText(),-r-7,size*.4);
+  c.textAlign='left';c.fillStyle='#aaffeb';c.fillText('あと'+(Math.ceil(remaining*10)/10).toFixed(1)+'秒',r+7,size*.4);
+  for(const side of new Set([packSide(hunt.pack,0),packSide(hunt.pack,1)])){
+   c.save();c.scale(-side,1);
+   c.translate(-size*(11.2-(motion?progress:0)),0);
+   c.save();c.scale(-1,1);goldMouse(c,0,size*.82,size*1.7,motion?0:-1,motion?tick*15:0);c.restore();
+   c.translate(size*1.18,0);
+   path(c,'M0 -4L5 0L0 4H-3L1 0L-3 -4Z','#ffdf56','#6a243f',1);
+   c.restore()
+  }
+  c.restore()
+ }else{
+  c.fillStyle='#fff3c8';
+  const message=mode==='won'?(bonus?'全員ボーナス　＋2000点！':'タイムアップ！'):wait?'もうすぐ終了！':
+   mode==='ready'||mode==='count'?'星のドアでまとめて狙おう！':
+   (hunt.pack===3?'最後の組':'第'+hunt.pack+'組')+'　あと'+(hunt.pack*group-done)+'匹';
+  c.fillText(message,0,0)
+ }
  for(let i=0;i<n;i++){
-  const x=(i-(n-1)*.5)*(portrait?26:19),v=i<done;
+  const x=(i-(n-1)*.5)*(portrait?26:19)+(floor(i/group)-1)*8,v=i<done;
   if(v)glow(c,x,21,13,'#ffba4380');
   star5(c,x,21,portrait?9:7,v?'#ffe549':'#3a2b50',v?'#fff7b0':'#ad8192')
  }
@@ -2354,7 +2390,7 @@ function clearEffects(){
 const hasHunt=()=>level===1||level===3;
 function startHunt(){
  stopReading();lesson=null;quest=null;
- hunt={limit:20,total:level===1?9:12,pack:0,at:0,start:score};
+ hunt={limit:20,total:level===1?9:12,pack:0,at:0,start:score,canQueue:true};
  power=0;whips=[];items=[];charms=[];foes=[];gaps=[];springs=[];
  doors=[44,256,468].map(x=>({row:2,x,star:true,cool:0,swing:0,face:1}));
  player=createActor(duo()?44:256,2,-1);player.face=1;
@@ -2362,12 +2398,15 @@ function startHunt(){
  if(duo())hearts=Math.max(1,hearts);
  spawnPack();clearEffects()
 }
+const packDelay=1.25;
+const packSide=(pack,i)=>pack===1||pack===2&&i%2?-1:1;
 function spawnPack(){
  const n=hunt.total/3;
- const side=hunt.pack%2===0?1:-1;
  for(let i=0;i<n;i++){
-  let dir=(hunt.pack===2&&i%2)?side:-side;
-  const edge=duo()?100:24;
+  const dir=-packSide(hunt.pack,i);
+  // Put the returning leader just inside an end door's 17-unit reach.
+  // Otherwise a shot at the exact spawn time misses by three units.
+  const edge=duo()?100:hunt.pack&&i===0?28:24;
   let x=dir===1?edge+44*i:512-edge-44*i;
   foes.push(Object.assign(createActor(x,2,2),{face:dir,pace:58+level*5+8*i+9*hunt.pack,run:true}))
  }
@@ -2376,10 +2415,24 @@ function spawnPack(){
 function moveHunt(p,dt){
  const d=direction(p);
  if(d){p.x=clamp(p.x+148*d*dt,19,493);p.face=d;p.step+=dt*25}
- p.run=!!d&&p.x>19&&p.x<493
+ p.run=!!d&&p.x>19&&p.x<493;
+ if(p.queuedDoor!=null&&closeDoor(p)?.x!==p.queuedDoor)delete p.queuedDoor
+}
+// A reservation belongs to the player and door, not to the next wave.
+// The host sends it in the usual actor state. Leave the door to cancel.
+function huntQueue(d){
+ if(!hunt?.at||!d||d.cool||mode!=='run')return '';
+ if(hunt.at>=hunt.limit-1e-8||!hunt.canQueue)return 'hold';
+ return player.queuedDoor===d.x?'reserved':ally?.queuedDoor===d.x?'taken':'reserve'
+}
+function fireReserved(p){
+ if(p?.queuedDoor==null)return;
+ const x=p.queuedDoor;
+ delete p.queuedDoor;
+ if(closeDoor(p)?.x===x)openDoor(p)
 }
 function stepHunt(dt){
- moveHunt(player,dt);takeRequest(player);if(ally){moveHunt(ally,dt);takeRequest(ally)}
+ moveHero(player,dt);takeRequest(player);if(ally){moveHero(ally,dt);takeRequest(ally)}
  stepWaves(dt);
  for(let f of foes){
   if(f.gone)continue;
@@ -2389,12 +2442,16 @@ function stepHunt(dt){
  }
  if(done===hunt.total||tick>=hunt.limit-1e-8){
   if(done<hunt.total)tick=hunt.limit;
+  hunt.at=0;delete player.queuedDoor;if(ally)delete ally.queuedDoor;
   bonus=done===hunt.total?2000:0;
   if(bonus)addPoints(bonus);
-  mode='won';finish=1.08;silence();sound('win');save();return
+  mode='won';finish=1.08;updateHint();silence();sound('win');save();return
  }
- if(!hunt.at&&foes.every(e=>e.gone||e.sky))hunt.at=tick+1.25;
- if(hunt.at&&tick>=hunt.at){foes=[];waves=[];spawnPack();sound('select')}
+ if(!hunt.at&&foes.every(e=>e.gone||e.sky))hunt.at=tick+packDelay;
+ if(hunt.at&&tick>=hunt.at){
+  foes=[];waves=[];spawnPack();sound('select');
+  fireReserved(player);fireReserved(ally)
+ }
 }
 function start(fresh=true,wordSet){
  if(fresh){score=0;hearts=3;record=false}else hearts=Math.min(3,hearts+1);
@@ -2485,7 +2542,7 @@ function takeRequest(p){
 }
 function openDoor(p=player){
  if(duo()&&(mode!=='run'||!hpOf(p)))return;
- if(guest()){sendControls(true);return}
+ if(guest()){if(!hunt?.at||hunt.canQueue)sendControls(true);return}
  if(mode==='ready')begin();
  if(mode!=='run'||hitStop>0||p.stun>0)return;
  requests.delete(p);
@@ -2494,6 +2551,12 @@ function openDoor(p=player){
  if(p.air)return;
  if(!d){sayTo(p,'far',1);sound('no');return}
  if(d.cool>0){sayTo(p,'cool',1);sound('no');return}
+ if(hunt?.at){
+  if(hunt.at<hunt.limit-1e-8&&player.queuedDoor!==d.x&&ally?.queuedDoor!==d.x){
+   p.queuedDoor=d.x;sound('select')
+  }
+  return
+ }
  d.face=doorDir(d,p);
  p.face=d.face;d.lunar=moonlit();d.swing=.58;d.cool=recharge(d);
  p.inv=Math.max(p.inv,.48);p.flash=.33;p.gesture={kind:"push",at:tick,dir:d.face,step:p.step};
@@ -3422,6 +3485,11 @@ function actorPose(e,hero){
    }
    return p
   }
+ }
+ if(hunt?.at&&e.queuedDoor!=null&&!e.run){
+  const p=cell(sample('jump',.81),'tricks',0,dir);
+  if(motion)p.stretch=1-.05*clamp(1-(hunt.at-tick)*3,0,1);
+  return p
  }
  if(e.skid){
   const p=cell(sample('skid',0),'tricks',3,Math.sign(e.skid));
@@ -6795,7 +6863,7 @@ function onPair(m){
   receiveState(m.state);
   if(['lost','won'].includes(m.state.mode)){
    if(mode!=='won'&&m.state.mode==='won'&&!hunt)winNotice();
-   if(mode!==m.state.mode){mode=m.state.mode;updateCall();silence()}
+   if(mode!==m.state.mode){mode=m.state.mode;updateCall();if(hunt)updateHint();silence()}
   }
  }else if(m.t==='result'){
   receiveState(m.state,true);
@@ -7008,6 +7076,22 @@ function tailReport(){
  if(!g.hits)return 'しっぽで反撃！';
  return (g.hits>1?'しっぽで'+g.hits+'匹！':'しっぽで反撃！')+'　＋'+g.hits*tailPoints+'点'
 }
+const queueName={reserve:'予約',reserved:'予約中',taken:'相方',hold:'待機中'};
+function nextPackText(){
+ return (hunt.pack===1?'左':'左右')+'から'+hunt.total/3+'匹'
+}
+function packAdvice(q){
+ if(hunt&&mode==='won')return '金のネズミ '+done+'匹！　＋'+(score-hunt.start)+'点';
+ if(!hunt||mode!=='run'||!hunt.at)return '';
+ if(hunt.at>=hunt.limit-1e-8)return '次の組が来る前に時間切れ！';
+ const next=nextPackText()+'！　';
+ if(q==='reserved')return next+'予約中　離れると解除';
+ if(q==='taken')return next+'相方が予約中！';
+ if(doorPrompt&&hintTime>0)return '';
+ if(!hunt.canQueue)return next+'出てからドアを押そう';
+ if(q==='reserve')return next+'ドアで発射予約';
+ return hintTime>0?'':next+'星のドアで待とう'
+}
 function updateHint(){
  showChain();
  const tailOnly=power>0&&!chapter;
@@ -7022,7 +7106,7 @@ function updateHint(){
  }
  if(rush)updateRushHUD();
  if(chapter)updateChapter();
- const d=closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
+ const d=hunt&&mode==='won'?null:closeDoor(),echo=chapter?.echo.length?echoAdvice(d):'',lastTip=lastClue();
  refreshDoorPrompt(d);
  const notice=mirrorNotice(),warning=scoutNotice(d),landing=landingPlan(),retry=retryHint();
  const found=quest?.newMedal&&labels.some(l=>l.kind==='counter'&&l.first);
@@ -7032,6 +7116,7 @@ function updateHint(){
  const vine=player.air?.climb?(player.air.to===1?'つたを登って４階へ':'つたを降りて２階へ'):'';
  const rescue=rescueNotice(),arrival=incomingFoe(),danger=roofWarning(d),descent=roofDescent(landing);
  const alertText=landingWarning(arrival),escape=guardAdvice(d),swipe=tailReport();
+ const queue=huntQueue(d),packTip=packAdvice(queue);
  let s=landing?.row>4?'下にバネがないよ！':counter?'ドアでカウンター！　＋300点':arrival?.special?alertText:rescue?rescue:escape&&player.inv<=1?escape:found?medalNews():calling()?chimeClue():arrival?alertText:danger?danger:swipe?swipe:notice?notice:descent?descent:vine?vine:hintTime>0?hint:retry?retry:
  rush?'走ってジャンプ！　ドアの波でも星を取れるよ':
  hunt?'星のドアでまとめて狙おう！　全員に当てて＋2000点':
@@ -7051,34 +7136,38 @@ function updateHint(){
  lesson?(lesson.hints?'金色の「'+nextLetter()+'」を取ろう！':'お手本の左から順に集めよう！')+'　音のボタンで発音を聞けるよ':
  tick<3?'鈴を'+items.length+'個集めるとクリア！':
  tick<7?(touch?'上の鈴をタップ':'Ｈキー')+'で残りの鈴が光るよ！':['バネで手をはなすと屋根裏へ！','ベランダのつたで２階と４階を行き来できるよ','赤いバネは次で破れるよ！','鈴を続けて取るとボーナス'][floor(tick/5)%4];
+ if(packTip)s=packTip;
+ const keyAction=queueName[queue]||'ドア';
+ if($('keyAction').textContent!==keyAction)$('keyAction').textContent=keyAction;
  if($('tip').textContent!==s){
   $('tip').textContent=s;
-  if(s&&(s===alertText||s===danger||s===rescue||s===escape))$('announce').textContent=s
+  if(s&&(s===alertText||s===danger||s===rescue||s===escape||s===packTip))$('announce').textContent=s
  }
  if(touch){
   const guide=mode==='ready'&&!calling()?(chapter?.episode.task==='echo'?'ドアのそばで右のボタンを押そう':rush?'30秒チャレンジ　連続で最大５倍！':hunt?'金のネズミをねらってドアを押そう':'左右で移動　バネで手をはなすと大ジャンプ！'):s;
   if($('touchTip').textContent!==guide)$('touchTip').textContent=guide
  }
  if(touch){
-  const kind=!d?'away':d.cool>0?'charging':strongDoor(d)?'star':'near';
-  const faceDir=d&&d.cool<=0?(iceStage()?'both':doorDir(d)>0?'right':'left'):'';
+  const kind=queue||(!d?'away':d.cool>0?'charging':strongDoor(d)?'star':'near');
+  const faceDir=d&&d.cool<=0&&queue!=='hold'&&queue!=='taken'?(iceStage()?'both':doorDir(d)>0?'right':'left'):'';
   if($('ring').dataset.aim!==faceDir||$('ring').dataset.state!==kind){
    $('ring').dataset.aim=faceDir;
    const side=faceDir==='both'?'左右':faceDir==='left'?'左':'右';
-   const label=kind==='charging'?'ドアは回復中':!faceDir?'ドア':iceStage()?'氷のドアで左右に衝撃波':
+   const label=queue==='hold'?'出現待ち':queue==='taken'?'相方が予約中':queue?side+'に衝撃波を'+queueName[queue]:
+    kind==='charging'?'ドアは回復中':!faceDir?'ドア':iceStage()?'氷のドアで左右に衝撃波':
     (kind==='star'?'星のドアから':'ドアから')+side+'に衝撃波';
    $('ring').setAttribute('aria-label',label)
   }
   if($('ring').dataset.state!==kind){
    $('ring').dataset.state=kind;
-   const face=$('ring').firstElementChild,art=kind==='star'?'starDoor':'door';
+   const face=$('ring').firstElementChild,art=kind==='star'||queue?'starDoor':'door';
    if(face.dataset.art!==art){face.dataset.art=art;icon(face,art)}
-   $('doorName').textContent=iceStage()&&(kind==='near'||kind==='star')?'両方向':kind==='star'?'衝撃波':kind==='charging'?'回復中':'ドア';
+   $('doorName').textContent=queueName[queue]||(iceStage()&&(kind==='near'||kind==='star')?'両方向':kind==='star'?'衝撃波':kind==='charging'?'回復中':'ドア');
   }
  }
  let pct=d?R((1-d.cool/recharge(d))*100):0;
  if(frame.style.getPropertyValue('--charge')!==pct+'%')frame.style.setProperty('--charge',pct+'%');
- frame.classList.toggle('lit',!!d&&!d.cool)
+ frame.classList.toggle('lit',!!d&&!d.cool&&queue!=='hold'&&queue!=='taken')
 }
 let modalType='',returnMode='';
 function dialog(kind,body,acts){
@@ -7092,6 +7181,14 @@ function closeModal(){
 }
 function help(){
  if(rush){rushHelp();return}
+ if(hunt){
+  dialog('help','<h2 id="heading">金の屋根裏</h2><div class="rules">'+
+   '<i class="icon" data-art="goldMouse"></i><p><strong>20秒で３組、全部で'+hunt.total+'匹！</strong><br>ハートは減らないよ。全員に当てて＋2000点！</p>'+
+   '<i class="icon" data-art="starDoor"></i><p><strong>星のドアで矢印の先に衝撃波！</strong><br>１回でまとめて当てると、２匹目は600点、３匹目は900点！</p>'+
+   (hunt.canQueue?'<i class="icon" data-art="door"></i><p><strong>次の組を待つ間に発射予約！</strong><br>光ったドアで'+(touch?'「予約」':'スペースキー')+'を押すと、次の組が来たときに発射。ドアから離れると解除だよ。</p>':'')+
+   '</div><button id="back" class="action gold">もどる</button>',{back:()=>{closeModal();pauseMenu()}});
+  return
+ }
  let play=mode!=='title';
  const first=chapter?'<i class="icon" data-art="book"></i><p><strong>'+chapter.episode.goal+'</strong><br>'+chapterHint()+'<br>クリアすると次のお話が読めるよ。</p>':english?
   '<i class="icon" data-art="book"></i><p><strong>英語のつづりを左から順に集めて３問クリア！</strong><br>'+(hintsEnabled()?'取れる文字が金色に光るよ。':'ヒントなし。集めた文字は緑になるよ。')+'音のボタンで発音を聞こう。屋根裏は穴まで歩くと下へ。</p>':
