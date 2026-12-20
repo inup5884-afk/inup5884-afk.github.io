@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 33,
+  "generation": 34,
   "apps": [],
   "releases": {
     "beat": {
@@ -22,10 +22,10 @@
       "revision": "af7467a2f5321a01913a2892"
     },
     "books": {
-      "version": "1.27.0",
+      "version": "1.27.1",
       "day": "2026-12-21",
-      "updated": 1797789434000,
-      "revision": "fda6c89fdbcf9ecc83ec88c7"
+      "updated": 1797790194000,
+      "revision": "fab7eae7f0409bd0a4ddfbd8"
     },
     "dash": {
       "version": "0.23.0",
@@ -52,10 +52,10 @@
       "revision": "fb5a96c77c5f92d33257bd49"
     },
     "mystery": {
-      "version": "2.18.0",
+      "version": "2.19.0",
       "day": "2026-12-21",
-      "updated": 1797789438000,
-      "revision": "c9b15c50fa4d2e94ba2ab830"
+      "updated": 1797790287000,
+      "revision": "662a979de24aa69ae0d9906f"
     },
     "night": {
       "version": "1.0.0",
@@ -94,10 +94,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.16.3",
+      "version": "2.16.4",
       "day": "2026-12-21",
-      "updated": 1797789382000,
-      "revision": "7ccc8ac1e590fa1481a88dad"
+      "updated": 1797790519000,
+      "revision": "af0c9959029fd80733db40cd"
     },
     "walk": {
       "version": "0.4.7",
