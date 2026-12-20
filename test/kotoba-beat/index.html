@@ -684,6 +684,11 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #transfer button{min-height:44px;width:100%}
 #transfer #mergeLog,#transfer #downloadLog{background:linear-gradient(#fff8a1,#ffd059);color:#2c174e;border-color:#fff0a1}
 #transferStatus:not(:empty){margin:.75em 0;color:var(--aqua);font-size:.96em}
+.studyOption{display:flex;gap:.7em;align-items:center;min-height:43px;cursor:pointer;background:#43306b;border:1px solid #d6bdff5c;padding:7px 10px;border-radius:13px;margin-bottom:9px;color:#fff7e4;font-size:.95em;line-height:1.45}
+.studyOption:has(:checked){border-color:#a4f5f9aa;background:#263960}
+.studyOption small{display:block;color:#ded9ff;font-size:.91em;margin-top:3px}
+.studyOption input{margin:0;accent-color:#72f7ef;width:20px;height:20px;flex:none;cursor:pointer}
+#transfer .studyOption+button{margin-top:3px}
 @media(max-width:365px){
  #setup .utility button{font-size:11.5px;gap:.18em}
  #setup .utility svg{width:1.02em;height:1.02em}
@@ -821,13 +826,16 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  <div id="logList"></div>
  <div id="transfer" hidden>
   <h3>記録をファイルに保存</h3>
-  <p>演奏履歴と自己ベストをまとめて保存します。機種変更やブラウザのデータを消す前に使ってね。</p>
+  <p>演奏履歴と自己ベストを保存します。機種変更の前に使ってね。</p>
+  <label class="studyOption" id="exportOption"><input id="exportStudy" type="checkbox" checked><span>達成テーマと苦手な単語も含める<small id="studyCount"></small></span></label>
   <button id="downloadLog">記録を書き出す</button>
   <h3>ほかの端末から引き継ぐ</h3>
-  <p>書き出したファイルを選んでね。重複する履歴は飛ばし、自己ベストは高い方を残します。</p>
+  <p>同じ履歴は追加せず、自己ベストは高い方を残します。今の設定は変わりません。</p>
   <button id="uploadLog">ファイルを選ぶ</button>
   <input id="logFile" type="file" accept=".json,application/json" hidden>
   <div id="transferStatus" role="status"></div>
+  <label class="studyOption" id="unitsOption" hidden><input id="importUnits" type="checkbox"><span id="addUnitsLabel"></span></label>
+  <label class="studyOption" id="weakOption" hidden><input id="importWeak" type="checkbox"><span><span id="addWeakLabel"></span><small>前に復習した単語が戻ることがあります。</small></span></label>
   <button id="mergeLog" hidden>この記録を追加する</button>
  </div>
  <div id="logNote"></div>
@@ -1045,12 +1053,32 @@ function speak(word,t,review=false,gap=1){
  v.start(t,asset.start,asset.duration)
 }
 const hz=n=>440*2**((n-69)/12);
-function tone(n,t,d,a,w='sine',attack=.011){
+function tone(n,t,d,a,w='sine',attack=.011,route=backingRoute||bus){
  if(!bus)return;
  const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=hz(n);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(a,t+attack);
  g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g).connect(backingRoute||bus);o.start(t);o.stop(t+d+.015)
+ o.connect(g).connect(route);o.start(t);o.stop(t+d+.015)
+}
+// AGY's three endings resolve against the last chord actually played, including short reviews.
+const endMusic={"clear":[[0.0,2,0.1,0.42],[0.1,7,0.1,0.52],[0.22,12,0.48,0.62],[0.22,0,0.44,0.34]],"best":[[0.0,2,0.1,0.42],[0.1,7,0.1,0.52],[0.21,12,0.12,0.62],[0.34,14,0.16,0.72],[0.34,7,0.16,0.44],[0.52,12,0.48,0.76],[0.52,0,0.44,0.45]],"full":[[0.0,2,0.1,0.42],[0.1,7,0.1,0.52],[0.21,12,0.11,0.62],[0.33,7,0.1,0.52],[0.44,14,0.14,0.74],[0.44,7,0.14,0.46],[0.6,12,0.11,0.7],[0.72,14,0.12,0.78],[0.86,19,0.44,0.86],[0.86,12,0.42,0.64]]};
+function endingFor(correct){
+ if(!correct)return '';
+ if(best===27&&events.length===27)return 'full';
+ if(recordKey&&lastBest>0&&best>lastBest)return 'best';
+ return 'clear'
+}
+function playEnding(correct){
+ const phrase=endingFor(correct);
+ if(!phrase||document.hidden||!bus||!soundMix||Number($('backLevel').value)===0)return;
+ const root=60+rounds.at(-1).chord[0]%12;
+ const start=Math.max(ac.currentTime+.012,zero+(rounds.length*8+.5)*beat);
+ const level=(practice||reviewBatch) ? .14 : .21;
+ for(const [offset,interval,length,amp] of endMusic[phrase]){
+  const pitch=root+interval,when=start+offset;
+  tone(pitch,when,length,amp*level,'sine',.006,soundMix.music);
+  tone(pitch+12,when,Math.min(.16,length),amp*level*.17,'sine',.004,soundMix.music)
+ }
 }
 function lead(n,t,amp=1){
  const play=(offset,duration,level,wave='sine',attack=.003,delay=0)=>
@@ -1469,7 +1497,8 @@ function finish(){
   if(wrongWords.has(en))btn.classList.add('miss');
   btn.innerHTML=en+'<span>'+ja+'</span>';btn.onclick=()=>readResult(en,btn);$('review').append(btn)
  }
- setText('again',wrongWords.size?'復習ライブ':'もう一度')
+ setText('again',wrongWords.size?'復習ライブ':'もう一度');
+ playEnding(correct)
 }
 
 // A unit keeps its nine words. The combinations are dealt at the start of a song.
@@ -1480,16 +1509,32 @@ const done=new Set(),weak=new Set();
 let slow=false,reviewBatch=null,storageAvailable=true,previousTrios=[];
 const tempo=()=>Math.round(song.bpm*(slow?.8:1));
 topic=levels[0][0];
+function syncLearning(saved){
+ if(Array.isArray(saved.done))for(const t of saved.done)if(names.includes(t))done.add(t);
+ if(Array.isArray(saved.weak)){
+  weak.clear();
+  for(const w of saved.weak)if(typeof w==='string'&&Object.hasOwn(voices,w))weak.add(w)
+ }
+}
 try{
  const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
  if(names.includes(saved.topic)){topic=saved.topic;shuffleMode=!!saved.shuffleMode}
- if(Array.isArray(saved.done))for(const t of saved.done)if(names.includes(t))done.add(t)
- if(Array.isArray(saved.weak))for(const w of saved.weak)if(Object.hasOwn(voices,w))weak.add(w);
+ syncLearning(saved);
  if(Array.isArray(saved.previousTrios))previousTrios=saved.previousTrios.filter(v=>typeof v==='string').slice(0,9);
  slow=saved.slow===true
 }catch{storageAvailable=false}
-function saveUnits(){
- try{localStorage.setItem(storeKey,JSON.stringify({topic,shuffleMode,done:[...done],weak:[...weak],slow,previousTrios}));storageAvailable=true}catch{storageAvailable=false}
+// Another open tab can import progress or finish a review. Its selections must not change the active song.
+window.addEventListener('storage',event=>{
+ if(!storageAvailable||event.key!==storeKey||!event.newValue)return;
+ try{
+  syncLearning(JSON.parse(localStorage.getItem(storeKey)||'{}'));showUnit()
+ }catch{}
+});
+function saveUnits(studyOnly=false){
+ try{
+  const options=studyOnly?JSON.parse(localStorage.getItem(storeKey)||'{}'):{topic,shuffleMode,slow,previousTrios};
+  localStorage.setItem(storeKey,JSON.stringify({...options,done:[...done],weak:[...weak]}));storageAvailable=true
+ }catch{storageAvailable=false}
 }
 function markComplete(){done.add(topic);saveUnits();showUnit()}
 function levelIndex(){return levels[0].includes(topic)?0:1}
@@ -1669,6 +1714,8 @@ let revision=false,pageNumber=0,queue=[],readingToken=0,concealed=false,playingB
 function stopReading(){
  readingToken++;playingBook=false;
  if(lastVoice){lastVoice.onended=null;lastVoice.stop();lastVoice=null}
+ // Cut the musical tail before playing a pronunciation, leaving the word on its own channel.
+ if(mode==='end'&&bus)silence();
  for(const el of document.querySelectorAll('.saying'))el.classList.remove('saying');
  $('listenAll').querySelector('span').textContent='続けて聴く'
 }
@@ -2216,7 +2263,7 @@ function finishRecord(){
  const fresh=best>lastBest;
  score.classList.toggle('recordUp',fresh);
  const status=fresh&&lastBest?'★ 自己ベスト更新！':fresh?'★ 初記録':high===best?'★ 自己ベストタイ':'★ 自己ベスト';
- const line=(fresh&&lastBest?lastBest+' → ':'')+high+' COMBO';
+ const line=fresh&&lastBest?lastBest+' → '+high:high+' COMBO';
  setText('record',status+'　'+line);
  if(fresh)storeBest(recordKey,high)
 }
@@ -2722,11 +2769,11 @@ function showLogTab(tab){
  setText('logMedals',runs.reduce((sum,r)=>sum+r.medals,0));
  logList.replaceChildren();logList.hidden=tab===2;$('transfer').hidden=tab!==2;
  let note=tab===1?'テーマと速さを固定した通常演奏が対象です':'演奏を終えるとこのブラウザに自動保存します';
- if(unreadable||pendingScores.size)note='保存できない記録があります。閉じる前に「引き継ぎ」で書き出してね';
+ if(unreadable||pendingScores.size||!storageAvailable)note='保存できない記録があります。閉じる前に「引き継ぎ」で書き出してね';
  else if(skipped)note=skipped+'件の記録を読み込めませんでした';
  setText('logNote',note);
- $('logNote').classList.toggle('warning',!!(unreadable||pendingScores.size||skipped));
- $('downloadLog').disabled=!runs.length&&!highs.length;
+ $('logNote').classList.toggle('warning',!!(unreadable||pendingScores.size||skipped||!storageAvailable));
+ updateExport(runs.length+highs.length);
  if(tab===2){$('transfer').scrollTop=0;return}
  const rows=tab===0?runs:bestGroups(highs);
  if(!rows.length){
@@ -2751,21 +2798,50 @@ $('closeLog').onclick=()=>logbook.close();
 logTabs.forEach((b,i)=>b.onclick=()=>showLogTab(i));
 
 let stagedLog=null,importToken=0;
+function updateExport(scores){
+ const available=!!(done.size+weak.size);
+ $('exportOption').hidden=!available;
+ setText('studyCount','達成 '+done.size+'テーマ　·　苦手 '+weak.size+'語');
+ $('downloadLog').disabled=!scores&&!(available&&$('exportStudy').checked)
+}
+$('exportStudy').onchange=()=>{
+ const {runs,highs}=snapshotLog();updateExport(runs.length+highs.length)
+};
 function resetTransfer(message=''){
  stagedLog=null;importToken++;$('mergeLog').hidden=true;
- setText('transferStatus',message)
+ $('unitsOption').hidden=$('weakOption').hidden=true;
+ setText('transferStatus',message);
+ if(message&&logbook.open&&!$('transfer').hidden)$('transferStatus').scrollIntoView({block:'nearest'})
 }
 logbook.onclose=()=>resetTransfer();
 $('downloadLog').onclick=()=>{
  const {runs,highs}=snapshotLog();
- const blob=new Blob([JSON.stringify({format:'kotobabeat.log.v1',runs,highs})],{type:'application/json'});
+ const packet={format:'kotobabeat.log.v1',runs,highs};
+ if($('exportStudy').checked&&(done.size||weak.size))packet.study={done:[...done],weak:[...weak]};
+ const blob=new Blob([JSON.stringify(packet)],{type:'application/json'});
  const link=document.createElement('a'),day=new Date();
  link.download='KotobaBeat-'+day.getFullYear()+two(day.getMonth()+1)+two(day.getDate())+'.json';
  link.href=URL.createObjectURL(blob);
  document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
- resetTransfer('履歴'+runs.length+'件と自己ベスト'+highs.length+'件を書き出しました')
+ resetTransfer('履歴'+runs.length+'件、自己ベスト'+highs.length+'件'+(packet.study?'と学習データ':'')+'を書き出しました')
 };
+function readStudy(raw){
+ if(!Object.hasOwn(raw,'study'))return {completed:[],pending:[]};
+ const additions=(items,existing,known)=>{
+  if(!Array.isArray(items)||items.length>1000||items.some(x=>!logText(x,60)))throw Error('study');
+  return [...new Set(items)].filter(x=>known(x)&&!existing.has(x))
+ };
+ return {completed:additions(raw.study.done,done,x=>names.includes(x)),
+         pending:additions(raw.study.weak,weak,x=>wordByName.has(x))}
+}
+function refreshMerge(){
+ if(!stagedLog)return;
+ const {runs,highs,completed,pending}=stagedLog;
+ $('mergeLog').disabled=!(runs.length||highs.size||
+    completed.length&&$('importUnits').checked||pending.length&&$('importWeak').checked)
+}
+$('importUnits').onchange=$('importWeak').onchange=refreshMerge;
 $('uploadLog').onclick=()=>$('logFile').click();
 $('logFile').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';
@@ -2779,26 +2855,40 @@ $('logFile').onchange=async e=>{
   if(raw.format!=='kotobabeat.log.v1'||!Array.isArray(raw.runs)||!Array.isArray(raw.highs)||
      raw.runs.length>50000||raw.highs.length>10000)throw Error('format');
   const rows=raw.runs.map(validRun),bests=raw.highs.map(validBest);
-  const known=new Set(snapshotLog().runs.map(r=>r.id)),runs=[],highs=new Map();
+  const {completed,pending}=readStudy(raw);
+  const current=snapshotLog();
+  const known=new Set(current.runs.map(r=>r.id)),runs=[],highs=new Map();
   for(const row of rows)if(!known.has(row.id)){known.add(row.id);runs.push(row)}
   for(const [fields,value] of bests){
    const key=comboPrefix+JSON.stringify(fields);
    if(value>Math.max(highs.get(key)||0,readBest(key)))highs.set(key,value)
   }
-  if(!runs.length&&!highs.size){resetTransfer('追加する新しい記録はありません');return}
-  stagedLog={runs,highs};
-  setText('transferStatus','履歴を'+runs.length+'件追加、自己ベストを'+highs.size+'件更新します');
+  if(!runs.length&&!highs.size&&!completed.length&&!pending.length){resetTransfer('追加する新しい記録はありません');return}
+  stagedLog={runs,highs,completed,pending};
+  $('unitsOption').hidden=!completed.length;$('weakOption').hidden=!pending.length;
+  $('importUnits').checked=!!completed.length;
+  // Older files have no per-word dates. Never re-add a resolved mistake by default on an active device.
+  $('importWeak').checked=!!pending.length&&!current.runs.length&&!current.highs.length&&!done.size&&!weak.size;
+  setText('addUnitsLabel','達成テーマを'+completed.length+'件追加');
+  setText('addWeakLabel','苦手な単語を'+pending.length+'語追加');
+  setText('transferStatus',runs.length||highs.size?'履歴 ＋'+runs.length+'件　·　ベスト更新 '+highs.size+'件':'追加する学習データを選んでね');
+  refreshMerge();
   $('mergeLog').hidden=false;$('mergeLog').scrollIntoView({block:'nearest'})
  }catch(err){
   if(token===importToken)resetTransfer(err.message==='size'?'ファイルが大きすぎます':'このゲームで書き出した記録ファイルを選んでね')
  }
 };
 $('mergeLog').onclick=()=>{
- if(!stagedLog)return;
- const {runs,highs}=stagedLog;
+ if(!stagedLog||$('mergeLog').disabled)return;
+ const {runs,highs,completed,pending}=stagedLog;
  for(const row of runs)writeScore(playPrefix+row.id,JSON.stringify(row));
  for(const [key,value] of highs)storeBest(key,value);
- resetTransfer(pendingScores.size?'一部を一時保存しました。閉じる前に書き出してね':'引き継ぎ完了！　履歴と曲別ベストを確認しよう');
+ if($('importUnits').checked||$('importWeak').checked){
+  if($('importUnits').checked)for(const name of completed)done.add(name);
+  if($('importWeak').checked)for(const en of pending)weak.add(en);
+  saveUnits(true);showUnit()
+ }
+ resetTransfer(pendingScores.size||!storageAvailable?'一部を一時保存しました。閉じる前に書き出してね':'引き継ぎ完了！　記録と単語帳を確認しよう');
  showLogTab(2);$('transferStatus').scrollIntoView({block:'nearest'})
 };
 
