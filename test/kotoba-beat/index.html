@@ -760,11 +760,25 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
 #logbook #retryLog{background:#634293;color:#fff;border:1px solid #ffdb95;border-radius:20px;min-height:36px;padding:0 1em;white-space:nowrap}
 #transfer{text-align:left;padding:6px 8px 10px;line-height:1.6}
 #transfer h3{color:var(--yellow);margin:0;font-size:1.1em}
-#transfer button+h3{border-top:1px solid #bdaad844;padding-top:1em;margin-top:1.25em}
+#transfer #exportStatus+h3{border-top:1px solid #bdaad844;padding-top:1em;margin-top:1.25em}
 #transfer p{font-size:.95em;color:#e9e1ff;margin:.46em 0 .78em}
 #transfer button{min-height:44px;width:100%}
 #transfer #mergeLog,#transfer #downloadLog{background:linear-gradient(#fff8a1,#ffd059);color:#2c174e;border-color:#fff0a1}
-#transferStatus:not(:empty){margin:.75em 0;color:var(--aqua);font-size:.96em}
+#transferStatus:not(:empty),#exportStatus:not(:empty){margin:.75em 0;color:var(--aqua);font-size:.96em}
+#partsTitle{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#partsProgress{color:var(--aqua);border-radius:18px;padding:2px 10px;background:#10103899;font-size:.9em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#partList{display:grid;gap:8px;margin-bottom:9px}
+#partList .savePart{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;align-items:center;gap:6px;min-height:58px;padding:7px 9px;border-radius:14px;text-align:left;background:linear-gradient(120deg,#573978,#322462);border:1px solid #f5d07d;color:#fff9e9;touch-action:pan-y}
+.savePart b{font:clamp(15px,4.6vw,20px)/1.25 var(--font);color:var(--yellow)}
+.savePart>span,.savePart small{display:flex;flex-wrap:wrap;column-gap:.6em;line-height:1.4;font-size:.96em}
+.savePart span span{white-space:nowrap}
+.savePart small{flex-basis:100%;font-size:max(11px,.91em);color:#ddd4ff;margin-top:1px}
+.savePart strong{font-size:.96em;text-align:center;padding:5px 0;white-space:nowrap;border-radius:16px;background:linear-gradient(#fff8a1,#ffd059);color:#2c174e}
+#partList .savePart.sent{background:linear-gradient(120deg,#1a485a,#2c275c);border-color:#7eead7}
+.savePart.sent b,.savePart.sent strong{color:#96ffea}
+.savePart.sent strong{background:none;line-height:1.3;font-size:.9em;padding:0}
+.savePart.sent strong:before{content:'✓';display:block;font-size:1.35em}
+#logParts #partsStatus{color:var(--aqua);font-size:.9em}
 .studyOption{display:flex;gap:.7em;align-items:center;min-height:43px;cursor:pointer;background:#43306b;border:1px solid #d6bdff5c;padding:7px 10px;border-radius:13px;margin-bottom:9px;color:#fff7e4;font-size:.95em;line-height:1.45}
 .studyOption:has(:checked){border-color:#a4f5f9aa;background:#263960}
 .studyOption small{display:block;color:#ded9ff;font-size:.91em;margin-top:3px}
@@ -958,10 +972,12 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  </div>
  <div id="logList"></div>
  <div id="transfer" hidden>
+  <div id="transferTools">
   <h3>記録をファイルに保存</h3>
   <p>演奏履歴と自己ベストを保存します。機種変更の前に使ってね。</p>
   <label class="studyOption" id="exportOption"><input id="exportStudy" type="checkbox" checked><span>達成テーマと苦手な単語も含める<small id="studyCount"></small></span></label>
   <button id="downloadLog">記録を書き出す</button>
+  <div id="exportStatus" role="status"></div>
   <h3>ほかの端末から引き継ぐ</h3>
   <p>同じ履歴は追加せず、自己ベストは高い方を残します。今の設定は変わりません。</p>
   <button id="uploadLog">ファイルを選ぶ</button>
@@ -970,6 +986,14 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   <label class="studyOption" id="unitsOption" hidden><input id="importUnits" type="checkbox"><span id="addUnitsLabel"></span></label>
   <label class="studyOption" id="weakOption" hidden><input id="importWeak" type="checkbox" aria-describedby="weakHint"><span><span id="addWeakLabel"></span><small id="weakHint" role="status">前に復習した単語が戻ることがあります。</small></span></label>
   <button id="mergeLog" hidden>この記録を追加する</button>
+  </div>
+  <section id="logParts" hidden aria-labelledby="partsTitle">
+   <h3 id="partsTitle">記録を分けて保存 <span id="partsProgress" role="status"></span></h3>
+   <p id="partsHint"></p>
+   <div id="partList"></div>
+   <p id="partsStatus" role="status"></p>
+   <button id="partsBack">引き継ぎに戻る</button>
+  </section>
  </div>
  <div id="logNote"><span id="logMessage"></span><button id="retryLog" hidden>再保存</button></div>
 </dialog>
@@ -3616,7 +3640,7 @@ function showLogTab(tab,count){
 }
 function openLog(){
  if(loading||!['home','end'].includes(mode))return;
- stopSample();stopReading();resetTransfer();resetLogFilters();retryScores();
+ stopSample();stopReading();clearLogParts();resetTransfer();resetLogFilters();retryScores();
  logbook.showModal();showLogTab(0)
 }
 $('openLog').onclick=$('afterLog').onclick=openLog;
@@ -3633,6 +3657,7 @@ function updateExport(scores=exportScoreCount){
  $('downloadLog').disabled=!scores&&!(available&&$('exportStudy').checked)
 }
 $('exportStudy').onchange=()=>{
+ setText('exportStatus','');
  const {runs,highs}=snapshotLog();updateExport(runs.length+highs.length)
 };
 function resetTransfer(message=''){
@@ -3642,18 +3667,106 @@ function resetTransfer(message=''){
  setText('transferStatus',message);
  if(message&&logbook.open&&!$('transfer').hidden)$('transferStatus').scrollIntoView({block:'nearest'})
 }
-logbook.onclose=()=>{if(!logbook.open){historyView=null;refreshLog.hidden=true;stopLogReading();resetTransfer()}};
-$('downloadLog').onclick=()=>{
- const {runs,highs}=snapshotLog();
- const packet={format:'kotobabeat.log.v1',runs,highs};
- if($('exportStudy').checked&&(done.size||weak.size))packet.study={done:[...done],weak:[...weak]};
- const blob=new Blob([JSON.stringify(packet)],{type:'application/json'});
- const link=document.createElement('a'),day=new Date();
- link.download='KotobaBeat-'+day.getFullYear()+two(day.getMonth()+1)+two(day.getDate())+'.json';
+logbook.onclose=()=>{if(!logbook.open){historyView=null;refreshLog.hidden=true;stopLogReading();clearLogParts();resetTransfer()}};
+const archiveLimits={bytes:12*1024*1024,runs:50000,highs:10000};
+function logFiles(runs,highs,study){
+ // Every part must be a self-contained v1 backup. Store study data only in
+ // the first part so a fresh device can apply its original defaults.
+ const blank=()=>({format:'kotobabeat.log.v1',runs:[],highs:[]});
+ const files=[],encoder=new TextEncoder();
+ const bytes=value=>encoder.encode(JSON.stringify(value)).byteLength;
+ let packet=blank();
+ if(study)packet.study=study;
+ let size=bytes(packet);
+ function seal(){
+  const blob=new Blob([JSON.stringify(packet)],{type:'application/json'});
+  files.push({blob,runs:packet.runs.length,highs:packet.highs.length,study:!!packet.study});
+  packet=blank();size=bytes(packet)
+ }
+ for(const [key,rows] of [['runs',runs],['highs',highs]]){
+  for(const row of rows){
+   // UTF-8 byte length matters here, including escaped characters and commas.
+   const length=bytes(row);
+   const comma=packet[key].length?1:0;
+   if(packet[key].length>=archiveLimits[key]||size+length+comma>archiveLimits.bytes)seal();
+   size+=length+(packet[key].length?1:0);
+   packet[key].push(row)
+  }
+ }
+ seal();
+ return files
+}
+function downloadArchive(blob,name){
+ const link=document.createElement('a');
+ link.download=name+'.json';
  link.href=URL.createObjectURL(blob);
  document.body.append(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(link.href),30000);
- resetTransfer('履歴'+runs.length+'件、自己ベスト'+highs.length+'件'+(packet.study?'と学習データ':'')+'を書き出しました')
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+function clearLogParts(){
+ setText('exportStatus','');
+ $('partList').replaceChildren();
+ $('logParts').hidden=true;$('transferTools').hidden=false
+}
+$('partsBack').onclick=()=>{
+ clearLogParts();$('transfer').scrollTop=0;
+ $('downloadLog').focus({preventScroll:true})
+};
+function showLogParts(files,name,day){
+ // A tap starts one download, with the same immutable bytes on retry. No
+ // automatic sequence of downloads that a mobile browser might silently block.
+ const list=$('partList'),total=files.length,digits=String(total).length;
+ const time=two(day.getHours())+':'+two(day.getMinutes());
+ const batch=name+'-'+time.replace(':','')+two(day.getSeconds());
+ let sent=0;
+ list.replaceChildren();
+ $('transferTools').hidden=true;$('logParts').hidden=false;
+ setText('partsHint',time+' 時点の記録です。'+total+'個すべてを保存して、番号順に読み込んでね。');
+ function progress(){
+  setText('partsProgress','書き出し '+sent+' / '+total);
+  setText('partsStatus',sent===total?'保存先に全'+total+'個そろったか確認してね。':'保存できなかったときは、同じ番号をもう一度押してね。')
+ }
+ files.forEach(({blob,runs,highs,study},index)=>{
+  const number=String(index+1).padStart(Math.max(2,digits),'0');
+  const button=addLogNode(list,'button','savePart');
+  button.type='button';
+  addLogNode(button,'b','',number);
+  const text=addLogNode(button,'span','');
+  if(runs)addLogNode(text,'span','','履歴 '+runs+'件');
+  if(highs)addLogNode(text,'span','','ベスト '+highs+'件');
+  const size=blob.size<100000?Math.ceil(blob.size/1000)+' KB':(blob.size/1000000).toFixed(1)+' MB';
+  const info=addLogNode(text,'small','');
+  addLogNode(info,'span','',size);
+  if(study)addLogNode(info,'span','','学習データ入り');
+  const action=addLogNode(button,'strong','','保存');
+  button.onclick=()=>{
+   downloadArchive(blob,batch+'-'+number+'of'+String(total).padStart(2,'0'));
+   if(!button.classList.contains('sent')){
+    button.classList.add('sent');action.textContent='もう一度';sent++;progress()
+   }
+  }
+ });
+ progress();$('transfer').scrollTop=0;
+ list.firstElementChild.focus({preventScroll:true})
+}
+$('downloadLog').onclick=()=>{
+ const {runs,highs}=snapshotLog(),day=new Date();
+ const study=$('exportStudy').checked&&(done.size||weak.size)?{done:[...done],weak:[...weak]}:null;
+ if(!runs.length&&!highs.length&&!study){
+  updateExport(0);setText('exportStatus','書き出せる記録がありません');return
+ }
+ const files=logFiles(runs,highs,study);
+ const name='KotobaBeat-'+day.getFullYear()+two(day.getMonth()+1)+two(day.getDate());
+ if(files.length>1){showLogParts(files,name,day);return}
+ downloadArchive(files[0].blob,name);
+ // Taking a safety copy must not cancel the incoming file or change its options.
+ const summary=[];
+ if(runs.length)summary.push('履歴'+runs.length+'件');
+ if(highs.length)summary.push('自己ベスト'+highs.length+'件');
+ if(study?.done.length)summary.push('達成テーマ'+study.done.length+'件');
+ if(study?.weak.length)summary.push('苦手な単語'+study.weak.length+'語');
+ setText('exportStatus',summary.join('、')+'を書き出しました');
+ $('exportStatus').scrollIntoView({block:'nearest'})
 };
 function readStudy(raw){
  if(!Object.hasOwn(raw,'study'))return {completed:[],pending:[]};
@@ -3799,11 +3912,11 @@ $('logFile').onchange=async e=>{
  resetTransfer('読み込み中…');
  const token=importToken;
  try{
-  if(file.size>12*1024*1024)throw Error('size');
+  if(file.size>archiveLimits.bytes)throw Error('size');
   const raw=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
   if(token!==importToken)return;
-  if(raw.format!=='kotobabeat.log.v1'||!Array.isArray(raw.runs)||!Array.isArray(raw.highs)||
-     raw.runs.length>50000||raw.highs.length>10000)throw Error('format');
+  if(raw.format!=='kotobabeat.log.v1'||!Array.isArray(raw.runs)||!Array.isArray(raw.highs))throw Error('format');
+  if(raw.runs.length>archiveLimits.runs||raw.highs.length>archiveLimits.highs)throw Error('size');
   const rows=raw.runs.map(validRun),bests=raw.highs.map(validBest);
   const {completed,pending}=readStudy(raw);
   const current=snapshotLog();
@@ -3821,7 +3934,7 @@ $('logFile').onchange=async e=>{
   if(!previewImport(current))return;
   $('mergeLog').hidden=false;$('mergeLog').scrollIntoView({block:'nearest'})
  }catch(err){
-  if(token===importToken)resetTransfer(err.message==='size'?'ファイルが大きすぎます':'このゲームで書き出した記録ファイルを選んでね')
+  if(token===importToken)resetTransfer(err.message==='size'?'ファイルが大きすぎます。元の端末でもう一度書き出して、分かれたファイルを1個ずつ選んでね。':'このゲームで書き出した記録ファイルを選んでね')
  }
 };
 $('mergeLog').onclick=()=>{
@@ -3834,6 +3947,7 @@ $('mergeLog').onclick=()=>{
   return
  }
  if($('mergeLog').disabled)return;
+ setText('exportStatus','');
  const {runs,highs,completed,pending}=stagedLog;
  if($('importUnits').checked||$('importWeak').checked){
   if($('importUnits').checked)for(const name of completed)done.add(name);
