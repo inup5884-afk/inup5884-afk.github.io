@@ -41,19 +41,17 @@
       if (remove) saved.delete(id);
       else saved.add(id);
       store();
-      render();
+      render(star);
       announce.textContent = title + (remove ? 'をお気に入りから外しました' : 'をお気に入りに追加しました');
-      if (card.hidden) {
-        const next = document.querySelector('section:not([hidden]) .tile:not([hidden]) button');
-        (next || document.getElementById('browse')).focus();
-      }
     });
     link.replaceWith(card);
     card.append(link, star);
     return {card, star, id};
   }
 
-  function render() {
+  function render(anchor) {
+    // Safari may leave focus on a previous control when a star is tapped.
+    const tile = filter === 'stars' && anchor?.closest('.tile:not([hidden])');
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
     let total = 0;
     for (const {section, items, count} of groups) {
@@ -83,6 +81,16 @@
       if (n % 3 === 2) visible.slice(-2).forEach(card => card.classList.add('pair'));
     }
     empty.hidden = total > 0;
+    if (tile?.hidden) {
+      // Find a neighbor after applying all changes, including removals in another tab.
+      const cards = [...document.querySelectorAll('.grid .tile')];
+      const index = cards.indexOf(tile);
+      const next = cards.slice(index + 1).find(card => !card.hidden) ||
+        cards.slice(0, index).reverse().find(card => !card.hidden);
+      const target = next?.querySelector(anchor.matches('a') ? 'a' : '.favorite') || document.getElementById('browse');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
   }
   function select(value) {
     const bounds = bar.getBoundingClientRect();
@@ -121,7 +129,7 @@
     const oldKey = key;
     key = 'hidamari.square.v1.stars.' + document.getElementById('player').textContent;
     saved = readStars(oldKey === key ? saved : null);
-    render();
+    render(document.activeElement);
     showNote();
   }
   tabs.forEach(tab => tab.onclick = () => select(tab.dataset.filter));
