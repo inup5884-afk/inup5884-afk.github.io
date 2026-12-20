@@ -11,8 +11,8 @@
     "bell": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797780114000,
-      "revision": "24e914f87b3f30b1f066cc73"
+      "updated": 1797781050000,
+      "revision": "9c84143906ec2927f89c76ad"
     },
     "bomb": {
       "version": null,
@@ -21,10 +21,10 @@
       "revision": "a90c7da838ead065a4772598"
     },
     "books": {
-      "version": "1.19.0",
+      "version": "1.20.0",
       "day": "2026-12-21",
-      "updated": 1797780325000,
-      "revision": "5b7de952013bb8ba5bc8ecdb"
+      "updated": 1797781023000,
+      "revision": "a68ae96cf0c5f34896648e55"
     },
     "dash": {
       "version": "0.23.0",
@@ -45,10 +45,10 @@
       "revision": "d00e7be09bf2d1e408780083"
     },
     "jump": {
-      "version": "9.4",
+      "version": "9.5",
       "day": "2026-12-21",
-      "updated": 1797780166000,
-      "revision": "d08142def095a77f55684a18"
+      "updated": 1797781076000,
+      "revision": "fd733c33542decd1a5b09a3f"
     },
     "mystery": {
       "version": "2.8.0",
@@ -93,10 +93,10 @@
       "revision": "c4e46ac5c05052f49c5cb379"
     },
     "types": {
-      "version": "2.15.1",
+      "version": "2.15.2",
       "day": "2026-12-21",
-      "updated": 1797779748000,
-      "revision": "995cab3f4ce0cb4e62f0ed89"
+      "updated": 1797780926000,
+      "revision": "cba51fcd5442cca9af145a1a"
     },
     "walk": {
       "version": "0.4.7",
