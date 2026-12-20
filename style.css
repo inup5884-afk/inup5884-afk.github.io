@@ -169,7 +169,7 @@ h1 em{font-style:normal;color:#e86621}
 #expand svg{transform:rotate(90deg);stroke-width:2.8;width:14px;height:14px}
 #updates[open] #expand svg{transform:rotate(-90deg)}
 #updates[open] #latest,#updates[open] .more,#updates:not([open]) .less{display:none}
-#history{max-height:min(480px,54vh);max-height:min(480px,54dvh);overflow-y:auto;overscroll-behavior:contain;scroll-padding:42px 0 8px;scrollbar-color:#d8c6a4 transparent;scrollbar-width:thin}
+#history{max-height:min(480px,54vh);max-height:min(480px,54dvh);overflow-y:auto;overscroll-behavior:contain;scroll-padding:max(42px,1.4em + 16px) 0 8px;scrollbar-color:#d8c6a4 transparent;scrollbar-width:thin}
 .release-day h3{position:sticky;z-index:1;top:0;gap:8px;margin:0;padding:9px 17px 6px;line-height:1.5;font-size:13px;background:#fffcf5;color:#796149;font-weight:700}
 .release-day h3 strong{color:#995120;background:#ffe9b4;border-radius:7px;padding:1px 8px}
 .release-day h3 strong.today{color:white;background:#d95623}
@@ -356,6 +356,11 @@ footer p:empty,#warning:empty{display:none}
   .grid .tile.long .appicon{margin-inline:auto}
   .grid .tile.long h3{text-align:center;padding-right:0}
 }
+/* Don't pin a date that can wrap across the app name at large text sizes. */
+@container launcher (max-width:16em){
+  .release-day h3{position:static}
+  #history{scroll-padding-top:8px}
+}
 @container launcher (max-width:15em){
   .grid .tile a{flex-direction:column;text-align:center}
   .grid .tile h3{padding-right:0}
@@ -364,6 +369,14 @@ footer p:empty,#warning:empty{display:none}
    Size it for the width left between the screen cutouts at the current text size. */
 @media(orientation:landscape) and (max-width:960px) and (max-height:500px){
   .page main{container:launcher / inline-size}
+  @container launcher (max-width:32em){
+    .release-day ul{grid-template-columns:minmax(0,1fr)}
+  }
+  @container launcher (min-width:16em) and (max-width:20em){
+    .release-link{display:flex}
+    .release-label{display:block}
+    .release-meta{margin-top:3px}
+  }
   @container launcher (min-width:16.5em) and (max-width:29em){
     .filters{gap:5px;padding-block:6px 9px}
     .filters button{flex:1 0 auto;gap:4px;padding:4px}
