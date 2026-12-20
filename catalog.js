@@ -50,6 +50,10 @@
   }
   function show(data) {
     if (data?.schema !== 1 || !Array.isArray(data.apps)) throw Error('catalog');
+    // A release can change while the set of app cards stays identical.
+    if (data.releases && typeof data.releases === 'object') {
+      document.dispatchEvent(new CustomEvent('hidamari:releases', { detail:data.releases }));
+    }
     const serial = JSON.stringify(data.apps);
     if (serial === last) return;
     const seen = new Set(pinned);

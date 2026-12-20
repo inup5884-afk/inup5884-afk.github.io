@@ -13,6 +13,7 @@ import time
 from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
+from release_info import sync_versions
 
 OWNER = 'inup5884-afk'
 HOME = OWNER + '.github.io'
@@ -159,10 +160,14 @@ def parse(path, html, day):
                 icon=icon, version=version, day=day)
 
 
-def discover():
+def fixed_links():
     fixed = Path('index.html').read_text('utf-8')
-    pinned = {urlsplit(urljoin(ORIGIN + '/', link)).path for link in
-              re.findall(r'<a\s+data-app="[^"]+"\s+href="([^"]+)"', fixed)}
+    return {key:urlsplit(urljoin(ORIGIN + '/', link)).path for key,link in
+            re.findall(r'<a\s+data-app="([^"]+)"\s+href="([^"]+)"', fixed)}
+
+
+def discover(trees=None):
+    pinned = set(fixed_links().values())
     if not pinned:
         raise RuntimeError('Missing original launcher')
     projects = {}
@@ -192,6 +197,8 @@ def discover():
         tree = gh(f'repos/{OWNER}/{name}/git/trees/{quote(branch, safe="")}?recursive=1')
         if tree.get('truncated'):
             raise RuntimeError('Truncated repository listing')
+        if trees is not None:
+            trees[name] = {f['path']:f['sha'] for f in tree['tree'] if f['type'] == 'blob'}
         for node in tree['tree']:
             if node['type'] != 'blob':
                 continue
@@ -256,18 +263,24 @@ def register(entries, verify=False):
 
 
 def main():
-    paths = discover()
+    trees = {}
+    paths = discover(trees)
     api = f'repos/{REPO}/contents/{FILE}'
     info = gh(api + '?ref=' + BRANCH)
     published = base64.b64decode(info['content']).decode('utf8')
-    old = json.loads(published)['apps']
+    prior = json.loads(published)
+    old = prior['apps']
     if os.environ.get('GITHUB_EVENT_NAME') == 'page_build' and paths - {a['path'] for a in old}:
         # When GitHub starts a Pages build the new file may not be live yet.
         time.sleep(25)
     with ThreadPoolExecutor(4) as pool:
         apps = merge(old, list(pool.map(check, sorted(paths))))
     print(f'Confirmed {len(apps)} additional apps across public Pages.')
-    content = json.dumps({'schema':1,'apps':apps}, ensure_ascii=False, indent=2) + '\n'
+    links = fixed_links()
+    links.update({a['id']:a['path'] for a in apps})
+    releases = sync_versions(links, trees, prior.get('releases',{}), OWNER, HOME, gh,
+                             attempts=3 if os.environ.get('GITHUB_EVENT_NAME') == 'page_build' else 1)
+    content = json.dumps({'schema':1,'apps':apps,'releases':releases}, ensure_ascii=False, indent=2) + '\n'
     if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
         register(apps, verify=True)
         print('Collector check passed.')
@@ -275,7 +288,7 @@ def main():
         print('No catalog change.')
         return
     # Confirm that counting is ready before making any new tile visible.
-    if apps:
+    if apps and apps != old:
         register(apps)
     gh(api, dict(branch=BRANCH, sha=info['sha'], message='公開済みのアプリ一覧を同期',
                  content=base64.b64encode(content.encode()).decode()))

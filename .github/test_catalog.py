@@ -3,6 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 import catalog as c
+import release_info as r
 
 HEAD = '<meta name="viewport" content="width=device-width, initial-scale=1"><title>たのしい英語</title><button>start</button>'
 
@@ -72,3 +73,57 @@ class CatalogTests(unittest.TestCase):
             register.side_effect = None
             c.main()
             self.assertEqual(json.loads(base64.b64decode(gh.call_args.args[1]['content']))['apps'],[app])
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_versions_from_published_files(self):
+        for key, html, meta, readme, expected in [
+                ('study', '', {'version':'2.11.7'}, '', '2.11.7'),
+                ('dash', '', {'version':'0.19.0'}, '', '0.19.0'),
+                ('books', '', None, '## Ver. 1.15.0\n## Ver. 1.9.0', '1.15.0'),
+                ('mystery', '', None, '## Ver. 2.4.0　更新', '2.4.0'),
+                ('jump', '<link href="ui.css?v=8.1"><script src="game.js?v=8.1"></script>',
+                 None, '[ゲームを開く](/test/word-jump/?v=8)', '8.1'),
+                ('quiz', '<small>ひだまりクイズ対決　Ver. 2.9.1</small>', None, '', '2.9.1'),
+                ('run', '<title>CAT RUN 3D v0.8.1</title>', None, '', '0.8.1'),
+                ('walk', '<title>港町のねこ散歩 v0.3.6</title>', None, '', '0.3.6'),
+                ('types', 'const RELEASES=[{version:"2.8.0",date:"2026-12-19"}]', None, '', '2.8.0'),
+                ('night', '<meta name="hidamari:version" content="1.1.0">', None, '', '1.1.0'),
+                ('bell', 'License Version 1.1; three.metadata.version=4.7', None, '', None),
+                ('bomb', '<script src="game.js?v=342da24f1"></script>', None, '', None)]:
+            with self.subTest(key=key):
+                self.assertEqual(r.extract(key,html,meta,readme), expected)
+
+    def test_shared_repository_and_same_day(self):
+        paths = {'study':'/lab/','dash':'/lab/neko-dash/'}
+        tree = {'lab':{'index.html':'a','app.js':'b','neko-dash/index.html':'c','neko-dash/main.js':'d'}}
+        def sync(old, now):
+            def api(path):
+                return [{'commit':{'committer':{'date':now}}}]
+            return r.sync_versions(paths,tree,old,c.OWNER,c.HOME,api)
+        with patch.object(r,'read_live',return_value=HEAD) as fetch, patch('builtins.print'):
+            first = sync({}, '2026-12-19T15:05:01Z')
+            self.assertEqual(first['study']['day'],'2026-12-20')
+            self.assertEqual(first['dash']['version'],None)
+            self.assertEqual(sync(first, '2026-12-19T15:16:33Z'), first)
+            self.assertEqual(fetch.call_count,2)
+            tree['lab']['neko-dash/main.js'] = 'e'
+            changed = sync(first, '2026-12-19T15:45:30Z')
+            self.assertEqual(changed['study'],first['study'])
+            self.assertGreater(changed['dash']['updated'], first['dash']['updated'])
+            self.assertEqual(fetch.call_count,3)
+            tree['lab']['app.js'] = 'f'
+            fetch.side_effect = ValueError('still deploying')
+            self.assertEqual(sync(changed,'2026-12-19T15:55:00Z'), changed)
+
+    def test_version_only_refresh_does_not_register_or_relist(self):
+        previous = {'schema':1, 'apps':[], 'releases':{}}
+        info = {'sha':'abc','content':base64.b64encode(json.dumps(previous).encode()).decode()}
+        with patch.object(c,'discover',return_value=set()),patch.object(c,'gh',return_value=info) as gh, \
+             patch.object(c,'register') as register,patch.object(c,'sync_versions',return_value={'study':{'version':'3'}}), \
+             patch.dict(c.os.environ,{'GITHUB_EVENT_NAME':'page_build'}),patch('builtins.print'):
+            c.main()
+            register.assert_not_called()
+            result = json.loads(base64.b64decode(gh.call_args.args[1]['content']))
+            self.assertEqual(result['apps'],[])
+            self.assertEqual(result['releases']['study']['version'],'3')

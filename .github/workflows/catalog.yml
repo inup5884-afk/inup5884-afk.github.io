@@ -22,7 +22,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for file in .github/catalog.py .github/test_catalog.py index.html collector.json; do
+          for file in .github/catalog.py .github/release_info.py .github/test_catalog.py index.html collector.json; do
             gh api "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" \
               -H 'Accept: application/vnd.github.raw+json' > "${file##*/}"
           done
