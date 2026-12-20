@@ -323,14 +323,22 @@ function showAlbum(){
  $('[data-act=sentence]').setAttribute('aria-label','例文を聞く');
  const selected=$('.leafStrip [aria-pressed=true]');selected.title=w.en
 }
-function shuffleWord(){
- const {i,level}=album,w=storyWord(i,level),letters=mix(w.en);
+// Book practice is a short, self-contained round. Only the story album earns its own marks.
+function bookSpelling(deck,full=deck){
+ shuffleWord({deck,full,index:0,marks:{}})
+}
+function shuffleWord(course=null){
+ const w=course?course.deck[course.index]:storyWord(album.i,album.level);
+ const i=course?w.group:album.i,letters=mix(w.en);
+ const title=course?(course.deck===course.full?'文字ならべ':'つづりの復習')+'　'+(course.index+1)+' / '+course.deck.length:
+  chapterNo(i)+'　つづりに挑戦';
  if(letters.join('')===w.en){
   const j=letters.findIndex(c=>c!==letters[0]);
   if(j>0)[letters[0],letters[j]]=[letters[j],letters[0]]
  }
- puzzle={w,letters,at:0,misses:0,done:false,action:'wave',when:performance.now()};
- panel('sortWord',chapterNo(i)+'　つづりに挑戦',`<div class="challenge artPanel" style="${sceneArt(i)}">
+ if(course)course.marks[w.id]=new Set();
+ puzzle={course,w,letters,at:0,misses:0,done:false,action:'wave',when:performance.now()};
+ panel('sortWord',title,`<div class="challenge artPanel" style="${sceneArt(i)}">
   ${hero(0,'puzzle')}<div class="riddle"><strong>${w.ja}</strong>
   <div>${btn('listen',icon('sound')+'発音','minor',w.id)}${btn('slow',icon('sound')+'ゆっくり','minor',w.id)}</div></div>${hero(1,'puzzle')}
  </div>
@@ -345,6 +353,7 @@ function placeLetter(n){
  const w=q.w,ch=q.letters[n],key=$('[data-act=placeLetter][data-i="'+n+'"]'),status=$('.sortStatus');
  q.when=performance.now();
  if(ch!==w.en[q.at]){
+  if(q.course)q.course.marks[w.id].add(q.at);
   q.action='surprise';q.misses++;tone(340,.18,'triangle',0,.055,190);
   if(!reduced.matches)key.animate([{transform:'translateX(0)'},{transform:'translateX(-12%)'},{transform:'translateX(10%)'},{transform:'none'}],{duration:210});
   status.textContent=q.misses===1?'おしい！　もう一度選んでみよう':'金色の文字をタップしてね';
@@ -363,9 +372,32 @@ function placeLetter(n){
  if(q.at<w.en.length){
   tone(cueNotes[q.at-1],.24,'triangle',0,.08);status.textContent='いいね！　あと '+(w.en.length-q.at)+' 文字';return
  }
- q.done=true;q.action='cheer';(opts.spelled??={})[w.id]=true;save();
+ q.done=true;q.action='cheer';
  $('.answerRow').classList.add('done');
  status.textContent='完成！　'+w.en+'　'+w.ja;
- $('.pool').innerHTML=btn('backAlbum','合言葉帳に戻る')+btn('nextPuzzle',(album.i===9?'第１話へ':'次の合言葉へ')+icon('play'),'primary');
- $('.pool .primary').focus({preventScroll:true});bellTone(album.i);speak(w.id,0,false)
+ const course=q.course;
+ if(course){
+  const label=course.index+1===course.deck.length?'結果を見る':'次の単語へ';
+  $('.pool').innerHTML=btn('backBook','単語帳に戻る')+btn('nextSpelling',label+icon('play'),'primary')
+ }else{
+  (opts.spelled??={})[w.id]=true;save();
+  $('.pool').innerHTML=btn('backAlbum','合言葉帳に戻る')+btn('nextPuzzle',(album.i===9?'第１話へ':'次の合言葉へ')+icon('play'),'primary')
+ }
+ $('.pool .primary').focus({preventScroll:true});bellTone(course?course.index:album.i);speak(w.id,0,false)
+}
+function nextSpelling(){
+ if(popup!=='sortWord'||!puzzle?.done||!puzzle.course)return;
+ const course=puzzle.course,{deck,full,marks}=course;
+ if(++course.index<deck.length)return shuffleWord(course);
+ const missed=deck.filter(w=>marks[w.id].size);
+ course.missed=missed;
+ const n=missed.length,focus=n>0&&n<full.length;
+ const caption=n?'下線の文字を覚えて、もう一度！':'一度もまちがえずにならべられたね！';
+ panel('spellResult','文字ならべ　'+deck.length+'語完成！',`<div class="caption">${caption}</div>
+ <div class="reviewList">${(n?missed:deck).map(w=>wordRow(w,false,marks[w.id])).join('')}</div>
+ <div class="btns${focus?' retryActions':''}">${btn('backBook','単語帳に戻る')}
+ ${btn('repeatSpelling',focus||deck!==full?'全'+full.length+'語をもう一度':'もう一度挑戦',focus?'minor':'primary')}
+ ${focus?btn('retrySpelling',n+'語だけ復習','primary'):''}</div>`);
+ $('#panel').classList.add('recap');
+ chime(n?[523,784]:[523,659,784,1047])
 }

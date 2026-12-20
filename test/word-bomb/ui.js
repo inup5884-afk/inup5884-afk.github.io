@@ -204,8 +204,10 @@ function help(){
  ];
  panel('help','遊び方',`<div class="helptext">${rows.map(([i,title,txt])=>`<div class="step">${i}<div><strong>${title}</strong><p>${txt}</p></div></div>`).join('')}</div><div class="fine">パソコンは矢印キーか WASD で移動、スペースでボム、F で必殺技、E で回避、T で宝箱、Esc で一時停止</div>`)
 }
-function wordRow(w,select=false){
- return `<div class="entry">${select===true?`<button class="choose" data-act="choose" data-i="${w.id}" aria-label="出題する単語　${w.en}"></button>`:''}<div class="info"><b>${w.en}${opts.words[w.id]?'<i class="learn">✓</i>':''}</b><small>${w.ja}</small></div><button class="circle" data-act="listen" aria-label="${w.en} を聞く" data-i="${w.id}">${icon('sound')}</button><div class="enLine">${emphasize(w)}<small>${w.meaning}</small></div><button class="circle" data-act="sentence" aria-label="${w.en} の例文を聞く" data-i="${w.id}">${icon('sound')}</button></div>`
+function wordRow(w,select=false,misses=null){
+ const title=misses?[...w.en].map((c,k)=>misses.has(k)?'<span class="focusLetter">'+c+'</span>':c).join(''):
+  w.en+(opts.words[w.id]?'<i class="learn">✓</i>':'');
+ return `<div class="entry">${select===true?`<button class="choose" data-act="choose" data-i="${w.id}" aria-label="出題する単語　${w.en}"></button>`:''}<div class="info"><b>${title}</b><small>${w.ja}</small></div><button class="circle" data-act="listen" aria-label="${w.en} を聞く" data-i="${w.id}">${icon('sound')}</button><div class="enLine">${emphasize(w)}<small>${w.meaning}</small></div><button class="circle" data-act="sentence" aria-label="${w.en} の例文を聞く" data-i="${w.id}">${icon('sound')}</button></div>`
 }
 function shelfWords(){
  return data.filter(w=>w.level===shelf&&(chapter===-1?opts.review[w.id]:w.group===chapter))
@@ -221,7 +223,7 @@ function book(){
  panel('book','単語帳',`<div class="bookgrade">${grades.map((s,i)=>btn('shelf',s,i===shelf?'on':'',i)).join('')}${review}</div>
  <div class="tabs">${groups[shelf].map((s,i)=>btn('chapter',s,i===chapter?'on':'',i)).join('')}</div>
  <div class="entries">${shelfWords().map(w=>wordRow(w,true)).join('')}</div>
- <div class="tray"><div id="picks" aria-live="polite"></div><div class="studyBtns">${btn('quickQuiz',icon('sound')+'耳だめし')}${btn('custom',icon('play')+'迷路へ','primary')}</div></div>`);
+ <div class="tray"><div id="picks" aria-live="polite"></div><div class="studyBtns">${btn('quickQuiz',icon('sound')+'耳だめし')}${btn('bookSpelling',icon('swap')+'文字ならべ')}${btn('custom',icon('play')+'迷路へ','primary')}</div></div>`);
  $('#heading').insertAdjacentHTML('afterend',`<div class="readCount">${icon('book')} ${done} / ${list.length}</div>`);
  showPicks();
  $('.entries').scrollTop=bookScroll;
@@ -316,6 +318,9 @@ function over(){
 }
 function dismiss(){
  if(popup==='stageSelect')return setup(null,startStage);
+ if(popup==='spellResult'||(popup==='sortWord'&&puzzle?.course)){
+  puzzle=null;book();$('[data-act=bookSpelling]').focus({preventScroll:true});return
+ }
  if(popup==='sortWord')return showAlbum();
  if(popup==='album')return album.ending?storyEnd():storyMap();
  if(popup==='tale'||popup==='ending')return storyMap();
@@ -328,7 +333,7 @@ function dismiss(){
  if(['set','pause','help'].includes(popup))closePanel()
 }
 function clickAction(a,i){
- unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','retryWrong','noteChime','pageTurn','placeLetter','shuffleWord','nextPuzzle'].includes(a))tone(690,.09,'sine',0,.06,880);
+ unlock();if(!['listen','slow','word','sentence','sound','start','quickQuiz','quiz','replayQuiz','retryWrong','noteChime','pageTurn','placeLetter','shuffleWord','nextPuzzle','bookSpelling','nextSpelling','repeatSpelling','retrySpelling'].includes(a))tone(690,.09,'sine',0,.06,880);
  switch(a){
  case 'story':case 'mapBack':storyMap();break;
  case 'chapterStart':openChapter(i);break;
@@ -357,6 +362,11 @@ function clickAction(a,i){
  case 'replayQuiz':quizStart(quiz.full,quiz.study);break;
  case 'retryWrong':retryMissed();break;
  case 'quickQuiz':quizStart(practiceSet(),true);break;
+ case 'bookSpelling':bookSpelling(practiceSet());break;
+ case 'nextSpelling':nextSpelling();break;
+ case 'retrySpelling':bookSpelling(puzzle.course.missed,puzzle.course.full);break;
+ case 'repeatSpelling':bookSpelling(puzzle.course.full);break;
+ case 'backBook':dismiss();break;
  case 'custom':setup(practiceSet());break;
  case 'choose':chooseWord(i);break;
  case 'answer':answerWord(i);break;
