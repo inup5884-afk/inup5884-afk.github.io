@@ -98,6 +98,7 @@ function puzzleRound(){
  <div class="pControls">${['left','up','down','right','jump'].map((v,i)=>'<button data-pad="'+v+'" aria-label="'+['左','上','下','右','ジャンプ'][i]+'" class="padkey">'+(i===4?icon('jump')+'ジャンプ':icon(i===0?'left':'right'))+'</button>').join('')}</div>
  </div>`
  p.el=$('#climber');p.spr=p.el.querySelector('.sprite');m.cells=$$('.cell');puzzleDisplay();renderPuzzle()
+ mountBell(m)
 }
 function puzzleDisplay(){
  const m=match
@@ -152,6 +153,7 @@ function endPuzzle(solved){
  m.msg=solved?'完成！　+'+bonus+'点':m.miss>=10?'チャンス終了':'答えを確認しよう'
  $('#points').textContent=m.points+' 点';$('#riddleNote').textContent=m.msg;$('#riddleNote').dataset.mood=solved?'win':'hint'
  m.history.push({word:m.w,review,solved,miss:m.miss});markStudy(m.w,review);releaseAll();fx(solved?'point':'miss')
+ updateBell(m)
 }
 function puzzleStep(dt){
  const m=match,p=m.players[0]
@@ -207,6 +209,7 @@ function beginCatch(){
  ${raceControls()}</div>`
  m.arena=$('.meadow');m.players.forEach((p,i)=>{p.el=$$('.chaser')[i];p.spr=p.el.querySelector('.sprite')})
  initRace()
+ mountBell(m)
  for(let i=0;i<6;i++)rainDrop(6+i*8,i<3?capWord(m.words[i])[0]:null)
  capHud();renderCatch()
 }
@@ -582,8 +585,9 @@ function powerUp(p,n){
  const power=p.power
  if(power.time>0)return
  power.fuel+=n
- if(power.fuel<3)return
+ if(power.fuel<3){updateBell(match);return}
  power.fuel=0;power.time=5;power.count++
+ updateBell(match)
  fx('fever');floatPrize(p,'FEVER！')
 }
 function onDash(i,aimCloud=false){

@@ -92,6 +92,7 @@ function warnBolt(m,b){
 }
 function counterBolt(m,b,p){
  b.phase='recoil';b.left=1.42;b.parries++
+ updateBell(m)
  b.band.hidden=true;b.el.classList.remove('casting');b.el.classList.add('hitBack')
  sparkShot(p.el,b.el,'#ffe87d')
  fx('smash')

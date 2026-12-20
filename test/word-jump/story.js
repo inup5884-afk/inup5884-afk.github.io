@@ -187,6 +187,7 @@ function endingCard(){
 }
 function storyAction(d){
  switch(d.do){
+ case 'taleGoal':pause();break
  case 'taleSubject':
   if(+d.value!==settings.subject){
    chooseSubject(+d.value);showChapters()

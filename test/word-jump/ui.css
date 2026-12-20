@@ -1915,3 +1915,78 @@ button.scenePic:enabled:hover{translate:none;filter:none}
  .letterBook .allClear{margin:0;position:absolute;top:1em;right:1.4em;padding:.72em .9em}
  .letterBook .collection{margin-block:.24em .32em}
 }
+
+/* The chapter goal shares the header with the pause button, outside the play area. */
+.gameBar.tracksBell #clock{display:none}
+.arcHead.tracksBell{grid-template-columns:1fr auto 1fr auto;column-gap:.52em}
+.arcHead.tracksBell>span{padding-left:2.6em}
+.tracksBell .bellGauge{
+ font:900 1em/1.12 var(--base);width:6em;min-height:2.33em;gap:.33em;
+ color:#fff6c0;border-radius:.83em;border:1px solid #dd9e68;background:linear-gradient(#4e2d51,#21162f);
+ box-shadow:0 .14em 0 #1b1028,inset 0 .09em .1em #ffdd9828;justify-self:end
+}
+.bellGauge .goldBell{width:1.66em;transform-origin:50% 10%}
+.bellGauge>span{width:3em;display:block;font-variant-numeric:tabular-nums}
+.bellGauge strong{display:block;font-size:.96em}
+.bellGauge i{margin-top:.25em;display:flex;height:.33em;gap:.11em}
+.bellGauge em{border-radius:1em;background:#9f85ae;flex:1}
+.bellGauge .on{background:#ffdb62;box-shadow:0 0 .26em #ff9545}
+.tracksBell .bellGauge.lit{border-color:#ffea9a;color:#fff1ac;background:linear-gradient(#c94f52,#782542);box-shadow:0 0 .65em #ffb24588,inset 0 .08em .12em #fff2999c}
+.bellHelp{margin:.5em 0 .4em}
+.bellHelp p{font-size:.94em;line-height:1.5;margin:.46em 0;color:var(--mint);text-wrap:balance}
+.bellPicture{min-width:0}
+.bellReport{display:flex;gap:.52em;padding:.54em .64em;margin:.8em auto 0;align-items:center;justify-content:center;background:#1d132fdb;color:#fff4db;border:1px solid #976083;border-radius:.9em;font:800 .92em/1.38 var(--base)}
+.bellReport b{white-space:nowrap;color:var(--gold);font-size:1.07em}
+.bellReport span{text-wrap:balance}
+.bellReport.lit{background:linear-gradient(100deg,#773342,#4a2446);color:#fff2bd;border-color:var(--gold)}
+@media(max-aspect-ratio:6/5){
+ .arcHead.tracksBell>span{padding-left:0}
+ .arcHead.tracksBell{column-gap:.35em}
+ .arcHead.tracksBell #raceClock{display:block;margin-top:.14em}
+ .arcHead.tracksBell>div{white-space:nowrap}
+ .tracksBell .bellGauge{width:5.6em;min-height:2.45em;gap:.15em}
+ .bellReport{font-size:.9em;margin-top:.51em;padding:.43em .5em}
+ .answerCard .bellPicture .illustration{max-width:min(100%,38dvh)}
+}
+@media(max-aspect-ratio:3/5){
+ .gameBar.tracksBell{grid-template-columns:22% 1fr auto auto}
+ .arcHead.tracksBell>div>b{font-size:.96em}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .bellReport{padding-block:.36em;margin-top:.4em}
+ .answerCard .bellPicture .illustration{width:min(100%,98dvh);margin:auto}
+}
+
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){
+ .card.answerCard:has(.bellPicture){display:grid;width:min(96vw,60em);grid-template-columns:44% minmax(0,1fr);max-width:none;gap:1em;padding:.9em;font-size:clamp(12px,2.25vw,20px)}
+ .answerCard .bellPicture .illustration{max-width:100%}
+}
+@media(min-aspect-ratio:6/5) and (max-height:420px){
+ .card.answerCard:has(.bellPicture){font-size:clamp(10px,3.4dvh,12px);padding:.67em .86em;gap:1.1em;grid-template-columns:45% minmax(0,1fr)}
+ .bellPicture+.solution{padding:0}
+ .bellPicture+.solution h2{font-size:1.4em}
+ .bellPicture+.solution .note{margin:.1em 0}
+ .bellPicture+.solution .spelling{margin:.35em 0 .1em}
+ .bellPicture+.solution .phrase{margin-top:.46em;padding:.5em .46em}
+ .bellPicture+.solution .primary{margin:.6em auto .18em}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .pop:has(.bellHelp){
+  width:min(95vw,52em);max-width:none;font-size:clamp(11px,min(2.12vw,3.65dvh),16px);
+  display:grid;grid-template-columns:.82fr 1.18fr;align-items:center;
+  grid-template-areas:"title title" "audio keys" "audio goal" "leave return";gap:.64em 1.3em;padding:1em 1.36em
+ }
+ .pop:has(.bellHelp) h2{grid-area:title;font-size:1.4em;margin-bottom:.2em}
+ .pop:has(.bellHelp) #audioRows{grid-area:audio;margin:0;gap:.63em}
+ .pop:has(.bellHelp) .howkeys{grid-area:keys;margin:0;padding:.58em .65em;line-height:1.44}
+ .pop .bellHelp{grid-area:goal;margin:0}
+ .pop:has(.bellHelp) .primary{grid-area:return;margin:.3em auto;font-size:1.2em}
+ .pop:has(.bellHelp) .lineBtn{grid-area:leave;margin:.3em auto;padding:.5em;text-decoration:underline;text-underline-offset:.2em}
+}
+@media(orientation:portrait) and (max-height:660px){
+ .pop:has(.bellHelp){font-size:clamp(12px,2.31dvh,15px);padding:1.12em .98em}
+ .pop:has(.bellHelp) #audioRows{margin:.88em auto;gap:.51em}
+ .pop:has(.bellHelp) .primary{margin:.44em auto}
+ .pop:has(.bellHelp) .howkeys{line-height:1.4;padding:.67em}
+ .pop:has(.bellHelp) .lineBtn{margin:.55em auto 0}
+}

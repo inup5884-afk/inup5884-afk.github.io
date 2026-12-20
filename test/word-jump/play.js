@@ -47,6 +47,7 @@ function beginRound(){
  <div class="playTip">${settings.players===1?'← → で移動　↑ でジャンプ':'1P　A・D で移動 ／ W でジャンプ　　 2P　←・→ で移動 ／ ↑ でジャンプ'}<span>　✦　文字をタップしても OK！</span></div>
  </div>`
  if(!m.duration)$('.timeTrack').classList.add('infinite')
+ mountBell(m)
  m.players.forEach(p=>{
  let el=$('#lane'+p.i);p.ui={el,runner:el.querySelector('.runner'),sprite:el.querySelector('.sprite'),tiles:el.querySelector('.tiles'),feedback:el.querySelector('.feedback'),shadow:el.querySelector('.shadow'),turn:el.querySelector('.turn'),jump:el.querySelector('[data-key="jump"]')}
  });
@@ -180,7 +181,7 @@ function hitBlock(p){
  if(m.episode===4){
   m.chain=ok?(m.chain||0)+1:0
   m.bestChain=Math.max(m.bestChain||0,m.chain)
-  if(m.chain===5){signal('５連続！　金の鈴をゲット！');fx('bell')}
+  updateBell(m)
  }
  if(!ok){
   if(!reduced.matches)block.animate([{translate:'0 0'},{translate:'0 -16%',background:'#ff7081'},{translate:'0 0'}],{duration:390})
@@ -217,6 +218,7 @@ function finishRound(){
  let mistakes=m.players.reduce((sum,p)=>sum+p.errors+p.helped,0)
  const review=!!(mistakes||m.heard||!success||(vs&&isCPU(1)&&!a.won))
  m.history.push({word:m.w,review})
+ updateBell(m)
  let rec=stats[m.w.en]||{seen:0,good:0};
  rec.seen++;if(!review)rec.good++;rec.review=review;stats[m.w.en]=rec;save()
  signal(m.msg);fx(success?'point':'miss')
@@ -250,7 +252,7 @@ function answer(){
  if(mode==='puzzle')line='正解 '+m.score[0]+' / '+m.deck.length+'　✦　'+m.points+' 点';
  let next=m.history.length===m.deck.length;
  $('#playfield').insertAdjacentHTML('beforeend',`<div class="answerLayer"><section class="card answerCard">
- ${storyArt(w,m.idx)}
+ ${m.episode!=null?bellAnswer(m,storyArt(w,m.idx)):storyArt(w,m.idx)}
  <div class="solution">
  <h2>${m.msg}</h2><div class="note">${line}</div>${m.rush?rushAnswer(m):''}
  <div class="spelling">${jp()?w.ja:m.letters}</div><div class="answerWord"><b lang="${jp()?'ja':'en'}" style="--size:${jp()?Math.min(2.05,17/w.en.length):Math.min(3,30/w.en.length)}em">${w.en}</b>${voiceButton(w)}</div><div class="answerJa">${jp()?w.translation:w.ja}</div>

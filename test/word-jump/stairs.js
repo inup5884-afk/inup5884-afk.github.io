@@ -58,7 +58,7 @@ function stairRound(){
    <div class="stairTools"><button class="hint" data-do="stairHint">${icon('bulb')}ヒント</button><button class="round" data-do="pause" aria-label="ひとやすみ">${icon('pause')}</button></div></div>
   <div class="stairAnswer"><span class="turnChip"></span>
    <div id="shared" class="slots" style="--slotScale:${Math.min(1,6.2/letters.length)}"></div>
-   <div class="bellTally">${goldBell}<b></b></div></div>
+   <button class="bellTally" data-do="taleGoal" aria-label="金の鈴のお題を確認">${goldBell}<b></b></button></div>
   <div class="cliff">
    <div class="skyDust" aria-hidden="true">${Array.from({length:40},(_,j)=>'<i style="left:'+(j*37%98+1)+'%;top:'+(j*j*13%93+2)+'%;animation-delay:-'+(j*.14)+'s"></i>').join('')}</div>
    <div class="highway"></div>

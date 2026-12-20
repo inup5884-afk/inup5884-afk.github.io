@@ -12,7 +12,7 @@ const goldBell=`<svg class="goldBell" viewBox="0 0 72 78" aria-hidden="true">
  </g></svg>`
 // goal, target, art, diary title, text
 const bellGoals=[
- ['フィーバーを起こそう',1,'kitFriends0','赤い封筒','ソルのサンドイッチ、ひとくちだけほしかった。でも、口を開けたら大事な手紙が落ちちゃう。だから、しっぽで「あとでね」って言った。'],
+ ['パワーを３つ集めてフィーバー！',1,'kitFriends0','赤い封筒','ソルのサンドイッチ、ひとくちだけほしかった。でも、口を開けたら大事な手紙が落ちちゃう。だから、しっぽで「あとでね」って言った。'],
  ['ヒントもミスもなしで１問完成',1,'bellCase20','もう一匹のぼく','噴水の中のぼくが、先にぺろりと鼻をなめた。口のまわり、パンくずだらけ！　いつの間に食べたのかな。'],
  ['１問をチャンス満タンで解こう',1,'kitFriends2','ぼくだけの鍵','あの鍵、ほんとうは冷たいんだ。ふたりが暗号を解いてくれるまで、両方の前足でぎゅっとあっためてた。'],
  ['跳んで鈴を１個取ろう',1,'kitFriends3','雲のにおい','いちばん高い雲を、少しかじってみた。わたあめじゃなかった。朝、セレナが干す毛布とおんなじにおいがしたよ。'],
@@ -39,6 +39,80 @@ function bellMission(i,live=null){
  const [task,target]=bellGoals[i]
  const progress=live?'<b>'+Math.min(target,bellProgress(live))+' / '+target+'</b>':''
  return '<div class="bellMission">'+goldBell+'<span>'+task+'</span>'+progress+'</div>'
+}
+function bellHelp(m){
+ const [n,total]=bellMeter(m)
+ return '<div class="bellHelp"><div class="bellMission">'+goldBell+'<span>'+bellGoals[m.episode][0]+'</span><b>'+n+' / '+total+'</b></div><p>'+bellAdvice(m)+'</p></div>'
+}
+// Show the live streak until the best streak locks in the goal. Only awardBell writes the diary.
+function bellMeter(m){
+ const i=m.episode,goal=bellGoals[i][1],best=bellProgress(m)
+ if(i===0)return [best?3:m.powers[0].fuel,3]
+ return [i===4&&best<goal?m.chain||0:Math.min(goal,best),goal]
+}
+function bellAdvice(m){
+ const i=m.episode,[n,goal]=bellMeter(m),c=chapters[i],left=c.count-m.history.length
+ const toClear=chapterGoal(c)-m.score[0]
+ if(n===goal)return toClear<=0?'お題達成！　結果で日記を読もう':'お題達成！　クリアで金の鈴'
+ if(!left)return 'もう一度あそんで、金の鈴に挑戦！'
+ const playing=m.phase==='running'||m.phase==='ready'
+ const nextTry=toClear<=0?'クリア確定！　鈴はもう一度挑戦しよう':left<toClear?'最後まで練習して、もう一度！':'今回はステージクリアを目指そう！'
+ if([1,2,5,7,8].includes(i)&&left<goal-n)return nextTry
+ switch(i){
+  case 0:return '文字で＋1、雲を倒すと＋2。パワー3で発動！'
+  case 1:case 7:{
+   const missed=playing&&(m.heard||m.players.some(p=>p.errors||p.helped))
+   if(missed)return left>goal-n?'次の問題でノーミスに挑戦！':nextTry
+   return jp()?'読みもヒントも使わず、あと'+(goal-n)+'問ノーミス！':'あと'+(goal-n)+'問、ヒントもミスもなしで完成！'
+  }
+  case 2:return playing&&m.miss?(left===1?nextTry:'次は電球も使わずに解いてみよう！'):'チャンスを10個残して1問正解！'
+  case 3:case 6:return '鈴が正解に重なったらジャンプ！'
+  case 4:{
+   const remaining=m.deck.slice(m.history.length).reduce((len,w)=>len+w.en.length,0)-(playing?m.progress:0)
+   if(remaining<goal-n)return nextTry
+   if(!m.bestChain)return 'ふたりでつなごう！　問題をまたいでもOK'
+   return (n?'いま'+n+'連続':'最高'+m.bestChain+'連続')+'　あと'+(goal-n)+'文字続けて正解！'
+  }
+  case 5:return playing&&m.miss>2?(left===goal-n?nextTry:'電球とミスは1問で合わせて2回まで'):'残りチャンス8以上であと'+(goal-n)+'問！'
+  case 8:return '電球を使ってもOK！　あと'+(goal-n)+'問'
+  case 9:return m.king?'赤い帯の中でダッシュして雷を返そう！':'4語完成で大王が登場。雷をダッシュで返そう！'
+ }
+}
+function bellAnswer(m,art){
+ const [n,goal]=bellMeter(m)
+ return '<div class="bellPicture">'+art+'<div class="bellReport'+(n===goal?' lit':'')+'">'+goldBell+'<b>'+n+' / '+goal+'</b><span>'+bellAdvice(m)+'</span></div></div>'
+}
+function mountBell(m){
+ if(m.episode==null)return
+ const gauge=document.createElement('button')
+ gauge.className='bellGauge'
+ gauge.dataset.do='taleGoal'
+ const total=bellMeter(m)[1]
+ gauge.innerHTML=goldBell+'<span><strong></strong><i>'+'<em></em>'.repeat(total)+'</i></span>'
+ const pause=$('#playfield [data-do="pause"]')
+ pause.parentElement.classList.add('tracksBell')
+ if(mode==='coop')$('.timer').append(gauge)
+ else pause.before(gauge)
+ m.bellGauge=gauge
+ updateBell(m)
+}
+function updateBell(m){
+ const el=m.bellGauge
+ if(!el)return
+ const [n,total]=bellMeter(m),old=el.dataset.value
+ if(old===String(n))return
+ const lit=n===total
+ el.dataset.value=n
+ el.classList.toggle('lit',lit)
+ el.setAttribute('aria-label','金の鈴　'+bellGoals[m.episode][0]+'　'+n+' / '+total+'　お題を確認')
+ el.querySelector('strong').textContent=lit?'達成！':n+' / '+total
+ el.querySelectorAll('em').forEach((pip,k)=>pip.classList.toggle('on',k<n))
+ if(old===undefined)return
+ if(lit)fx('bell')
+ if(!reduced.matches){
+  const frames=+old>n?[0,-12,12,0]:[0,19,-22,16,-8,0]
+  el.querySelector('svg').animate(frames.map(deg=>({transform:'rotate('+deg+'deg)'})),{duration:lit?640:330})
+ }
 }
 function diaryButton(i,label='ベルの日記'){
  return '<button class="diaryLink" data-do="taleDiary">'+goldBell+label+icon('right')+'</button>'
