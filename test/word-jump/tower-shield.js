@@ -133,6 +133,7 @@ function guardGateIndex(m,p){
 // but let the ordinary movement and collection rules complete the action.
 function towerDrag(m){
  const board=m.arena
+ const treasure=[m.box,board.querySelector('.tSwitch')].filter(Boolean).map(el=>({el,do:el.dataset.do}))
  m.drags=new Map()
  const clear=(pointer)=>{
   const drag=m.drags.get(pointer)
@@ -155,6 +156,13 @@ function towerDrag(m){
    const v=Math.hypot(evt.clientX-b.x-b.width/2,evt.clientY-b.y-b.height/2)
    if(v<Math.max(28,b.width*.84)&&v<dist){nearest=d;dist=v}
   }
+  if(!m.opened&&Math.hypot(evt.clientX-drag.x,evt.clientY-drag.y)>9){
+   for(const target of treasure){
+    const b=target.el.getBoundingClientRect()
+    const v=Math.hypot(evt.clientX-b.x-b.width/2,evt.clientY-b.y-b.height/2)
+    if(v<Math.max(22,b.width*.76)&&v<dist){nearest=target;dist=v}
+   }
+  }
   drag.d?.el.classList.remove('tAim'+p.i)
   nearest?.el.classList.add('tAim'+p.i)
   drag.d=nearest
@@ -167,7 +175,7 @@ function towerDrag(m){
   ev.preventDefault();board.setPointerCapture(ev.pointerId)
   const pin=document.createElement('span')
   pin.className='tPin side'+p.id;board.append(pin)
-  m.drags.set(ev.pointerId,{pin,p})
+  m.drags.set(ev.pointerId,{pin,p,x:ev.clientX,y:ev.clientY})
   aim(ev)
  })
  board.addEventListener('pointermove',aim)
@@ -175,7 +183,10 @@ function towerDrag(m){
   const drag=m.drags.get(ev.pointerId)
   if(!drag)return
   aim(ev)
-  if(drag.d&&m===match&&!modal)towerAction({do:'tLetter',slot:drag.d.i},drag.p.i)
+  if(drag.d&&m===match&&!modal){
+   const d=drag.d
+   towerAction(d.do?{do:d.do,drag:true}:{do:'tLetter',slot:d.i},drag.p.i)
+  }
   clear(ev.pointerId)
  })
  for(const action of ['pointercancel','lostpointercapture'])board.addEventListener(action,ev=>clear(ev.pointerId))

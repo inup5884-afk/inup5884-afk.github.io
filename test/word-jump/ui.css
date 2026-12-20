@@ -1279,7 +1279,36 @@ button.scenePic:enabled:hover{translate:none;filter:none}
 .tBridge.on{opacity:.83}
 .tBox{left:50%;top:49%;width:min(9cqw,14.4cqh);filter:saturate(.56)}
 .tBox:not(.openPath):after{content:"";position:absolute;top:14%;width:129%;height:68%;border-block:.52cqh dotted #ffdfa7;rotate:20deg}
-.tBox.openPath{filter:drop-shadow(0 0 1.1cqh #fff479)}.tBox.openPath:not(.opened) svg{animation:tBoxReady .62s infinite alternate}
+.tBox.openPath{filter:drop-shadow(0 0 1.1cqh #fff479)}.tBox.openPath:not(.opened)>svg{animation:tBoxReady .62s infinite alternate}
+.towerField :is(.tBox,.tSwitch):is(.tAim0,.tAim1),.towerField.awaitSwitch .tSwitch{
+ outline:.43cqh solid #fffbd6;outline-offset:.55cqh;filter:drop-shadow(0 0 1.2cqh #ffce3a)
+}
+.towerField .tBox:is(.tAim0,.tAim1){border-radius:22%}
+.towerField.awaitSwitch .tSwitch:before{
+ content:"";position:absolute;left:50%;bottom:138%;translate:-50% 0;
+ width:55%;aspect-ratio:1.28;clip-path:polygon(30% 0,70% 0,70% 38%,100% 38%,50% 100%,0 38%,30% 38%);background:#ffec6a
+}
+.tBoxBonus{
+ display:none;position:absolute;left:50%;bottom:104%;translate:-50% 0;
+ padding:.05em .43em .26em;white-space:nowrap;font:950 max(8px,min(3.4cqh,3.55cqw))/1.1 var(--base);
+ background:#34204d;color:#fff8c1;border-radius:.58em;border:.13em solid #ffde65;
+ box-shadow:0 .16em .18em #24133f;overflow:hidden;pointer-events:none
+}
+.tBox.tBonusLive .tBoxBonus{display:block}
+@container (min-aspect-ratio: 7/5){
+ .tBoxBonus{left:112%;bottom:50%;translate:0 50%;font-size:max(9px,3.9cqh);padding:.14em .48em .3em}
+}
+.tBoxBonus:after{
+ content:"";position:absolute;inset:auto 0 0;height:.26em;background:#82fff5;
+ transform-origin:left;scale:var(--bonusTime) 1
+}
+.tHero .tLootRing{
+ pointer-events:none;position:absolute;inset:-13%;border-radius:50%;
+ background:conic-gradient(#ffef71 0deg,#ffb52e var(--arc),#2a185799 var(--arc));
+ -webkit-mask:radial-gradient(closest-side,transparent 90%,#000 92%);
+ mask:radial-gradient(closest-side,transparent 90%,#000 92%)
+}
+.tHero .tLootRing.last{background:conic-gradient(#ff9376 var(--arc),#2a185799 var(--arc))}
 @keyframes tBoxReady{to{transform:translateY(-9%)}}
 .tBox.opened{animation:none;filter:none;opacity:.69}.tBox.opened .lid{transform:translateY(-10px) rotate(-14deg);transform-origin:8px 36px}
 .towerField button svg:not(.ico),.tMob svg,.tMist svg,.tKing svg{width:100%;display:block;overflow:visible}

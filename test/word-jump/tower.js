@@ -4,7 +4,7 @@ const towerArenas=['arena5','moonHall','frostLibrary','arena3','arena4']
 const towerRole=i=>isCPU(i)?'CPU':(i+1)+'P'
 const towerAbility=id=>id?'空中ダッシュ':'二段ジャンプ'
 const towerControls=()=>settings.players===1?'← → で走る　↑ ジャンプ　↓ 降りる　F で盾<br>文字をタップしても遊べるよ。'+(settings.towerPair?' 協力は Q で相棒にパス！':''):'1P　移動 A・D・W・S　盾 F<br>2P　移動 矢印キー　盾 スラッシュ<br>自分のキャラから文字までドラッグ。協力では次の文字の上で待つと、相棒に続いて取れるよ。'
-const towerRules=()=>'<p><strong>相棒にパス</strong>１人で協力するとき、１文字取ると相棒のボタンが光るよ。タップか Q で次の１文字をまかせて、その次へ先回り！ 自分で取りたいときは移動を続けよう。</p><p><strong>流星コンボ</strong>ジャンプ中に正しい文字を通ると空中キャッチ。空中キャッチを１回以上入れて、次の文字まで3.5秒以内で３文字つなぐと、翼が生えて速く走れるよ。協力はふたりでつなごう！</p><p><strong>星の盾</strong>盾が光ったらボタンを押そう！ キーは１人目が F、２人目が ／。それぞれの側の Shift でも出せるよ。盾は少しの間だけ有効で、次に使えるまで約２秒。</p><p>協力では別の階の相棒も守れるよ。相棒が正しい文字へ向かっている間に、その次の文字をドラッグで予約できるよ。対戦では雲を一度だけ打ち返せるよ。最後の雷も盾で反撃しよう！</p><p>第２問と第４問には２階と４階をつなぐ光の門があるよ。門の前でジャンプするか、門をタップしよう。</p><p>空中でジャンプボタンが光ったらもう１回！ 金色の「二段」でソルはさらに上へ。水色の「ダッシュ」でセレナは矢印の方向へ進むよ。 ピンクのバネから跳ぶと２階分上がれるよ。</p><p>コウモリが運ぶ文字は追いかけて取ろう。氷の精が残す氷の上は足が遅くなるよ。敵は上から踏んで倒せるよ。</p><p>協力では２階のスイッチで３階の宝箱への道が開くよ。ふたりで３文字連続正解すると「ツインスター」が発動！ 対戦では１文字取ると相手に雲を送れるよ。</p>'
+const towerRules=()=>'<p><strong>相棒にパス</strong>１人で協力するとき、１文字取ると相棒のボタンが光るよ。タップか Q で次の１文字をまかせて、その次へ先回り！ 自分で取りたいときは移動を続けよう。</p><p><strong>流星コンボ</strong>ジャンプ中に正しい文字を通ると空中キャッチ。空中キャッチを１回以上入れて、次の文字まで3.5秒以内で３文字つなぐと、翼が生えて速く走れるよ。協力はふたりでつなごう！</p><p><strong>星の盾</strong>盾が光ったらボタンを押そう！ キーは１人目が F、２人目が ／。それぞれの側の Shift でも出せるよ。盾は少しの間だけ有効で、次に使えるまで約２秒。</p><p>協力では別の階の相棒も守れるよ。相棒が正しい文字へ向かっている間に、その次の文字をドラッグで予約できるよ。対戦では雲を一度だけ打ち返せるよ。最後の雷も盾で反撃しよう！</p><p>第２問と第４問には２階と４階をつなぐ光の門があるよ。門の前でジャンプするか、門をタップしよう。</p><p>空中でジャンプボタンが光ったらもう１回！ 金色の「二段」でソルはさらに上へ。水色の「ダッシュ」でセレナは矢印の方向へ進むよ。 ピンクのバネから跳ぶと２階分上がれるよ。</p><p>コウモリが運ぶ文字は追いかけて取ろう。氷の精が残す氷の上は足が遅くなるよ。敵は上から踏んで倒せるよ。</p><p><strong>宝箱のバリア</strong>協力は２階の肉球を踏んで３階の宝箱を開けよう。５秒間ふたりを守るよ。肉球と宝箱を分担して、肉球を踏んでから２秒以内に相棒が開けると７秒に！ ２人のときは自分のキャラから肉球や宝箱へドラッグ。宝箱で先に待ってもいいよ。対戦は先着、同着なら両方に５秒！</p><p>ふたりで３文字連続正解すると「ツインスター」が発動！ 対戦では１文字取ると相手に雲を送れるよ。</p>'
 function towerSetup(keep){
  towerArtLoad()
  const s=settings,scroll=$('#panel').scrollTop
@@ -71,7 +71,7 @@ function towerRound(){
  // A single challenge uses the selected arena but only one word and one result.
  const m=match,idx=m.history.length,stage=m.bossPick??idx,w=m.deck[idx],letters=capWord(w)
  Object.assign(m,{idx,stage,w,letters,players:[towerPilot(0),towerPilot(1)],progress:0,elapsed:0,accum:0,phase:'ready',wait:1.12,
-  tokens:[],usedHint:false,assisted:false,heard:false,blurb:0,switched:!m.coop,opened:false,helper:false,ice:[],clouds:[],log:[],
+  tokens:[],usedHint:false,assisted:false,heard:false,blurb:0,switched:!m.coop,opened:false,switchers:[],bonusUntil:0,waitingBox:false,helper:false,ice:[],clouds:[],log:[],
   enemies:[{kind:'bat',x:48,y:stage%2?2:1,dir:-1,speed:12,down:0,grab:null,until:0,seek:1.5},
    {kind:'frost',x:75,y:stage%2?1:2,dir:-1,speed:9,down:0,spread:1.2}],
   final:idx===m.deck.length-1&&m.deck.length>=5,boltDelay:3,warning:null})
@@ -92,7 +92,7 @@ function towerRound(){
  ${[0,1,2].map(j=>'<button class="tStairs" style="top:'+towerY(j+1)+'%;left:'+(j===1?62:38)+'%" data-do="tSteps" data-rung="'+j+'" aria-label="'+(j+2)+'階への階段"></button>').join('')}
  ${[7,93].map(x=>'<button class="tSpring" data-do="tSpring" data-x="'+x+'" style="left:'+x+'%" aria-label="トランポリン">'+springPic+'</button>').join('')}
  ${m.coop?'<button data-do="tSwitch" class="tSwitch" aria-label="宝箱のスイッチ">'+icon('paw')+'</button><span class="tBridge"></span>':''}
- <button class="tBox" data-do="tBox" aria-label="宝箱">${chestPic}</button>
+ <button class="tBox" data-do="tBox" aria-label="宝箱">${chestPic}<span class="tBoxBonus" aria-hidden="true"></span></button>
  ${towerBossMarkup(m)}
  <div class="tMob bat">${batPic}</div><div class="tMob frost">${frostPic}</div>
  ${m.players.map(p=>'<div class="tHero side'+p.id+'"><i></i>'+hero(p.id)+'<canvas hidden class="tPowerPose" width="240" height="240"></canvas><b>'+(m.royal?rushCrown:'')+'<span>'+towerRole(p.i)+'</span></b></div>').join('')}
@@ -152,6 +152,7 @@ function towerTip(m){
  if(m.twin>0)return 'ツインスター！　ふたりとも無敵！'
  if(m.gates.length&&m.players.some(p=>!isCPU(p.i)&&p.ground&&guardGateIndex(m,p)>=0))return '門の前でジャンプしてワープ！'
  if((m.idx||m.rush)&&m.elapsed<4)return m.level[1]
+ if(m.waitingBox)return '宝箱で待機中！ ２階の肉球を踏もう！'
  const team=towerTeamTip(m)
  if(team)return team
  if(m.pass)return '相棒におまかせ！'
@@ -159,7 +160,7 @@ function towerTip(m){
  if(m.coop&&!isCPU(1)&&!settings.level&&m.players.some(p=>p.parked&&!p.walk))return '相棒が次の文字で待ってるよ！'
  if(!m.idx&&!m.rush&&m.elapsed<6.8)return '空中キャッチを入れて３文字つなごう！'
  if(!m.opened&&m.switched)return '３階の宝箱で無敵になろう！'
- if(m.coop&&!m.switched&&m.elapsed>8)return '２階の肉球スイッチで宝箱を開けよう！'
+ if(m.coop&&!m.switched&&m.elapsed>8)return isCPU(1)?'２階の肉球スイッチで宝箱を開けよう！':'肉球と宝箱へ２人でドラッグ！'
  return isCPU(1)?'文字をタップ！　空中でもう一度 ↑ で特技':'ジャンプ２回で特技！　↓ で下の階へ'
 }
 function towerDeal(m){
@@ -209,8 +210,10 @@ function towerHud(m){
  }
  $('.tTools .hint').disabled=!settings.level||m.players.every(p=>isCPU(p.i)||guided[p.i])
  m.box.classList.toggle('openPath',m.switched)
+ if(!m.opened)m.box.setAttribute('aria-label',m.switched?'３階の宝箱、５秒バリア':'３階の宝箱、まず２階の肉球スイッチへ')
  if(m.coop){
   $('.tSwitch').classList.toggle('on',m.switched)
+  $('.tSwitch').setAttribute('aria-pressed',String(m.switched))
   $('.tBridge').classList.toggle('on',m.switched)
   m.bar.innerHTML=m.twin>0?'<b>ツインスター</b><span></span>':'合体 '+[0,1,2].map(j=>'<i style="color:'+(m.chain[j]!=null?colors[m.chain[j]]:'#796491')+'">'+icon('star')+'</i>').join('')
  }
@@ -227,20 +230,33 @@ function towerAction(d,i=0){
  }
  let goal
  if(d.do==='tLetter')goal=m.tokens[+d.slot]
- if(d.do==='tBox'){
-  if(!m.switched){towerSay('先に２階の肉球スイッチへ！');goal={x:50,y:1}}
-  else if(!m.opened)goal={x:50,y:2}
+ if(d.do==='tBox'&&!m.opened){
+  // Drag to the chest to wait for a partner. A plain tap also visits the switch.
+  if(m.switched||d.drag){
+   goal={x:50,y:2,chest:true}
+   if(!m.switched){
+    // Land beside the switch on the way up, so the partner can press it.
+    if(p.y<1||!p.ground&&p.launch===0)goal.approach=p.x<=50?40:60
+    towerSay(towerRole(1-i)+' は２階の肉球へ！',1.5)
+   }
+  }else{
+   goal={x:50,y:1,viaSwitch:!isCPU(1)}
+   towerSay(isCPU(1)?'肉球を踏もう！ 宝箱は相棒におまかせ':'まず肉球へ！ 相棒は３階の宝箱へ',1.5)
+  }
  }
  if(d.do==='tPortal'){
   const gate=m.gates[+d.gate]
   if(gate)goal={x:gate.x,y:gate.y,gate:+d.gate}
  }
- if(d.do==='tSwitch')goal={x:50,y:1}
+ if(d.do==='tSwitch'){
+  goal={x:50,y:1}
+  if(!m.switched&&!isCPU(1))towerSay(towerRole(1-i)+' は３階の宝箱へ！',1.5)
+ }
  if(d.do==='tSpring')goal={x:+d.x,y:0,spring:true}
  if(d.do==='tSteps')goal={x:+d.rung===1?62:38,y:+d.rung+1}
  if(goal){
   p.waiting=p.parked=null;p.go=goal;p.buffer=0;p.followJump=false;p.exit=0;p.valid=goal.c===towerNeed(p)
-  if(!isCPU(1)&&!m.tapHelp){towerSay('キャラから文字までドラッグでも移動！',1.5);m.tapHelp=true}
+  if(d.do==='tLetter'&&!isCPU(1)&&!m.tapHelp){towerSay('キャラから文字までドラッグでも移動！',1.5);m.tapHelp=true}
  }
 }
 function towerInput(i,key){
@@ -303,7 +319,7 @@ function towerBrain(m,p){
  }
  if(p.go)return
  if(m.coop){
-  if(m.switched&&!m.opened&&!m.players[0].go?.c){p.go={x:50,y:2};return}
+  if(m.switched&&!m.opened&&!m.players[0].go?.c){p.go={x:50,y:2,chest:true};return}
   if(!m.helper||m.players[0].go?.c)return
  }
  if(p.brain>0)return
@@ -318,7 +334,11 @@ function towerMove(m,p,dt){
  let dir=0
  for(const a of held.values())if(a.i===p.i&&(a.key==='left'||a.key==='right'))dir=a.key==='left'?-1:1
  if(!dir&&p.heldTime&&!p.go)dir=p.face
- const auto=p.go
+ let auto=p.go
+ if(auto?.approach){
+  if(m.switched||p.ground&&p.y>=1&&!p.delay)delete auto.approach
+  else auto={x:auto.approach,y:auto.y}
+ }
  if(auto){
   dir=Math.abs(p.x-auto.x)<.12?0:Math.sign(auto.x-p.x)
   if(p.ground&&!p.stun&&!p.delay){
@@ -424,17 +444,69 @@ function towerFoes(m,dt){
   }
  }
 }
-function towerTrick(m,p){
- if(!p.ground||p.stun)return
- if(!m.switched&&p.y===1&&Math.abs(p.x-50)<4){
-  m.switched=true;fx('bell');towerHud(m)
-  towerSay('星の橋が出た！　３階の宝箱へ')
+// Resolve both contacts after movement, before either player's letter pickup.
+function towerTrick(m){
+ if(m.opened)return
+ const here=(p,y,r)=>p.ground&&!p.stun&&p.y===y&&Math.abs(p.x-50)<r
+ const atBox=m.players.filter(p=>here(p,2,4.5))
+ if(!m.switched){
+  const feet=m.players.filter(p=>here(p,1,4))
+  if(!feet.length){
+   if(!!atBox.length!==m.waitingBox){
+    m.waitingBox=!!atBox.length
+    m.arena.classList.toggle('awaitSwitch',m.waitingBox)
+    if(m.waitingBox)towerSay('宝箱で待機！ ２階の肉球を踏もう！')
+   }
+   return
+  }
+  m.arena.classList.remove('awaitSwitch')
+  m.waitingBox=false
+  m.switchers=feet;m.switched=true;m.bonusUntil=m.elapsed+2
+  const partner=feet.length===1?towerRole(1-feet[0].i):''
+  m.box.querySelector('.tBoxBonus').textContent=partner+' +２秒'
+  for(const p of m.players)if(p.go?.viaSwitch){
+   // Do not redirect the other player or a character under manual control.
+   if(!atBox.length&&!m.players[1-p.i].go?.chest)p.go={x:50,y:2,chest:true}
+   else p.go.viaSwitch=false
+  }
+  fx('bell');towerHud(m)
+  towerSay((partner?partner+' が':'')+'２秒以内に宝箱を開けると＋２秒！')
  }
- if(m.switched&&!m.opened&&p.y===2&&Math.abs(p.x-50)<4.5){
-  m.opened=true;m.box.classList.add('opened');m.box.disabled=true;m.box.setAttribute('aria-label','開いた宝箱')
-  m.boxes++;stardust(m.box,p.id,true);fx('fever')
-  for(const q of (m.coop?m.players:[p]))q.shield=5
-  towerSay((m.coop?'ふたり':names[p.id])+'に５秒間のバリア！',2)
+ if(!atBox.length)return
+ const linked=m.coop&&m.elapsed<=m.bonusUntil+1e-7&&atBox.some(p=>m.switchers.some(q=>q!==p))
+ const tie=!m.coop&&atBox.length===2
+ const seconds=linked?7:5
+ m.opened=true;m.boxes++
+ m.box.classList.add('opened');m.box.disabled=true;m.box.setAttribute('aria-label','開いた宝箱')
+ stardust(m.box,atBox[0].id,true);fx('fever')
+ for(const p of m.coop?m.players:atBox){
+  p.shield=seconds;p.lootEnd=m.elapsed+seconds;p.lootSpan=seconds
+  p.poseUntil=m.elapsed+.53
+  if(!reduced.matches&&m.coop&&!atBox.includes(p))sparkShot(m.box,p.el,colors[p.id])
+ }
+ towerSay(linked?'連携成功！ ふたりに７秒バリア！':tie?'同着！ ふたりに５秒バリア！':
+  (m.coop?'ふたり':names[atBox[0].id])+'に５秒間のバリア！')
+}
+function drawTowerTreasure(m){
+ const left=m.bonusUntil-m.elapsed
+ const active=!m.opened&&left>0
+ m.box.classList.toggle('tBonusLive',active)
+ if(active)m.box.style.setProperty('--bonusTime',Math.min(1,left/2))
+ for(const p of m.players){
+  if(!p.lootEnd)continue
+  const remaining=Math.min(p.shield,p.lootEnd-m.elapsed)
+  if(remaining<=0){
+   p.lootRing?.remove();p.lootEnd=0
+   continue
+  }
+  if(!p.lootRing){
+   const ring=document.createElement('span')
+   ring.className='tLootRing'
+   ring.setAttribute('aria-hidden','true')
+   p.el.append(ring);p.lootRing=ring
+  }
+  p.lootRing.style.setProperty('--arc',(remaining/p.lootSpan*360)+'deg')
+  p.lootRing.classList.toggle('last',remaining<=1)
  }
 }
 function towerLink(m,p){
@@ -603,11 +675,10 @@ function towerTick(m,dt){
  }
  if(m.blurb<=0)towerSay(towerTip(m),1)
  for(const p of m.players)towerMove(m,p,dt)
- towerFoes(m,dt);towerAttacks(m,dt)
+ towerFoes(m,dt);towerAttacks(m,dt);towerTrick(m)
  // 同着判定は同じ物理ステップの位置で行う。コウモリが文字を戻す前に両者を判定。
  if(!m.coop&&m.players.every(p=>p.done===m.letters.length-1)){
   const [a,b]=m.players
-  towerTrick(m,a);towerTrick(m,b)
   const da=towerContact(m,a),db=towerContact(m,b)
   const first=da&&towerTake(m,a,da),second=db&&towerTake(m,b,db)
   if(first||second)towerFinish(m,first||second,!!first&&!!second)
@@ -615,7 +686,6 @@ function towerTick(m,dt){
  }
  const order=!m.coop&&m.stage%2?[m.players[1],m.players[0]]:m.players
  for(const p of order){
-  towerTrick(m,p)
   const d=towerContact(m,p)
   if(!d)continue
   const before=m.progress,goal=towerTake(m,p,d)
@@ -625,7 +695,7 @@ function towerTick(m,dt){
 }
 function drawTower(){
  const m=match
- towerFlair(m);drawTowerDefense(m);drawTowerBoss(m)
+ towerFlair(m);drawTowerDefense(m);drawTowerBoss(m);drawTowerTreasure(m)
  for(const d of m.tokens){
   d.el.style.left=d.x+'%';d.el.style.top=(towerY(d.y)-10)+'%'
   towerTileView(m,d)
