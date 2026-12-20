@@ -76,6 +76,18 @@ class CatalogTests(unittest.TestCase):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_catalog_generation_changes_only_on_publication(self):
+        prior = dict(schema=1, apps=[], releases={})
+        first = c.next_catalog(prior, [], {})
+        self.assertEqual(first['generation'], 1)
+        self.assertIsNone(c.next_catalog(first, [], {}))
+        apps = [{'id':'app'}]
+        added = c.next_catalog(first, apps, {'app':{'version':'1'}})
+        updated = c.next_catalog(added, apps, {'app':{'version':'2'}})
+        removed = c.next_catalog(updated, [], {})
+        self.assertEqual([v['generation'] for v in (added,updated,removed)], [2,3,4])
+        self.assertIsNone(c.next_catalog(removed, [], {}))
+
     def test_versions_from_published_files(self):
         for key, html, meta, readme, expected in [
                 ('study', '', {'version':'2.11.7'}, '', '2.11.7'),

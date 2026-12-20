@@ -4,7 +4,7 @@
   const source = 'https://raw.githubusercontent.com/inup5884-afk/inup5884-afk.github.io/app-catalog/catalog.json';
   const cache = 'hidamari.square.catalog.v1';
   const pinned = new Set([...document.querySelectorAll('.grid a[data-app]')].map(link => link.pathname));
-  let last = '', pending = null, checked = 0;
+  let last = '', pending = null, checked = 0, snapshot = null;
 
   function local(path) {
     if (typeof path !== 'string' || !/^\/(?!\/)[A-Za-z0-9_.%/-]+$/.test(path)) return false;
@@ -48,8 +48,25 @@
     link.append(icon,body);
     return {link,icon};
   }
+  function generation(data) {
+    if (data?.schema !== 1 || !Array.isArray(data.apps)) return -1;
+    if (data.generation === undefined) return 0; // Older, unnumbered listings.
+    if (!Number.isSafeInteger(data.generation) || data.generation < 1 || !data.apps.every(valid) ||
+        !data.releases || typeof data.releases !== 'object' || Array.isArray(data.releases)) return -1;
+    return data.generation;
+  }
+  function savedCatalog() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cache));
+      if (Number.isSafeInteger(saved?.checked) && generation(saved.data) >= 0) return saved;
+    } catch { /* Browsing still works without storage. */ }
+    return null;
+  }
   function show(data) {
-    if (data?.schema !== 1 || !Array.isArray(data.apps)) throw Error('catalog');
+    const next = generation(data), current = generation(snapshot);
+    if (next < 0 || next < current) throw Error('catalog');
+    if (next > 0 && next === current) return;
+    snapshot = data;
     // A release can change while the set of app cards stays identical.
     if (data.releases && typeof data.releases === 'object') {
       document.dispatchEvent(new CustomEvent('hidamari:releases', { detail:data.releases }));
@@ -79,19 +96,33 @@
     document.dispatchEvent(new CustomEvent('hidamari:catalog', {detail:news}));
     restore?.();
   }
+  function report(current) {
+    const detail = current ? 'current' : snapshot ? 'previous' : 'missing';
+    document.dispatchEvent(new CustomEvent('hidamari:catalog-status', {detail}));
+  }
   async function loadCatalog(force) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const r = await fetch(force ? source + '?check=' + Date.now() : source, {credentials:'omit', referrerPolicy:'no-referrer',
         cache:'no-cache', signal:controller.signal});
-      if (!r.ok) return false;
+      if (!r.ok) throw Error('catalog unavailable');
       const data = await r.json();
+      // Another tab can publish a more recent result while this request is pending.
+      const saved = savedCatalog();
+      if (saved && generation(saved.data) > generation(data)) throw Error('stale catalog');
       show(data);
       checked = Date.now();
-      try { localStorage.setItem(cache, JSON.stringify({checked,data})); } catch {}
+      try { localStorage.setItem(cache, JSON.stringify({checked,data:snapshot})); } catch {}
+      report(true);
       return true;
-    } catch { return false; }
+    } catch {
+      // Reuse an older snapshot only when the network could not confirm a new one.
+      const saved = savedCatalog();
+      if (saved && generation(saved.data) > generation(snapshot)) show(saved.data);
+      report(false);
+      return false;
+    }
     finally { clearTimeout(timer); }
   }
   function refresh(force = false) {
@@ -103,10 +134,16 @@
   // A request from the previous connection may still be waiting for its timeout.
   window.refreshHidamariCatalog = (reconnected = false) =>
     reconnected && pending ? pending.then(() => refresh(true)) : refresh(true);
-  try {
-    const recent = JSON.parse(localStorage.getItem(cache));
-    if (recent && Date.now() - recent.checked < 86400000) show(recent.data);
-  } catch {}
+  const recent = savedCatalog();
+  if (recent && Date.now() - recent.checked < 86400000) show(recent.data);
+  window.addEventListener('storage', event => {
+    if (event.key !== cache) return;
+    const saved = savedCatalog();
+    if (saved && generation(saved.data) > generation(snapshot)) {
+      show(saved.data);
+      report(true);
+    }
+  });
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', refresh);
   setInterval(refresh, 10 * 60 * 1000);

@@ -51,6 +51,13 @@
   const latest = document.getElementById('latest');
   const reload = document.getElementById('refresh-updates');
   const status = document.getElementById('update-status');
+  let catalogNotice = '';
+  document.addEventListener('hidamari:catalog-status', event => {
+    const prior = catalogNotice;
+    catalogNotice = event.detail === 'previous' ? '前回の一覧を表示中' :
+      event.detail === 'missing' ? '一覧を確認できませんでした' : '';
+    if (!reload.disabled && (catalogNotice || status.textContent === prior)) status.textContent = catalogNotice;
+  });
   let added = [];
   let rendered = '', today = '';
   document.addEventListener('hidamari:catalog', event => {
@@ -227,7 +234,7 @@
   };
   updates.addEventListener('toggle', () => {
     if (updates.open) { rollover(); history.scrollTop = 0; }
-    else if (!reload.disabled) status.textContent = '';
+    else if (!reload.disabled) status.textContent = catalogNotice;
   });
   document.addEventListener('visibilitychange',rollover);
   setInterval(rollover,60000);

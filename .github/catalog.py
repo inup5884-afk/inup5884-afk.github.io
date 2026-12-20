@@ -262,6 +262,14 @@ def register(entries, verify=False):
                 raise RuntimeError('Collector did not confirm registration')
 
 
+def next_catalog(prior, apps, releases):
+    # A removal is a new publication even if the newest release disappears.
+    generation = prior.get('generation', 0)
+    if generation and prior['apps'] == apps and prior['releases'] == releases:
+        return None
+    return dict(schema=1, generation=generation + 1, apps=apps, releases=releases)
+
+
 def main():
     trees = {}
     paths = discover(trees)
@@ -280,13 +288,14 @@ def main():
     links.update({a['id']:a['path'] for a in apps})
     releases = sync_versions(links, trees, prior.get('releases',{}), OWNER, HOME, gh,
                              attempts=3 if os.environ.get('GITHUB_EVENT_NAME') == 'page_build' else 1)
-    content = json.dumps({'schema':1,'apps':apps,'releases':releases}, ensure_ascii=False, indent=2) + '\n'
+    catalog = next_catalog(prior, apps, releases)
     if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':
         register(apps, verify=True)
         print('Collector check passed.')
-    if content == published:
+    if catalog is None:
         print('No catalog change.')
         return
+    content = json.dumps(catalog, ensure_ascii=False, indent=2) + '\n'
     # Confirm that counting is ready before making any new tile visible.
     if apps and apps != old:
         register(apps)
