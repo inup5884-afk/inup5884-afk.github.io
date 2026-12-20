@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 20,
+  "generation": 21,
   "apps": [],
   "releases": {
     "beat": {
@@ -12,8 +12,8 @@
     "bell": {
       "version": null,
       "day": "2026-12-21",
-      "updated": 1797786428000,
-      "revision": "0d226af295c095a3d488bd27"
+      "updated": 1797787334000,
+      "revision": "6f719336fdcf0d12a8879bee"
     },
     "bomb": {
       "version": null,
@@ -46,10 +46,10 @@
       "revision": "d00e7be09bf2d1e408780083"
     },
     "jump": {
-      "version": "10.1",
+      "version": "10.2",
       "day": "2026-12-21",
-      "updated": 1797786463000,
-      "revision": "9544753e768caccc896b07d1"
+      "updated": 1797787327000,
+      "revision": "37f40b4028072d5fc2703790"
     },
     "mystery": {
       "version": "2.15.0",
