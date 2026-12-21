@@ -13,14 +13,30 @@
     other:'気づいたことや感想を教えてね。'
   };
   const dates = new Intl.DateTimeFormat('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  const own = new Map(), drafts = new Map();
+  const own = new Map(), drafts = new Map(), retries = new Map();
+  const draftKey = 'hidamari.chat.drafts.v1';
   const keyName = id => 'hidamari.chat.delete.v1.' + id;
   const find = id => rows.find(row => row.id === id);
-  const apps = () => new Map([['square','広場全体'], ...Array.from(document.querySelectorAll('.grid a[data-app]'),
-    a => [a.dataset.app,a.querySelector('h3').textContent])]);
+  function apps() {
+    const labels = new Map([['square','広場全体']]);
+    icons.clear();
+    icons.set('square',document.querySelector('header .brand'));
+    for (const card of document.querySelectorAll('.grid a[data-app]')) {
+      labels.set(card.dataset.app,card.querySelector('h3').textContent);
+      icons.set(card.dataset.app,card.querySelector('.appicon'));
+    }
+    return labels;
+  }
+  const icons = new Map();
+  function icon(key) {
+    const el = icons.get(key)?.cloneNode(true) || node('span');
+    el.setAttribute('aria-hidden','true');
+    return el;
+  }
   const visible = () => dialog.open && !document.hidden && form.hidden;
   let rows = [], loaded = false, writing = false, parent = 0, removing = 0;
-  let generation = 0, timer, refresh, previous = '', retry = null;
+  let generation = 0, timer, refresh, previous = '', optionsKey = '';
+  let jumpBack = 0, highlighted = 0, unread = 0, lastShown = 0;
 
   function node(tag, text, cls) {
     const element = document.createElement(tag);
@@ -60,11 +76,18 @@
     if (mine) by.append(node('small','自分'));
     by.append(time);
     const meta = node('div',undefined,'chat-meta');
-    meta.append(node('span',kinds[m.kind],'chat-tag ' + m.kind),node('span',labels.get(m.app) || '掲載終了のアプリ'));
+    meta.append(icon(m.app),node('span',labels.get(m.app) || '掲載終了のアプリ'),
+      node('span',kinds[m.kind],'chat-tag ' + m.kind));
     li.append(by,meta);
     if (m.parent) {
       const source = find(m.parent);
-      li.append(node('p',source ? '返信先　' + summary(source) : '返信先の投稿はありません','chat-quote'));
+      const quote = node(source ? 'button' : 'p',source ? '↖ No.' + source.id + '　' + summary(source) : '返信先の投稿はありません','chat-quote');
+      if (source) {
+        quote.type = 'button';
+        quote.title = '元の投稿を読む';
+        quote.onclick = () => {if (!removing && !writing) jump(source.id,m.id);};
+      }
+      li.append(quote);
     }
     const tools = node('div',undefined,'chat-links');
     tools.append(node('span','No.' + m.id));
@@ -77,51 +100,102 @@
       return b;
     }
     if (mine) action('削除','chat-remove',() => confirmRemoval(m.id));
-    const reply = action('返信','chat-reply',() => compose(m.id));
-    const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    const use = document.createElementNS(icon.namespaceURI,'use');
-    icon.setAttribute('aria-hidden','true');
+    const reply = action(drafts.has(m.id) ? '返信の続き' : '返信','chat-reply',() => compose(m.id));
+    const arrow = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use = document.createElementNS(arrow.namespaceURI,'use');
+    arrow.setAttribute('aria-hidden','true');
     use.setAttribute('href','#reply');
-    icon.append(use);
-    reply.prepend(icon);
+    arrow.append(use);
+    reply.prepend(arrow);
     li.append(node('p',m.text,'chat-body'),tools);
     return li;
   }
+  const entry = id => $('posts').querySelector('[data-post="' + id + '"]');
+  const atBottom = () => stream.scrollHeight - stream.clientHeight - stream.scrollTop < 45;
+  function navigation() {
+    if (atBottom()) unread = 0;
+    const button = $('newer');
+    button.hidden = !jumpBack && !unread && stream.scrollHeight - stream.clientHeight - stream.scrollTop < 140;
+    $('scope').hidden = !button.hidden;
+    const text = jumpBack ? '返信に戻る ↓' : unread ? '新着 ' + unread + '件 ↓' : '最新へ ↓';
+    if (button.textContent !== text) button.textContent = text;
+  }
+  function highlight(id) {
+    entry(highlighted)?.classList.remove('chat-target');
+    highlighted = id;
+    entry(id)?.classList.add('chat-target');
+  }
+  function jump(id,back = 0) {
+    const target = entry(id);
+    if (!target) return bottom();
+    jumpBack = back;
+    highlight(id);
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    const box = target.getBoundingClientRect();
+    stream.scrollTop += box.top - stream.getBoundingClientRect().top - Math.max(10,(stream.clientHeight-box.height)/2);
+    navigation();
+  }
   function bottom() {
+    jumpBack = unread = 0;
+    highlight(0);
     stream.scrollTop = stream.scrollHeight;
-    $('newer').hidden = true;
+    navigation();
+  }
+  function updateOptions(labels) {
+    const choices = new Map([['','全アプリ'],...labels]);
+    for (const m of rows) if (!choices.has(m.app)) choices.set(m.app,'掲載終了のアプリ');
+    const next = JSON.stringify([...choices]);
+    if (optionsKey === next) return;
+    optionsKey = next;
+    const select = $('which'), current = select.value;
+    select.replaceChildren(...Array.from(choices,([key,title]) => new Option(title,key)));
+    if (choices.has(current)) select.value = current;
   }
   function render(list, forceBottom = false) {
     const labels = apps();
-    const serial = JSON.stringify([list,[...labels]]);
-    const follow = forceBottom || !loaded || stream.scrollHeight - stream.clientHeight - stream.scrollTop < 45;
+    const serial = JSON.stringify([list,[...labels],$('which').value,$('what').value,[...drafts.keys()]]);
+    const follow = forceBottom || !loaded || (!jumpBack && atBottom());
     loaded = true;
     if (serial === previous) {
       if (forceBottom) bottom();
       return;
     }
-    const latest = rows.at(-1)?.id || 0;
+    const latest = lastShown;
     const posts = $('posts');
     const active = posts.contains(document.activeElement) ? document.activeElement : null;
     const top = stream.getBoundingClientRect().top;
     const anchor = Array.from(posts.children).find(el => el.getBoundingClientRect().bottom > top);
-    const oldY = anchor?.getBoundingClientRect().top;
+    const oldY = anchor?.getBoundingClientRect().top - top;
     previous = serial;
     rows = list;
-    $('blank').hidden = rows.length > 0;
-    $('greeting').textContent = 'まだ投稿はありません';
-    $('hint').textContent = 'バグや「こうしてほしい」を気軽に書いてね。名前は空欄でも大丈夫。';
-    posts.replaceChildren(...rows.map(m => item(m,labels)));
+    updateOptions(labels);
+    const app = $('which').value, kind = $('what').value;
+    const filtered = !!(app || kind);
+    const shown = rows.filter(m => (!app || m.app === app) && (!kind || m.kind === kind));
+    lastShown = shown.at(-1)?.id || 0;
+    $('filters').hidden = !rows.length && !filtered;
+    $('clear').hidden = !filtered;
+    $('scope').textContent = filtered ? '全員に公開・' + shown.length + '件' : '全員に公開・最新150件';
+    $('blank').hidden = shown.length > 0;
+    $('start').hidden = filtered || !!rows.length || drafts.has(0);
+    $('greeting').textContent = filtered ? '該当する投稿はありません' : 'どんなことに気づいた？';
+    $('hint').textContent = filtered ? '「解除」でほかの投稿も読めます。' : 'まだ投稿はありません。\n名前を入れずに投稿できます。';
+    posts.replaceChildren(...shown.map(m => item(m,labels)));
+    if (jumpBack && (!entry(jumpBack) || !entry(highlighted))) jumpBack = 0;
+    if (highlighted) highlight(highlighted);
     if (active) {
       const id = active.closest('li').dataset.post;
-      const target = posts.querySelector('[data-post="' + id + '"] .' + active.className);
+      const target = active.matches('li') ? entry(id) : entry(id)?.querySelector('.' + active.classList[0]);
+      if (target?.matches('li')) target.tabIndex = -1;
       (target || stream).focus({preventScroll:true});
     }
     if (follow && (!active || forceBottom)) bottom();
     else {
-      const same = anchor && posts.querySelector('[data-post="' + anchor.dataset.post + '"]');
-      if (same) stream.scrollTop += same.getBoundingClientRect().top - oldY;
-      if (rows.at(-1)?.id > latest) $('newer').hidden = false;
+      const same = anchor && entry(anchor.dataset.post);
+      if (same) stream.scrollTop += same.getBoundingClientRect().top - stream.getBoundingClientRect().top - oldY;
+      unread += shown.filter(m => m.id > latest).length;
+      navigation();
     }
   }
   async function request(data, controller) {
@@ -179,16 +253,51 @@
     }
   }
   function updateForm() {
-    $('count').textContent = $('text').value.length + ' / 300';
+    const text = $('text').value;
+    const lines = text.trim().split('\n').length;
+    $('count').textContent = (lines >= 10 ? lines + ' / 12行　' : '') + text.length + ' / 300';
+    $('count').classList.toggle('warn',lines > 12 || text.length >= 280);
+    $('discard').hidden = !text && !$('alias').value;
     $('text').placeholder = parent ? '返信を書いてね。' : prompts[form.elements.kind.value];
     $('submit').textContent = writing ? '送信中…' :
       ($('alias').value.trim() ? '名前を付けて' : '匿名で') + (parent ? '返信' : '投稿');
   }
-  function saveDraft() {
-    if (form.hidden) return;
-    drafts.set(parent,{text:$('text').value,name:$('alias').value,kind:form.elements.kind.value,app:$('app').value});
+  // Only message text and topic survive a reload in this tab. No player identity.
+  function restoreDrafts() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey) || '[]');
+      if (!Array.isArray(saved)) return;
+      for (const d of saved) {
+        if (!d || !Number.isSafeInteger(d.id) || d.id < 0 || typeof d.text !== 'string' ||
+            !d.text.trim() || d.text.length > 300 || !Object.hasOwn(kinds,d.kind) ||
+            typeof d.app !== 'string' || !Number.isFinite(d.at) || Date.now()-d.at > 86400000) continue;
+        drafts.set(d.id,{text:d.text,kind:d.kind,app:d.app,at:d.at});
+      }
+    } catch { /* Drafts can stay in memory when storage isn't available. */ }
   }
-  function compose(id = 0) {
+  function syncDrafts() {
+    $('write').querySelector('span').textContent = drafts.has(0) ? '下書きの続き' : '書き込む';
+    try {
+      const list = Array.from(drafts,([id,{text,kind,app,at}]) => ({id,text,kind,app,at}));
+      if (list.length) sessionStorage.setItem(draftKey,JSON.stringify(list));
+      else sessionStorage.removeItem(draftKey);
+      return true;
+    } catch { return false; }
+  }
+  function saveDraft() {
+    if (form.hidden || writing) return;
+    const text = $('text').value;
+    if (text.trim()) {
+      drafts.set(parent,{text,name:$('alias').value,kind:form.elements.kind.value,app:$('app').value,at:Date.now()});
+    } else drafts.delete(parent);
+    const saved = syncDrafts();
+    $('draft-note').hidden = !drafts.has(parent);
+    $('draft-note').textContent = saved ? '本文をこのタブに下書き保存しました' : 'この画面を再読み込みすると下書きは消えます';
+  }
+  function updateIcon() {
+    $('app-icon').replaceChildren(icon($('app').value));
+  }
+  function compose(id = 0, kind = '') {
     stop();
     parent = id;
     const draft = drafts.get(id);
@@ -196,9 +305,12 @@
     $('alias').value = draft?.name || '';
     $('error').textContent = '';
     $('app').replaceChildren(...Array.from(apps(),([key,label]) => new Option(label,key)));
-    $('app').value = draft?.app || 'square';
+    $('app').value = draft?.app || $('which').value || 'square';
     if (!$('app').value) $('app').value = 'square';
-    form.elements.kind.value = draft?.kind || 'bug';
+    updateIcon();
+    form.elements.kind.value = draft?.kind || kind || $('what').value || 'bug';
+    $('draft-note').hidden = !draft;
+    $('draft-note').textContent = '下書きの続きです。投稿前に内容を確認してね。';
     $('topic').hidden = !!id;
     $('to').hidden = !id;
     $('to').textContent = id ? '返信先　' + summary(find(id)) : '';
@@ -213,7 +325,7 @@
   function showList() {
     form.hidden = true;
     $('read').hidden = $('refresh').hidden = false;
-    $('title').textContent = 'ご意見チャット';
+    $('title').replaceChildren(node('span','ご意見'),node('span','チャット'));
     fit();
   }
   function confirmRemoval(id) {
@@ -229,7 +341,7 @@
   }
   function busy(value) {
     writing = value;
-    for (const el of [...form.elements,$('confirm'),$('keep'),$('refresh'),$('write')]) el.disabled = value;
+    for (const el of [...form.elements,$('confirm'),$('keep'),$('refresh'),$('write'),$('which'),$('what'),$('clear')]) el.disabled = value;
     updateForm();
   }
   const issues = {
@@ -251,10 +363,15 @@
       const saved = post ? remember(result.id,data.key) : remember(data.id,null);
       if (post) {
         drafts.delete(parent);
+        syncDrafts();
         form.reset();
-        retry = null;
+        retries.delete(parent);
+        const added = result.messages.find(m => m.id === result.id);
+        if ($('which').value && $('which').value !== added.app) $('which').value = '';
+        if ($('what').value && $('what').value !== added.kind) $('what').value = '';
         showList();
       } else confirmRemoval(0);
+      previous = '';
       info(post ? (saved ? '投稿しました' : '投稿しました。削除できるのはこのページを閉じるまでです。') : '削除しました');
       render(result.messages,post);
       if (dialog.open) stream.focus({preventScroll:true});
@@ -279,13 +396,22 @@
     }
     const message = {v:1,op:'post',parent,text,name,app:$('app').value,kind:form.elements.kind.value};
     const body = JSON.stringify(message);
-    if (retry?.body !== body) {
+    if (retries.get(parent)?.body !== body) {
       const key = Array.from(crypto.getRandomValues(new Uint8Array(24)),n => n.toString(16).padStart(2,'0')).join('');
-      retry = {body,key};
+      retries.set(parent,{body,key});
     }
-    send({...message,key:retry.key});
+    send({...message,key:retries.get(parent).key});
   };
-  form.oninput = () => { $('error').textContent = ''; updateForm(); };
+  form.oninput = () => { $('error').textContent = ''; updateForm(); saveDraft(); };
+  $('app').onchange = updateIcon;
+  $('discard').onclick = () => {
+    if (!window.confirm('この下書きを消しますか？')) return;
+    $('text').value = $('alias').value = $('error').textContent = '';
+    retries.delete(parent);
+    saveDraft();
+    updateForm();
+    $('text').focus();
+  };
   // Finishing a name with the iPhone keyboard must not publish the message.
   $('alias').onkeydown = event => {
     if (event.key === 'Enter' && !event.isComposing) {
@@ -298,17 +424,34 @@
   };
   $('keep').onclick = () => {confirmRemoval(0);stream.focus({preventScroll:true});};
   $('write').onclick = () => compose();
+  $('start').onclick = event => {
+    const button = event.target.closest('button');
+    if (button) compose(0,button.dataset.kind);
+  };
+  function filter() {
+    if (removing) confirmRemoval(0);
+    if (!$('info').classList.contains('warn')) info('');
+    render(rows,true);
+  }
+  $('which').onchange = $('what').onchange = filter;
+  $('clear').onclick = () => {
+    $('which').value = $('what').value = '';
+    filter();
+    $('which').focus({preventScroll:true});
+  };
   $('back').onclick = () => {
     saveDraft();
     showList();
+    if (loaded) render(rows);
     const button = $('posts').querySelector('[data-post="' + parent + '"] .chat-reply');
     (button || $('write')).focus({preventScroll:true});
     load(false);
   };
-  $('newer').onclick = bottom;
-  stream.onscroll = () => {
-    if (stream.scrollHeight - stream.clientHeight - stream.scrollTop < 40) $('newer').hidden = true;
+  $('newer').onclick = () => {
+    if (jumpBack) jump(jumpBack);
+    else {bottom();stream.focus({preventScroll:true});}
   };
+  stream.onscroll = navigation;
   $('refresh').onclick = () => load(true);
   $('close').onclick = () => dialog.close();
   open.onclick = () => {
@@ -316,6 +459,7 @@
     if (!writing) {
       showList();
       confirmRemoval(0);
+      if (loaded) render(rows);
       bottom();
       load(false);
     }
@@ -338,5 +482,7 @@
   window.visualViewport?.addEventListener('resize',() => {if (dialog.open) fit();});
   window.addEventListener('online',() => load(false));
   document.addEventListener('visibilitychange',() => document.hidden ? stop() : load(false));
+  restoreDrafts();
+  syncDrafts();
   open.hidden = false;
 })();
