@@ -33,11 +33,13 @@
     .basic .app-loading{background:white;padding:12px;overflow:auto;z-index:1}
   </style>
   <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="chat.css?v=1">
   <script defer src="home.js?v=13"></script>
   <script defer src="launcher.js?v=10"></script>
   <script defer src="shelf.js?v=7"></script>
   <script defer src="versions.js?v=17"></script>
   <script defer src="catalog.js?v=8"></script>
+  <script defer src="chat.js?v=1"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -49,6 +51,8 @@
     <symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12c2-2 6 2 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
     <symbol id="go" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="speech" viewBox="0 0 24 24"><path d="M8 19 3 22l1-6a9 9 0 0 1-2-5C2 5.8 6 2.5 12 2.5S22 6 22 11s-4 9-10 9q-2 0-4-1Z"/><path d="M7.8 11h.1m4.1 0h.1m4.1 0h.1" stroke-width="2.7"/></symbol>
+    <symbol id="reply" viewBox="0 0 24 24"><path d="m10 5-7 6 7 6v-4q8 0 11 6 0-11-11-11Z"/></symbol>
     <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 16v-5M12 7.5v.1"/></symbol>
     <symbol id="paw" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="5" cy="13" rx="3.3" ry="4.5" transform="rotate(-24 5 13)"/><ellipse cx="12" cy="7" rx="3.4" ry="4.6"/><ellipse cx="20" cy="7" rx="3.4" ry="4.6"/><ellipse cx="27" cy="13" rx="3.3" ry="4.5" transform="rotate(24 27 13)"/><path d="M6 24c0-4 6-11 10-11s10 7 10 11c0 7-7 4-10 4S6 31 6 24"/></g></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M10.8 3.5q1.2-2.4 2.4 0l2.4 4.8 5.2.8q2.5.4.7 2.2L17.7 15l.9 5.2q.4 2.5-1.8 1.3L12 19l-4.8 2.5q-2.2 1.2-1.8-1.3l.9-5.2-3.8-3.7q-1.8-1.8.7-2.2l5.2-.8Z"/></symbol>
@@ -95,7 +99,13 @@
           <button type="button" id="refresh-updates"><svg aria-hidden="true"><use href="#refresh"/></svg>再読み込み</button>
         </div>
       </details>
-      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>表示名・アプリ名・日時・表示時間を管理者だけに送信</span></p>
+      <button type="button" id="chat-open" aria-haspopup="dialog" aria-controls="chat" hidden>
+        <svg aria-hidden="true"><use href="#speech"/></svg>
+        <strong>ご意見チャット</strong><span>匿名OK</span>
+        <small>バグ報告や「こうしてほしい」をみんなで共有</small>
+        <svg aria-hidden="true"><use href="#go"/></svg>
+      </button>
+      <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>表示名・アプリ名・起動日時・利用時間を管理者に送信</span></p>
       <nav class="filters" aria-label="アプリの絞り込み" hidden>
         <button data-filter="all" aria-pressed="true"><svg aria-hidden="true"><use href="#squares"/></svg>すべて</button>
         <button data-filter="study" aria-pressed="false"><svg aria-hidden="true"><use href="#book"/></svg>勉強用</button>
@@ -211,6 +221,62 @@
       <p id="sync" role="status"></p>
     </footer>
   </div>
+  <dialog id="chat" aria-labelledby="chat-title">
+    <div class="chat-head">
+      <svg aria-hidden="true"><use href="#speech"/></svg>
+      <h2 id="chat-title">ご意見チャット</h2>
+      <button type="button" id="chat-refresh" aria-label="投稿を再読み込み"><svg aria-hidden="true"><use href="#refresh"/></svg></button>
+      <button type="button" id="chat-close" aria-label="チャットを閉じる" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div id="chat-read">
+      <div id="chat-stream" tabindex="0" role="region" aria-label="投稿と返信">
+        <div id="chat-blank">
+          <span class="appicon brand" aria-hidden="true"></span>
+          <strong id="chat-greeting">投稿を読み込み中…</strong>
+          <p id="chat-hint"></p>
+        </div>
+        <ol id="chat-posts"></ol>
+      </div>
+      <div class="chat-foot">
+        <div id="chat-info" role="status"></div>
+        <button type="button" id="chat-newer" hidden>新着を見る ↓</button>
+        <div id="chat-delete" hidden>
+          <p id="chat-question"></p>
+          <button type="button" id="chat-keep">キャンセル</button>
+          <button type="button" id="chat-confirm">削除する</button>
+        </div>
+        <div id="chat-actions">
+          <small>全員に公開・最新150件</small>
+          <button type="button" id="chat-write" class="chat-send"><svg aria-hidden="true"><use href="#pen"/></svg>書き込む</button>
+        </div>
+      </div>
+    </div>
+    <form id="chat-form" hidden autocomplete="off">
+      <div class="chat-editor">
+        <button type="button" id="chat-back"><svg aria-hidden="true"><use href="#go"/></svg>一覧に戻る</button>
+        <p id="chat-to" hidden></p>
+        <div id="chat-topic">
+          <fieldset>
+            <legend>どんなご意見？</legend>
+            <div>
+              <label><input type="radio" name="kind" value="bug" checked><span>バグ報告</span></label>
+              <label><input type="radio" name="kind" value="wish"><span>こうしてほしい</span></label>
+              <label><input type="radio" name="kind" value="other"><span>その他</span></label>
+            </div>
+          </fieldset>
+          <label for="chat-app">対象のアプリ</label>
+          <select id="chat-app"><option value="square">広場全体</option></select>
+        </div>
+        <label for="chat-text">メッセージ <small id="chat-count">0 / 300</small></label>
+        <textarea id="chat-text" maxlength="300" rows="4" required aria-describedby="chat-public chat-count"></textarea>
+        <label for="chat-alias">ニックネーム <small>任意・16文字まで</small></label>
+        <input id="chat-alias" maxlength="16" placeholder="空欄なら匿名" autocomplete="off" enterkeyhint="done">
+        <p id="chat-public"><b>投稿は全員が読めます。</b>本名や連絡先は書かないでね。プレイヤー名は送信しません。</p>
+        <p id="chat-error" role="alert"></p>
+        <button type="submit" id="chat-submit" class="chat-send">匿名で投稿</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="steps" aria-labelledby="install-title">
     <div class="dialog-top">
       <button type="button" id="exit-steps" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
@@ -256,14 +322,16 @@
       const recording = !document.getElementById('change').hidden;
       const viewer = typeof window.openHidamariApp === 'function';
       const updates = !document.getElementById('updates').hidden && typeof window.refreshHidamariCatalog === 'function';
-      if (styled && recording && viewer && updates && !document.querySelector('.filters').hidden) return;
+      const chat = !document.getElementById('chat-open').hidden;
+      if (styled && recording && viewer && updates && chat && !document.querySelector('.filters').hidden) return;
       const warning = document.getElementById('load-warning');
       warning.querySelector('p').textContent =
         !recording ? 'プレイ記録とお気に入りを使うには、広場を再読み込みしてください。' :
         !viewer ? '広場に戻るボタンと表示時間の記録が使えません。' :
         !styled ? '画面の読み込みに失敗したため、簡易表示にしています。' :
         !updates ? '新作や更新情報を確認できませんでした。' :
-        '絞り込みとお気に入りを読み込めませんでした。';
+        document.querySelector('.filters').hidden ? '絞り込みとお気に入りを読み込めませんでした。' :
+        'ご意見チャットを読み込めませんでした。';
       warning.querySelector('button').onclick = () => location.reload();
       warning.hidden = false;
     });
