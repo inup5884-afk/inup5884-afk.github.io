@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.8.0">
+<meta name="version" content="4.9.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -5307,7 +5307,8 @@ async function collectWord(q){
  locked=true
  state.valeWords??={}
  state.valeWords[q.word]=(state.valeWords[q.word]||0)+1
- if(first)state.gold+=10
+ const bloom=first&&sceneryText[q.word]
+ if(first){state.gold+=10;sceneryBorn.set(q.word,performance.now())}
  if(prefs.fade||!practice.hint)growWord(q.word)
  const earned=scrollCount()===6&&!has('owl')
  if(earned)state.items.push('owl')
@@ -5324,11 +5325,11 @@ async function collectWord(q){
  }else if(complete){
   snd('win')
   reward('journal','ことば図鑑が完成！','原野のことばを'+fieldWords.length+'語すべて集めた！　100 G を受け取った。巻物を調べると、いつでも書く練習ができるよ。')
- }else toast(q.word+'　'+q.jp+'　◆　'+(placeDone(q)?'ことば図鑑 '+wordsFound()+' / '+fieldWords.length:'もう一度調べると次の言葉　'+foundAt(q)+' / '+placeWords[q.index].length),1900)
+ }else toast(q.word+'　'+q.jp+'　◆　'+(bloom?bloom+'　'+foundAt(q)+' / '+placeWords[q.index].length:placeDone(q)?'ことば図鑑 '+wordsFound()+' / '+fieldWords.length:'もう一度調べると次の言葉　'+foundAt(q)+' / '+placeWords[q.index].length),bloom?2800:1900)
 }
 function fieldBook(){
  if(!wordsFound())return ''
- return '<h3>原野のことば　'+wordsFound()+' / '+fieldWords.length+'</h3><div class="grid">'+fieldWords.filter(collected).map(q=>button('listen-'+q.word,img('scroll')+'<span><strong>'+q.word+'</strong><small>'+q.jp+'</small></span><b class="gold">'+(recallStars(q.word)||'✓')+'</b>','line')).join('')+'</div>'
+ return '<h3>原野のことば　'+wordsFound()+' / '+fieldWords.length+'</h3><div class="grid">'+fieldWords.filter(collected).map(q=>button('listen-'+q.word,img('scroll')+'<span><strong>'+q.word+'</strong><small>'+q.jp+(sceneryText[q.word]?'　✿ 景色が変わった':'')+'</small></span><b class="gold">'+(recallStars(q.word)||'✓')+'</b>','line')).join('')+'</div>'
 }
 let birdOffset=-78
 function drawCompanion(){
@@ -5343,6 +5344,7 @@ function drawCompanion(){
 function paintVale(){
  const {ox,oy,s}=view
  ctx.drawImage(images.meadow,ox,oy,valeSize.w*s,valeSize.h*s)
+ sceneryGround()
  if(!reduce.matches){
   for(let i=0;i<35;i++){
    const x=(i*311+time*7)%3000,y=(i*137+time*16)%1990
@@ -5374,10 +5376,180 @@ function paintVale(){
   }
  }
  drawCompanion()
+ scenerySky()
  for(const cap of captions)popupText(...cap)
  updateRoadSigns()
  const me=$('#meDot')
  if(me)me.style.cssText=pointStyle(hero)
+}
+
+// Words collected in the field appear in the field. Everything is drawn over the meadow picture in world units.
+// Nothing here blocks the way, changes a battle or is stored: valeWords alone decides what is shown.
+const sceneryText={
+ DOOR:'ドアが開いた！',WINDOW:'窓に明かりがともった！',
+ FLOWER:'花がたくさん咲いた！',BEE:'ハチが遊びに来た！',
+ FISH:'魚がはねた！',DUCK:'アヒルが泳ぎだした！',FROG:'カエルがやって来た！',
+ CLOUD:'雲が流れてきた！',FIELD:'麦の穂が輝きだした！',
+ CIRCLE:'石の輪が光りだした！',
+ BIRD:'鳥が飛んできた！',SPRING:'花びらが舞いだした！'
+}
+// A word written for the first time grows into view.
+const sceneryBorn=new Map()
+function sceneryGrowth(w){
+ if(!state.valeWords?.[w])return 0
+ const p=reduce.matches||!sceneryBorn.has(w)?1:clamp((clockNow-sceneryBorn.get(w))/1400,0,1)
+ return 1-(1-p)**3
+}
+// Runs one drawing with its origin at a world point, only while that part of the field is on screen.
+function sceneAt(x,y,reach,fn,size=1,flip=1){
+ const k=view.s,px=X(x),py=Y(y),r=reach*k
+ if(size<=0||px<-r||px>view.w+r||py<-r||py>view.h+r)return
+ ctx.save();ctx.translate(px,py);ctx.scale(k*size*flip,k*size);ctx.lineJoin=ctx.lineCap='round';fn(ctx);ctx.restore()
+}
+const oval=(c,x,y,rx,ry,col,turn=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,turn,0,Math.PI*2);c.fill()}
+const inked=(c,w=2.4,col='#4b3528')=>{c.lineWidth=w;c.strokeStyle=col;c.stroke()}
+const ripple=(c,x,y,r,alpha)=>{c.beginPath();c.ellipse(x,y,r,r*.36,0,0,Math.PI*2);c.lineWidth=2.6;c.strokeStyle='rgba(226,255,255,'+alpha+')';c.stroke()}
+// Small groups on both sides of the path, never in rows.
+const flowerBed=Array.from({length:32},(_,i)=>{
+ const [x,y]=[[1395,350],[1690,362],[1318,432],[1762,440],[1432,470],[1650,486],[1236,356],[1835,352]][i>>2],a=i*2.4+(i>>2)
+ return {x:x+Math.cos(a)*(16+i%4*11),y:y+Math.sin(a)*(9+i%4*6),r:11+i*7%5,col:['#ff8fb8','#fff4fb','#ffd257','#b99bff','#ff7d72'][i%5],i}
+}).sort((a,b)=>a.y-b.y)
+function drawFlower(c,f){
+ const sway=0,h=-f.r*2.3
+ c.strokeStyle='#3f8a35';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(0,h*.5,sway,h);c.stroke()
+ oval(c,-5,h*.32,6,2.6,'#57a943',.5);oval(c,5,h*.42,6,2.6,'#6cbc4e',-.5)
+ for(let i=0;i<5;i++){const a=i*Math.PI*.4-Math.PI/2;oval(c,sway+Math.cos(a)*f.r*.58,h+Math.sin(a)*f.r*.58,f.r*.52,f.r*.4,f.col,a);inked(c,1,'#7a3f5a66')}
+ oval(c,sway,h,f.r*.33,f.r*.33,f.col==='#ffd257'?'#c9742f':'#ffd34d')
+}
+// Each flower is painted once and then only leans in the wind.
+const flowerCopies=new Map()
+function flowerCopy(f){
+ const key=f.col+f.r;let im=flowerCopies.get(key)
+ if(!im){im=document.createElement('canvas');im.width=im.height=128;const c=im.getContext('2d');c.lineJoin=c.lineCap='round';c.translate(64,124);c.scale(2.2,2.2);drawFlower(c,f);flowerCopies.set(key,im)}
+ return im
+}
+// The door frame in the picture, slightly inset so its stones stay visible.
+function doorway(c){c.beginPath();c.moveTo(-22,45);c.lineTo(-22,-24);c.quadraticCurveTo(-19,-49,1,-50);c.quadraticCurveTo(21,-49,23,-24);c.lineTo(23,45);c.closePath()}
+function sceneryGround(){
+ let g=sceneryGrowth('WINDOW')
+ if(g){
+  const pulse=.62+Math.sin(time*1.9)*.08
+  for(const [x,y,r] of [[380,305,34],[484,312,34],[410,180,25],[532,181,31]]){glow(x,y,r,'#ffc447',g*pulse);glow(x,y,r*2.1,'#ff9f3d',g*.27)}
+ }
+ g=sceneryGrowth('DOOR')
+ if(g){
+  sceneAt(575,318,140,c=>{
+   c.globalAlpha=g;doorway(c)
+   const light=c.createLinearGradient(0,-50,0,45);light.addColorStop(0,'#8a4a24');light.addColorStop(.45,'#ffb44d');light.addColorStop(1,'#fff0ae')
+   c.fillStyle=light;c.fill();inked(c,3,'#6b4023')
+   c.beginPath();c.moveTo(-22,45);c.lineTo(-22,-26);c.quadraticCurveTo(-26,-40,-36,-32);c.lineTo(-36,53);c.closePath();c.fillStyle='#a4682f';c.fill();inked(c,2.6,'#5f3a1d')
+   oval(c,-32,12,2.4,3,'#ffe08a')
+  })
+  glow(590,392,75,'#ffd873',g*.4)
+ }
+ g=sceneryGrowth('FLOWER')
+ if(g)for(const f of flowerBed)sceneAt(f.x,f.y,60,c=>{c.rotate(Math.sin(time*1.7+f.i)*.07);c.drawImage(flowerCopy(f),-64/2.2,-124/2.2,128/2.2,128/2.2)},g)
+ g=sceneryGrowth('CIRCLE')
+ if(g)sceneAt(2600,1700,230,c=>{
+  c.scale(1,.46)
+  const pulse=.55+Math.sin(time*1.6)*.17
+  for(const [r,w,dash,turn] of [[182,7,[70,24],.11],[92,5,[70,26],.16]]){
+   c.save();c.rotate(time*turn);c.setLineDash(dash);c.beginPath();c.arc(0,0,r,0,Math.PI*2*g);if(r>99){c.lineWidth=w+7;c.strokeStyle='rgba(20,120,190,'+pulse*.55+')';c.stroke()}c.lineWidth=w;c.strokeStyle='rgba(196,252,255,'+(pulse+.3)+')';c.stroke();c.restore()
+  }
+  c.rotate(time*.09);c.strokeStyle='rgba(150,240,255,'+(pulse+.12)+')';c.lineWidth=4
+  for(const t of [0,Math.PI/3]){c.beginPath();for(let i=0;i<3;i++)c.lineTo(Math.cos(t*1+i*Math.PI*2/3)*150*g,Math.sin(t+i*Math.PI*2/3)*150*g);c.closePath();c.stroke()}
+ })
+ if(g){glow(2600,1700,112,'#37c8ff',g*.42);sparkles(2600,1745,165,120,'#d4fbff',9)}
+ g=sceneryGrowth('FIELD')
+ if(g){
+  ctx.save();ctx.beginPath()
+  ;[[2610,1050],[2660,1000],[2800,962],[3072,905],[3072,1210],[2900,1160],[2720,1100]].forEach(([x,y])=>ctx.lineTo(X(x),Y(y)));ctx.clip()
+  for(let i=0;i<3;i++){const x=2560+((time*95+i*230)%690);glow(x,1050,95,'#fff2a0',g*.5)}
+  for(let i=0;i<24;i++){const p=Math.sin(((time*.45+i*.29)%1)*Math.PI);star(2650+i*173%415,975+i*97%190,4+p*9,'#fffbd0',p*g)}
+  ctx.restore()
+ }
+ sceneryPond()
+}
+function sceneryPond(){
+ let g=sceneryGrowth('FROG')
+ if(g)sceneAt(2748,424,75,c=>{
+  const breath=Math.max(0,Math.sin(time*2.6))*2.6,hop=Math.max(0,Math.sin(time*1.1)-.93)*230
+  oval(c,0,3,23,7,'#1d533a55');c.translate(0,-hop)
+  oval(c,-16,-3,9,6,'#27875a',.5);inked(c);oval(c,16,-3,9,6,'#27875a',-.5);inked(c)
+  oval(c,0,-11,18,14,'#35a86b');inked(c);oval(c,0,-5,11+breath,7+breath*.5,'#e0f2a4')
+  for(const s of [-1,1]){oval(c,s*9,-25,6.4,6.4,'#35a86b');inked(c);oval(c,s*9,-26,4,4.2,'#fff');oval(c,s*9,-25.5,2.3,2.8,'#26221f')}
+  c.beginPath();c.moveTo(-8,-15);c.quadraticCurveTo(0,-10,8,-15);inked(c,2)
+ },g*1.3)
+ g=sceneryGrowth('DUCK')
+ if(g){
+  const a=time*.32,x=2668+Math.cos(a)*92,y=322+Math.sin(a)*42,dir=-Math.sin(a)<0?-1:1
+  sceneAt(x,y,75,c=>{
+   ripple(c,-6,4,31+Math.sin(time*2.4)*3,.6);ripple(c,-14,5,46+Math.sin(time*2.4)*4,.32)
+   c.translate(0,Math.sin(time*2.4)*1.6)
+   c.beginPath();c.moveTo(-34,-17);c.quadraticCurveTo(-27,7,2,6);c.quadraticCurveTo(29,5,27,-12);c.quadraticCurveTo(12,-21,-8,-16);c.quadraticCurveTo(-23,-9,-34,-17);c.fillStyle='#fffdf4';c.fill();inked(c)
+   oval(c,-5,-7,14,7,'#e9e4d6',.12);inked(c,1.8,'#8d8069')
+   oval(c,20,-27,12,11.5,'#fffdf4');inked(c);c.fillStyle='#fffdf4';c.fillRect(11,-20,14,10)
+   c.beginPath();c.moveTo(30,-29);c.quadraticCurveTo(44,-27,42,-23);c.quadraticCurveTo(35,-20,29,-22);c.closePath();c.fillStyle='#ffa52e';c.fill();inked(c,2)
+   oval(c,23,-30,2.1,2.7,'#26221f')
+  },g*1.25,dir)
+ }
+ g=sceneryGrowth('FISH')
+ if(g){
+  // One jump every five seconds. Reduced motion keeps the fish in the air.
+  const t=reduce.matches?.5:(time%5)/1.15,from=2705,to=2815,y=262
+  if(t<1){const x=from+(to-from)*t,h=Math.sin(t*Math.PI)*92,turn=(t-.5)*2.1
+   sceneAt(x,y-h,60,c=>{
+    c.rotate(turn);c.beginPath();c.moveTo(-17,0);c.lineTo(-35,-12);c.quadraticCurveTo(-29,0,-35,12);c.closePath();c.fillStyle='#ff8a4c';c.fill();inked(c)
+    c.beginPath();c.moveTo(-6,-9);c.quadraticCurveTo(0,-20,10,-9);c.closePath();c.fillStyle='#ff8a4c';c.fill();inked(c,2)
+    oval(c,0,0,23,11,'#ffb05e');inked(c);oval(c,2,4,15,5,'#fff0cf');oval(c,-3,-4,7,4,'#fff6e6');oval(c,13,-2,2.2,2.6,'#26221f')
+   },g*1.35)
+  }
+  for(const [x,start] of [[from,0],[to,1]]){const p=(t-start)/.9;if(p>0&&p<1)sceneAt(x,y,90,c=>{
+   ripple(c,0,0,12+p*46,(1-p)*.85);ripple(c,0,0,5+p*27,(1-p)*.7)
+   for(let i=0;i<7;i++)oval(c,(i-3)*13*p,-Math.sin(p*Math.PI)*(36-Math.abs(i-3)*7),3.4*(1-p)+.8,4.4*(1-p)+.8,'#dcfbff')
+  },g)}
+ }
+}
+function scenerySky(){
+ let g=sceneryGrowth('BEE')
+ if(g)for(let i=0;i<4;i++){
+  const a=time*(.72+i*.13)+i*2,x=1539+(i-1.5)*88+Math.sin(a)*46,y=322+i%2*48+Math.sin(a*2)*27
+  sceneAt(x,y,40,c=>{
+   const flap=Math.sin(time*46+i)*.3
+   oval(c,-3,-12,6,11,'#eefbffd9',-.45+flap);inked(c,1.4,'#7d98a5');oval(c,5,-12,6,11,'#eefbffd9',.35-flap);inked(c,1.4,'#7d98a5')
+   oval(c,0,0,14,10,'#ffcf3d');c.save();c.clip();c.fillStyle='#4b3528';c.fillRect(-6,-12,4.4,24);c.fillRect(2,-12,4.4,24);c.restore()
+   c.beginPath();c.ellipse(0,0,14,10,0,0,Math.PI*2);inked(c,2);oval(c,10,-2,1.8,2.2,'#26221f')
+  },g,Math.cos(a)<0?-1:1)
+ }
+ g=sceneryGrowth('SPRING')
+ if(g)for(let i=0;i<34;i++){
+  const p=(time*.062*(1+i%4*.16)+i*.137)%1,x=130+i*61%520+p*760,y=1130+i*83%330+p*330+Math.sin(time*1.3+i)*24
+  sceneAt(x,y,20,c=>{c.globalAlpha=Math.sin(p*Math.PI)*g;c.rotate(time*(1+i%3*.4)+i);c.scale(1,.55+.4*Math.sin(time*2+i));c.beginPath();c.moveTo(0,-13);c.bezierCurveTo(14,-9,12,9,0,13);c.bezierCurveTo(-12,9,-14,-9,0,-13);c.fillStyle=i%3?'#ff9fc6':'#ffdcea';c.fill();inked(c,1.6,'#c4568a')})
+ }
+ g=sceneryGrowth('BIRD')
+ if(g){
+  const p=(time*.055+.35)%1,bx=60+p*1500,by=1330-Math.sin(p*Math.PI)*70
+  for(const [i,dx,dy] of [[0,0,0],[1,-74,38],[2,-88,-36]])sceneAt(bx+dx,by+dy+Math.sin(time*2+i)*9,60,c=>{
+   c.globalAlpha=clamp(Math.sin(p*Math.PI)*5,0,1)*g
+   const flap=Math.sin(time*9+i*1.7)*17,col=['#5fb7ef','#7fd0c0','#f7a8bf'][i]
+   c.beginPath();c.moveTo(-15,0);c.lineTo(-33,-6);c.lineTo(-30,7);c.closePath();c.fillStyle=col;c.fill();inked(c,2)
+   oval(c,0,0,19,12,col);inked(c);oval(c,4,5,12,6,'#fffaf0')
+   c.beginPath();c.moveTo(17,-3);c.lineTo(28,1);c.lineTo(17,5);c.closePath();c.fillStyle='#ffb13b';c.fill();inked(c,1.8);oval(c,10,-4,2,2.5,'#26221f')
+   c.beginPath();c.moveTo(6,-4);c.quadraticCurveTo(-4,-10-flap,-19,-8-flap*1.25);c.quadraticCurveTo(-13,2,-7,2);c.closePath();c.fillStyle=col;c.fill();inked(c,2)
+  },1.35)
+ }
+ g=sceneryGrowth('CLOUD')
+ if(g)for(const [i,y,w] of [[0,640,1],[1,735,.7]]){
+  const p=(time*.017+i*.48+.4)%1,x=2440+p*690,a=clamp(Math.sin(p*Math.PI)*4,0,1)*g
+  sceneAt(x,y+235,190,c=>{c.globalAlpha=a*.16;oval(c,0,0,125,32,'#173a2a')},w)
+  sceneAt(x,y,190,c=>{
+   c.globalAlpha=a
+   const puffs=[[-78,8,42,28],[-34,-13,50,42],[24,-22,56,48],[76,3,46,32]]
+   for(const [dx,dy,rx,ry] of puffs)oval(c,dx,dy+9,rx,ry,'#c6dcf0')
+   for(const [dx,dy,rx,ry] of puffs)oval(c,dx,dy,rx,ry,'#ffffff')
+   oval(c,0,19,104,17,'#eef6ff')
+  },w)
+ }
 }
 
 // The combat clock belongs to a single encounter. Only active typing time counts.
@@ -10391,11 +10563,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.8.0'
+const gameVersion='4.9.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'scroll','原野のことばが30語に','光る巻物をくり返し調べると、その場所に関係する新しい言葉が出てきます。全部集めると100 G。')+
+ panel('versions','バージョン情報',row(gameVersion,'meadow','言葉で変わる原野','集めた単語が景色に現れます。FLOWER で花が咲き、DUCK でアヒルが泳ぎだします。景色が変わる言葉は12語です。')+
+ row('4.8.0','scroll','原野のことばが30語に','光る巻物をくり返し調べると、その場所に関係する新しい言葉が出てきます。全部集めると100 G。')+
  row('4.7.0','book','思い出して書こう','正しく書けた単語から、お手本の文字が少しずつ隠れます。間違えたときはお手本が戻ります。「お手本を見る」や設定でいつでも表示できます。')+
  row('4.6.1','hourglass','すぐに始まる','タイトルに必要な絵だけを先に読み込み、残りは遊んでいる間に読み込みます。戦う相手の絵が届くまで、敵の攻撃は始まりません。')+
  row('4.6.0','WIND','スマホで遊びやすく','戦闘中の文字とボタンを大きくしました。攻撃予告は1行に収まり、狙われる相手とダメージがいつも見えます。スマホで初めて遊ぶときは文字パネルから始まり、入力欄の左の絵でキーボードに切り替えられます。')+
