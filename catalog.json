@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 67,
+  "generation": 68,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -39,10 +39,10 @@
       "revision": "f2493d2b7e872d481b69d200"
     },
     "books": {
-      "version": "1.30.0",
-      "day": "2026-12-21",
-      "updated": 1797804920000,
-      "revision": "00c546c802b5c765110f9863"
+      "version": "1.31.0",
+      "day": "2026-12-22",
+      "updated": 1797943741000,
+      "revision": "8869c39e0d7c0bca3afafe86"
     },
     "dash": {
       "version": "0.23.0",
@@ -69,10 +69,10 @@
       "revision": "82dd8ad8a1db9ad680cd4cfb"
     },
     "mystery": {
-      "version": "2.27.0",
+      "version": "2.28.0",
       "day": "2026-12-22",
-      "updated": 1797940622000,
-      "revision": "96dd597f1140fd38b8f97cc6"
+      "updated": 1797943766000,
+      "revision": "f42f442edde2e0565df28c2d"
     },
     "night": {
       "version": "1.0.0",
@@ -81,10 +81,10 @@
       "revision": "75f9895f562300a8027e4438"
     },
     "quest": {
-      "version": "4.10.0",
+      "version": "4.11.0",
       "day": "2026-12-22",
-      "updated": 1797928202000,
-      "revision": "afcc2d0e069ea17d28e58182"
+      "updated": 1797943682000,
+      "revision": "64c3d04ae69d043c0aa1683a"
     },
     "quiz": {
       "version": "2.9.1",
