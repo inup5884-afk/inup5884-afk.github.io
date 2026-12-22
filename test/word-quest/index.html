@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.6.1">
+<meta name="version" content="4.7.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -271,6 +271,10 @@ b.gold,.gold{color:var(--gold)}
 #feedback{min-height:1.95rem;display:flex;flex-wrap:wrap;gap:.17rem .56rem;justify-content:center;align-items:center}
 .runes{display:inline-flex;align-items:center;font:bold 1.2rem var(--latin);gap:.23rem}
 .runes span{width:1.34rem;line-height:1.7rem;border-radius:.27rem;color:#ffde96;background:#0817319c;border-bottom:.11rem solid #a18867}
+.runes .blank{color:#ffde9680}
+.runes .next.blank{color:#623a1299}
+.runes .off.blank{color:#fff0e199}
+.recallStars{margin-right:.4rem;letter-spacing:-.05em;color:#ffdf82}
 .runes .lit{background:#155c5a;color:#c0ffca;border-color:#68efb6}
 .runes .next{background:#fce19c;color:#623a12;border-color:#c49048;box-shadow:0 0 .46rem #ffdd7773}
 .runes .off{background:#813842;color:#fff0e1;border-color:#ff8168}
@@ -2630,7 +2634,7 @@ b.gold,.gold{color:var(--gold)}
 // Checks one stored adventure. Pure: storage, backups and messages live in game.js and title.js.
 const guardNums = ['xp', 'gold', 'pots', 'best', 'combo', 'casts']
 const guardObjs = ['done', 'words', 'fail']
-const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices']
+const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall']
 const guardOptArrs = ['ranks', 'forge', 'reactions', 'fish', 'look', 'kit', 'savedLooks']
 const guardOptNums = ['ore', 'ethers', 'caught', 'toNext', 'restSteps', 'quietLeft']
 
@@ -2827,7 +2831,7 @@ function keepDamaged(key){
  damaged.delete(key)
 }
 const otherWrote=key=>{const now=storedText(key);return now!==null&&now!==(seenText.get(key)??null)}
-let state=adoptSave(side?sideKey:dataKey), prefs=load(optKey,{example:true,pad:touchFirst(),music:false,sound:true,voice:false}),saved=true
+let state=adoptSave(side?sideKey:dataKey), prefs=load(optKey,{example:true,fade:true,pad:touchFirst(),music:false,sound:true,voice:false}),saved=true
 for(const key of [dataKey,sideKey]){
  try{
   const r=readSave(key),hurt=damaged.has(key)
@@ -3014,10 +3018,11 @@ function useSpell(i){
 }
 function countWord(w){
  state.words[w]=(state.words[w]||0)+1;state.casts++;state.combo++;state.best=Math.max(state.best,state.combo)
+ if(prefs.fade||!prefs.example)growWord(w)
 }
 function wrong(s,key=castText(casting)){
  if(timed()){fight.clock.streak=0;fight.clock.misses++;drawStats()}
- if(!fight?.lesson){state.combo=0;state.fail[key]=(state.fail[key]||0)+1;save()}
+ if(!fight?.lesson){state.combo=0;state.fail[key]=(state.fail[key]||0)+1;slipWord(key);save()}
  snd('bad')
  $('#feedback').textContent=s;$('#feedback').className='err'
  emote(0,'surprise')
@@ -3173,6 +3178,7 @@ function restoreMp(n=Infinity){
  state.mp=[0,1].map(i=>Math.min(maxMp(i),state.mp[i]+n))
 }
 function initMana(){
+ aided.clear()
  // Older saves have no MP. A legitimate saved zero must stay zero.
  state.mp=[0,1].map(i=>Number.isInteger(state.mp?.[i])?clamp(state.mp[i],0,maxMp(i)):maxMp(i))
  if(!Number.isInteger(state.ethers)||state.ethers<0)state.ethers=2
@@ -3182,12 +3188,12 @@ function spellPlan(i,linked=false){
  const cost=(linked?linkCosts:mpCosts)[i]
  const preferred=giftedCaster(i)
  if(linked){
-  const error=state.hp.some(h=>h<=0)?'連携には2人必要だよ。HEAL か回復薬で復活しよう。':
+  const error=state.hp.some(h=>h<=0)?'連携には2人必要だよ。'+openName('HEAL','回復の魔法')+' か回復薬で復活しよう。':
    state.mp.some(v=>v<cost)?'2人ともMPが '+cost+' 必要だよ。集中か魔力薬で回復しよう。':''
   return {cost,who:0,payers:[0,1],label:'2人 各MP −'+cost,error}
  }
  const who=[preferred,1-preferred].find(k=>state.hp[k]>0&&state.mp[k]>=cost)
- if(who===undefined)return {cost,who:preferred,payers:[],label:'MP '+cost+' 必要',error:'MP不足！　集中（FOCUS）か魔力薬で回復しよう。'}
+ if(who===undefined)return {cost,who:preferred,payers:[],label:'MP '+cost+' 必要',error:'MP不足！　集中'+(guideStage('FOCUS')?'':'（FOCUS）')+'か魔力薬で回復しよう。'}
  return {cost,who,payers:[who],label:names[who]+' MP −'+cost,error:''}
 }
 function spendMana(plan){
@@ -3203,7 +3209,7 @@ function notice(text){
 }
 function useEther(){
  if(!lowMp())return toast('MPは満タンだよ')
- if(state.ethers<1)return toast('魔力薬がないよ。集中を選んで FOCUS と入力しよう')
+ if(state.ethers<1)return toast('魔力薬がないよ。集中を選んで '+openName('FOCUS','英語で「集中」')+' と入力しよう')
  state.ethers--;restoreMp(20);snd('heal');drawStats();save()
  toast('魔力薬で2人のMPを20回復！')
  if(casting){
@@ -3271,7 +3277,7 @@ function startCast(id,i=0,keep='',dual=false,focus=false){
  const options=fight&&!sent?skillBar(dual,i):''
  const choices=sent?'<div id="prompt">'+sent[0]+'<em>'+sent[1]+'</em>.</div>':''
  const head=counter?'<div class="reverseLabel">'+img('shield')+(fight.lesson?' 反撃の練習':' 大技を防いで反撃')+' <small>MP 0</small></div>'+sent[3]:review?reviewHeading():sent?sent[3]:'<span id="effectName"></span> <span id="mpInfo"></span>'
- const meditate=!sent&&id!=='meditate'?button('focus',focus?'魔法に戻る':'集中',focus?'isFocus':'focusKey','title="FOCUS でMPを回復"'):''
+ const meditate=!sent&&id!=='meditate'?button('focus',focus?'魔法に戻る':'集中',focus?'isFocus':'focusKey','title="'+openName('FOCUS','集中')+' でMPを回復"'):''
  const ether=button('ether',img('ether')+'<span class="itemLabel">魔力薬 </span>×<span id="etherNum">'+state.ethers+'</span>','','title="魔力薬で2人のMPを20回復"')
  const hp=button('drink',img('potion')+'<span class="itemLabel">回復薬 </span>×<span id="num">'+state.pots+'</span>','','title="回復薬で2人のHPを45回復"')
  const more=button('example',showHint?'お手本を隠す':'お手本を見る','')+button('say','発音を聞く','')+(counter?button('counter',fight.lesson?'練習をやめる':'魔法に戻る','focusKey'):review?'':meditate+(fight?hp+ether+button('run','撤退',''):!sent?ether:''))
@@ -3335,11 +3341,11 @@ function buy(k){
  snd('coin');save();drawStats();shop()
 }
 function book(){
- const row=(w,k,desc,trans,act)=>button(act,img(k)+'<span><strong>'+w+'　<small>'+trans+'</small></strong><small>'+desc+'</small></span><b class="gold">'+(state.words[w]?state.words[w]+'回':state.training?.[w]?'練習済み':'0回')+'</b>','line','title="発音を聞く"')
- panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(done('mail')?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
+ const row=(w,k,desc,trans,act)=>button(act,img(k)+'<span><strong>'+w+'　<small>'+trans+'</small></strong><small>'+desc+'</small></span><b class="gold">'+recallStars(w)+(state.words[w]?state.words[w]+'回':state.training?.[w]?'練習済み':'0回')+'</b>','line','title="発音を聞く"')
+ panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(done('mail')?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
 }
 function settings(){
- const choices={sound:'効果音',music:'冒険の音楽',voice:'成功時の英語読み上げ',example:'英語のお手本',pad:'文字パネルで入力'}
+ const choices={sound:'効果音',music:'冒険の音楽',voice:'成功時の英語読み上げ',example:'英語のお手本',fade:'覚えた単語のお手本を隠す',pad:'文字パネルで入力'}
  panel('gear','設定と遊び方','<div class="heroic">WORD QUEST</div>'+versionBadge()+saveAlert()+speedOptions()+'<div class="box"><p>'+(state.zone>=9?'島を巡って、白紙の手紙に8つの言葉を集めよう！':state.zone>=5?'ピピの手紙を届けて、時計塔の時間を取り戻そう！':'影の竜が奪った魔法書の最後の一文を取り戻そう！')+'</p>'+note('矢印・WASD・ドラッグで自由に移動。Shift で走り、スペースでジャンプ。地面をタップすると自動移動します。F で「星風の原野」と物語を切り替えます。近くで E・Enter を押すと調べられます。<br>下の魔法か数字キー 1〜6 で詠唱。英単語を入力し、Enter か発動で決定。時間制は入力中も敵が攻撃します。Esc で一時停止。残り1秒以内に ICE で完全防御！大技の予告が出たら「英文で反撃」を選べます。文を書き換えると、MPを使わずに敵の大技を防いで反撃します。<br>戦闘中は追撃ゲージが3つたまると仲間が追撃します。魔法書では3問ずつ、MPを使わず復習できます。<br>通常魔法は表示された1人、連携魔法は2人がMPを消費。集中（FOCUS）や魔力薬で回復できます。英文の書き換えはMP不要です。<br>Lv. 50まで育成。「成長」で攻撃・防御・HP・MPを強化。村の武器屋と防具屋では試着してから買えます。見た目装備は個別にON・OFFできます。<br>成長 L ／ 地図 M ／ 持ち物 B ／ 魔法書 J ／ 閉じる Esc<br>分岐の旅 R ／ 装備 C ／ 村と城 V<br>戦闘では七属性から弱点を狙おう。一致で1.6倍、外すと0.65倍。補助から回復、風、光、育てるに切り替え。星風の原野で魔物に触れると戦闘開始。矢印の反対から近づくと先手を取れます。')+'</div>'+Object.entries(choices).map(([k,n])=>button('toggle-'+k,'<span>'+n+'</span><b class="gold">'+(prefs[k]?'ON':'OFF')+'</b>','line','aria-pressed="'+prefs[k]+'"')).join('')+(saved?note('このブラウザに自動保存されます。'):'')+buttons(button('field',state.town?'原野に出る':inVale?'物語に戻る':'星風の原野へ')+button('title','タイトルへ')+button('reset',side?'別枠を最初から':'本編を最初から')+button('close','冒険に戻る','ok')))
 }
 
@@ -4108,10 +4114,10 @@ function commonPrefix(a,b){
 }
 function spellGuide(r){
  // Only known dictionary words are rendered as HTML.
- const {target,prefix,mismatch}=r
- return '<span class="runes" aria-label="'+target+'">'+[...target].map((letter,j)=>{
+ const {target,prefix,mismatch}=r,mask=guideMask(r),hidden=j=>j>=prefix&&mask.has(j)
+ return '<span class="runes" aria-label="'+[...target].map((s,j)=>hidden(j)?'＿':s).join('')+'">'+[...target].map((letter,j)=>{
   const cls=j<prefix?'lit':j===prefix?(mismatch?'off':'next'):''
-  return '<span class="'+cls+'">'+(letter===' '?'␣':letter)+'</span>'
+  return '<span class="'+cls+(hidden(j)?' blank':'')+'">'+(hidden(j)?'?':letter===' '?'␣':letter)+'</span>'
  }).join('')+'</span>'
 }
 function feedback(){
@@ -4159,8 +4165,8 @@ function feedback(){
  if(prefs.pad){
   if(c.keyTarget!==target&&!sent)supplyKeys(target)
   c.keyTarget=target
-  document.querySelectorAll('.keys button').forEach(b=>b.classList.toggle('suggest',hint&&b.dataset.act===(mismatch?'erase':'key-'+target[prefix])))
  }
+ guideControls(r,hint)
  if(prefs.sound&&prefix>0&&prefix>(c.progress||0)&&!mismatch&&!prefs.voice){
   const steps=[392,440,523,587,659,784,880,1047]
   tone(steps[Math.min(7,prefix-1)],.115,'sine',.025)
@@ -4178,13 +4184,91 @@ function retrySpelling(r){
   input.focus({preventScroll:true})
   input.setSelectionRange(Math.min(input.value.length,from+r.prefix),input.value.length)
  }
- if(prefs.example&&r.mismatch)$('#feedback').innerHTML=spellGuide(r)+' '+r.error
+ if(prefs.example&&(r.mismatch||aided.get(guideWord(r))))$('#feedback').innerHTML=spellGuide(r)+' '+r.error
+ guideControls(r,prefs.example)
+ showSkills(r.linked?casting.i:r.index)
 }
 function followGauge(chase=0){
  if(chase)return '<span class="chain chaseReady" aria-label="仲間の追撃 '+chase+'">追撃 −'+chase+'</span>'
  const n=Math.min(fight.charge,3)
  return '<span class="chain" aria-label="追撃 '+n+' / 3">追撃 '+[0,1,2].map(i=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'
 }
+
+// Each word keeps a small score in the save. The more often it is written unaided, the fewer letters the example shows:
+// 0 everything, 1 every third letter hidden, 2 first letters only, 3 blanks only.
+const recallSteps=[2,5,8]
+// Words whose example was opened, or that were just missed. The value says whether the example is open now.
+// The next correct answer closes it again and earns nothing.
+const aided=new Map()
+const recallScore=w=>{const n=Number(state.recall?.[w]);return n>0?Math.min(Math.floor(n),recallSteps[2]):0}
+const recallStage=w=>recallSteps.filter(n=>recallScore(w)>=n).length
+// What the example hides right now. Lessons and the three-question review keep their own full example.
+function guideStage(w){
+ if(!prefs.fade||fight?.lesson||casting?.id==='practice'&&!practice?.field||aided.get(w))return 0
+ return recallStage(w)
+}
+const guideWord=r=>casting.sent?casting.sent[2]:r.target
+// The hidden places in a target, which is either the word itself or a whole sentence ending with it.
+function guideMask(r){
+ const word=guideWord(r),stage=guideStage(word),from=r.target.length-word.length,hidden=new Set()
+ let at=0
+ for(let j=0;j<word.length;j++){
+  if(word[j]===' '){at=0;continue}
+  if(stage===3||stage===2&&at||stage===1&&at%3===2)hidden.add(from+j)
+  at++
+ }
+ return hidden
+}
+// Buttons must not give away a spelling that the example is hiding.
+const spellName=(w,meaning)=>prefs.example&&!guideStage(w)?w:meaning
+// Tips and messages name a spell in English only while its example is still open.
+const openName=(w,meaning)=>guideStage(w)?meaning:w
+function growWord(w){
+ const helped=aided.has(w)
+ aided.delete(w)
+ if(helped)return
+ // At most one step in a battle, so repeating one spell cannot finish a word.
+ if(fight?.grew?.includes(w))return
+ const before=recallStage(w)
+ state.recall??={}
+ state.recall[w]=Math.min(recallSteps[2],recallScore(w)+1)
+ if(fight&&recallStage(w)>before)(fight.grew??=[]).push(w)
+}
+function slipWord(w){
+ const stage=recallStage(w)
+ if(!recallScore(w)||!prefs.fade)return
+ state.recall[w]=stage>1?recallSteps[stage-2]:0
+ if(stage)aided.set(w,true)
+}
+function toggleGuide(){
+ const field=casting.id==='practice'
+ if(field&&!practice.field){
+  practice.hint=!practice.hint
+  if(practice.hint)practice.helped=true
+  return
+ }
+ const r=inspectCast($('#word').value),w=guideWord(r),on=field?practice.hint:prefs.example
+ const set=v=>{if(field)practice.hint=v;else{prefs.example=v;save()}}
+ if(!on||guideMask(r).size){
+  // A lesson hides nothing and scores nothing, so it must not mark the word for real battles.
+  if(prefs.fade&&recallStage(w)&&!fight?.lesson)aided.set(w,true)
+  if(!on)set(true)
+  return
+ }
+ if(aided.get(w))aided.set(w,false)
+ // Nothing was hidden by the word itself, so the button turns examples off.
+ if(!guideMask(r).size)set(false)
+}
+function guideControls(r,hint){
+ const mask=guideMask(r),toggle=$('#cast [data-act=example]')
+ if(toggle)toggle.textContent=hint&&!mask.size?'お手本を隠す':'お手本を見る'
+ for(const b of document.querySelectorAll('#cast .hot [data-act^=select]')){
+  const j=Number(b.dataset.act.split('-')[1]),name=casting.dual?spellName(duo[j][0],duo[j][2]):spellName(words[j],jp[j])
+  if(b.lastChild.textContent!==name)b.lastChild.textContent=name
+ }
+ if(prefs.pad)document.querySelectorAll('.keys button').forEach(b=>b.classList.toggle('suggest',hint&&(r.mismatch?b.dataset.act==='erase':!mask.has(r.prefix)&&b.dataset.act==='key-'+r.target[r.prefix])))
+}
+const recallStars=w=>{const n=recallStage(w);return n?'<small class="recallStars" aria-label="おぼえた度 '+n+' / 3">'+'★'.repeat(n)+'☆'.repeat(3-n)+'</small>':''}
 
 // Update existing meters so that changes to HP and MP animate in place.
 function enemyTarget(){
@@ -4329,9 +4413,11 @@ async function checkPractice(r){
  const p=practice,q=p.question
  if(!r.ready){
   p.helped=true
+  if(p.field)slipWord(q.word)
   snd('bad')
   $('#feedback').className='err'
   $('#feedback').innerHTML=(p.hint?spellGuide(r)+' ':'')+r.error
+  guideControls(r,p.hint)
   if(r.mismatch&&!prefs.pad)$('#word').select()
   return
  }
@@ -4342,6 +4428,7 @@ async function checkPractice(r){
  state.study??={}
  const prev=state.study[q.word]
  state.study[q.word]={count:(prev?.count||0)+1,again:!q.clean,fixed:q.clean?(state.fail[q.word]||0):(prev?.fixed||0)}
+ if(q.clean)growWord(q.word)
  save()
  $('#word').readOnly=true
  $('#feedback').textContent='正解！　'+q.word
@@ -4909,7 +4996,7 @@ function titleKeys(e,k){
  }
 }
 function titleSettings(){
- const settings={sound:'効果音',music:'冒険の音楽',voice:'英語の読み上げ',example:'英語のお手本',pad:'文字パネルで入力'}
+ const settings={sound:'効果音',music:'冒険の音楽',voice:'英語の読み上げ',example:'英語のお手本',fade:'覚えた単語のお手本を隠す',pad:'文字パネルで入力'}
  panel('gear','設定',versionBadge()+saveAlert()+speedOptions()+Object.entries(settings).map(([k,n])=>button('toggle-'+k,'<span>'+n+'</span><b class="gold">'+(prefs[k]?'ON':'OFF')+'</b>','line','aria-pressed="'+prefs[k]+'"')).join('')+buttons(button('close','タイトルへ','ok')))
 }
 
@@ -5203,6 +5290,7 @@ async function collectWord(q){
  state.valeWords??={}
  state.valeWords[q.word]=(state.valeWords[q.word]||0)+1
  if(first)state.gold+=10
+ if(prefs.fade||!practice.hint)growWord(q.word)
  const earned=scrollCount()===6&&!has('owl')
  if(earned)state.items.push('owl')
  save();speak(q.word);snd('good')
@@ -5299,7 +5387,7 @@ function pauseBattle(away=false){
  speedOptions(true)+'<div class="box liveTips">'+
  '英単語を打って Enter で発動。敵の攻撃まで何度でも唱えられます。<br>'+
  '違う単語を続けて成功すると、攻撃魔法が最大30％強くなります。<br>'+
- '<b class="skyBlue">ICE</b> で次の一撃を軽減。残り1秒以内なら完全防御！<br>'+
+ '<b class="skyBlue">'+openName('ICE','氷の魔法')+'</b> で次の一撃を軽減。残り1秒以内なら完全防御！<br>'+
  '<b class="gold">大技</b> は「英文で反撃」か 0 キーで書き換えられます。</div>'+
  buttons(button('run','撤退する')+button('close','戦闘を再開','ok')))
 }
@@ -9411,8 +9499,8 @@ function statusLine(f){
  return [f.broken?'龍破':'',f.wet?'濡れ'+f.wet:'',f.toxin?'毒'+f.toxin:'',f.stun?'停止':f.burn?'炎上':''].filter(Boolean).join(' ')
 }
 function skillBar(dual,i){
- const bar=dual?duo.map((d,j)=>button('select-'+j,img(d[1])+(prefs.example?d[0]:d[2]),j===i?'active':'')).join(''):
-  [...elements,...support].map(j=>button('select-'+j,img(words[j])+'<span>'+(prefs.example?words[j]:jp[j])+'</span>','','aria-label="'+jp[j]+'　MP '+mpCosts[j]+'" title="'+jp[j]+'　MP '+mpCosts[j]+'　'+usage[j]+'" data-skill="'+j+'"')).join('')+
+ const bar=dual?duo.map((d,j)=>button('select-'+j,img(d[1])+spellName(d[0],d[2]),j===i?'active':'')).join(''):
+  [...elements,...support].map(j=>button('select-'+j,img(words[j])+'<span>'+spellName(words[j],jp[j])+'</span>','','aria-label="'+jp[j]+'　MP '+mpCosts[j]+'" title="'+jp[j]+'　MP '+mpCosts[j]+'　'+usage[j]+'" data-skill="'+j+'"')).join('')+
   button('palette','補助','moreSkills','title="風・光・育てる・回復と七属性を切り替える"')
  const duoBtn=done('mail')?button('dual',dual?'通常魔法':fight.cool?'あと'+fight.cool+'回':'連携魔法','linkMagic',fight.cool?'disabled':''):''
  return (dual?'':'<div id="reactions" role="group" aria-label="今使える属性の組み合わせ"></div>')+'<div class="hot'+(dual?' dual':' seven')+'">'+bar+duoBtn+'</div>'
@@ -9422,11 +9510,11 @@ function reactionChoices(f,selected){
  const row=$('#reactions')
  if(!row)return
  const options=[7,1,10].filter(i=>reactionOf(f,i))
- const key=options.map(i=>i+(spellPlan(i).error?'x':'o')).join(',')+Number(prefs.example)
+ const key=options.map(i=>i+(spellPlan(i).error?'x':'o')).join(',')+options.map(i=>spellName(words[i],jp[i]))
  if(row.dataset.options!==key){
   row.dataset.options=key
   row.innerHTML=options.map(i=>{
-   const effect=reactionOf(f,i),name=prefs.example?words[i]:jp[i]
+   const effect=reactionOf(f,i),name=spellName(words[i],jp[i])
    const error=spellPlan(i).error
    const caption=error?'MP不足':effect==='氷結'?'完全防御':effect
    const detail=(i===10?'毒':'水')+'から'+jp[i]+'で'+effect+'　MP '+mpCosts[i]
@@ -10280,11 +10368,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.6.1'
+const gameVersion='4.7.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'hourglass','すぐに始まる','タイトルに必要な絵だけを先に読み込み、残りは遊んでいる間に読み込みます。戦う相手の絵が届くまで、敵の攻撃は始まりません。')+
+ panel('versions','バージョン情報',row(gameVersion,'book','思い出して書こう','正しく書けた単語から、お手本の文字が少しずつ隠れます。間違えたときはお手本が戻ります。「お手本を見る」や設定でいつでも表示できます。')+
+ row('4.6.1','hourglass','すぐに始まる','タイトルに必要な絵だけを先に読み込み、残りは遊んでいる間に読み込みます。戦う相手の絵が届くまで、敵の攻撃は始まりません。')+
  row('4.6.0','WIND','スマホで遊びやすく','戦闘中の文字とボタンを大きくしました。攻撃予告は1行に収まり、狙われる相手とダメージがいつも見えます。スマホで初めて遊ぶときは文字パネルから始まり、入力欄の左の絵でキーボードに切り替えられます。')+
  row('4.5.1','shield','冒険の記録を守る','セーブデータが壊れても、直せる部分や前回の記録から再開できます。別のタブで進めた記録を、古い画面が上書きしなくなりました。一時停止中に枠の外を触っても、戦闘は再開しません。')+
  row('4.5.0','GROW','まとめて育成','攻撃・防御・体力・魔力から伸ばしたい能力を選択。ソルとセレナの変化を見てから、残りの成長ポイントを一度に振り分けられます。')+
@@ -11001,10 +11090,8 @@ function dispatch(act){
  case 'practice':newPractice();break
  case 'retrywords':startBattleReview();break
  case 'pad':case 'example':
-  if(cmd==='example'&&casting.id==='practice'){
-   practice.hint=!practice.hint
-   if(practice.hint)practice.helped=true
-  }else{prefs[cmd]=!prefs[cmd];save()}
+  if(cmd==='example')toggleGuide()
+  else{prefs.pad=!prefs.pad;save()}
   startCast(casting.id,casting.i,$('#word').value,casting.dual,casting.focus);break
  case 'key':case 'erase':
   let el=$('#word');el.value=cmd==='key'?(el.value+k).slice(0,el.maxLength):el.value.slice(0,-1);feedback();focusWord();break
