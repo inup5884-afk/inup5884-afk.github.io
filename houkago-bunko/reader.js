@@ -453,7 +453,7 @@ function launch(){
     !links[i+1]||i>0&&!nodes[b.night?.start]||b.list.some(x=>!ends[x]))||
     wordList.length!==272||Object.keys(pictureNames).length!==70||pictureAlbum.total.length!==180||returnsByEdge.size!==17||
     Object.keys(ends).length!==441||Object.keys(sideStories).length!==45||
-    Object.keys(nodes).length!==1258||Object.values(nodes).reduce((sum,n)=>sum+n.pages.length,0)!==4807||
+    Object.keys(nodes).length!==1285||Object.values(nodes).reduce((sum,n)=>sum+n.pages.length,0)!==4930||
     Object.values(nodes).some(n=>!n.pages.length||n.next.a&&!signals[n.id]))return;
  store.read();revealLastBook();
  const lastRead=library.findIndex(b=>b.id===db.last);

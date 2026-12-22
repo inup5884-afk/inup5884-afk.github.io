@@ -4,7 +4,7 @@
 const returnsByEdge=new Map();
 function routeScene(path,index=path.length-1){
  const id=path[index];
- return returnsByEdge.get(path[index-1]+'>'+id)||nodes[id]
+ return returnsByEdge.get(path[index-1]+'>'+id)||variantFor(path,index)||nodes[id]
 }
 (()=>{
  function follow(v,to,location,from,text){

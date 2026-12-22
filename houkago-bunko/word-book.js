@@ -65,7 +65,7 @@ const wordBook=(()=>{
    readingActivity.event('word',w.word)
  }
  const tagged=new WeakMap(),index=new Map();
- for(const n of [...Object.values(nodes),...returnsByEdge.values(),...schoolTales.scenes]){
+ for(const n of [...Object.values(nodes),...returnsByEdge.values(),...sceneVariants.map(v=>v.scene),...schoolTales.scenes]){
    n.pages.forEach((p,j)=>{
      if(!tagged.has(p)){
        const list=[...new Set(Array.from(p.line.matchAll(pattern),m=>forms.get(m[0]).w))];

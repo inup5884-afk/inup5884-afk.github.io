@@ -97,17 +97,19 @@ desc('v9_track','走ったあとは残り20分。もう時計台には寄り道�
 for(const [k,info] of Object.entries(week)){
  if(k==='z'||k==='back')continue;
  let id='v13_'+k,count=k.split('a').length-1;
- if(k.length>=4&&count>=3){
+ const together=k.length===6&&k[0]+k[2]+k[4]==='bbb';
+ // On the last day the rope already leads to the cloth and the lights.
+ if(k.length>=4&&count>=3&&!together&&!(k.length===6&&k[2]+k[4]==='aa')){
  add(id,'照明と衣装を組み合わせた試演をする','v13_test',{after:[1307]})
  desc(id,'魔法を三度以上使った。使い方がわかってきた。')
  }
- if(k.length===6&&k[0]+k[2]+k[4]==='bbb'){
- add(id,'千秋に開演の合図を頼む','v13_3')
+ if(together){
+ add(id,'千秋と、手作りの照明を試す','v13_test')
  desc(id,'千秋と過ごした三日間。今なら一緒に舞台を作れる。')
  }
  if(k.length===6&&k[5]==='b'&&count>0)add(id,'伊吹に、魔法が解けるまで待ってもらう','v13_5')
 }
-S('v13_test','光の仕込み','演劇部・試演の日','anime','love','千秋の衣装を光が通る。星空の模様を、今度こそ自分たちの手で。\n二人で照明の色を少しずつ変えながら、本番の幕が上がるのを待った。','v13_7')
+S('v13_test','光の仕込み','演劇部・幕のそば','anime','love','千秋の衣装を光が通る。舞台の景色を、今度こそ自分たちの手で。\n二人で照明の色を少しずつ変えながら、本番の幕が上がるのを待った。','v13_7')
 // A second discovery on a replay opens one more path, independently for each title.
 add('v5_z','梢と二人で一つずつ願う','v5_pair',{after:[506]})
 S('v5_pair','三つの鈴','石段・梢と二人','art5','spring','「一個目は、梢が明日ベストを出すこと！」／「待って、タイムは自分で出したい。そっちの願い、戻せる？」\n私は二つ目の鈴を鳴らして、記録の願いを消した。三つ目なら、いい使い方を知ってる。','v5_6')
