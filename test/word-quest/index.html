@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="version" content="4.5.0">
+<meta name="version" content="4.5.1">
 <meta name="theme-color" content="#16243a">
 <title>WORD QUEST 〜言葉の魔法使い〜</title>
 <style>:root{--navy:#10203b;--blue:#233d61;--gold:#f8cf78;--pale:#fff0be;--white:#fffbed;--edge:#925320;--shade:#0b1326;--shadow:0 .18rem .36rem #06132680;--rim:inset 0 0 0 1px #fff1b5,inset 0 0 0 3px #b07632,0 0 0 1.5px #462b1a,0 .24rem .32rem #06132688;--plate:linear-gradient(170deg,#30476a,#16294a 48%,#0e1931);--latin:Georgia,'Times New Roman',serif;--jp:'Yu Gothic UI','Hiragino Kaku Gothic ProN','Meiryo',sans-serif;font:clamp(12px,min(1.13vw,1.96vh),24px) var(--jp);color:var(--white);font-weight:700;background:#101a30}
@@ -2400,6 +2400,154 @@ b.gold,.gold{color:var(--gold)}
 })(globalThis);
 
 
+// Checks one stored adventure. Pure: storage, backups and messages live in game.js and title.js.
+const guardNums = ['xp', 'gold', 'pots', 'best', 'combo', 'casts']
+const guardObjs = ['done', 'words', 'fail']
+const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices']
+const guardOptArrs = ['ranks', 'forge', 'reactions', 'fish', 'look', 'kit', 'savedLooks']
+const guardOptNums = ['ore', 'ethers', 'caught', 'toNext', 'restSteps', 'quietLeft']
+
+function guardHas(o, k) {
+ return Object.prototype.hasOwnProperty.call(o, k)
+}
+
+function guardIsPlain(v) {
+ return v !== null && typeof v === 'object' && !Array.isArray(v)
+}
+
+function guardNonNeg(v) {
+ return Number.isFinite(v) && v >= 0
+}
+
+function guardClampZone(v, last) {
+ const n = Math.floor(v)
+ return n <= 0 ? 0 : n > last ? last : n
+}
+
+function guardValidZone(v, last) {
+ return Number.isInteger(v) && v >= 0 && v <= last
+}
+
+function guardClone(v) {
+ if (Array.isArray(v)) return v.map(guardClone)
+ if (guardIsPlain(v)) {
+  const o = {}
+  for (const k of Object.keys(v)) {
+   if (k === '__proto__') continue
+   o[k] = guardClone(v[k])
+  }
+  return o
+ }
+ return v
+}
+
+function guardCheckOpt(raw, state, keys, check, fix) {
+ for (const k of keys) {
+  if (!guardHas(raw, k) || raw[k] === null) continue
+  if (!check(raw[k])) {
+   delete state[k]
+   fix(k)
+  }
+ }
+}
+
+function repairSave(text, base, lastZone) {
+ if (text == null) return {status: 'new', state: guardClone(base), fixed: []}
+ let raw
+ if (typeof text === 'string') {
+  try {
+   raw = JSON.parse(text)
+  } catch (e) {}
+ }
+ if (!guardIsPlain(raw)) return {status: 'broken', state: guardClone(base), fixed: []}
+
+ const state = guardClone(base)
+ for (const k of Object.keys(raw)) {
+  if (k === '__proto__') continue
+  state[k] = guardClone(raw[k])
+ }
+
+ const fixed = []
+ const fix = k => {
+  if (!fixed.includes(k)) fixed.push(k)
+ }
+
+ const hasZone = guardHas(raw, 'zone')
+ const hasReach = guardHas(raw, 'reach')
+ if (hasZone) {
+  if (Number.isFinite(raw.zone)) {
+   const z = guardClampZone(raw.zone, lastZone)
+   if (z !== raw.zone) fix('zone')
+   state.zone = z
+  } else {
+   state.zone = hasReach && guardValidZone(raw.reach, lastZone) ? raw.reach : base.zone
+   fix('zone')
+  }
+ }
+ if (hasReach) {
+  if (Number.isFinite(raw.reach)) {
+   const r = guardClampZone(raw.reach, lastZone)
+   if (r !== raw.reach) fix('reach')
+   state.reach = r
+  } else {
+   state.reach = state.zone
+   fix('reach')
+  }
+ }
+ if (state.reach < state.zone) {
+  state.reach = state.zone
+  if (hasReach) fix('reach')
+ }
+
+ if (guardHas(raw, 'hp')) {
+  if (!Array.isArray(raw.hp) || raw.hp.length !== 2) {
+   state.hp = guardClone(base.hp)
+   fix('hp')
+  } else {
+   for (const i of [0, 1]) {
+    if (!guardNonNeg(raw.hp[i])) {
+     state.hp[i] = base.hp[i]
+     fix('hp')
+    }
+   }
+  }
+ }
+
+ for (const k of guardNums) {
+  if (guardHas(raw, k) && !guardNonNeg(raw[k])) {
+   state[k] = base[k]
+   fix(k)
+  }
+ }
+
+ if (guardHas(raw, 'items')) {
+  if (!Array.isArray(raw.items)) {
+   state.items = guardClone(base.items)
+   fix('items')
+  } else {
+   const clean = raw.items.filter(x => typeof x === 'string')
+   if (clean.length !== raw.items.length) {
+    state.items = clean
+    fix('items')
+   }
+  }
+ }
+
+ for (const k of guardObjs) {
+  if (guardHas(raw, k) && !guardIsPlain(raw[k])) {
+   state[k] = guardIsPlain(base[k]) ? guardClone(base[k]) : {}
+   fix(k)
+  }
+ }
+
+ guardCheckOpt(raw, state, guardOptObjs, guardIsPlain, fix)
+ guardCheckOpt(raw, state, guardOptArrs, Array.isArray, fix)
+ guardCheckOpt(raw, state, guardOptNums, guardNonNeg, fix)
+ guardCheckOpt(raw, state, ['town'], v => v === 0 || v === 1 || v === 2, fix)
+
+ return {status: fixed.length ? 'repaired' : 'ok', state, fixed}
+}
+
 'use strict'
 const $=s=>document.querySelector(s), game=$('#game'), canvas=$('#world'), ctx=canvas.getContext('2d')
 const img=(k,cls='')=>'<img draggable="false" alt="" class="'+cls+'" src="'+art[k]+'">'
@@ -2411,19 +2559,80 @@ const load=(k,base)=>{try{return Object.assign(base,JSON.parse(localStorage.getI
 const sideKey=dataKey+'.air',slotKey=dataKey+'.slot'
 let side=load(slotKey,{side:false}).side===true
 const airSave=()=>({...emptySave(),zone:5,reach:5,hp:[114,102],xp:244,items:['staff'],gold:180,pots:4})
-let state=side?load(sideKey,airSave()):load(dataKey,emptySave()), prefs=load(optKey,{example:true,pad:false,music:false,sound:true,voice:false}),saved=true
+// Chapter count is checked against the finished scene list in save-guard-test.cjs.
+const lastZone=24
 const slots=new Map(),pendingSlots=new Set()
+// The text this page last read or wrote. A different text means another tab saved.
+const seenText=new Map(),damaged=new Map(),recovered=new Map()
+let conflict=''
+const storedText=key=>{try{return localStorage.getItem(key)}catch{return null}}
+const saveBase=key=>key===sideKey?airSave():emptySave()
+// Read without claiming the slot. Damage is noted here and copied aside before any write.
+function readSave(key){
+ const text=storedText(key),r=repairSave(text,saveBase(key),lastZone)
+ if(r.status==='new'||r.status==='ok')return {...r,text}
+ damaged.set(key,text)
+ let source=r.status
+ // A readable save that lost its progress is worse than the copy from the last good visit.
+ if(r.status==='broken'||r.fixed.some(k=>['zone','xp','done','items'].includes(k))){
+  const old=repairSave(storedText(key+'.last'),saveBase(key),lastZone)
+  if(old.status==='ok'){r.state=old.state;source='last'}
+ }
+ recovered.set(key,source)
+ return {...r,text}
+}
+function adoptSave(key){
+ const r=readSave(key)
+ seenText.set(key,r.text);slots.delete(key);pendingSlots.delete(key)
+ if(conflict===key)conflict=''
+ return r.state
+}
+// Keep up to three damaged originals. If this fails, the original must not be replaced.
+function keepDamaged(key){
+ if(!damaged.has(key))return
+ const text=damaged.get(key),id=key+'.damaged'
+ let list=[]
+ try{list=JSON.parse(localStorage.getItem(id))}catch{}
+ if(!Array.isArray(list))list=[]
+ if(!list.includes(text))localStorage.setItem(id,JSON.stringify([...list,text].slice(-3)))
+ damaged.delete(key)
+}
+const otherWrote=key=>{const now=storedText(key);return now!==null&&now!==(seenText.get(key)??null)}
+let state=adoptSave(side?sideKey:dataKey), prefs=load(optKey,{example:true,pad:false,music:false,sound:true,voice:false}),saved=true
+for(const key of [dataKey,sideKey]){
+ try{
+  const r=readSave(key),hurt=damaged.has(key)
+  keepDamaged(key)
+  if(hurt){
+   // The original is safe now, so the repaired record can take its place.
+   const text=recovered.get(key)==='broken'?null:JSON.stringify(r.state)
+   if(text===null)localStorage.removeItem(key)
+   else localStorage.setItem(key,text)
+   if(key===(side?sideKey:dataKey))seenText.set(key,text)
+  }
+  if(r.status==='ok'&&localStorage.getItem(key+'.last')!==r.text)localStorage.setItem(key+'.last',r.text)
+ }catch{}
+}
 function save(){
  const key=side?sideKey:dataKey
  slots.set(key,state);pendingSlots.add(key)
  try{
+  let failure=null
   for(const id of pendingSlots){
-   localStorage.setItem(id,JSON.stringify(slots.get(id)))
-   pendingSlots.delete(id)
+   // One slot that cannot be written must not hold back the other or the settings.
+   try{
+    localStorage.getItem(id)
+    if(otherWrote(id)){conflict=id;continue}
+    keepDamaged(id)
+    const text=JSON.stringify(slots.get(id))
+    localStorage.setItem(id,text)
+    seenText.set(id,text);pendingSlots.delete(id)
+   }catch(e){failure=e}
   }
   localStorage.setItem(slotKey,JSON.stringify({side}))
   localStorage.setItem(optKey,JSON.stringify(prefs))
-  saved=true
+  if(failure)throw failure
+  saved=!pendingSlots.size
  }catch{
   if(saved)toast('保存できません。ページを閉じる前に設定から再試行してください。',5300)
   saved=false
@@ -3284,6 +3493,7 @@ function effect(){
 function render(now){
  clockNow=now;let dt=Math.min((now-last)/1000,.16);last=now
  if(arena){advanceDuel();drawArena();requestAnimationFrame(render);return}
+ if(conflict&&!menu&&!locked)conflictPanel()
  if(onTitle){requestAnimationFrame(render);return}
  if(menu==='dressing')paintDressing(now)
  if(timed())tickBattle()
@@ -3351,14 +3561,19 @@ const duo=[
  ['WIND DANCE','tempest','風の舞','追撃を発動し、2人のHPを22回復']]
 const castText=c=>c.id==='practice'?practice.question.word:c.sent?c.sent[2]:c.focus?'FOCUS':c.dual?duo[c.i][0]:words[c.i]
 const canLink=()=>fight&&done('mail')&&fight.cool===0&&!casting?.sent
-const hasSide=()=>slots.has(sideKey)||load(sideKey,{}).zone>=5
+const hasSide=()=>slots.has(sideKey)||storedText(sideKey)!==null
 function readAdventure(air){
  const key=air?sideKey:dataKey
- return slots.get(key)??load(key,air?airSave():emptySave())
+ // Memory wins only while it holds progress that storage has not accepted.
+ return pendingSlots.has(key)?slots.get(key):readSave(key).state
+}
+function takeAdventure(air){
+ const key=air?sideKey:dataKey
+ return pendingSlots.has(key)?slots.get(key):adoptSave(key)
 }
 function changeSlot(){
  rememberWalk();save();side=!side
- state=readAdventure(side)
+ state=takeAdventure(side)
  state.started=true;initMana();awakening=null
  closePanel();toast('',1);restoreField(state.inVale===true);save();snd('move')
  if(side&&!state.town&&!inVale&&state.zone===5&&!done('mail'))story()
@@ -4246,6 +4461,7 @@ function showTitle(){
 }
 function startJourney(alternate=false){
  if(!onTitle)return
+ refreshTitleSave()
  audioInit();snd('good')
  onTitle=false;$('#title').hidden=true;$('#title').replaceChildren();$('#hud').inert=false;game.classList.remove('intro')
  closePanel()
@@ -4259,6 +4475,56 @@ function startJourney(alternate=false){
   if(!enter)toast('地面をタップして移動　◆　「！」を押すと目的地へ',3300)
  }
  save()
+}
+// Nothing is unsaved on the title, so the newest record can simply be used.
+function refreshTitleSave(){
+ const key=side?sideKey:dataKey
+ if(!onTitle||pendingSlots.has(key)||!otherWrote(key))return false
+ state=adoptSave(key);initMana();awakening=null
+ hasRecord=journeyStarted(state)
+ return true
+}
+function noticeOtherTab(){
+ if(document.hidden)return
+ const key=side?sideKey:dataKey
+ if(onTitle){if(!arena&&!menu&&refreshTitleSave())showTitle()}
+ else if(otherWrote(key))conflict=key
+}
+window.addEventListener('storage',noticeOtherTab)
+window.addEventListener('pageshow',noticeOtherTab)
+document.addEventListener('visibilitychange',noticeOtherTab)
+const slotTitle=key=>key===sideKey?'別枠':'本編'
+// Shown by the renderer as soon as no animation or other panel is in the way.
+function conflictPanel(){
+ const other=readSave(conflict).state,mine=slots.get(conflict)??state
+ const row=(name,s)=>'<div class="line">'+img('journal')+'<span><strong>'+name+'</strong><small>第'+chapter(s.zone)+'章　Lv. '+levelOf(s)+'　'+s.gold+' G</small></span></div>'
+ panel('conflict','別の画面で冒険が進んでいます','<p>「'+slotTitle(conflict)+'」が別のタブか画面で保存されました。どちらの記録を使いますか？</p>'+
+  row('別の画面の記録',other)+row('この画面の記録',mine)+note('選ばなかった記録は使えなくなります。')+
+  buttons(button('keepSave','この画面を使う')+button('takeSave','別の画面を使う','ok')))
+}
+function settleConflict(mine){
+ const key=conflict
+ if(!key)return closePanel()
+ conflict=''
+ if(mine){
+  // Accept the text on disk as seen, then replace it with this page's record.
+  seenText.set(key,storedText(key))
+  closePanel();save();return
+ }
+ const current=key===(side?sideKey:dataKey),next=adoptSave(key)
+ if(!current){closePanel();save();return}
+ fight=null;locked=false;fx.length=0;closeCast();closePanel()
+ state=next;initMana();awakening=null;saved=!pendingSlots.size
+ onTitle=true;hasRecord=journeyStarted(state)
+ hud();showTitle()
+ toast('別の画面の記録を読み込みました',2300)
+}
+function recoveryNotice(){
+ if(!recovered.size)return
+ const text={last:'前回開いたときの記録に戻しました。',repaired:'読めない部分だけを直しました。',broken:'読み取れなかったため、最初からになります。'}
+ panel('recovered','セーブデータを確認しました',[...recovered].map(([key,how])=>'<div class="line">'+img('journal')+'<span><strong>'+slotTitle(key)+'</strong><small>'+text[how]+'</small></span></div>').join('')+
+  note(damaged.size?'元のデータを控えられませんでした。ブラウザの空き容量を確認してください。':'元のデータは消さずに、このブラウザに控えてあります。')+buttons(button('close','タイトルへ','ok')))
+ recovered.clear()
 }
 function saveAlert(){
  return saved?'':'<div class="saveAlert" role="alert"><strong>冒険を保存できませんでした</strong><p>ページを閉じると、保存できていない分は失われます。ブラウザの保存設定や空き容量を確認してください。</p>'+button('retrySave','保存を再試行','ok')+'</div>'
@@ -4294,7 +4560,7 @@ function adventureBooks(){
 function resumeBook(air){
  const first=air&&!hasSide()&&!side
  if(air!==side){
-  side=air;state=readAdventure(air);initMana();awakening=null
+  side=air;state=takeAdventure(air);initMana();awakening=null
  }
  startJourney()
  if(first)story()
@@ -5778,6 +6044,7 @@ function setDuelBook(id){
 const ringKeys=[['A','S','D','F'],['J','K','L',';']]
 const ringOptions=['初級','中級','上級']
 const ringStore=load(ringKey,{mode:0,tier:1,hero:0,stats:[]})
+if(!Array.isArray(ringStore.stats))ringStore.stats=[]
 const ringCounter=i=>i===3?3:(i+1)%3
 const ringLabel=i=>arena.mode?(i+1)+'P':i?'CPU':'1P'
 const ringSlot=()=>ringBook.id*8+(arena.target===2?4:0)+(arena.mode?3:arena.tier)
@@ -9691,11 +9958,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.5.0'
+const gameVersion='4.5.1'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'GROW','まとめて育成','攻撃・防御・体力・魔力から伸ばしたい能力を選択。ソルとセレナの変化を見てから、残りの成長ポイントを一度に振り分けられます。')+
+ panel('versions','バージョン情報',row(gameVersion,'shield','冒険の記録を守る','セーブデータが壊れても、直せる部分や前回の記録から再開できます。別のタブで進めた記録を、古い画面が上書きしなくなりました。一時停止中に枠の外を触っても、戦闘は再開しません。')+
+ row('4.5.0','GROW','まとめて育成','攻撃・防御・体力・魔力から伸ばしたい能力を選択。ソルとセレナの変化を見てから、残りの成長ポイントを一度に振り分けられます。')+
  row('4.4.0','journal','冒険の書と決闘の合図','タイトルから本編と別枠の現在地や次の目標を見て再開できます。地図から記録を替えても位置を保持。対戦ではふたりの合図で、3秒後に再開できます。')+
  row('4.3.0','villager2','騎士団長の課題と旅の絵はがき','戦闘で属性魔法の候補や追撃ダメージを表示。放電・氷結・起爆を使い七星城で騎士団の誓いを書き換えよう。全10章の仲間から絵はがきも届きます。')+
  row('4.2.0','hat0','コーデ帳と決闘場のきせかえ','武器屋と防具屋で見た目用にも購入できます。武器の属性別の攻撃力も比較。見た目装備で記録した3種類のコーデは、決闘場の名前ボタンからも選べます。')+
@@ -10362,7 +10630,7 @@ document.addEventListener('pointerdown',audioInit)
 function dispatch(act){
  if(locked||!act)return
  const [cmd,k]=act.split('-'),i=+k
- if(onTitle&&!['arena','start','explore','help','gear','toggle','pace','close','versions','records','openbook','retrySave'].includes(cmd))return
+ if(onTitle&&!['arena','start','explore','help','gear','toggle','pace','close','versions','records','openbook','retrySave','keepSave','takeSave'].includes(cmd))return
  if(casting&&!menu&&!['pad','key','erase','back','example','say','select','run','drink','dual','focus','ether','counter','pause','palette'].includes(cmd))return
  if(timed()&&!menu){const current=casting;tickBattle();if(locked||current!==casting)return}
  snd('tap')
@@ -10382,6 +10650,8 @@ function dispatch(act){
   else settings()
   if(saved)$('#overlay h2')?.insertAdjacentHTML('afterend','<p role="status" class="gold">このブラウザに保存しました。</p>')
   break
+ case 'keepSave':settleConflict(true);break
+ case 'takeSave':settleConflict(false);break
  case 'explore':startJourney(true);break
  case 'help':manual();break
  case 'field':changeField();break
@@ -10453,12 +10723,15 @@ function dispatch(act){
  case 'again':closePanel();battle('dragon');break
  case 'reset':
   panel('reset','新しい冒険','<p>「'+(side?'別枠':'本編')+'」の記録を消して、'+(side?'第2章の空港':'第1章の草原')+'からやり直しますか？</p>'+note('もう一方の記録は残ります。消した記録は元に戻せません。')+buttons(button('close','やめる')+button('fresh','記録を消して始める','ok')));break
- case 'fresh':state=side?airSave():emptySave();region(state.zone,false);break
+ case 'fresh':
+  try{localStorage.removeItem((side?sideKey:dataKey)+'.last')}catch{}
+  state=side?airSave():emptySave();region(state.zone,false);break
  }
 }
 $('#action').dataset.act='near'
 game.addEventListener('click',e=>{
- if(e.target===$('#overlay')){closePanel();return}
+ // A stray tap beside these panels must not restart the enemy's clock.
+ if(e.target===$('#overlay')){if(!['paused','run'].includes(menu))closePanel();return}
  const b=e.target.closest('[data-act]')
  if(b&&!b.disabled&&(!menu||b.closest('#overlay')))dispatch(b.dataset.act)
 })
@@ -10526,11 +10799,16 @@ fitViewport()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)held.clear()})
 async function boot(){
  await Promise.all(Object.entries(art).map(([key,url])=>new Promise((resolve,reject)=>{
- let i=images[key]=new Image();i.onload=resolve;i.onerror=()=>reject(key);i.src=url
+ let i=images[key]=new Image();i.onload=resolve;i.onerror=()=>reject(Error('image '+key));i.src=url
  })))
  initMana();cast=SolSerena.create(images)
- hud();showTitle();$('#load').hidden=true
+ hud();showTitle();$('#load').hidden=true;recoveryNotice()
  requestAnimationFrame(render)
 }
-boot().catch(e=>{$('#load').textContent='画像を読み込めませんでした　'+e;console.error(e)})
+boot().catch(e=>{
+ console.error(e)
+ const image=/^image /.test(e.message)
+ $('#load').innerHTML='WORD QUEST<div class="bootError">'+(image?'画像を読み込めませんでした。':'ゲームを始められませんでした。')+'<br>冒険の記録は消えていません。<br><button type="button" class="btn">もう一度読み込む</button></div>'
+ $('#load button').onclick=()=>location.reload()
+})
 </script></body></html>
