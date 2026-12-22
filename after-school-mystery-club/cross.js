@@ -129,7 +129,7 @@ const Cross=(()=>{
    <div class="courtQuote">${arrow('‹',(s.index+2)%3,'前の証言')}<div aria-live="polite"><div class="whoLine"><b>${hit?cast[r.lead]:t.name}</b><small>${tag}</small>${talk?`<div class="numbered">${tabs}</div>`:''}</div><p>${words}</p></div>${arrow('›',(s.index+1)%3,'次の証言')}</div>
    <div class="courtTip">${aide}</div>
    <div class="actions">${controls}</div>
-   <div class="minor">${heart&&id===0&&s.pressed.includes(id)?chip('loveWhisper','内緒の証言','heart'):''}${talk&&!special()?chip('investigate','現場へ戻る')+(g.c<3&&!g.heard?chip('reason','今の情報で推理へ'):''):''}${!special()&&g.heard&&!hit?chip('hrRest','確かめるのをやめる'):''}${!hit?chip('xNotes','証言記録','book'):''}</div>
+   <div class="minor">${heart&&id===0&&s.pressed.includes(id)?chip('loveWhisper','内緒の証言','heart'):''}${talk&&!special()?chip('investigate','現場へ戻る')+(g.c<3&&!g.heard?chip('reason','今の情報で推理へ'):''):''}${!special()&&g.heard&&!Heart.needsProof(g)&&!hit?chip('hrRest','確かめるのをやめる'):''}${!hit?chip('xNotes','証言記録','book'):''}</div>
   </section>`,'dusk stand');
  }
  function register(state,t){

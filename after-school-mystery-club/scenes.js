@@ -60,8 +60,8 @@ function showdown(){
  const way=Heart.path(g);
  const tag=push?'反証':way==='proof'?'言い直した証言':'話してくれたこと';
  const words=push?`「${v.facts[v.proof][0]}」を見て。${fieldCases[g.c].variants[g.v][4]}`:Heart.words(g,v);
- const controls=push?gold('listen','返事を聞く','heart'):gold('reason',g.c===6&&!g.verdict?'公開審議へ':g.c>=5&&!g.rebuilt?'時系列を組み立てる':'推理に進む','play');
- const more=push||!way?'':way==='heart'?bt('evidence','証拠でも確かめる','lens'):Heart.available(g)?bt('empathy','気持ちも聞く','heart'):'';
+ const controls=push?gold('listen','返事を聞く','heart'):Heart.needsProof(g)?gold('evidence','話を証拠で確かめる','lens'):gold('reason',Split.pending(g)?'推理に進む':g.c===6&&!g.verdict?'公開審議へ':g.c>=5&&!g.rebuilt?'時系列を組み立てる':'推理に進む','play');
+ const more=push||!way||Heart.needsProof(g)?'':way==='heart'?bt('evidence','証拠でも確かめる','lens'):Heart.available(g)?bt('empathy','気持ちも聞く','heart'):'';
  const whom=push?g.lead:id;
  draw(pics[g.c],header('証言対決')+`<section class="debate ${mode}">
  <div class="showFaces ${g.lead===1?'swap':''}">${player}${other}<div class="divide"></div>

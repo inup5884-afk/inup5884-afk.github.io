@@ -34,6 +34,9 @@ function deal(size){
  for(let i=size-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a;
 }
+function toDeduction(){
+ if(g.c===6&&!g.verdict)commit({stage:'hearing',hearingPage:0});else prepareSequence();
+}
 function prepareSequence(){
  const rows=sequenceFor(g.c,g.v);
  if(!rows||g.rebuilt)return commit({stage:'reason',answers:[],edit:null});

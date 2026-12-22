@@ -20,6 +20,8 @@ const Heart=(()=>{
   return heart&&proof?'both':heart?'heart':proof?'proof':'';
  }
  const available=r=>!!script(r)&&!state(r)&&path(r)!=='heart';
+ // From chapter six the rebuttal is part of the case, so a talk alone does not settle it.
+ const needsProof=r=>r.c>=5&&path(r)==='heart';
  function begin(r,look,order){
   return available(r)?{step:'open',look,order,reply:null,topic:null}:null;
  }
@@ -49,7 +51,7 @@ const Heart=(()=>{
   draw(pics[g.c],header('気持ちを聞く')+`<section class="interview hrTalk"><div class="portrait" style="${artwork(id)}"></div><div class="answerbox">
    <div class="paper arrive"><div class="over">${{open:'声のかけ方を選ぶ',topic:'何を気にしているのかな',yes:'話してくれたこと',no:'今日はここまで'}[h.step]}</div><h2>${name}</h2>
    <p class="leadline">${said}</p><p class="hrLook">${note}</p>${list}
-   ${list?`<p class="dim bdNote">声をかけたら、やり直しはできません。しぐさをよく見て選ぼう。${g.heard?'':'うまくいかなくても、証拠で確かめられます。'}</p>`:''}
+   ${list?`<p class="dim bdNote">声をかけたら、やり直しはできません。しぐさをよく見て選ぼう。${g.heard?'':g.c>=5?'話を聞けたあとも、証拠で確かめます。':'うまくいかなくても、証拠で確かめられます。'}</p>`:''}
    <div class="actions">${buttons}</div></div></div></section>`);
  }
  function start(){
@@ -58,8 +60,8 @@ const Heart=(()=>{
   modal('今は、そっとしておこう',`<div class="item">${Players.expression(1-g.lead,'',2)}<span><b>${cast[1-g.lead]}</b>これ以上聞くと、困らせちゃいそう。証言と証拠を比べて、食い違うところを探そう。</span></div><div class="actions">${gold('close','対決に戻る')}</div>`);
  }
  function act(a,i){
-  // Checking the evidence after a talk is optional, so it can be left at any time.
-  if(a==='hrRest'){if(g.stage==='battle'&&g.heard&&g.verify)commit({verify:false});return}
+  // Where checking the evidence after a talk is optional, it can be left at any time.
+  if(a==='hrRest'){if(g.stage==='battle'&&g.heard&&g.verify&&!needsProof(g))commit({verify:false});return}
   if(!active(g))return;
   const h=g.heart;
   switch(a){
@@ -76,6 +78,6 @@ const Heart=(()=>{
     break;
   }
  }
- return {scripts,script,active,available,path,keep,lines,begin,answer,words,after,summary,show,start,act};
+ return {scripts,script,active,available,path,needsProof,keep,lines,begin,answer,words,after,summary,show,start,act};
 })();
 if(typeof module!=='undefined')module.exports=Heart;

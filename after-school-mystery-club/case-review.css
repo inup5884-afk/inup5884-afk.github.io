@@ -121,3 +121,4 @@
 .fnList .on{border:1px solid var(--accent,#90284c);color:var(--accent,#90284c);background:#fffdf7}
 .fnDesk h2+.list{margin-top:14px}
 .hrTalk .hrLook{margin-block:12px;padding:8px 14px;border-left:3px solid var(--accent,#90284c);font:600 15px/1.8 var(--sans)}
+.slDesk h2+.crNote{margin-top:14px}
