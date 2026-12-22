@@ -855,6 +855,123 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
  #end h2{line-height:1.3}
  #end .stats b{line-height:1.25}
 }
+
+#tourBar{display:grid;grid-template-columns:1.18fr .94fr 1.16fr;gap:clamp(4px,1.4vw,9px)}
+#tourBar button{position:relative;min-height:clamp(38px,5.6dvh,54px);min-width:0;display:flex;align-items:center;justify-content:center;gap:.26em;background:linear-gradient(#49307fee,#261c57);border:1px solid #cda7ff;box-shadow:inset 0 2px 1px #ffffff36,0 3px 0 #181235,0 4px 9px #09072380;border-radius:16px;color:#fff8fd;font:900 clamp(12px,3.44vw,17px)/1.15 var(--reading);white-space:nowrap}
+#tourBar #openTour{background:linear-gradient(#ffade5,#fc65a7);border-color:#fff4fc;color:#451943;box-shadow:inset 0 2px #ffffff9e,0 3px 0 #9b296c,0 4px 9px #09072380}
+#tourBar #openDaily{color:#fff2b5;border-color:#ffe377}
+#dayCount{color:#ffed84;font-variant-numeric:tabular-nums}
+#openDaily.due:after{content:'';background:#fc5786;position:absolute;top:-3px;right:1px;width:8px;height:8px;border-radius:50%;border:1.5px solid white}
+#tourBar #openRule{color:#affff8}
+#tourBar #openRule.special{background:linear-gradient(#8cffff,#56d5de);color:#2d1651}
+#tourBar #openRule svg{width:.85em}
+#tour{--edge:#b993fa;width:min(94%,505px);max-height:min(94dvh,840px);padding:clamp(11px,3.4vw,21px);border-radius:25px;background:radial-gradient(ellipse at 25% -8%,#6738a8,transparent 54%),linear-gradient(150deg,#31205e,#171039 80%);border:2px solid #ffe491;box-shadow:inset 0 2px 18px #a15dff6b,0 5px 0 #663688,0 15px 32px #08021596;font:800 clamp(13px,3.7vw,17px)/1.45 var(--reading)}
+#tour[open]{display:flex;flex-direction:column;gap:clamp(8px,1.6dvh,15px)}
+#tour button{width:auto;font:inherit!important;margin:0}
+#tour .unitHead{display:flex;align-items:center;gap:6px;flex:none;justify-content:space-between}
+#tour h2,#tour h3{font:clamp(17px,4.8vw,24px)/1.4 var(--font);color:#ffec98;margin:0;letter-spacing:0}
+#wallet{margin-left:auto;color:#ffeda5;white-space:nowrap;font-size:.92em}
+#tour #tourClose{width:36px;height:36px;font-size:23px!important;flex:none}
+#tourTabs{display:flex;flex:none;background:#130c32;border:1px solid #7750a0;border-radius:16px;padding:3px}
+#tourTabs button{background:transparent;flex:1;min-height:clamp(35px,5.4dvh,48px);border-radius:12px;color:#dfcef9}
+#tourTabs button[aria-pressed=true]{background:linear-gradient(#cdffff,#54e6e9);color:#211540;box-shadow:0 2px #128194}
+#tourBody{display:flex;flex-direction:column;gap:clamp(8px,1.55dvh,14px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a77add transparent;padding:1px 3px 6px}
+#tourBody>*{flex:none}
+#tourBody p{font:inherit;text-align:center;font-size:.93em;line-height:1.5;margin:0}
+.tourPager{display:flex;align-items:center;justify-content:space-between;font-size:1.13em;color:#ffeb8b}
+#tour .tourArrow{width:36px;height:36px;background:#432579;border-radius:50%;border:1px solid #bb97fb;font:800 24px/1 Arial!important}
+#tour button:disabled{cursor:default}
+#tour .tourArrow:disabled{opacity:.32}
+.tourMap{width:100%;aspect-ratio:300/169;position:relative;border-radius:18px;overflow:hidden;border:2px solid #dab5fa;background:#291539;box-shadow:0 3px 0 #0a072c}
+.mapArt{width:100%;height:100%}
+#tour .routeStop{position:absolute;width:17%;aspect-ratio:1;border:3px solid #fffadc;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 3px #ffffff7d,0 4px #903e45,0 7px 9px #17072688;background:linear-gradient(#ffed72,#ffad4c);font:clamp(17px,5.1vw,25px) var(--font)!important;color:#45235a;opacity:1}
+#tour .routeStop.crown{background:linear-gradient(#ff7aac,#a82079)}
+#tour .routeStop svg{width:80%;height:80%}
+#tour .routeStop.won{background:linear-gradient(#adfff4,#2adbd8);box-shadow:0 4px #24709a}
+#tour .routeStop.sealed{background:linear-gradient(#5c4a91,#392662);color:#e7d8fd;border-color:#d3bee8;box-shadow:0 4px #261445}
+.routeStop.sealed svg{filter:saturate(0);opacity:.68}
+#tour .routeStop[aria-pressed=true]{outline:3px solid white;outline-offset:3px}
+.routeStop[aria-pressed=true]:before{content:'';position:absolute;top:-24px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top:12px solid white;filter:drop-shadow(0 2px 1px #28154c)}
+.routeStop i{position:absolute;right:-6px;bottom:-4px;font:900 14px/1.4 Arial;width:1.4em;background:#fff8aa;border-radius:50%}
+.tourFocus{background:linear-gradient(135deg,#553284,#342062);border-radius:17px;border:1px solid #aa7cd6;padding:clamp(7px,1.35dvh,14px) 8px;display:grid;gap:3px;line-height:1.5}
+.tourFocus small{color:#ffbde0;letter-spacing:.1em}
+#tourBody .tourFocus h3{color:white;font-size:1.22em}
+.tourFocus .need,.tourCaption{color:#adf9f8}
+#tour .tourGo{background:linear-gradient(#fff89d,#ffc84b);border-radius:26px;box-shadow:0 4px #cf5859,inset 0 0 0 2px white;border:2px solid #ffdd89;font:clamp(16px,4.45vw,21px) var(--font)!important;min-height:clamp(44px,7dvh,58px);color:#3d194a;margin-bottom:4px}
+#tour .tourGo:disabled{background:linear-gradient(#685091,#402868);box-shadow:0 3px #1b093c;border:1px solid #916cc7;color:#f0e6ff;font:inherit!important}
+#tour .tourSong{display:flex;align-items:center;gap:12px;background:#221345;border-radius:14px;padding:8px 12px;border:1px solid #c88ac0;text-align:left;opacity:1}
+.tourSong .jacket{width:38px;height:38px}
+.tourSong small,.tourSong b{display:block}
+.tourSong small{color:#fda8ca}
+.tourSong strong{margin-left:auto;color:#ffda69;font-size:1.4em}
+.quest,.ruleChoice{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;background:linear-gradient(145deg,#533588,#342061);border:1px solid #9c7bc9;border-radius:16px;padding:12px;text-align:left}
+.quest i,.ruleChoice i{width:2.3em;height:2.3em;border-radius:50%;background:#251449;color:#ffe17c;font:1em var(--font);display:grid;place-items:center;grid-row:1/3}
+.quest b{color:#a1fafc;font-size:.9em}
+.meter{background:#160b38;border-radius:8px;grid-column:2/4;overflow:hidden}
+.meter div{background:linear-gradient(90deg,#42beed,#84ffe2);height:7px;border-radius:8px}
+.achieved .meter div{background:#ffd567}
+.achieved i{background:#ffe979;color:#362249}
+.ruleChoice{grid-template-columns:auto 1fr}
+.ruleChoice small{font-size:.96em;color:#e1d6ff}
+.ruleChoice strong{font-size:1.16em;color:#ffe784}
+.ruleChoice[aria-pressed=true]{background:linear-gradient(140deg,#146686,#282064);border:2px solid #79fff8}
+.ruleChoice[aria-pressed=true] strong:after{content:' ✓';color:#7affda}
+.fitting{width:100%;height:auto;border-radius:18px;background:radial-gradient(ellipse at bottom,#b451bc,#452483 60%,#1b1245);border:1px solid #ab7bda}
+.suitGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#tour .suitChoice{display:flex;gap:2px;flex-direction:column;align-items:center;justify-content:center;padding:7px 1px;background:#372157;border-radius:14px;border:1px solid #997ab8;font-size:.95em!important}
+.suitChoice:before{content:'';width:42%;height:7px;border-radius:9px;background:linear-gradient(115deg,var(--trim) 48%,var(--coat) 50%)}
+#tour .suitChoice[aria-pressed=true]{border-color:#ffe997;box-shadow:inset 0 0 0 1px #ffe997;background:#764065}
+.suitChoice small{color:#aafbf4}
+.week{display:flex;gap:3px;padding-block:8px;background:#1a0c38;border-radius:15px}
+#tour .dayBar{background:#27174b;flex:1;display:grid;min-width:0;gap:6px;font-size:clamp(10px,3vw,15px)!important;border-radius:9px;padding:6px 0;align-items:end;color:#cfc0e9}
+.dayBar strong{color:#ffed9a}
+.dayBar small{font:inherit}
+#tour .dayBar[aria-pressed=true]{outline:1px solid #92fef7;outline-offset:-1px;background:#23406b;color:white}
+.bars{display:flex;gap:3px;align-items:end;justify-content:center;height:clamp(76px,16dvh,150px);background:repeating-linear-gradient(0deg,#927ebb45 0 1px,transparent 1px 25%)}
+.bars i{display:block;width:26%;border-radius:6px 6px 1px 1px;background:linear-gradient(#ffe880,#ff9461)}
+.bars i+i{background:linear-gradient(#91fff1,#32a8ec)}
+.dayBar .fixedCount{color:#ffb4ea;font-size:1em}
+#tourBody .legend{font-size:.9em;gap:8px}
+.legend b:last-child{color:#fface5}
+.legend{display:flex;gap:14px;justify-content:center;color:#ffdc6d}
+.legend b+b{color:#75f5e5}
+.tourMap .mapArt{display:block}
+#tourBody .tourCaption{font-size:.9em;overflow-wrap:anywhere}
+#tourBody .dayTitle{font-size:1.12em}
+#tour #tourTitle{white-space:nowrap;font-size:clamp(15px,4.48vw,22px)}
+#tour #wallet{font-variant-numeric:tabular-nums}
+#tourBody .tourFocus{overflow-wrap:anywhere}
+#tourBody .tourFocus h3{line-height:1.35}
+#tourBar #openTour{font-weight:900}
+.bossLive #track{color:#ffec8c;font-size:clamp(11px,3.2vw,16px);letter-spacing:0}
+#game.bossLive #turn{background:linear-gradient(#f63e8a,#86285b);border-color:#ffb597}
+#game[data-fever="3"] .combo small,#game[data-fever="4"] .combo small{color:#ffec7a;text-shadow:0 1px #e83787,0 0 9px #ff658f}
+#game #pads.english .pad div{font:900 clamp(13px,min(4.2vw,4.4dvh),28px)/1.18 Arial,sans-serif;letter-spacing:-.025em}
+#game #pads.english .pad:is([data-wide="9"],[data-wide="10"],[data-wide="11"],[data-wide="12"]) div{font-size:clamp(12px,3.55vw,23px)}
+#tourResult{border:1px solid #f3ae69;color:#ffe58b;background:#50245d;min-height:29px;margin:3px auto 0;border-radius:18px;padding:3px 10px;font:800 clamp(11px,3.2vw,16px)/1.3 var(--reading)}
+@media(max-height:670px){
+ #tour[open],#tourBody{gap:7px}
+ #tour h2{font-size:16px}
+ .tourFocus{gap:1px;padding:6px}
+ #tour .tourArrow{height:32px;width:32px}
+ #tour .tourMap{aspect-ratio:300/148}
+ .quest,.ruleChoice{padding:8px}
+ #end:has(#tourResult:not([hidden])){gap:6px}
+}
+@media(max-width:350px){#tourBar button{font-size:11.6px}#tourBar #openRule.special svg{display:none}#tour #tourClose{width:32px;height:32px}#wallet{font-size:11px}}
+@media(max-height:510px) and (orientation:landscape){
+ #tourBar button{min-height:32px;font-size:10.5px}
+ #tourBar button svg{display:none}
+ #tourResult{min-height:20px;padding:0 8px}
+ #end:has(#tourResult:not([hidden])) .brand{display:none}
+ #end:has(#tourResult:not([hidden])){gap:3px}
+ #end:has(#tourResult:not([hidden])) .report{padding-block:3px}
+ #end:has(#tourResult:not([hidden])) #prizes{display:inline-flex;vertical-align:middle;margin:0 0 0 6px}
+ #end:has(#tourResult:not([hidden])) #afterLog{vertical-align:middle}
+ #end:has(#tourResult:not([hidden])) #tourResult{display:block;margin:3px auto 0;font-size:11px}
+ #end:has(#tourResult:not([hidden])) #review button{line-height:1.13;padding-block:2px}
+ #end:has(#tourResult:not([hidden])) #ending{line-height:1.26;transform:none}
+}
 </style>
 </head>
 <body>
@@ -900,6 +1017,11 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
    <p>英語を聴いて、リズムで弾き返そう！</p>
   </div>
   <div id="setup">
+   <div id="tourBar">
+    <button type="button" id="openTour" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zm6-3v15m8-12v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>冒険マップ</button>
+    <button type="button" id="openDaily" aria-haspopup="dialog">今日 <b id="dayCount">0/3</b></button>
+    <button type="button" id="openRule" aria-haspopup="dialog"><span id="ruleLabel">出題モード</span><svg aria-hidden="true"><use href="#next"/></svg></button>
+   </div>
    <div class="picker">
     <button id="prev" class="circle" aria-label="前の曲"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button>
     <button class="song" id="audition" aria-pressed="false">
@@ -953,6 +1075,7 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
    <div id="progressLine" hidden role="group" aria-label="同じ曲・譜面・テーマ・速さでの前回との比較"></div>
    <button id="afterLog" aria-haspopup="dialog" aria-controls="logbook"><span id="record" hidden></span><span id="saveMark" role="status"></span><svg aria-hidden="true"><use href="#next"/></svg></button>
    <div id="prizes"><span id="prizeCount"></span><div id="coins"></div></div>
+   <button id="tourResult" hidden aria-haspopup="dialog"></button>
    <p id="summary"></p><div id="review"></div>
   </div>
   <div class="actions">
@@ -962,6 +1085,11 @@ h1{display:block;margin:-1.35% auto 0;width:100%;line-height:0;font-size:0;text-
   </div>
  </section>
 </main>
+<dialog id="tour" aria-labelledby="tourTitle">
+ <div class="unitHead"><h2 id="tourTitle">冒険マップ</h2><div id="wallet"></div><button id="tourClose" class="circle" aria-label="閉じる">×</button></div>
+ <nav id="tourTabs" aria-label="冒険と学習"><button>冒険</button><button>今日</button><button>衣装</button><button>成長</button><button>出題</button></nav>
+ <div id="tourBody"></div>
+</dialog>
 <dialog id="logbook" aria-labelledby="logTitle">
  <div class="unitHead">
   <h2 id="logTitle"><svg aria-hidden="true"><use href="#trophy"/></svg>演奏の記録</h2>
@@ -1431,6 +1559,7 @@ function makeTrack(start,from,sample=false,monitor=false){
  backingRoute=sample?null:soundMix?.duck;
  for(let r=from;r<(monitor?from+1:parts.length);r++){
   const part=parts[r],c=part.chord,style=song.style;
+  if(!monitor&&!sample)festivalBacking(c,when(8*r+4));
   if(backingRoute){
    const down=when(r*8);
    backingRoute.gain.setTargetAtTime(.64,down-.032,.018);
@@ -1461,7 +1590,9 @@ function makeTrack(start,from,sample=false,monitor=false){
   for(const [j,item] of part.events.entries()){
    if(sample){lead(item.n,when(item.at),1.04);continue}
    const gap=(part.events[j+1]?.at??(8*r+8))-item.at;
-   const t=when(item.at-4);speak(item.word[0],t,false,gap);lead(item.n,t,.49);
+   const t=when(item.at-4);
+   if(liveRule!=='reverse')speak(item.word[0],t,false,gap);
+   lead(item.n,t,.49);
    if(!monitor)drum(when(item.at),'hat',1.3)
   }
  }
@@ -1473,6 +1604,7 @@ function makeTrack(start,from,sample=false,monitor=false){
 }
 
 const $=id=>document.getElementById(id),names=Object.keys(topics),buttons=[],keyNames=['KeyD','KeyF','KeyJ'];
+let tourPlay=null,liveRule='normal';
 let mode='home',index=0,song=songs[0],topic=names[0],rounds=[],events=[],practice=false;
 let loading=false,zero=0,cursor=-4,active=-1,pausedAt=0,latest=null,chain=0,best=0,wrongWords=new Set();
 function setText(id,s){if($(id).textContent!==String(s))$(id).textContent=s}
@@ -1495,11 +1627,11 @@ function choose(i){
  setText('songInfo',String(index+1).padStart(2,'0')+'  /  '+tempo()+' BPM'+(slow?'  ×0.8':''));
  setText('songName',song.name);
  setCovers();
- if(!$('library').open&&index<builtInCount)rememberTrack(song.name);
+ if(!$('library').open&&(index<builtInCount||rewardIndex(song)>=0))rememberTrack(song.name);
  updateSpeed();
  if(sampling)playSample();else sampleLabel()
 }
-function home(){stopReading();silence();reviewBatch=null;quickFocus=null;showUnit();screen('home');choose(index);setText('error','');retryScores();renderSaveState()}
+function home(){stopReading();silence();reviewBatch=null;quickFocus=null;tourPlay=null;showUnit();screen('home');choose(index);setText('error','');retryScores();renderSaveState();syncTour()}
 function readSong(raw){
  const {name,bpm,style,chords,keys,patterns,offsets}=raw;
  const rows=(m,count,n,lo,hi)=>Array.isArray(m)&&m.length===count&&m.every(row=>
@@ -1548,6 +1680,7 @@ $('prev').onclick=()=>choose(index-1);$('nextBtn').onclick=()=>choose(index+1);
 $('start').onclick=()=>begin(false);
 $('again').onclick=()=>{
  if(loading||mode!=='end')return;
+ if(tourPlay){begin(false);return}
  if(quickFocus)begin(true,wrongWords.size?planQuick(reviewBatch,wrongWords):planQuick(reviewBatch,quickFocus,rounds.length));
  else begin(wrongWords.size>0)
 };
@@ -1634,11 +1767,12 @@ async function begin(review,quick=null,source=''){
    if(mode!==origin||source==='book'&&!bookInSync())return
   }
   practice=review;quickFocus=quick?.targets??null;
-  chart(review,quick?.groups);saveUnits();prepareRecord();
+  liveRule=review||reviewBatch||tourPlay?.spaced?'normal':selectedRule();
+  chart(review,quick?.groups);prepareQuestions();saveUnits();prepareRecord();
   // A pause can replay a measure, but it does not start a new set of goals.
   weakAtStart=new Set(events.map(v=>v.word[0]).filter(w=>weak.has(w)));
   $('steps').innerHTML='<i></i>'.repeat(rounds.length);
-  setText('track',song.name+(practice||reviewBatch?' ・ 復習':''));
+  setText('track',tourPlay?tourPlay.title:song.name+(practice||reviewBatch?' ・ 復習':liveRule==='normal'?'':' ・ '+ruleNames[liveRule]));
   $('track').title=currentUnit();
   schedule(0)
  }catch(e){console.error(e);home();setText('error','音声を準備できません。もう一度お試しください。')}
@@ -1657,6 +1791,7 @@ function schedule(r){
  for(const v of events)if(v.at>=r*8)v.hit=null;
  latest=null;active=-1;chain=best=0;
  for(const v of events)if(v.hit)updateCombo(v);
+ syncFever();
  zero=ac.currentTime+.13+(4-r*8)*beat;
  makeTrack(zero+r*8*beat,r);
  pausedAt=r;resetInputClock();screen('game');update()
@@ -1664,7 +1799,7 @@ function schedule(r){
 function pause(){
  if(mode!=='game')return;
  pausedAt=Math.max(pausedAt,Math.min(rounds.length-1,Math.floor((ac.currentTime-zero)/beat/8)));
- silence();screen('pause');updateSpeed();pauseWords();$('menu').showModal()
+ silence();screen('pause');updateSpeed();pauseWords();$('menu').querySelector('p').textContent=liveRule==='reverse'?'上から来る日本語に合う英語を弾こう。':liveRule==='listen'?'音符は英語の声がヒント。声が0％なら英語を表示します。':'お手本の3音を聴いて、金色のラインに合わせて日本語を選ぼう。';$('menu').showModal()
 }
 function resume(){
  if(mode!=='pause')return;
@@ -1682,7 +1817,7 @@ function medalWon(round){return round.events.every(v=>v.hit?.right)}
 function medalCount(){return rounds.filter(medalWon).length}
 function judge(item,key,offset,silent=false){
  const right=key===item.key,timed=key>=0&&Math.abs(offset)<=.185;
- item.hit={right,timed,key,offset,when:(ac.currentTime-zero)/beat};updateCombo(item);
+ item.hit={right,timed,key,offset,when:(ac.currentTime-zero)/beat};if(byEar(item))item.hit.ear=true;updateCombo(item);syncFever();
  if(silent)return;
  const clean=right&&medalWon(rounds[active]);
  if(clean)$('steps').children[active].classList.add('earned');
@@ -1766,7 +1901,7 @@ document.addEventListener('keydown',e=>{
 function updateResultActions(){
  const advance=$('advance'),remaining=reviewBatch?weak.size:0;
  const focused=document.activeElement===advance;
- setText('advanceTitle',reviewBatch?'次の復習':linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
+ setText('advanceTitle',tourPlay?(tourPlay.spaced?'今日の復習':'冒険マップ'):reviewBatch?'次の復習':linkSongs?'次の曲と9語へ':shuffleMode?'別の9語へ':'次の9語へ');
  setText('remainingReview',remaining?'残り'+remaining+'語':'');
  $('remainingReview').hidden=!remaining;
  advance.hidden=!!reviewBatch&&!remaining;
@@ -1787,7 +1922,7 @@ function finish(){
  setText('ending',best===events.length?'フルコンボ！':practice||reviewBatch?'復習おわり！':'演奏おわり！');
  $('review').replaceChildren();
  const vocab=new Map(events.map(v=>v.word).sort((a,b)=>Number(wrongWords.has(b[0]))-Number(wrongWords.has(a[0]))));
- if(!practice&&!reviewBatch&&!shuffleMode&&wrongWords.size===0&&events.length===27&&new Set(events.map(v=>v.word[0])).size===9)markComplete();
+ if(!practice&&!reviewBatch&&!tourPlay&&!shuffleMode&&wrongWords.size===0&&events.length===27&&new Set(events.map(v=>v.word[0])).size===9)markComplete();
  const timing=timingCounts(),cleared=summarizeWords(timing);
  finishRecord();savePerformance(correct,rhythm,timing,cleared);
  updateResultActions();
@@ -1802,7 +1937,8 @@ function finish(){
   }
   btn.innerHTML=en+'<span>'+ja+'</span>';btn.onclick=()=>readResult(en,btn);$('review').append(btn)
  }
- setText('again',wrongWords.size?'復習ライブ':'もう一度');
+ setText('again',wrongWords.size&&!tourPlay?'復習ライブ':'もう一度');
+ showTourResult();
  playEnding(correct)
 }
 
@@ -1931,6 +2067,7 @@ function themeLabel(name,random=false){
  return levelTitles[levelIndex(name)]+' ・ '+(random?'おまかせ':name)
 }
 function currentUnit(){
+ if(tourPlay)return tourPlay.title;
  if(reviewBatch)return '苦手な単語の復習';
  return themeLabel(topic,shuffleMode)
 }
@@ -1996,6 +2133,7 @@ function mixedGroups(){
 }
 $('advance').onclick=()=>{
  if(loading||mode!=='end')return;
+ if(tourPlay){const tab=tourPlay.spaced?1:0;home();openTour(tab);return}
  if(reviewBatch){
   begin(!!quickFocus,null,'next');
   return
@@ -2074,6 +2212,7 @@ for(const [name,sets] of Object.entries(topics))for(const word of sets.flat()){
  wordByName.set(word[0],word);topicFor.set(word[0],name)
 }
 function chosenGroups(){
+ if(tourPlay)return tourPlay.groups;
  if(reviewBatch)return reviewBatch;
  if(!shuffleMode)return topics[topic];
  if(!mix.length)mix=mixedGroups();
@@ -2746,7 +2885,7 @@ function wordNote(v,b,w,y,size,width){
   }
  }
  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#251450';
- const label=v.word[0];let fs=Math.min(34,size*.52,w*.073);
+ const label=questionLabel(v);let fs=Math.min(34,size*.52,w*.073);
  c.font=fs+'px Dela,sans-serif';
  fs*=Math.min(1,span*.59/c.measureText(label).width);
  c.font=fs+'px Dela,sans-serif';c.fillText(label,0,-fs*.04);
@@ -2804,7 +2943,7 @@ const comboPrefix='kotobabeat.combo.v1.';
 let lastBest=0,recordKey='',recordTempo=0,changedTempo=false;
 function prepareRecord(){
  recordTempo=tempo();changedTempo=false;
- recordKey=!practice&&!reviewBatch&&!shuffleMode&&events.length===27?
+ recordKey=!practice&&!reviewBatch&&!tourPlay&&liveRule==='normal'&&!shuffleMode&&events.length===27?
   comboPrefix+JSON.stringify([topic,song.name,tempo(),song.keys,song.patterns,song.offsets]):'';
  lastBest=readBest(recordKey)
 }
@@ -2965,8 +3104,19 @@ const illustration=[
  '<path fill="#110a38" d="M0 74H96V96H0Z"/><path stroke="#f363da" stroke-width="2.8" d="M0 78h96M0 87h96M32 74 3 96m40-22-8 22m26-22 14 22"/><g transform="translate(49 44) rotate(40)"><path d="M-5-42H6v10h7v30h9v9h8v20H20v-6H10v8H-9v-8h-10v6h-10V7h8v-9h8v-30h8Z" fill="#fff"/><path fill="#ff526f" d="M-5-42H6v10h7v8h-26v-8h8ZM-13 0v18h-8v9h-8V6h8V0ZM13 0v18h8v9h8V6h-8V0Z"/><path d="M-7-18H7V-4H-7Z" fill="#1fdcef" stroke="#422276" stroke-width="4"/><path d="M-7 26H7V39H3v9h-7v-9h-3Z" fill="#ffcb40"/></g>',
  '<path d="M36 21 78 8v61H68V26L46 33v45H36Z" fill="#fff6ae"/><circle cx="30" cy="76" r="16" fill="#fff6ae"/><circle cx="63" cy="67" r="15" fill="#fff6ae"/>'
 ];
+jacketTints.push(['#5a48b4','#fc77bd','#ffe2c2'],['#512777','#ff7860','#ffe588'],['#1f4ab2','#00b8bd','#8ffcfa'],['#240755','#5d4adf','#fe56ea']);
+illustration.push(
+ '<g transform="translate(48 47)">'+[0,72,144,216,288].map(a=>'<path transform="rotate('+a+')" d="M0 0Q-27-25-6-40L0-34 6-40Q27-25 0 0Z" fill="#fff1ea" stroke="#ff98bb" stroke-width="2"/>').join('')+'<circle r="12" fill="#ffcd48"/><path d="M-16 9Q-12 5-12-8A12 12 0 0 1 12-8Q12 5 16 9Z" fill="#ffd255" stroke="#803071" stroke-width="3"/><path d="M-4 13h8" stroke="#803071" stroke-width="5"/></g>',
+ '<circle cx="41" cy="48" r="31" fill="#ffef87"/><path d="M0 53h16V34h10v28h12V49h16V24h4v-9h3v9h5v37h9v-9h10V34h11v62H0Z" fill="#41205d"/><path d="M0 89H96M4 79H96M40 64L22 96M54 64L74 96" stroke="#ff81ce" stroke-width="2"/><path d="M7 58h4M20 41h3M57 32h6M57 39h6M42 55h7M79 57h4" stroke="#ffd77c" stroke-width="4"/>',
+ '<path d="M0 74Q32 70 30 42T65 15Q92 18 87 50Q79 29 60 44T96 67V96H0Z" fill="#d4fff4"/><path d="M0 84Q31 81 41 51T78 34Q42 37 59 62T96 76V96H0Z" fill="#499fee"/><path fill="#ffea88" d="M25 10l5 14 16 1-13 9 4 16-12-10-14 9 6-15-12-9 15-1Z"/>',
+ '<circle cx="48" cy="48" r="29" fill="#ff91dc"/><path d="M23 33Q60 35 66 71Q89 51 69 29Q42 4 23 33Z" fill="#9564fd"/><ellipse cx="48" cy="49" rx="49" ry="10" transform="rotate(-30 48 49)" fill="none" stroke="#93f9ff" stroke-width="6"/><circle cx="79" cy="18" r="8" fill="#fffbb6"/>'
+);
 function jacket(i){
- const num=i<builtInCount?i:9;
+ const extra=i>=builtInCount?rewardIndex(songs[i]):-1;
+ const num=i>=0&&i<builtInCount?i:extra>=0?10+extra:9;
+ return jacketArt(num)
+}
+function jacketArt(num){
  return '<svg class="jacket" viewBox="0 0 96 96" aria-hidden="true"><use href="#art'+num+'"/></svg>'
 }
 function registerJackets(){
@@ -3012,11 +3162,11 @@ for(let i=0;i<3;i++){
 }
 function pauseWords(){
  const group=rounds[pausedAt],base=8*pausedAt+4;
- const beats=group.events.map(v=>v.word[0]+' は '+(1+v.at-base)+'拍目');
+ const beats=group.events.map(v=>questionLabel(v)+' は '+(1+v.at-base)+'拍目');
  $('mixGuide').setAttribute('aria-label','4拍のお手本。'+beats.join('、'));
  previewBeats();
  for(const [i,label] of Array.from($('pausedWords').children).entries()){
-  const word=group.events[i].word[0];
+  const word=questionLabel(group.events[i]);
   label.querySelector('span').textContent=word;
   label.setAttribute('aria-label',word+' の発音を聴く');
   label.classList.toggle('long',word.length>=9);
@@ -3047,6 +3197,7 @@ function applyMix(save=false){
  if(save)writePrefs();
  if(mode==='pause'&&restoreVoiceHint)stopReading();
  const quiet=Number($('wordLevel').value)===0;
+ if(mode==='pause')pauseWords();
  $('voiceNotice').classList.toggle('audible',quiet);
  setText('voiceNotice',quiet?'声が0％でも単語を押すと標準音量で鳴ります':'単語を押すと等速・標準音量で発音します');
  if(soundMix){
@@ -3110,7 +3261,7 @@ const builtInCount=songs.length;
 let libraryPick=0;
 let linkSongs=prefs.relay===true;
 function preferredSong(){
- return Math.max(0,songs.findIndex(s=>s.name===prefs.track))
+ return Math.max(0,songs.findIndex((s,i)=>s.name===prefs.track&&(i<builtInCount||rewardIndex(s)>=0)))
 }
 function rememberTrack(name){
  if(prefs.track===name)return;
@@ -3169,7 +3320,7 @@ function openLibrary(){
   const level=difficulty(s);
   row.dataset.level=level;
   select.querySelector('em').textContent=['やさしい','ふつう','むずかしい'][level];
-  select.querySelector('small').textContent=two(i+1)+'　'+(voiceNames[s.voice]||voicesByStyle[s.style])+(i>=3&&i<builtInCount?'  ·  AGY':'');
+  select.querySelector('small').textContent=two(i+1)+'　'+(voiceNames[s.voice]||voicesByStyle[s.style])+(i>=3&&i<builtInCount?'  ·  AGY':rewardIndex(s)>=0?'  ·  冒険曲':'');
   select.querySelector('.bpmValue').textContent=Math.round(s.bpm*(slow?.8:1))+' BPM';
   select.onclick=()=>closeLibrary(i);
   row.append(select,preview);list.append(row)
@@ -3199,7 +3350,7 @@ function readBest(key){
 }
 // validRun normalizes field order. Corrections belong to the study state.
 // A reassigned ID still identifies the same play in an earlier backup.
-function performanceKey({id,originalId,sheet,timing,cleared,...score},origin=originalId||id){
+function performanceKey({id,originalId,sheet,timing,cleared,tour,...score},origin=originalId||id){
  return JSON.stringify([origin,score])
 }
 function sameAtId(first,second){
@@ -3318,9 +3469,10 @@ function showProgress(run){
 }
 function savePerformance(correct,rhythm,timing,cleared=[]){
  const id=Date.now()+'-'+Math.random().toString(36).slice(2,12).padEnd(10,'0');
- const run={id,title:song.name,unit:currentUnit(),type:practice||reviewBatch?'復習':shuffleMode?'おまかせ':'通常',
+ const run={id,title:song.name,unit:currentUnit(),type:practice||reviewBatch||tourPlay?.spaced?'復習':!tourPlay&&shuffleMode?'おまかせ':'通常',
   bpm:tempo(),speed:changedTempo?'途中変更':slow?'ゆっくり':'標準',n:events.length,correct,rhythm,combo:best,
   medals:medalCount(),miss:[...wrongWords],timing};
+ run.tour=tourRecord();
  if(cleared.length)run.cleared=cleared;
  if(recordKey)run.sheet=arrangement(song,new Set(events.map(v=>v.word[0])));
  resultId=id;writeScore(playPrefix+id,JSON.stringify(run));run.id=resultId;
@@ -3340,6 +3492,7 @@ function validRun(row){
     !Array.isArray(miss)||miss.length>Math.min(9,n-correct)||new Set(miss).size!==miss.length||
     !miss.every(en=>wordByName.has(en)))throw Error('history');
  const run={id,title,unit,type,bpm,speed,n,correct,rhythm,combo,medals,miss};
+ if(row.tour)validateTourRun(run,row.tour);
  if(validRunId(row.originalId)&&row.originalId!==id&&row.originalId.slice(0,14)===id.slice(0,14))run.originalId=row.originalId;
  if(logText(row.sheet,512))run.sheet=row.sheet;
  // Ignore invalid optional progress without rejecting an otherwise usable backup.
@@ -3421,7 +3574,7 @@ function addLogNode(el,tag,cls,txt){
 function logCard(title,meta,combo,caption,idx,full){
  const card=addLogNode(logList,'details','logEntry'+(full?' goldEntry':''));
  const head=addLogNode(card,'summary');
- head.innerHTML=jacket(idx<0?builtInCount:idx);
+ head.innerHTML=jacket(idx);
  const words=addLogNode(head,'span','logSong');
  addLogNode(words,'small','logMeta',meta);
  addLogNode(words,'strong','',title);
@@ -3438,7 +3591,7 @@ function playDate(row){
 }
 function playFromRecord(idx,unit,bpm){
  if(loading)return;
- logbook.close();slow=songs[idx].bpm!==bpm;
+ logbook.close();slow=songs[idx].bpm!==bpm;setRule('normal');
  selectUnit(unit);choose(idx);home();begin(false)
 }
 function findReplay(row){
@@ -3505,7 +3658,7 @@ function addLogWords(card,words,list,cue,kind){
 function showRun(row,prior){
  const stamp=playDate(row);
  const label=row.type==='復習'&&!row.unit.includes('復習')?'復習 · '+row.unit:row.unit;
- const detail=label+(row.speed==='標準'?'':' · '+row.speed);
+ const detail=label+(row.tour?.rule&&row.tour.rule!=='normal'?' · '+ruleNames[row.tour.rule]:'')+(row.speed==='標準'?'':' · '+row.speed);
  const replay=findReplay(row);
  const card=logCard(row.title,stamp,row.combo,detail,replay?.idx??songs.findIndex(s=>s.name===row.title),row.combo===27);
  card.dataset.logKey=row.id;
@@ -3542,6 +3695,7 @@ function showRun(row,prior){
   const tip=timingTip(row.timing,row.n);
   if(tip)addLogNode(detail,'b','',tip)
  }
+ if(row.tour?.ear)addLogNode(panel,'div','runInfo','耳だけで正解　'+row.tour.heard+' / '+row.tour.ear+'語');
  if(row.cleared)addClearedWords(card,panel,row);
  if(row.miss.length)addMissedWords(card,panel,row.miss);
  else if(row.correct<row.n)addLogNode(panel,'strong','missCaption','意味のミス '+(row.n-row.correct)+'問　単語の記録なし');
@@ -3552,7 +3706,7 @@ function showRun(row,prior){
   const review=addLogNode(actions,'button','logReview',row.miss.length+'語を中心に復習');
   review.onclick=()=>{
    if(loading)return;
-   logbook.close();wrongWords=new Set(row.miss);reviewBatch=practiceGroups(row.miss);
+   logbook.close();tourPlay=null;wrongWords=new Set(row.miss);reviewBatch=practiceGroups(row.miss);
    begin(true)
   }
  }
@@ -4143,10 +4297,1188 @@ $('mergeLog').onclick=()=>{
   if(!pendingScores.has(key))pendingScores.set(key,JSON.stringify(row))
  }
  resetTransfer();resetLogFilters();$('transferStatus').dataset.merged='true';
- retryScores();
+ retryScores();syncTour();
  showLogTab(2);$('transferStatus').scrollIntoView({block:'nearest'})
 };
 
+
+// All rewards are derived from saved performances. Re-importing a backup cannot
+// grant a second reward for the same run. Keep per-device choices in player prefs.
+const tourSongs=[
+ {
+  "name": "はるかぜチャイム",
+  "bpm": 84,
+  "style": "chime",
+  "voice": "box",
+  "chords": [
+   [
+    41,
+    48,
+    53,
+    57
+   ],
+   [
+    40,
+    48,
+    52,
+    55
+   ],
+   [
+    38,
+    48,
+    53,
+    57
+   ],
+   [
+    48,
+    52,
+    55,
+    62
+   ],
+   [
+    46,
+    53,
+    57,
+    62
+   ],
+   [
+    45,
+    53,
+    57,
+    60
+   ],
+   [
+    43,
+    50,
+    53,
+    58
+   ],
+   [
+    48,
+    52,
+    55,
+    58
+   ],
+   [
+    41,
+    53,
+    57,
+    60
+   ]
+  ],
+  "keys": [
+   [
+    67,
+    69,
+    72
+   ],
+   [
+    67,
+    72,
+    74
+   ],
+   [
+    65,
+    69,
+    72
+   ],
+   [
+    67,
+    72,
+    74
+   ],
+   [
+    69,
+    74,
+    77
+   ],
+   [
+    69,
+    72,
+    77
+   ],
+   [
+    70,
+    74,
+    77
+   ],
+   [
+    70,
+    72,
+    76
+   ],
+   [
+    65,
+    72,
+    77
+   ]
+  ],
+  "patterns": [
+   "102",
+   "210",
+   "021",
+   "012",
+   "210",
+   "120",
+   "021",
+   "012",
+   "210"
+  ],
+  "offsets": [
+   [
+    0,
+    0.75,
+    1.75
+   ],
+   [
+    0,
+    1.25,
+    2.25
+   ],
+   [
+    0.5,
+    1.5,
+    2.5
+   ],
+   [
+    0,
+    1.5,
+    2.5
+   ],
+   [
+    0,
+    0.75,
+    2
+   ],
+   [
+    0.5,
+    1.25,
+    2.5
+   ],
+   [
+    0,
+    1.25,
+    2.75
+   ],
+   [
+    0,
+    0.75,
+    2.25
+   ],
+   [
+    0,
+    1.5,
+    2.75
+   ]
+  ]
+ },
+ {
+  "name": "あかねいろのまち",
+  "bpm": 94,
+  "style": "pop",
+  "voice": "guitar",
+  "chords": [
+   [
+    50,
+    54,
+    57,
+    61
+   ],
+   [
+    49,
+    52,
+    57,
+    61
+   ],
+   [
+    47,
+    50,
+    54,
+    57
+   ],
+   [
+    45,
+    50,
+    52,
+    57
+   ],
+   [
+    43,
+    47,
+    50,
+    54
+   ],
+   [
+    42,
+    45,
+    50,
+    54
+   ],
+   [
+    40,
+    47,
+    50,
+    55
+   ],
+   [
+    45,
+    49,
+    55,
+    59
+   ],
+   [
+    38,
+    45,
+    52,
+    54
+   ]
+  ],
+  "keys": [
+   [
+    66,
+    69,
+    73
+   ],
+   [
+    64,
+    69,
+    71
+   ],
+   [
+    66,
+    71,
+    74
+   ],
+   [
+    69,
+    74,
+    76
+   ],
+   [
+    71,
+    74,
+    78
+   ],
+   [
+    69,
+    74,
+    76
+   ],
+   [
+    67,
+    71,
+    74
+   ],
+   [
+    67,
+    71,
+    73
+   ],
+   [
+    62,
+    69,
+    74
+   ]
+  ],
+  "patterns": [
+   "021",
+   "210",
+   "012",
+   "120",
+   "021",
+   "210",
+   "120",
+   "012",
+   "210"
+  ],
+  "offsets": [
+   [
+    0,
+    1.5,
+    2.5
+   ],
+   [
+    0.5,
+    1.5,
+    2.25
+   ],
+   [
+    0,
+    0.75,
+    2
+   ],
+   [
+    0.5,
+    1.75,
+    2.75
+   ],
+   [
+    0,
+    1.25,
+    2.25
+   ],
+   [
+    0.5,
+    1.25,
+    2.5
+   ],
+   [
+    0,
+    1,
+    2.25
+   ],
+   [
+    0.5,
+    1.5,
+    2.75
+   ],
+   [
+    0,
+    1.5,
+    3
+   ]
+  ]
+ },
+ {
+  "name": "海のカーニバル",
+  "bpm": 102,
+  "style": "march",
+  "voice": "marimba",
+  "chords": [
+   [
+    48,
+    52,
+    55,
+    60
+   ],
+   [
+    41,
+    45,
+    48,
+    53
+   ],
+   [
+    40,
+    43,
+    47,
+    52
+   ],
+   [
+    45,
+    48,
+    52,
+    57
+   ],
+   [
+    50,
+    53,
+    57,
+    62
+   ],
+   [
+    43,
+    47,
+    50,
+    55
+   ],
+   [
+    41,
+    45,
+    48,
+    53
+   ],
+   [
+    43,
+    47,
+    50,
+    53
+   ],
+   [
+    48,
+    52,
+    55,
+    60
+   ]
+  ],
+  "keys": [
+   [
+    72,
+    76,
+    67
+   ],
+   [
+    69,
+    72,
+    77
+   ],
+   [
+    67,
+    76,
+    71
+   ],
+   [
+    72,
+    69,
+    76
+   ],
+   [
+    74,
+    77,
+    69
+   ],
+   [
+    71,
+    74,
+    67
+   ],
+   [
+    77,
+    69,
+    72
+   ],
+   [
+    67,
+    71,
+    77
+   ],
+   [
+    76,
+    67,
+    72
+   ]
+  ],
+  "patterns": [
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012"
+  ],
+  "offsets": [
+   [
+    0,
+    1.5,
+    2.5
+   ],
+   [
+    0,
+    1,
+    2.5
+   ],
+   [
+    0,
+    0.75,
+    2
+   ],
+   [
+    0,
+    1.5,
+    2.5
+   ],
+   [
+    0.5,
+    2,
+    3
+   ],
+   [
+    0.5,
+    1.5,
+    2.25
+   ],
+   [
+    0,
+    1.5,
+    2.5
+   ],
+   [
+    0,
+    0.75,
+    2
+   ],
+   [
+    0,
+    1,
+    2.5
+   ]
+  ]
+ },
+ {
+  "name": "宇宙のフィナーレ",
+  "bpm": 110,
+  "style": "pop",
+  "voice": "aurora",
+  "chords": [
+   [
+    45,
+    48,
+    52,
+    57
+   ],
+   [
+    41,
+    45,
+    48,
+    53
+   ],
+   [
+    43,
+    47,
+    50,
+    55
+   ],
+   [
+    48,
+    52,
+    55,
+    60
+   ],
+   [
+    50,
+    53,
+    57,
+    62
+   ],
+   [
+    40,
+    43,
+    47,
+    52
+   ],
+   [
+    41,
+    45,
+    48,
+    53
+   ],
+   [
+    43,
+    47,
+    50,
+    55
+   ],
+   [
+    45,
+    48,
+    52,
+    57
+   ]
+  ],
+  "keys": [
+   [
+    69,
+    76,
+    72
+   ],
+   [
+    77,
+    72,
+    69
+   ],
+   [
+    67,
+    74,
+    71
+   ],
+   [
+    76,
+    67,
+    72
+   ],
+   [
+    69,
+    77,
+    74
+   ],
+   [
+    71,
+    67,
+    76
+   ],
+   [
+    72,
+    77,
+    69
+   ],
+   [
+    74,
+    67,
+    71
+   ],
+   [
+    72,
+    76,
+    69
+   ]
+  ],
+  "patterns": [
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012",
+   "012"
+  ],
+  "offsets": [
+   [
+    0,
+    2,
+    2.75
+   ],
+   [
+    0,
+    2,
+    2.75
+   ],
+   [
+    0.5,
+    2,
+    3
+   ],
+   [
+    0.5,
+    1.5,
+    2.25
+   ],
+   [
+    0.5,
+    2,
+    3
+   ],
+   [
+    0,
+    0.75,
+    2
+   ],
+   [
+    0,
+    1,
+    2.5
+   ],
+   [
+    0.5,
+    1.5,
+    2.25
+   ],
+   [
+    0,
+    2,
+    2.75
+   ]
+  ]
+ }
+].map(readSong);
+const rewardIndex=s=>tourSongs.indexOf(s);
+const ruleNames={normal:'英語 → 日本語',listen:'リスニング',reverse:'逆引き'};
+const ruleCodes=Object.keys(ruleNames);
+const areas=[
+ ['さくら学園','放課後のチャイム','校庭のステージ','桜の音楽室','校長のシンバル',0,1,2,3,4,12],
+ ['夕やけシティ','駅前のベース','広場のマーチ','街角のコーラス','ネオンの指揮者',5,6,9,10,11,13],
+ ['マリンリゾート','波音のリズム','砂浜のステップ','青空のコンサート','深海のドラマー',7,8,14,15,16,17],
+ ['星空ステーション','流星のドラム','銀河のワルツ','月夜のパレード','銀河のマエストロ',18,19,20,21,22,23]
+];
+const tourTitles=['冒険マップ','今日のミッション','衣装コレクション','成長グラフ','出題モード'];
+const gear=[
+ ['ステージ制服',0,'#ef9fbd','#fbe38d'],['ミントマーチ',3,'#37e6c7','#194587'],
+ ['スカイキャプテン',12,'#62b1ff','#f4f6ff'],['夕焼けロック',28,'#ff6089','#602874'],
+ ['スタークラウン',60,'#ffdd63','#b06cf9'],['オーロラの翼',0,'#ac8dfc','#78fbff']
+];
+let tourState,viewTab=0,viewArea=0,viewNode=0,graphOffset=0,trySuit=0,dress=0;
+function selectedRule(){return ruleCodes.includes(prefs.rule)?prefs.rule:'normal'}
+function setRule(code,save=true){
+ if(save){prefs.rule=code;writePrefs()}
+ setText('ruleLabel',code==='normal'?'出題モード':ruleNames[code]);
+ $('openRule').setAttribute('aria-label','出題モード　'+ruleNames[code]);
+ $('openRule').classList.toggle('special',code!=='normal');
+ $('branding').querySelector('p').textContent=code==='reverse'?'日本語を見て、英語で弾き返そう！':code==='listen'?'2回できたら、3回目は耳で挑戦！':'英語を聴いて、リズムで弾き返そう！'
+}
+function prepareQuestions(){
+ const prior=new Map();
+ for(const v of events){
+  const en=v.word[0],seen=prior.get(en)||[];
+  v.listenAfter=liveRule==='listen'&&seen.length===2?seen.slice():null;
+  seen.push(v);prior.set(en,seen)
+ }
+ $('game').classList.toggle('bossLive',tourPlay?.stage%4===3);
+ $('lane').setAttribute('aria-label',liveRule==='reverse'?'日本語がラインに来たら英語で答えよう':'英語がラインに来たら日本語で答えよう')
+}
+function byEar(v){
+ return !!v.listenAfter&&Number($('wordLevel').value)>0&&v.listenAfter.every(n=>n.hit?.right)
+}
+function questionLabel(v){return byEar(v)?'♫':v.word[liveRule==='reverse'?1:0]}
+function tourRecord(){
+ const words=[...new Set(events.map(v=>v.word[0]))];
+ const record={rule:liveRule,words};
+ if(tourPlay?.spaced)record.spaced=true;
+ if(tourPlay?.stage!=null)record.stage=tourPlay.stage;
+ const ears=events.filter(e=>e.hit?.ear);
+ if(ears.length){record.ear=ears.length;record.heard=ears.filter(v=>v.hit.right).length}
+ return record
+}
+function validateTourRun(run,data){
+ if(!data||!ruleCodes.includes(data.rule)||!Array.isArray(data.words)||!data.words.length||
+    data.words.length>Math.min(run.n,9)||new Set(data.words).size!==data.words.length||
+    !data.words.every(x=>wordByName.has(x))||!run.miss.every(x=>data.words.includes(x)))return;
+ const t=run.tour={rule:data.rule,words:data.words};
+ if(data.spaced===true&&run.type==='復習')t.spaced=true;
+ if(scoreRange(data.stage,15)&&run.type==='通常'&&run.n===27&&data.words.length===9)t.stage=data.stage;
+ if(t.rule==='listen'&&data.ear&&scoreRange(data.ear,9)&&scoreRange(data.heard,data.ear)){
+  t.ear=data.ear;t.heard=data.heard
+ }
+}
+function dayNo(date=new Date()){
+ return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)
+}
+function dayName(d){
+ const date=new Date(d*86400000);
+ return (date.getUTCMonth()+1)+'/'+date.getUTCDate()
+}
+const goalsFor=i=>i%4===3?[21,15]:[18,12];
+function wonStage(r){
+ if(r.tour?.stage==null)return false;
+ const [meaning,rhythm]=goalsFor(r.tour.stage);
+ return r.correct>=meaning&&r.rhythm>=rhythm
+}
+function missions(d,day){
+ const k=(d%3+3)%3,n=(d%2+2)%2;
+ return [
+  ['最後まで演奏',day.plays,1+n,'曲'],
+  [['意味を正解','リズム成功','メダルを集める'][k],[day.right,day.beats,day.medals][k],[15,16,4][k],'問問枚'[k]],
+  [['最高コンボ','違う曲を演奏','違う単語に挑戦'][k], [day.best,day.songs.size,day.words.size][k],[5,2,12][k],['コンボ','曲','語'][k]]
+ ]
+}
+const emptyDay=()=>({plays:0,right:0,n:0,beats:0,medals:0,best:0,songs:new Set(),words:new Set(),fixed:0});
+function summarizeTour(runs,today=dayNo()){
+ const days=new Map(),passed=new Set(),learned=new Map();
+ let medals=0,stars=0;
+ days.set(today,emptyDay());
+ for(let i=runs.length-1;i>=0;i--){
+  const row=runs[i],d=dayNo(new Date(Number(row.id.slice(0,13))));
+  if(!days.has(d))days.set(d,emptyDay());
+  const day=days.get(d);
+  medals+=row.medals;day.plays++;day.n+=row.n;day.right+=row.correct;day.beats+=row.rhythm;day.medals+=row.medals;
+  day.best=Math.max(row.combo,day.best);day.songs.add(row.title);day.fixed+=row.cleared?.length||0;
+  if(wonStage(row))passed.add(row.tour.stage);
+  // Old scores record either a full chart or only mistakes and corrections.
+  const words=row.tour?.words||(row.sheet?.startsWith('v1/')?row.sheet.split('/').at(-1).split(','):[...row.miss,...row.cleared||[]]);
+  if(d>today)continue;
+  for(const en of words){
+   if(!wordByName.has(en))continue;
+   day.words.add(en);
+   const prev=learned.get(en);
+   if(row.miss.includes(en)){learned.set(en,{due:d+1,step:0});continue}
+   if(row.correct<row.n&&!row.miss.length&&!row.cleared?.includes(en))continue;
+   if(!prev){learned.set(en,{due:d+1,step:0});continue}
+   if(d>=prev.due){
+    const step=prev.step+1;
+    learned.set(en,{due:step>=3?Infinity:d+[1,3,7][step],step})
+   }
+  }
+ }
+ for(const [d,day] of days)if(d<=today&&missions(d,day).every(([,v,target])=>v>=target))stars++;
+ const due=[...learned].filter(([,s])=>s.due<=today).sort((a,b)=>a[1].due-b[1].due).map(([en])=>en);
+ let frontier=0;
+ while(frontier<16&&passed.has(frontier))frontier++;
+ return {days,medals,stars,passed,due,frontier,today,missions:missions(today,days.get(today))}
+}
+function suitReady(i){return i===5?tourState.stars>0:tourState.medals>=gear[i][1]}
+function syncTour(){
+ tourState=summarizeTour(snapshotLog().runs);
+ const t=tourState;
+ const count=t.missions.filter(([,v,target])=>v>=target).length;
+ setText('dayCount',count+'/3');
+ $('openDaily').classList.toggle('due',!!t.due.length);
+ $('openDaily').setAttribute('aria-label','今日のミッション '+count+' / 3　復習 '+t.due.length+'語');
+ dress=Number.isInteger(prefs.outfit)&&gear[prefs.outfit]&&suitReady(prefs.outfit)?prefs.outfit:0;
+ for(const [i,s] of tourSongs.entries())if(t.passed.has(i*4+3)&&!songs.includes(s))songs.push(s);
+ updateLibrary()
+}
+function showTourResult(){
+ const old=tourState;
+ syncTour();
+ const t=tourState,r=$('tourResult'),n=tourPlay?.stage;
+ const grades=events.filter(e=>e.hit?.ear);
+ let txt='',tab=1;
+ if(n!=null){
+  const ok=wonStage({tour:{stage:n},correct:events.filter(e=>e.hit.right).length,rhythm:events.filter(e=>e.hit.timed).length});
+  const [m,b]=goalsFor(n);
+  txt=ok?(n%4===3?'★ ボス撃破！ '+tourSongs[n>>2].name+' 解放':'★ ステージクリア！　冒険マップへ'):'クリア条件　意味 '+m+'・リズム '+b+' 問';
+  tab=0
+ }else if(tourPlay?.spaced)txt=t.due.length?'今日の復習　残り '+t.due.length+'語':'今日の復習 完了！';
+ else if(liveRule==='listen')txt=!grades.length&&Number($('wordLevel').value)===0?'お手本の声をオンにしてみよう':grades.length?'耳だけで正解　'+grades.filter(e=>e.hit.right).length+' / '+grades.length+'語':'2回正解した語が音符になるよ';
+ else if(old&&t.stars>old.stars){txt='★ 今日のミッション達成！';tab=1}
+ else if(old&&gear.some(([,n])=>n>old.medals&&n<=t.medals)){txt='★ 新しい衣装が着られるよ！';tab=2}
+ if(liveRule==='listen'&&!tourPlay&&!grades.length&&Number($('wordLevel').value)===0)tab=4;
+ r.hidden=!txt;r.textContent=txt;
+ r.onclick=()=>{home();openTour(tab);
+  if(n!=null&&n%4===3&&t.passed.has(n)){viewArea=n>>2;viewNode=n;showTour()}
+ }
+}
+const tourBody=$('tourBody'),tourPanel=$('tour');
+function openTour(tab){
+ if(loading||mode!=='home')return;
+ stopSample();syncTour();
+ viewNode=Math.min(15,tourState.frontier);viewArea=viewNode>>2;
+ trySuit=dress;graphOffset=0;
+ if(!tourPanel.open)tourPanel.showModal();
+ showTour(tab)
+}
+function showTour(tab=viewTab){
+ viewTab=tab;
+ setText('tourTitle',tourTitles[tab]);setText('wallet','♫ '+tourState.medals+'枚');
+ [...$('tourTabs').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',i===tab));
+ tourBody.replaceChildren();
+ [mapView,dayView,suitsView,growthView,rulesView][tab]();
+ tourBody.scrollTop=0
+}
+$('openTour').onclick=()=>openTour(0);$('openDaily').onclick=()=>openTour(1);$('openRule').onclick=()=>openTour(4);
+$('tourClose').onclick=()=>tourPanel.close();
+[...$('tourTabs').children].forEach((btn,i)=>btn.onclick=()=>showTour(i));
+const tourNode=(tag,cls,txt,parent=tourBody)=>addLogNode(parent,tag,cls,txt);
+function tourButton(parent,cls,text,act){
+ const button=tourNode('button',cls,text,parent);button.type='button';button.onclick=act;return button
+}
+function startTour(play){
+ if(loading)return;
+ tourPanel.close();reviewBatch=null;quickFocus=null;tourPlay=play;begin(false)
+}
+function stagePool(n){
+ const numbers=areas[n>>2].slice(5);
+ return (n%4===3?numbers:numbers.slice(n%4*2,n%4*2+2)).map(i=>levels[0][i])
+}
+function startStage(n){
+ if(n>tourState.frontier)return;
+ const pool=shuffled(stagePool(n)).map(t=>shuffled(topics[t].flat())),list=[];
+ while(list.length<9)list.push(pool[list.length%pool.length].pop());
+ startTour({stage:n,title:(n%4===3?'ボス ':'冒険 ')+(1+(n>>2))+'-'+(n%4+1)+' '+areas[n>>2][1+n%4],groups:asRows(shuffled(list))})
+}
+function spacedPlay(){
+ syncTour();
+ if(!tourState.due.length){showTour(1);return}
+ const focus=tourState.due.slice(0,9);
+ const filler=shuffled([...wordByName.keys()].filter(w=>!focus.includes(w)&&!weak.has(w)));
+ const all=[...new Set([...focus,...filler,...wordByName.keys()])].slice(0,9);
+ startTour({spaced:true,title:'今日の復習',groups:asRows(all.map(w=>wordByName.get(w)))})
+}
+// Four small stage sets, with the route drawn behind the playable stops.
+function scenery(area){
+ const worlds=[
+  '<path fill="#fff0bc" d="M32 88h80v53H32zm24-30h32v60H56Z"/><path d="M24 87h96M54 57h36" stroke="#b54367" stroke-width="7"/><path fill="#555492" d="M51 56l21-22 21 22ZM64 137v-26h16v26Z"/><circle cx="72" cy="72" r="9" fill="white" stroke="#654779" stroke-width="2"/><path d="M72 65v7l5 2M43 103h59" stroke="#4e5891" fill="none" stroke-width="3"/><path d="M16 105V28M280 96V30" stroke="#774571" stroke-width="7"/>'+[[8,27],[28,18],[-6,50],[46,25],[280,23],[303,33],[270,43]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="23" fill="#ff99c5" stroke="#ffbdd9" stroke-width="5"/>').join(''),
+  '<path fill="#663e92" d="M0 22h21v47h18V47h34v90h10V69h34v-23h18v30h39V26h29v60h25V56h41v14h13V32h18v136H0Z"/><path fill="#302063" d="M32 29h4l4 49H28ZM0 130l85-49 70 51 33-21 112-39v87H0Z"/>'+Array.from({length:33},(_,i)=>'<rect x="'+(i*47%300)+'" y="'+(88+i*23%35)+'" width="4" height="6" fill="'+(i%2?'#ffd67d':'#ee8fbf')+'"/>').join(''),
+  '<path fill="#009cb9" d="M0 59h300v121H0Z"/><path fill="#55e0df" d="M0 90q30 16 60 0t60 0t60 0t60 0t60 0v90H0Z"/><path fill="#fbd693" stroke="#fff7db" stroke-width="5" d="M-8 118Q65 95 156 152T310 104v84H-8Z"/><path fill="#fff8ce" d="M64 64l19-37v37Zm22 0V35l22 29Z"/><path d="M60 67h52l-9 9H68Z" fill="#e55963"/><path d="M263 152q25-72-6-103" stroke="#81385c" stroke-width="8" fill="none"/><path d="M257 49Q224 31 222 70Q244 55 257 49Q289 26 307 61Q276 57 257 49Q240 15 210 31Q241 35 257 49Q289 32 271 12Z" fill="#115376"/>',
+  '<ellipse transform="rotate(-28 63 60)" cx="63" cy="60" rx="55" ry="10" fill="none" stroke="#ffb8e8" stroke-width="5"/><circle cx="63" cy="60" r="30" fill="#9963ff"/><path d="M18 90Q61 77 96 51" stroke="#ffd3fb" fill="none" stroke-width="5"/><path fill="#201449" d="M0 149Q35 120 82 161Q165 137 227 166L300 130V200H0Z"/><path d="M125 54l44-26" stroke="#9ff" stroke-width="2"/><circle cx="125" cy="54" r="3" fill="white"/>'
+ ];
+ const colors=[['#57bdff','#ffe4e3'],['#733bca','#ff995b'],['#218bfe','#ffedb8'],['#11093c','#763ae6']][area];
+ return '<svg class="mapArt" viewBox="0 0 300 180" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="worldSky" x2="0" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="'+colors[1]+'"/></linearGradient></defs><path fill="url(#worldSky)" d="M0 0H300V180H0Z"/><circle cx="224" cy="32" r="23" fill="#fffac4"/>'+worlds[area]+
+ Array.from({length:26},(_,i)=>'<path transform="translate('+(i*77%299)+' '+(i*31%142)+') scale('+(i%4*.17+.36)+')" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z" fill="#fffde1"/>').join('')+
+ '<path id="worldRoad" d="M37 134C83 140 66 58 111 60S141 134 183 122S220 42 262 57" fill="none" stroke="#251646" stroke-width="12" stroke-linecap="round" opacity=".7"/><path d="M37 134C83 140 66 58 111 60S141 134 183 122S220 42 262 57" fill="none" stroke="#fffdd0" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 9"/></svg>'
+}
+function pager(text,left,right){
+ const bar=tourNode('div','tourPager');
+ for(const dir of [-1,1]){
+  const b=tourButton(bar,'tourArrow',dir<0?'‹':'›',dir<0?left:right);
+  b.setAttribute('aria-label',dir<0?'前へ':'次へ');b.disabled=dir<0?!left:!right;
+  if(dir<0)tourNode('strong','',text,bar)
+ }
+}
+function mapView(){
+ const w=viewArea,a=areas[w],t=tourState;
+ const step=d=>{viewArea+=d;viewNode=viewArea*4+Math.min(3,Math.max(0,t.frontier-viewArea*4));showTour()};
+ pager('0'+(w+1)+'　'+a[0],w?()=>step(-1):null,w<3?()=>step(1):null);
+ const map=tourNode('div','tourMap');
+ map.innerHTML=scenery(w);
+ const icon='<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffe85f" stroke="#913843" stroke-width="2" d="M4 9l9 8 7-13 7 13 9-8-4 21H8Z"/><path d="M10 34h20" stroke="#ffe76a" stroke-width="4"/><path fill="#fb5186" d="M20 16l4 6-4 4-4-4Z"/></svg>';
+ for(const [j,[x,y]] of [[37,134],[111,60],[183,122],[262,57]].entries()){
+  const n=w*4+j,passed=t.passed.has(n),blocked=n>t.frontier;
+  const node=tourButton(map,'routeStop'+(j===3?' crown':'')+(passed?' won':'')+(blocked?' sealed':''),String(j+1),()=>{viewNode=n;showTour()});
+  if(j===3)node.innerHTML=icon;
+  if(passed)tourNode('i','','✓',node);
+  node.style.left=x/3+'%';node.style.top=y/1.8+'%';
+  node.setAttribute('aria-pressed',viewNode===n);
+  node.setAttribute('aria-label',a[j+1]+(passed?' クリア済み':blocked?' 未解放':' 遊べます'))
+ }
+ const n=viewNode,j=n%4,boss=j===3,[m,b]=goalsFor(n),pool=stagePool(n);
+ const desc=tourNode('div','tourFocus');
+ tourNode('small','',boss?'BOSS LIVE　・　6テーマ混合':'STAGE '+(w+1)+'–'+(j+1),desc);
+ tourNode('h3','',a[j+1],desc);
+ tourNode('p','',boss?'このエリアの6テーマから9語':pool.join(' ＋ '),desc);
+ tourNode('p','need','全27問　意味 '+m+'問以上 ＋ リズム '+b+'問以上',desc);
+ const go=tourButton(tourBody,'tourGo',n>t.frontier?'前のステージをクリアしよう':(boss?'ボスライブ':'冒険ライブ')+'　▶',()=>startStage(n));
+ go.id='stageGo';go.disabled=n>t.frontier;
+ tourNode('p','tourCaption','♪ '+song.name+'　'+tempo()+' BPM ・ '+ruleNames[selectedRule()]);
+ const unlocked=t.passed.has(w*4+3);
+ const reward=tourButton(tourBody,'tourSong','',()=>{tourPanel.close();choose(songs.indexOf(tourSongs[w]));playSample()});
+ reward.innerHTML=jacketArt(10+w)+'<span><small>'+(unlocked?'獲得した曲を聴く':'ボス撃破で新曲解放')+'</small><b></b></span><strong>'+(unlocked?'▶':'☆')+'</strong>';
+ reward.querySelector('b').textContent=tourSongs[w].name;reward.disabled=!unlocked;
+}
+function dayView(){
+ const t=tourState,done=t.missions.filter(([,v,n])=>v>=n).length;
+ tourNode('h3','dayTitle',dayName(t.today)+'　'+(done===3?'全部クリア！':'今日のチャレンジ'));
+ for(const [name,v,n,unit] of t.missions){
+  const row=tourNode('div','quest'+(v>=n?' achieved':''));
+  tourNode('i','',v>=n?'✓':'★',row);
+  tourNode('strong','',name,row);tourNode('b','',Math.min(v,n)+' / '+n+unit,row);
+  const meter=tourNode('div','meter',undefined,row);
+  tourNode('div','',undefined,meter).style.width=Math.min(100,v/n*100)+'%'
+ }
+ tourNode('p','tourCaption',t.stars?'全達成 '+t.stars+'日　★ オーロラの翼を獲得済み':'3つ達成すると衣装「オーロラの翼」がもらえるよ');
+ const due=tourNode('div','tourFocus');
+ tourNode('h3','','おさらい待ち　'+t.due.length+'語',due);
+ tourNode('p','',t.due.length?t.due.slice(0,9).join(' · '):'今はおさらいする単語がありません。',due);
+ tourNode('p','need','学んだ翌日から、正解するたびに3日後、7日後に出題。まちがえた単語は翌日もう一度。',due);
+ if(t.due.length){
+  const n=Math.min(t.due.length,9);
+  tourButton(tourBody,'tourGo','復習 '+n+'語'+(n<9?' ＋ 練習 '+(9-n)+'語':'')+'　▶',spacedPlay).id='spacedGo'
+ }else tourButton(tourBody,'tourGo','今の曲で演奏　▶',()=>{tourPanel.close();begin(false)})
+}
+function suitsView(){
+ const canvas=tourNode('canvas','fitting');
+ canvas.width=700;canvas.height=310;canvas.setAttribute('aria-label','ソルとセレナの衣装プレビュー');
+ const grid=tourNode('div','suitGrid');
+ gear.forEach(([title,n,c1,c2],i)=>{
+  const b=tourButton(grid,'suitChoice','',()=>{trySuit=i;showTour()});
+  b.style.setProperty('--trim',c1);b.style.setProperty('--coat',c2);
+  b.setAttribute('aria-pressed',i===trySuit);
+  tourNode('span','',title,b);
+  tourNode('small','',dress===i?'✓ 着用中':suitReady(i)?'着替える':i===5?'ミッション全達成':'あと '+(n-tourState.medals)+'枚',b)
+ });
+ const wear=tourButton(tourBody,'tourGo',trySuit===dress?'着用中':suitReady(trySuit)?'この衣装に着替える':trySuit===5?'今日のミッションを見よう':'メダル '+gear[trySuit][1]+'枚で解放',()=>{
+  if(!suitReady(trySuit)){showTour(1);return}
+  dress=trySuit;prefs.outfit=dress;writePrefs();showTour()
+ });
+ wear.disabled=trySuit===dress||(!suitReady(trySuit)&&trySuit!==5);
+ tourNode('p','tourCaption','衣装を着替えてもメダルは減りません。')
+}
+function growthView(){
+ const t=tourState,end=t.today-graphOffset*7,start=end-6;
+ const earliest=[...t.days.keys()].reduce((a,b)=>Math.min(a,b),t.today);
+ pager(dayName(start)+' 〜 '+dayName(end),earliest<start?()=>{graphOffset++;showTour()}:null,graphOffset?()=>{graphOffset--;showTour()}:null);
+ const grid=tourNode('div','week');
+ let total=0,right=0,beats=0,cleared=0,plays=0;
+ const details=tourNode('div','tourFocus');
+ function pick(d,s,button){
+  for(const b of grid.children)b.setAttribute('aria-pressed',b===button);
+  details.replaceChildren();
+  tourNode('h3','',dayName(d)+'　'+s.plays+'回演奏',details);
+  tourNode('p','',s.n?'意味 '+s.right+'/'+s.n+'　リズム '+s.beats+'/'+s.n:'この日の演奏はありません',details);
+  tourNode('p','need','苦手クリア '+s.fixed+'語　・　メダル '+s.medals+'枚',details)
+ }
+ for(let d=start;d<=end;d++){
+  const s=t.days.get(d)||emptyDay(),pct=s.n?Math.round(s.right/s.n*100):0;
+  total+=s.n;right+=s.right;beats+=s.beats;cleared+=s.fixed;plays+=s.plays;
+  const b=tourButton(grid,'dayBar','',()=>pick(d,s,b));
+  tourNode('strong','',s.n?pct+'%':'—',b);
+  const pair=tourNode('span','bars',undefined,b);
+  for(const v of [s.right,s.beats])tourNode('i','',undefined,pair).style.height=(s.n?v/s.n*100:0)+'%';
+  tourNode('b','fixedCount',s.n?s.fixed+'語':'—',b);
+  tourNode('small','',dayName(d),b);
+  if(d===end)pick(d,s,b)
+ }
+ const legend=tourNode('div','legend');
+ legend.innerHTML='<b>● 正解率</b><b>● リズム成功率</b><b>苦手クリア</b>';
+ tourBody.insertBefore(legend,details);
+ tourNode('p','tourCaption','日付を押すと内訳が見られます。');
+ tourNode('h3','dayTitle','7日間で '+plays+'回演奏 ・ 苦手クリア '+cleared+'語');
+ if(total)tourNode('p','tourCaption','意味 '+Math.round(100*right/total)+'%　リズム '+Math.round(100*beats/total)+'%');
+ tourButton(tourBody,'tourGo','演奏の記録を開く',()=>{tourPanel.close();openLog()})
+}
+function rulesView(){
+ const notes=['英単語が落ちてきたら、日本語のボタンで答えよう。','同じ単語を2回正解すると、3回目は音符だけ。声を頼りに答えよう。','上から来る日本語に合う英単語をタップ。お手本は楽器だけだよ。'];
+ for(const [i,key] of ruleCodes.entries()){
+  const b=tourButton(tourBody,'ruleChoice','',()=>{setRule(key);tourPanel.close()});
+  b.dataset.rule=key;b.setAttribute('aria-pressed',selectedRule()===key);
+  tourNode('i','',['Aa','♫','あ'][i],b);tourNode('strong','',ruleNames[key],b);
+  tourNode('small','',notes[i],b)
+ }
+ tourNode('p','tourCaption','タップで切り替え。単語帳の復習は英語 → 日本語です。');
+ if(Number($('wordLevel').value)===0)tourButton(tourBody,'tourGo','お手本の声をオンにする',()=>{$('wordLevel').value=85;applyMix(true);showTour()});
+ tourNode('div','tourFocus','5コンボでペンライト、10で照明、15で楽器、20でダンス。フルコンボで花火が上がるよ！')
+}
+setRule(selectedRule(),false);
+function nextTourDay(){
+ const d=new Date(),midnight=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+ setTimeout(()=>{
+  if(!document.hidden&&mode==='home'&&!loading){syncTour();if(tourPanel.open)showTour()}
+  nextTourDay()
+ },midnight-d+500)
+}
+nextTourDay();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='home'&&!loading){syncTour();if(tourPanel.open)showTour()}});
+
+// This extra voice follows the same Web Audio timeline as the backing track.
+// Muting it never changes the beat, sample window or input judgement.
+function festivalBacking(chord,t){
+ if(!soundMix.festival){
+  const gate=soundMix.festival=ac.createGain();
+  gate.connect(soundMix.music);
+  gate.gain.value=chain>=15?1:0
+ }
+ const notes=[0,2,1,3,2,1,0,2];
+ for(const [i,degree] of notes.entries()){
+  const when=t+i*.5*beat,n=chord[degree]+24;
+  tone(n,when,beat*.52,i%2?.084:.061,'triangle',.009,soundMix.festival);
+  tone(n+12,when,beat*.35,.026,'sine',.006,soundMix.festival)
+ }
+}
+function syncFever(){
+ const gate=soundMix?.festival;
+ if(gate)gate.gain.setTargetAtTime(chain>=15?1:0,ac.currentTime,.025);
+ $('game').dataset.fever=Math.min(4,Math.floor(chain/5));
+ $('game').querySelector('.combo small').textContent=chain>=15?'FEVER':'COMBO'
+}
+function fireworks(w,h,t){
+ for(let i=0;i<5;i++){
+  const phase=reduced.matches?.52:frac(.54*t+i*.237),r=outCubic(phase)*Math.min(w*.21,h*.105);
+  const cx=w*[.12,.85,.41,.94,.13][i],cy=h*[.19,.12,.085,.47,.59][i];
+  ct.save();ct.globalAlpha=Math.sin(phase*Math.PI);ct.lineCap='round';
+  for(let j=0;j<24;j++){
+   const a=j*Math.PI/12+i,q=r*(j%2?.72:1),dx=q*Math.cos(a),dy=q*Math.sin(a)+r*.3*phase;
+   ct.strokeStyle=['#fffcaa','#91ffff','#ffb9e9','#ffd68d','#e4caff'][i];
+   ct.beginPath();ct.moveTo(cx+dx*.62,cy+dy*.62);ct.lineTo(cx+dx,cy+dy);ct.lineWidth=j%2?1.5:2.5;ct.stroke();
+   if(j%4===0)sparkle(ct,cx+dx,cy+dy,4,0,'#fffbd8',4)
+  }
+  ct.restore()
+ }
+}
+function stageShow(w,h,t){
+ if(tourPanel.open&&viewTab===2&&cast){
+  const cv=tourBody.querySelector('.fitting'),p=cv?.getContext('2d');
+  if(p){
+   p.clearRect(0,0,700,310);
+   for(const [i,who] of ['sol','serena'].entries()){
+    const x=205+290*i;
+    halo(p,x,180,168,132,gear[trySuit][2],.4);
+    p.fillStyle='#91e5ff88';p.beginPath();p.ellipse(x,284,113,15,0,0,Math.PI*2);p.fill();
+    drawDressed(p,{who,x,y:281,size:248,motion:'idle',time:t+i,reduced:reduced.matches},trySuit)
+   }
+  }
+ }
+ if(mode==='end'&&best===events.length&&best)fireworks(w,h,t);
+ if(mode==='game'&&tourPlay?.stage%4===3){
+  const mid=$('duet').getBoundingClientRect();
+  for(const side of [0,1]){
+   const x=side?w:0;
+   halo(ct,x,mid.bottom,w*.45,mid.height*1.5,'#f32974',.44)
+  }
+ }
+ if(mode!=='game'||chain<5)return;
+ const rect=$('duet').getBoundingClientRect(),bottom=rect.bottom;
+ const b=reduced.matches?0:cursor;
+ ct.save();
+ for(const side of [0,1]){
+  const color=side?'#ff88cf':'#75faff';
+  if(chain>=10){
+   const x=side?w:0,dir=side?-1:1;
+   const beam=ct.createLinearGradient(x,rect.top,x,bottom);
+   beam.addColorStop(0,'#fff9cc94');beam.addColorStop(1,color+'10');
+   for(let j=0;j<3;j++){
+    const dx=dir*rect.width*(.08+j*.12+.045*Math.sin(b*1.24+j));
+    polygon(ct,[[x,rect.top],[x+dx,bottom],[x+dx+dir*.1*rect.width,bottom]],beam)
+   }
+  }
+  ct.lineCap='round';
+  for(let j=0;j<12;j++){
+   const x=(side?w:0)+(side?-1:1)*(j+.6)*Math.min(10,rect.width*.024),y=bottom-4;
+   const len=rect.height*(.08+.044*Math.cos(j*31+b*1.6)),sway=Math.sin(b*Math.PI+j*.6)*len*.44;
+   ct.strokeStyle=j%3?color:'#fff794';
+   ct.lineWidth=5;ct.globalAlpha=.86;
+   ct.beginPath();ct.moveTo(x,y);ct.lineTo(x+sway,y-len);ct.stroke();
+   ct.strokeStyle='white';ct.lineWidth=1.8;ct.stroke()
+  }
+ }
+ ct.restore()
+}
+// Attach original stage clothes to the common animation's foot, angle and jump.
+function drawDressed(c,opts,which=dress){
+ const [, ,trim,coat]=gear[which],size=opts.size;
+ const f=SolSerena.frame(opts),rise=Math.min(size*f.rise,opts.maxRise??Infinity);
+ const s=size*(f.sheet==='jump'?.91:f.sheet==='emote'?.96:1);
+ const position=()=>{
+  c.save();c.translate(opts.x,opts.y-rise);c.rotate(f.tilt);c.scale(s/100,s/100);
+  c.lineJoin='round';c.lineCap='round'
+ };
+ const piece=(points,color,stroke='#351841',width=1)=>{
+  c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+  c.closePath();c.fillStyle=color;c.fill();c.strokeStyle=stroke;c.lineWidth=width;c.stroke()
+ };
+ if(which){
+  position();
+  for(const side of [1,-1]){
+   c.save();c.scale(side,1);
+   if(which===5){
+    c.translate(9,-25);
+    c.rotate(reduced.matches?0:.075*Math.sin(opts.time*4));
+    const light=c.createLinearGradient(0,-17,31,4);
+    light.addColorStop(0,'#fff5fe');light.addColorStop(.34,'#6deaf7');
+    light.addColorStop(.66,'#8873e5');light.addColorStop(1,'#ffb9e7');
+    c.shadowColor='#89efff';c.shadowBlur=size*.048;
+    for(let i=0;i<4;i++){
+     c.save();c.rotate(.29*i);c.scale(1-i*.075,1-i*.08);
+     c.beginPath();c.moveTo(2,3);c.bezierCurveTo(12,-19,22,-9,34,-27);
+     c.bezierCurveTo(33,-7,24,4,2,5);
+     c.fillStyle=light;c.fill();c.strokeStyle='#fff3d5';c.lineWidth=.95;c.stroke();
+     c.shadowBlur=0;c.beginPath();c.moveTo(3,2);c.quadraticCurveTo(21,-4,29,-17);
+     c.strokeStyle='#fff5d8ad';c.lineWidth=.9;c.stroke();
+     if(!i)sparkle(c,27,-14,3,0,'#fffbc0');
+     c.restore()
+    }
+   }else{
+    piece([[6,-37],[15,-30],[19,-16],[25,-9],[11,-7],[4,-9]],coat,trim,1.8)
+   }
+   c.restore()
+  }
+  c.restore()
+ }
+ cast.draw(c,opts);
+ if(!which)return;
+ position();
+ const hem=opts.who==='sol'?-13:-12,neck=f.sheet==='jump'&&f.col===0?-29:-36;
+ const fabric=c.createLinearGradient(-12,0,12,0);
+ fabric.addColorStop(0,coat);fabric.addColorStop(.5,trim);fabric.addColorStop(1,coat);
+ c.shadowColor='#33184580';c.shadowBlur=size*.013;c.shadowOffsetY=size*.008;
+ const skirt=opts.who==='sol'?12:16;
+ piece([[-9,neck+2],[0,neck+5],[9,neck+2],[9,hem-6],[skirt,hem],[0,hem+1],[-skirt,hem],[-9,hem-6]],fabric);
+ c.shadowColor='transparent';
+ piece([[-8,neck+3],[0,neck+5],[8,neck+3],[0,neck+16]],'#452254','#fff1ad',.9);
+ for(const dir of [1,-1]){
+  c.save();c.scale(dir,1);
+  piece([[9,neck+2],[11,neck+7],[7,neck+8],[9,neck+10],[1,hem-5]],coat,'#ffecaa',.75);
+  piece([[9,hem-5],[skirt-.2,hem],[5,hem],[3,hem-5]],'#38215672','#61216987',.5);
+  c.restore()
+ }
+ piece([[-10,hem-6],[10,hem-6],[12,hem-3],[-12,hem-3]],'#311d57','#efbc64',.65);
+ piece([[-2,hem-6],[2,hem-6],[2,hem-3],[-2,hem-3]],'#ffcb53','#653975',.45);
+ sparkle(c,0,neck+8,4.3,0,'#ffe370',5);
+ sparkle(c,0,neck+8,1.95,0,'#ff699d',4);
+ for(const x of [-6,6]){
+  c.fillStyle='#fff9b4';c.beginPath();c.arc(x,hem-8,1.1,0,7);c.fill()
+ }
+ c.translate(opts.who==='sol'?-14:14,neck-45);
+ c.rotate(opts.who==='sol'?-.32:.32);
+ if(which===1){
+  piece([[-11,2],[-8,-7],[-1,-11],[7,-9],[11,1]],trim);
+  piece([[-13,0],[12,0],[9,4],[-11,4]],coat,'#fff7bb')
+ }else if(which===2){
+  piece([[-12,1],[-15,-7],[-6,-11],[8,-10],[15,-5],[11,2]],'#f9ffff');
+  piece([[-12,0],[12,0],[8,5],[-10,5]],'#284495','#ffdc67')
+ }else if(which===3){
+  piece([[-12,-2],[-13,-13],[-5,-8],[5,-8],[13,-13],[12,-1],[0,4]],coat,trim,1.6)
+ }else{
+  const gold=c.createLinearGradient(-13,0,13,0);
+  ['#bd5c2b','#ffdb5b','#fffbc4','#ffda52','#c26230'].forEach((color,i)=>gold.addColorStop(i/4,color));
+  piece([[-10,2],[-14,-11],[-6,-6],[0,-16],[6,-6],[14,-11],[10,2]],gold,'#733a68',1.2);
+  for(const x of [-13,0,13]){c.fillStyle='#fff7b8';c.beginPath();c.arc(x,x===0?-16:-11,1.7,0,7);c.fill()}
+  piece([[-11,-1],[11,-1],[11,3],[-11,3]],coat,'#fff5a0')
+ }
+ sparkle(c,0,-4,5,0,which>=4?'#fc5084':'#ffdd67',5);
+ c.restore()
+}
 
 let cast;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -4169,7 +5501,9 @@ function update(){
  if(active!==r){
   active=r;
   Array.from($('steps').children).forEach((el,i)=>el.className=medalWon(rounds[i])?'earned':i<r?'past':i===r?'active':'');
-  part.group.forEach(([,ja],k)=>{
+  $('pads').classList.toggle('english',liveRule==='reverse');
+  part.group.forEach((word,k)=>{
+   const ja=word[liveRule==='reverse'?0:1];
    buttons[k].children[0].textContent=ja;
    if(!reduced.matches&&phase>=0&&phase<.45){
     const label=buttons[k].children[0];
@@ -4182,13 +5516,17 @@ function update(){
   })
  }
  expireNotes(part,(missClock(now)-zero)/beat);
+ if(tourPlay?.stage%4===3){
+  const m=events.filter(v=>v.hit?.right).length,r=events.filter(v=>v.hit?.timed).length;
+  setText('track','♛ ボス　意味 '+m+'/21　♪ '+r+'/15')
+ }
  const fx=rewardFrame(part,phase,b);
  const demo=part.events.filter(v=>b>=v.at-4).at(-1);
  let badge='お手本　'+(r+1)+' / '+rounds.length,call='',help='',color='#ffe278';
  if(phase<0){
-  badge='まもなくスタート';call=String(Math.min(4,Math.ceil(-phase)));help='まずは聴こう'
+  badge=tourPlay?.stage%4===3?'ボスライブ！':'まもなくスタート';call=String(Math.min(4,Math.ceil(-phase)));help='まずは聴こう'
  }else if(phase<part.readyAt&&!part.events[0].hit){
-  if(demo){call=demo.word[0];help='意味を考えよう'}
+  if(demo){call=questionLabel(demo);help=byEar(demo)?'耳で覚えよう':liveRule==='reverse'?'英語を選ぼう':'意味を考えよう'}
   else{call='♪';help='半拍待とう'}
  }else{
   badge='きみの番';call=b<part.events[0].at-.05?'せーの！':'♪';help='金色のラインに合わせよう';
@@ -4202,7 +5540,7 @@ function update(){
   }else if(phase>7&&part.events[2].hit){call='♪';help='つぎも聴こう';if(r===rounds.length-1)help='フィニッシュ！'}
  }
  setText('turn',badge);setText('call',call);setText('helper',help);setText('combo',chain);
- scaleText('call',call,/^[a-zA-Z]+$/.test(call)&&call.length>=5);
+ scaleText('call',call,call.length>=5||liveRule==='reverse');
  scaleText('helper',help,help.includes('＝'));
  if($('call').dataset.tone!==color){$('call').style.color=color;$('call').dataset.tone=color}
  const prize=fx?.clean?(fx.full?'フルコンボ達成！':'♫　メダル獲得　'+medalCount()+' / '+rounds.length):'';
@@ -4247,7 +5585,7 @@ function drawLane(b,fx){
   nt.save();nt.textAlign='center';nt.textBaseline='middle';
   nt.font=Math.min(22,w*.044,h*.085)+'px Dela,sans-serif';nt.fillStyle='#ffeb9b';
   nt.fillText('金色のラインに重なったら',w/2,h*.28);
-  nt.fillStyle='#f4f1ff';nt.fillText('下の日本語ボタンで答えよう',w/2,h*.42);
+  nt.fillStyle='#f4f1ff';nt.fillText(liveRule==='reverse'?'下の英語ボタンで答えよう':liveRule==='listen'?(Number($('wordLevel').value)?'音符は耳で聴いて答えよう':'声が0％なので英語を表示'):'下の日本語ボタンで答えよう',w/2,h*.42);
   const x=w/2,y=h*(.565+.036*(reduced.matches?0:Math.cos(b*2*Math.PI))),d=Math.min(12,h*.06);
   for(let j=0;j<2;j++){
    const y2=y+j*d;
@@ -4269,7 +5607,7 @@ function actor(who,x,y,size,time,action,elapsed,pulse){
  if(!cast)return;
  const small=reduced.matches;
  if(elapsed>SolSerena.durations[action])action='idle';
- cast.draw(ct,{who:who?'sol':'serena',motion:action,x,y:y-(small?0:pulse*size*.031),size,time:action==='idle'?time:elapsed,reduced:small});
+ drawDressed(ct,{who:who?'sol':'serena',motion:action,x,y:y-(small?0:pulse*size*.031),size,time:action==='idle'?time:elapsed,reduced:small});
  if(action==='cheer'||action==='wave'||mode==='home'){
   const a=small?.6:.7+.25*Math.sin(time*3+who*4);
   ct.save();ct.translate(x+size*.335*(who?-1:1),y-size*.81);ct.rotate((who?-.18:.23));
@@ -4282,6 +5620,7 @@ function stageFrame(time){
  const [w,h]=fit(stage,ct);
  const t=reduced.matches?0:time;
  venue(w,h,t);
+ stageShow(w,h,t);
  for(let i=1;i<=42;i++){
   star((i*.618%1)*w,((i*.317)%1)*h+Math.sin(t*.7+i)*5,1.7+(i%5)*1.1,.46+.35*Math.sin(i*7+t*2),i%4?'#fff4b4':'#8afcff')
  }
@@ -4311,6 +5650,7 @@ function stageFrame(time){
    }else if(latest){
     elapsed=(cursor-latest.b)*beat;action=latest.item.hit.right?'cheer':'surprise'
    }
+   if(chain>=20&&!reduced.matches){const dance=frac((cursor+i*2)/4)*4;action=dance<1?'jump':dance<2?'wave':'cheer';elapsed=dance%1*.68}
    actor(i,d.left+d.width*.5+(i?-x:x),d.bottom-d.height*.105,size,time,action,elapsed,Math.max(0,Math.cos(cursor*Math.PI*2)))
   }
  }else if(mode==='end'){
@@ -4328,7 +5668,7 @@ function tick(ms){
  if(mode==='game')update();
  stageFrame(ms/1000);requestAnimationFrame(tick)
 }
-choose(preferredSong());requestAnimationFrame(tick)
+syncTour();choose(preferredSong());requestAnimationFrame(tick)
 
 </script>
 <!-- Dela Gothic One
