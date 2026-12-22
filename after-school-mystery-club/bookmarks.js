@@ -56,7 +56,7 @@ const Bookmarks=(()=>{
    case 'probe':return '現場検証 ・ 仮説を選ぶ';
    case 'compare':return '証言対決の前に手帳を確認する';
    case 'battle':
-    if(r.heard&&!r.verify)return '本音を聞いた ・ 推理を進める';
+    if(r.heard&&!r.verify)return '対決で話を聞いた ・ 推理を進める';
     return '証言対決 ・ '+({counter:'反論に答える',reasoning:'ふたりで推理する',strike:'相手の返事を聞く',answer:'相手の返事を聞く'}[r.cross?.phase]||'発言を確かめる');
    case 'hearing':return '生徒会との対決';
    case 'timeline':return '出来事を順番に並べる';

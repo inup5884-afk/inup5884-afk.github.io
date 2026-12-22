@@ -51,22 +51,24 @@ function expression(sheet,row,expression,css){
  return `<div class="challenger ${css}"><i style="background-image:url(assets/duel${sheet}.jpg);background-position:${expression*50}% ${row*100}%"></i></div>`;
 }
 function showdown(){
+ if(Heart.active(g))return Heart.show();
  if(!g.heard||g.verify)return Cross.show();
  const v=variant(),id=anchor(),push=!!g.objection; // Older saves may be paused on the original rebuttal.
  const mode=push?'impactTurn':'honest';
  const player=expression(0,1-g.lead,push?1:2,'heroic');
  const other=expression(1+Math.floor(g.c/2),g.c%2,push?1:2,'accused');
- const reprise=g.method==='care';
- const tag=push?'反証':'本音';
- const words=push?`「${v.facts[v.proof][0]}」を見て。${fieldCases[g.c].variants[g.v][4]}`:revision();
- const controls=push?gold('listen','返事を聞く','heart'):g.c>=3&&reprise?gold('evidence','本音を証拠で確かめる','lens'):gold('reason',g.c===6&&!g.verdict?'公開審議へ':g.c>=5&&!g.rebuilt?'時系列を組み立てる':'推理に進む','play');
+ const way=Heart.path(g);
+ const tag=push?'反証':way==='proof'?'言い直した証言':'話してくれたこと';
+ const words=push?`「${v.facts[v.proof][0]}」を見て。${fieldCases[g.c].variants[g.v][4]}`:Heart.words(g,v);
+ const controls=push?gold('listen','返事を聞く','heart'):gold('reason',g.c===6&&!g.verdict?'公開審議へ':g.c>=5&&!g.rebuilt?'時系列を組み立てる':'推理に進む','play');
+ const more=push||!way?'':way==='heart'?bt('evidence','証拠でも確かめる','lens'):Heart.available(g)?bt('empathy','気持ちも聞く','heart'):'';
  const whom=push?g.lead:id;
  draw(pics[g.c],header('証言対決')+`<section class="debate ${mode}">
  <div class="showFaces ${g.lead===1?'swap':''}">${player}${other}<div class="divide"></div>
  <div class="opNames"><span>${cast[g.lead]}</span><span>${cast[id]}</span></div>
- <strong class="shout">${push?'そこが矛盾だ！':'話してくれて、ありがとう。'}</strong></div>
+ <strong class="shout">${push?'そこが矛盾だ！':way==='proof'?'証言が変わった！':'話してくれて、ありがとう。'}</strong></div>
  <div class="quote"><div><b>${cast[whom]}</b><small>◆　${tag}</small></div><p>${words}</p></div>
- <div class="actions">${controls}</div>
+ <div class="actions">${more}${controls}</div>
  </section>`,'dusk stand');
 }
 const hearingPoints=[

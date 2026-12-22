@@ -148,7 +148,7 @@ function show(){
  const words=bad?
   `<h3>${titles[kind]}</h3><p>チャイムが鳴った。${cast[id]}は言いかけた言葉を飲み込み、扉の向こうへ消えた。</p>
    <div class="crPoint">${icon('book')}<span>手帳のここが気になるよ。<b>${question(g.c,g.v,kind==='who'?0:1).prompt}</b></span></div>`:
-  `<p class="crTruth">${v.truth}</p><div class="crPoint">${Players.expression(partner,'',best||kind==='friend'?3:2)}<span><b>${titles[kind]}</b>${reflection(kind)}</span></div>${Bonds.summary(g)}`;
+  `<p class="crTruth">${v.truth}</p><div class="crPoint">${Players.expression(partner,'',best||kind==='friend'?3:2)}<span><b>${titles[kind]}</b>${reflection(kind)}</span></div>${Heart.summary(g)}${Bonds.summary(g)}`;
  draw(pics[g.c],header('事件記録')+`<section class="crPaper cr${g.end} arrive">
   <div class="crSide">
    ${bt('crPhoto',unpack(picture())+`<span>${icon('lens')} 挿絵を開く</span>`,'','crPrint')}

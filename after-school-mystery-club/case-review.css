@@ -113,3 +113,11 @@
 .slPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-block:12px}
 .bdNote{margin-block:14px 12px}
 .slDesk .item>b{flex:none}
+/* 終章 */
+.fnClues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-block:14px}
+.fnDesk .item:disabled{opacity:.55;text-decoration:line-through}
+.fnList{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:6px;margin-top:16px}
+.fnList span{padding:6px 8px;border:1px dashed #a88794;border-radius:4px;color:#745c6e;font:600 14px/1.5 var(--sans);text-align:center}
+.fnList .on{border:1px solid var(--accent,#90284c);color:var(--accent,#90284c);background:#fffdf7}
+.fnDesk h2+.list{margin-top:14px}
+.hrTalk .hrLook{margin-block:12px;padding:8px 14px;border-left:3px solid var(--accent,#90284c);font:600 15px/1.8 var(--sans)}

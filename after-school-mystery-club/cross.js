@@ -119,7 +119,7 @@ const Cross=(()=>{
   const retort=t.pin?['それじゃ足りないよ！','根拠を示せるかい？','でも、待って……！','本当にそうかな？','まだ納得できないわ！'][g.c-5]:'まだ、説明がつかない！';
   const exclaim=hit?(phase==='answer'?(shown?(r.lead?'ここが決め手よ！':'ここが決め手だ！'):'話がつながった！'):'そこが矛盾だ！'):counter?retort:'待って、その話……！';
   const aide=shown?'決め手　「'+shown[0]+'」':hit?'提示　'+t.facts[phase==='strike'?t.proof:t.counter[1]][0]:counter?t.pin?'別の証拠を選び、根拠になる言葉に印をつけよう':'別の証拠で反論をくつがえそう':view==='practice'?s.reading?'証拠を示す → 資料を選んで比べよう':'気になる証言を選び、揺さぶってみよう':!special()&&g.c===0&&!s.misses?'左右で証言を選び、食い違う証拠を示そう':t.requires?'気になる証言を揺さぶり、証拠を示そう':'証拠と食い違う証言を選ぼう';
-  const controls=hit?gold('xNext',phase==='strike'&&t.counter?'相手の反論を聞く':phase==='answer'&&t.task?'相棒と推理する':'返事を聞く','play'):counter?gold('xEvidence','反論に証拠を示す','lens'):`${bt('xPress',s.reading?'元の証言':s.pressed.includes(id)?'追加証言':'揺さぶる','book')}${gold('xEvidence','証拠を示す','lens')}${special()?bt('xAdvice','相談する','heart'):bt('empathy','共感する','heart')}`;
+  const controls=hit?gold('xNext',phase==='strike'&&t.counter?'相手の反論を聞く':phase==='answer'&&t.task?'相棒と推理する':'返事を聞く','play'):counter?gold('xEvidence','反論に証拠を示す','lens'):`${bt('xPress',s.reading?'元の証言':s.pressed.includes(id)?'追加証言':'揺さぶる','book')}${gold('xEvidence','証拠を示す','lens')}${special()?bt('xAdvice','相談する','heart'):Heart.available(g)?bt('empathy','気持ちを聞く','heart'):''}`;
   const arrow=(n,to,label)=>talk?`<button data-act="xLine:${to}" class="quoteArrow" aria-label="${label}">${n}</button>`:'';
   draw(special()?still('hall0',0):pics[g.c],top+`<section class="debate hearingDesk ${mode}">
    <div class="courtRibbon"><b>${t.theme}</b><div class="confidence" aria-label="説得力 ${s.trust} / 3">説得力　${'◆'.repeat(s.trust)}<span>${'◇'.repeat(3-s.trust)}</span></div></div>
@@ -129,7 +129,7 @@ const Cross=(()=>{
    <div class="courtQuote">${arrow('‹',(s.index+2)%3,'前の証言')}<div aria-live="polite"><div class="whoLine"><b>${hit?cast[r.lead]:t.name}</b><small>${tag}</small>${talk?`<div class="numbered">${tabs}</div>`:''}</div><p>${words}</p></div>${arrow('›',(s.index+1)%3,'次の証言')}</div>
    <div class="courtTip">${aide}</div>
    <div class="actions">${controls}</div>
-   <div class="minor">${heart&&id===0&&s.pressed.includes(id)?chip('loveWhisper','内緒の証言','heart'):''}${talk&&!special()?chip('investigate','現場へ戻る')+(g.c<3?chip('reason','今の情報で推理へ'):''):''}${!hit?chip('xNotes','証言記録','book'):''}</div>
+   <div class="minor">${heart&&id===0&&s.pressed.includes(id)?chip('loveWhisper','内緒の証言','heart'):''}${talk&&!special()?chip('investigate','現場へ戻る')+(g.c<3&&!g.heard?chip('reason','今の情報で推理へ'):''):''}${!special()&&g.heard&&!hit?chip('hrRest','確かめるのをやめる'):''}${!hit?chip('xNotes','証言記録','book'):''}</div>
   </section>`,'dusk stand');
  }
  function register(state,t){
@@ -291,7 +291,7 @@ const Cross=(()=>{
      orchestra.cue('paper');refresh();break;
     }
     if(!['strike','answer','linked'].includes(s.phase))break;
-    if(special())special().won();else{orchestra.cue('warm');commit({heard:true,verify:false,method:'proof',pressed:false,objection:false})}
+    if(special())special().won();else{orchestra.cue('warm');commit({...Heart.keep(g),heard:true,verify:false,method:'proof',pressed:false,objection:false})}
     break;
   }
   return true;
