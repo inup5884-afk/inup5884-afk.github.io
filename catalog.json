@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 54,
+  "generation": 55,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -69,10 +69,10 @@
       "revision": "82dd8ad8a1db9ad680cd4cfb"
     },
     "mystery": {
-      "version": "2.22.0",
-      "day": "2026-12-21",
-      "updated": 1797792997000,
-      "revision": "b3cdf25670da0f11434c082a"
+      "version": "2.23.0",
+      "day": "2026-12-22",
+      "updated": 1797908911000,
+      "revision": "c69d43a4c484b79e2f5e4f04"
     },
     "night": {
       "version": "1.0.0",
