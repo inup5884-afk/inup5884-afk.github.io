@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.7.0">
+<meta name="version" content="4.8.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -4381,7 +4381,7 @@ function returnToResult(p){
  key.innerHTML=retryCaption(p.items);key.focus({preventScroll:true});sheet.scrollTop=p.scrollTop
 }
 function newPractice(){
- const pool=words.map((word,i)=>({word,jp:jp[i],icon:word})).concat(scrolls.filter(collected))
+ const pool=words.map((word,i)=>({word,jp:jp[i],icon:word})).concat(fieldWords.filter(collected).map(q=>({...q})))
  pool.push({word:'FOCUS',jp:'集中する',icon:'ether'})
  if(done('mail'))duo.forEach(([word,icon,jp])=>pool.push({word,icon,jp}))
  knownSentences().forEach(([,sent])=>{
@@ -4940,8 +4940,8 @@ function bookObjective(s){
  if(s.inVale){
   const dest=tripDestination(s.destination)
   if(dest)return dest.label+'へ向かおう'
-  const n=scrolls.filter(q=>s.valeWords?.[q.word]).length
-  return n===scrolls.length?'原野の巻物をすべて発見！':'原野の巻物を探そう　'+n+' / '+scrolls.length
+  const n=wordsFound(s)
+  return n===fieldWords.length?'原野の巻物をすべて発見！':'原野の巻物を探そう　'+n+' / '+fieldWords.length
  }
  const next=scenes[s.zone].find(([id])=>!s.done[id])
  return s.zone===24&&next?.[0]==='outro'&&s.done.finale?'結末を読む':next?.[1]||'冒険を続けよう'
@@ -4980,7 +4980,7 @@ function manual(){
  '<div class="line">'+img('ship')+'<span><strong>島々を巡る全10章の旅</strong><small>地図 M から島の位置を確認。第2章クリアで第3章へ。持ち物の「ギルド」か G で転職や鍛冶、釣りができるよ。</small></span></div>'+
  '<div class="line">'+img('hat0')+'<span><strong>村・城・装備</strong><small>V で原野の地図を開き、村や城を選んで歩こう。R の「分岐の旅」では中ボスを倒して七属性の武器を手に入れよう。C で実際の装備と見た目を変更。村の店で試着しよう。L で成長ポイントを使えるよ。</small></span></div>'+
  '<div class="line">'+img('THUNDER')+'<span><strong>弱点と組み合わせ</strong><small>金枠の弱点に合わせると1.6倍、外すと0.65倍。WATER の後に THUNDER で放電、POISON の後に BLAST で起爆！</small></span></div>'+
- '<div class="line">'+img('owl')+'<span><strong>星風の原野でことば探し</strong><small>「自由に探索」または F で原野へ。光る巻物を6つ探して、フクロウを旅の仲間にしよう。草むらでは野生の魔物も出るよ。魔物に触れると戦闘開始！ 金の矢印の反対側から近づくと先手を取れるよ。</small></span></div></div>'+
+ '<div class="line">'+img('owl')+'<span><strong>星風の原野でことば探し</strong><small>「自由に探索」または F で原野へ。光る巻物を6つ探して、フクロウを旅の仲間にしよう。同じ巻物をまた調べると、新しい言葉が出てくるよ。草むらでは野生の魔物も出るよ。魔物に触れると戦闘開始！ 金の矢印の反対側から近づくと先手を取れるよ。</small></span></div></div>'+
  buttons(button('close',onTitle?'タイトルへ':'冒険に戻る','ok')))
 }
 function titleKeys(e,k){
@@ -5251,6 +5251,24 @@ const scrolls=[
  ['STONE','石','石の輪',2586,1691],
  ['TREE','木','桜の木',710,1522]
 ].map(([word,jp,label,x,y],index)=>({word,jp,label,x,y,index,id:'scroll'+index,icon:'scroll'}))
+// Each place holds more words about itself. The place name always comes first, so older saves and the owl keep their meaning.
+const placeWords=[
+ [['DOOR','ドア'],['WINDOW','窓'],['ROOF','屋根'],['KITCHEN','台所']],
+ [['FLOWER','花'],['LEAF','葉'],['BEE','ハチ'],['GARDEN','庭']],
+ [['FISH','魚'],['FROG','カエル'],['DUCK','アヒル'],['BRIDGE','橋']],
+ [['BREAD','パン'],['FARM','農場'],['CLOUD','雲'],['FIELD','畑']],
+ [['SAND','砂'],['CIRCLE','円'],['RIVER','川'],['MOUNTAIN','山']],
+ [['BIRD','鳥'],['APPLE','りんご'],['SPRING','春'],['FOREST','森']]
+].map((list,i)=>[scrolls[i],...list.map(([word,jp])=>({...scrolls[i],word,jp}))])
+const fieldWords=placeWords.flat()
+const wordsFound=(s=state)=>fieldWords.filter(q=>s.valeWords?.[q.word]).length
+const foundAt=q=>placeWords[q.index].filter(collected).length
+const placeDone=q=>foundAt(q)===placeWords[q.index].length
+// The next new word here. When all are found, the one that needs practice most.
+function placeQuestion(q){
+ const list=placeWords[q.index]
+ return list.find(w=>!collected(w))||list.slice().sort((a,b)=>recallScore(a.word)-recallScore(b.word)||state.valeWords[a.word]-state.valeWords[b.word])[0]
+}
 const collected=q=>!!state.valeWords?.[q.word]
 const scrollCount=()=>scrolls.filter(collected).length
 const pointStyle=q=>'left:'+q.x/valeSize.w*100+'%;top:'+q.y/valeSize.h*100+'%'
@@ -5260,7 +5278,7 @@ function valeHud(){
  $('#quest').innerHTML=valeObjective();makeRoadSigns()
  $('#target').innerHTML=''
  $('#action').title='近くの巻物や魔物を調べる　E / Enter'
- $('#radar').innerHTML='<span id="wildSign"></span>'+button('map',img('meadow','radarMap')+roadStroke()+'<svg class="miniRoute" viewBox="0 0 3072 2048" preserveAspectRatio="none" aria-hidden="true"><polyline id="routePreview"/></svg><i id="routeFinish" hidden></i>'+townGates.map(g=>roadPin(g,true)).join('')+scrolls.map(q=>'<i class="dot '+(collected(q)?'got':'')+'" style="'+pointStyle(q)+'"></i>').join('')+'<i id="meDot"></i>','','aria-label="原野の地図を開く"')
+ $('#radar').innerHTML='<span id="wildSign"></span>'+button('map',img('meadow','radarMap')+roadStroke()+'<svg class="miniRoute" viewBox="0 0 3072 2048" preserveAspectRatio="none" aria-hidden="true"><polyline id="routePreview"/></svg><i id="routeFinish" hidden></i>'+townGates.map(g=>roadPin(g,true)).join('')+scrolls.map(q=>'<i class="dot '+(placeDone(q)?'got':'')+'" style="'+pointStyle(q)+'"></i>').join('')+'<i id="meDot"></i>','','aria-label="原野の地図を開く"')
 }
 function valeMap(){roadMap()}
 function nearestScroll(){return nearGate()||scrolls.find(q=>dist(hero,q)<177)||nearPatrol()}
@@ -5281,7 +5299,7 @@ function readScroll(q){
  if(q.watch!=null)return meetPatrol(q)
  stopWalk();storeWalk();toast('',0)
  if(tripGoal()===q)keepDestination(null)
- practice={field:true,question:q,hint:prefs.example,helped:false}
+ practice={field:true,question:placeQuestion(q),hint:prefs.example,helped:false}
  startCast('practice')
 }
 async function collectWord(q){
@@ -5293,6 +5311,8 @@ async function collectWord(q){
  if(prefs.fade||!practice.hint)growWord(q.word)
  const earned=scrollCount()===6&&!has('owl')
  if(earned)state.items.push('owl')
+ const complete=first&&wordsFound()===fieldWords.length
+ if(complete)state.gold+=100
  save();speak(q.word);snd('good')
  $('#word').readOnly=true
  $('#feedback').textContent=q.word+'　'+q.jp+(first?'　＋10 G':'　正解！')
@@ -5300,12 +5320,15 @@ async function collectWord(q){
  await sleep(700);closeCast();hud();locked=false
  if(earned){
   snd('win')
-  reward('owl','ルゥが仲間になった！','原野のことばを6つ集めた！　魔法のフクロウ、ルゥが旅についてきてくれるよ。物語の戦闘で勝つと、2人のMPが追加で3回復する。')
- }else toast(q.word+'　'+q.jp+'　◆　ことば探し '+scrollCount()+' / 6',1600)
+  reward('owl','ルゥが仲間になった！','6か所の巻物を見つけた！　魔法のフクロウ、ルゥが旅についてきてくれるよ。物語の戦闘で勝つと、2人のMPが追加で3回復する。')
+ }else if(complete){
+  snd('win')
+  reward('journal','ことば図鑑が完成！','原野のことばを'+fieldWords.length+'語すべて集めた！　100 G を受け取った。巻物を調べると、いつでも書く練習ができるよ。')
+ }else toast(q.word+'　'+q.jp+'　◆　'+(placeDone(q)?'ことば図鑑 '+wordsFound()+' / '+fieldWords.length:'もう一度調べると次の言葉　'+foundAt(q)+' / '+placeWords[q.index].length),1900)
 }
 function fieldBook(){
- if(!scrollCount())return ''
- return '<h3>原野のことば　'+scrollCount()+' / 6</h3><div class="grid">'+scrolls.filter(collected).map(q=>button('listen-'+q.word,img('scroll')+'<span><strong>'+q.word+'</strong><small>'+q.jp+'</small></span><b class="gold">✓</b>','line')).join('')+'</div>'
+ if(!wordsFound())return ''
+ return '<h3>原野のことば　'+wordsFound()+' / '+fieldWords.length+'</h3><div class="grid">'+fieldWords.filter(collected).map(q=>button('listen-'+q.word,img('scroll')+'<span><strong>'+q.word+'</strong><small>'+q.jp+'</small></span><b class="gold">'+(recallStars(q.word)||'✓')+'</b>','line')).join('')+'</div>'
 }
 let birdOffset=-78
 function drawCompanion(){
@@ -5335,12 +5358,12 @@ function paintVale(){
   if(item.watch!=null){paintPatrol(item);continue}
   if(item.i!==undefined)drawActor(item.i,item.x,item.y,item.i?130:140,item.i?movingAlly:moving,item.d)
   else{
-   const {x,y}=item,found=collected(item)
+   const {x,y}=item,found=collected(item),full=placeDone(item)
    shade(x,y,101)
    const bob=Math.sin(time*2.6+item.index)*6
-   glow(x,y-61,97,found?'#8af6ed':'#ffe05d',.76)
+   glow(x,y-61,97,full?'#8af6ed':'#ffe05d',.76)
    draw('scroll',x,y-18+bob,91,0,-.065)
-   if(!found)sparkles(x,y-19,75,115,'#fffccb',13)
+   if(!full)sparkles(x,y-19,75,115,'#fffccb',13)
    const px=X(x),py=Y(y)
    const margin=Math.max(11,S(18))*(found?item.word.length:1)
    if(px<margin||px>view.w-margin||py<S(131)||py>view.h+S(34))continue
@@ -10184,16 +10207,16 @@ function roadPin(g,mini=false){
  return button('visit-'+g.gate,img(g.key)+'<span>'+g.label+'</span>','roadPin','style="'+pointStyle(g)+'" aria-label="'+g.label+(here?'　現在地':'まで歩く')+'"')
 }
 function roadMap(){
- const marker=q=>button('scroll-'+q.index,collected(q)?'✓':(q.index+1),'mapRune'+(collected(q)?' known':''),'style="'+pointStyle(q)+'" aria-label="'+q.label+'へ"')
+ const marker=q=>button('scroll-'+q.index,placeDone(q)?'✓':(q.index+1),'mapRune'+(placeDone(q)?' known':''),'style="'+pointStyle(q)+'" aria-label="'+q.label+'へ"')
  const at=state.town?townGates[state.town-1]:inVale?hero:state.valePos||{x:1566,y:996}
  const foot=townGates.map(g=>button('visit-'+g.gate,img(g.key)+'<span>'+g.label+'<small>'+(state.town===g.gate?'現在地':g.gate===1?'西へ歩く':'東へ歩く')+'</small>','roadDest')).join('')
- const detours=scrolls.map(q=>button('scroll-'+q.index,'<b>'+(q.index+1)+'</b>'+(collected(q)?q.word:q.label),collected(q)?'known':'')).join('')
+ const detours=scrolls.map(q=>button('scroll-'+q.index,'<b>'+(q.index+1)+'</b>'+(collected(q)?q.word+' '+foundAt(q)+'/'+placeWords[q.index].length:q.label),placeDone(q)?'known':'')).join('')
  const cross=state.town?'原野に出る':inVale?'物語に戻る':'原野を歩く'
  panel('valeMap','星風の原野','<div class="roadMap"><div class="valeChart">'+img('meadow')+roadStroke()+
   patrols.filter(activeGuard).map(patrolPin).join('')+scrolls.map(marker).join('')+townGates.map(g=>roadPin(g)).join('')+
   '<i class="youAre" style="'+pointStyle(at)+'"></i></div><section>'+routeStrip()+'<div class="roadChoices">'+foot+'</div>'+
   note('行き先を選ぶと自動で歩きます。')+songChoice()+note('七獣には歌が効きません。触れると戦闘開始！')+
-  '<div class="trailProgress">巻物 '+scrollCount()+' / 6　◆　七獣 '+patrolCount()+' / 7</div><div class="valeList">'+detours+'</div>'+
+  '<div class="trailProgress">ことば '+wordsFound()+' / '+fieldWords.length+'　◆　七獣 '+patrolCount()+' / 7</div><div class="valeList">'+detours+'</div>'+
   buttons(button('field',cross)+button('close','閉じる','ok'))+'</section></div>',true)
 }
 function enterMeadow(){
@@ -10368,11 +10391,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.7.0'
+const gameVersion='4.8.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'book','思い出して書こう','正しく書けた単語から、お手本の文字が少しずつ隠れます。間違えたときはお手本が戻ります。「お手本を見る」や設定でいつでも表示できます。')+
+ panel('versions','バージョン情報',row(gameVersion,'scroll','原野のことばが30語に','光る巻物をくり返し調べると、その場所に関係する新しい言葉が出てきます。全部集めると100 G。')+
+ row('4.7.0','book','思い出して書こう','正しく書けた単語から、お手本の文字が少しずつ隠れます。間違えたときはお手本が戻ります。「お手本を見る」や設定でいつでも表示できます。')+
  row('4.6.1','hourglass','すぐに始まる','タイトルに必要な絵だけを先に読み込み、残りは遊んでいる間に読み込みます。戦う相手の絵が届くまで、敵の攻撃は始まりません。')+
  row('4.6.0','WIND','スマホで遊びやすく','戦闘中の文字とボタンを大きくしました。攻撃予告は1行に収まり、狙われる相手とダメージがいつも見えます。スマホで初めて遊ぶときは文字パネルから始まり、入力欄の左の絵でキーボードに切り替えられます。')+
  row('4.5.1','shield','冒険の記録を守る','セーブデータが壊れても、直せる部分や前回の記録から再開できます。別のタブで進めた記録を、古い画面が上書きしなくなりました。一時停止中に枠の外を触っても、戦闘は再開しません。')+
@@ -10592,7 +10616,7 @@ function updateRoadSigns(){
  }
  drawTripStatus();drawWildSign()
 }
-const valeObjective=()=>img('scroll')+'<span><small>ことば探し　'+scrollCount()+' / 6</small><strong>'+(scrollCount()===6?'図鑑が完成した！':'光る巻物を集めよう')+'</strong></span>'
+const valeObjective=()=>img('scroll')+'<span><small>ことば探し　'+wordsFound()+' / '+fieldWords.length+'</small><strong>'+(wordsFound()===fieldWords.length?'図鑑が完成した！':scrollCount()===6?'巻物に新しい言葉がある':'光る巻物を集めよう')+'</strong></span>'
 function makeRoadSigns(){
  const nav=$('#roadSigns')||document.createElement('nav')
  nav.id='roadSigns';nav.setAttribute('aria-label','原野の道しるべ')
