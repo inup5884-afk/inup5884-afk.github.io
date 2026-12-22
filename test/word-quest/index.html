@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.9.0">
+<meta name="version" content="4.10.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -443,6 +443,9 @@ b.gold,.gold{color:var(--gold)}
  #counter{min-height:2.6rem;margin-top:.28rem}
  .reverseLabel{position:absolute;bottom:calc(100% + .41rem);left:50%;transform:translateX(-50%);background:#143155f5;border:1px solid #f9d892;border-radius:.5rem;padding:.25rem .98rem}
 }
+.modes{flex-wrap:wrap}
+#game .extra .earSay{min-height:40px;padding:.2rem .9rem;border:1px solid #7cc7ee;border-radius:.5rem;background:#21466f;color:#dff5ff}
+.modes img{width:1.6rem;height:1.6rem;object-fit:contain;vertical-align:middle}
 .modes,.rewardInfo{display:flex;align-items:center;gap:.6rem;justify-content:center}
 .rewardInfo{gap:.33rem;padding:.23rem .5rem;border-radius:.42rem;background:#142849;border:1px solid #5f7da1;color:#ffefbe}
 .rewardInfo img{height:1.45rem;width:1.45rem}
@@ -2634,7 +2637,7 @@ b.gold,.gold{color:var(--gold)}
 // Checks one stored adventure. Pure: storage, backups and messages live in game.js and title.js.
 const guardNums = ['xp', 'gold', 'pots', 'best', 'combo', 'casts']
 const guardObjs = ['done', 'words', 'fail']
-const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall']
+const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall', 'heard']
 const guardOptArrs = ['ranks', 'forge', 'reactions', 'fish', 'look', 'kit', 'savedLooks']
 const guardOptNums = ['ore', 'ethers', 'caught', 'toNext', 'restSteps', 'quietLeft']
 
@@ -2932,7 +2935,10 @@ function snd(key){
  const strings={clash:[392,294,196,247],tap:[630],move:[370,555],good:[523,659,784],magic:[440,660,880,1320],win:[392,523,659,784,1046],bad:[247,196],heal:[659,784,988,1318],coin:[988,1318]}
  ;(strings[key]||strings.tap).forEach((f,i)=>tone(f,key==='tap'?.09:.42,'sine',.068,i*(key==='win'?.116:.073)))
 }
-function speak(s,force=false){if((force||prefs.voice)&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(s.toLowerCase());u.lang='en-US';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}else if(force)toast('このブラウザでは読み上げを利用できません')}
+function speak(s,force=false,rate=.82){if((force||prefs.voice)&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(s.toLowerCase());u.lang='en-US';u.rate=rate;const voice=window.speechSynthesis;
+ // Safari can drop a word spoken right after an unneeded cancel.
+ if(voice.speaking||voice.pending)voice.cancel()
+ speak.now=u;voice.speak(u)}else if(force)toast('このブラウザでは読み上げを利用できません')}
 setInterval(()=>{if(!prefs.music||!audioCtx||document.hidden)return
  let seq=fight?[55,62,65,67,62,69,62,65,53,60,65,69,60,65,62,60]:[60,67,72,76,67,74,72,67,57,64,69,72,76,72,69,64,53,60,65,69,72,74,76,79,55,62,67,71,74,71,67,62]
  let i=musicBeat++%seq.length, f=440*2**((seq[i]-69)/12)
@@ -3250,8 +3256,8 @@ async function channelMana(){
 function supplyKeys(suggested){
  const el=$('#word')
  if(!el||!casting)return
- const key=suggested||castText(casting),n=Math.max(8,new Set(key).size)
- const pool=[...new Set((key+'AERONWSX').split(''))].slice(0,n).sort()
+ const key=suggested||castText(casting),n=Math.max(practice?.ear?10:8,new Set(key).size)
+ const pool=[...new Set((key+(practice?.ear?earDecoys(key):'AERONWSX')).split(''))].slice(0,n).sort()
  $('#pad').innerHTML='<div class="keys'+(pool.length>8?' longKeys':'')+'">'+pool.map(s=>button('key-'+s,s===' '?'␣':s,'')).join('')+button('erase','⌫','','aria-label="1文字消す"')+'</div>'
 }
 
@@ -3263,6 +3269,7 @@ function focusWord(){
  el.focus({preventScroll:true});el.setSelectionRange(el.value.length,el.value.length)
 }
 function closeCast(keep=false){
+ if(practice?.ear&&'speechSynthesis' in window)window.speechSynthesis.cancel()
  if(casting?.id==='practice')practice=null
  markCasters(null)
  casting=null;refreshCounter();$('#cast').innerHTML='';if(!keep)game.classList.remove('busy')
@@ -3280,7 +3287,7 @@ function startCast(id,i=0,keep='',dual=false,focus=false){
  const meditate=!sent&&id!=='meditate'?button('focus',focus?'魔法に戻る':'集中',focus?'isFocus':'focusKey','title="'+openName('FOCUS','集中')+' でMPを回復"'):''
  const ether=button('ether',img('ether')+'<span class="itemLabel">魔力薬 </span>×<span id="etherNum">'+state.ethers+'</span>','','title="魔力薬で2人のMPを20回復"')
  const hp=button('drink',img('potion')+'<span class="itemLabel">回復薬 </span>×<span id="num">'+state.pots+'</span>','','title="回復薬で2人のHPを45回復"')
- const more=button('example',showHint?'お手本を隠す':'お手本を見る','')+button('say','発音を聞く','')+(counter?button('counter',fight.lesson?'練習をやめる':'魔法に戻る','focusKey'):review?'':meditate+(fight?hp+ether+button('run','撤退',''):!sent?ether:''))
+ const more=button('example',showHint?'お手本を隠す':'お手本を見る','')+(practice?.ear?button('say','♪ もう一度','earSay')+button('slow','♪ ゆっくり','earSay'):button('say','発音を聞く',''))+(counter?button('counter',fight.lesson?'練習をやめる':'魔法に戻る','focusKey'):review?'':meditate+(fight?hp+ether+button('run','撤退',''):!sent?ether:''))
  $('#cast').innerHTML='<form class="caster" id="entry" autocomplete="off">'+(fight?'':button('back','×','cross','aria-label="閉じる"'))+options+'<div id="heading">'+head+'</div>'+choices+'<div id="feedback" aria-live="polite"></div><div class="entry">'+button('pad',keyboard+'<span>'+(pad?'キーボード':'文字パネル')+'</span>','switch','aria-label="入力方法を切り替える"')+'<input id="word" aria-describedby="feedback" name="word" aria-label="英単語を入力" type="text" inputmode="'+(pad?'none':'text')+'" enterkeyhint="send" lang="en" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="46" placeholder="'+(sent?'新しい単語を入力':dual&&!focus?'英語で2語入力':'英単語を入力')+'" '+(pad?'readonly':'')+'><button type="submit" class="ok">'+(counter?'反撃':review?'答える':sent?'書き換え':'発動')+' ➤</button></div><div id="pad"></div><div class="extra">'+more+'</div></form>'
  $('#word').value=keep
  let composing=false
@@ -3342,7 +3349,7 @@ function buy(k){
 }
 function book(){
  const row=(w,k,desc,trans,act)=>button(act,img(k)+'<span><strong>'+w+'　<small>'+trans+'</small></strong><small>'+desc+'</small></span><b class="gold">'+recallStars(w)+(state.words[w]?state.words[w]+'回':state.training?.[w]?'練習済み':'0回')+'</b>','line','title="発音を聞く"')
- panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(done('mail')?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
+ panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(done('mail')?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
 }
 function settings(){
  const choices={sound:'効果音',music:'冒険の音楽',voice:'成功時の英語読み上げ',example:'英語のお手本',fade:'覚えた単語のお手本を隠す',pad:'文字パネルで入力'}
@@ -4122,6 +4129,7 @@ function spellGuide(r){
 }
 function feedback(){
  if(!casting||!$('#word'))return
+ if(earQuiet())return earFeedback()
  const c=casting,{id,sent}=c,el=$('#feedback'),input=$('#word')
  const r=inspectCast(input.value),{target,prefix,ready,mismatch,linked,index,focus,plan,review}=r
  const hint=review?practice.hint:prefs.example
@@ -4400,11 +4408,13 @@ function newPractice(){
 }
 function askPractice(){
  const p=practice
- p.question=p.items[p.index];p.hint=false;p.helped=false
+ p.question=p.items[p.index];p.hint=false;p.helped=false;p.tried=false
  startCast('practice')
+ if(p.ear)sayEar()
 }
 function reviewHeading(){
  const {index,question:q}=practice
+ if(practice.ear)return earHeading()
  if(practice.field)return img('scroll')+' <b class="gold">ことば探し</b>　「'+q.jp+'」を英語で書こう'
  return '<b class="gold">'+(practice.result?'戦闘の復習 ':'復習 ')+(index+1)+' / '+practice.items.length+'</b>　'+(q.sent?'':img(q.icon)+' ')+q.jp
 }
@@ -4414,6 +4424,7 @@ async function checkPractice(r){
  if(!r.ready){
   p.helped=true
   if(p.field)slipWord(q.word)
+  if(p.ear)missEar()
   snd('bad')
   $('#feedback').className='err'
   $('#feedback').innerHTML=(p.hint?spellGuide(r)+' ':'')+r.error
@@ -4425,18 +4436,21 @@ async function checkPractice(r){
  locked=true
  q.clean=!p.helped
  if(p.result)q.practiced=true
+ if(p.ear)catchEar(q)
  state.study??={}
  const prev=state.study[q.word]
- state.study[q.word]={count:(prev?.count||0)+1,again:!q.clean,fixed:q.clean?(state.fail[q.word]||0):(prev?.fixed||0)}
- if(q.clean)growWord(q.word)
+ // Hearing a word is not remembering it from its meaning: only a miss reaches the review.
+ if(!p.ear||!q.clean)state.study[q.word]={count:(prev?.count||0)+1,again:!q.clean,fixed:q.clean?(state.fail[q.word]||0):(prev?.fixed||0)}
+ if(q.clean&&!p.ear)growWord(q.word)
  save()
  $('#word').readOnly=true
- $('#feedback').textContent='正解！　'+q.word
+ $('#feedback').textContent='正解！　'+q.word+(p.ear?'　'+q.jp:'')
  snd('good');speak(q.sent?q.sent[0]+q.word:q.word);emote(p.index%2,'cheer')
- await sleep(620)
+ await sleep(p.ear?1100:620)
  locked=false
  if(++p.index<p.items.length){askPractice();return}
  if(p.result)return returnToResult(p)
+ if(p.ear)return finishEar(p)
  const rows=p.items.map(q=>'<div class="line">'+img(q.icon)+'<span><strong>'+(q.sent?q.sent[0]+q.word+'.':q.word)+'</strong><small>'+q.jp+'</small></span><b class="gold">'+(q.clean?'一発正解':'練習済み')+'</b></div>').join('')
  closeCast()
  panel('practiceResult','復習クリア！',note('お手本なしで一発正解　'+p.items.filter(q=>q.clean).length+' / 3')+rows+buttons(button('book','魔法書')+button('practice','もう3問')+button('close','冒険に戻る','ok')))
@@ -5321,7 +5335,7 @@ async function collectWord(q){
  await sleep(700);closeCast();hud();locked=false
  if(earned){
   snd('win')
-  reward('owl','ルゥが仲間になった！','6か所の巻物を見つけた！　魔法のフクロウ、ルゥが旅についてきてくれるよ。物語の戦闘で勝つと、2人のMPが追加で3回復する。')
+  reward('owl','ルゥが仲間になった！','6か所の巻物を見つけた！　魔法のフクロウ、ルゥが旅についてきてくれるよ。物語の戦闘で勝つと、2人のMPが追加で3回復する。魔法書では「ルゥの耳だめし」で遊べるよ。')
  }else if(complete){
   snd('win')
   reward('journal','ことば図鑑が完成！','原野のことばを'+fieldWords.length+'語すべて集めた！　100 G を受け取った。巻物を調べると、いつでも書く練習ができるよ。')
@@ -5550,6 +5564,69 @@ function scenerySky(){
    oval(c,0,19,104,17,'#eef6ff')
   },w)
  }
+}
+
+// Lou says a word, the player writes what was heard. It runs on the three-question review.
+// The meaning, the length and right or wrong letters stay hidden until the first answer is sent.
+const earRound=3,earPrize=5,earPerfect=10
+// These sound like other words, or have two readings, so their meaning is shown from the start.
+const soundAlikes=['WIND','HEAL','FLOWER','BEE','FARM','SAND']
+const heard=w=>state.heard?.[w]>0
+function earWords(){
+ const pool=words.map((word,i)=>({word,jp:jp[i],icon:word})).filter((q,i)=>i<6||state.words[q.word])
+ if(state.words.FOCUS)pool.push({word:'FOCUS',jp:'集中する',icon:'ether'})
+ return pool.concat(fieldWords.filter(collected).map(({word,jp,icon})=>({word,jp,icon})))
+}
+// Letters easily confused with the word's own, so the keys do not spell it out.
+const earDecoys=w=>[...'BPDTGKFVLRMNSCAEIOUWHY'].sort((a,b)=>(a.charCodeAt()*w.charCodeAt(1)*7+w.length)%23-(b.charCodeAt()*w.charCodeAt(1)*7+w.length)%23).join('')
+const earCount=()=>earWords().filter(q=>heard(q.word)).length
+function earButton(){
+ return has('owl')?button('ear',img('owl')+' ルゥの耳だめし','ok'):button('ear',img('owl')+' ？？？','','aria-label="まだ遊べない練習"')
+}
+function startEar(){
+ if(fight||locked||casting)return
+ if(!has('owl'))return toast('星風の原野で6か所の巻物を見つけると遊べるよ')
+ if(!('speechSynthesis' in window))return toast('このブラウザでは読み上げを利用できません')
+ // Words not caught yet come first, then the ones caught least.
+ const items=earWords().map(q=>({...q,order:(state.heard?.[q.word]||0)+Math.random()*.9})).sort((a,b)=>a.order-b.order).slice(0,earRound)
+ closePanel();practice={ear:true,items,index:0};askPractice()
+}
+function sayEar(slow=false){speak(practice.question.word,true,slow?.5:.82)}
+const earQuiet=()=>!!practice?.ear&&!practice.hint&&!practice.tried
+function earHeading(){
+ const p=practice,q=p.question,open=p.tried||p.hint||soundAlikes.includes(q.word)
+ return img('owl')+' <b class="gold">耳だめし '+(p.index+1)+' / '+earRound+'</b>　'+(open?'「'+q.jp+'」':'ルゥの声を聞いて書こう')
+}
+// While nothing has been sent, typing gives no sign of being right or wrong.
+function earFeedback(){
+ const c=casting,typed=normal($('#word').value),form=$('#entry'),el=$('#feedback')
+ form.classList.remove('ready','invalid');$('#word').setAttribute('aria-invalid','false')
+ c.ready=-1;c.charge=Math.min(1,typed.length/8);c.icon='LIGHT';c.tone='#ffdf93';c.who=state.hp[0]?0:1;c.both=false;c.progress=0
+ markCasters(null)
+ el.className='';el.textContent=typed?typed.length+'文字　書けたら「答える」':'何度でも聞けるよ'
+ if(prefs.pad)document.querySelectorAll('.keys button').forEach(b=>b.classList.remove('suggest'))
+}
+function missEar(){
+ practice.tried=true
+ $('#heading').innerHTML=earHeading()
+}
+function catchEar(q){
+ q.fresh=q.clean&&!heard(q.word)
+ if(!q.clean)return
+ state.heard??={}
+ state.heard[q.word]=(state.heard[q.word]||0)+1
+ if(q.fresh)state.gold+=earPrize
+}
+function finishEar(p){
+ const clean=p.items.filter(q=>q.clean).length,fresh=p.items.filter(q=>q.fresh).length,perfect=clean===earRound
+ // Only a round with a new word pays, so repeating known words cannot fill the purse.
+ const bonus=perfect&&fresh?earPerfect:0
+ state.gold+=bonus
+ save();closeCast();drawStats()
+ if(perfect){snd('win');emote(0,'cheer');emote(1,'cheer')}
+ const coins=fresh*earPrize+bonus
+ const rows=p.items.map(q=>button('listen-'+q.word,img(q.icon)+'<span><strong>'+q.word+'</strong><small>'+q.jp+'</small></span><b class="gold">'+(q.fresh?'♪ 初めて':q.clean?'♪ 正解':'練習済み')+'</b>','line','title="発音を聞く"')).join('')
+ panel('practiceResult',perfect?'ルゥもびっくり！':'耳だめし クリア！',img('owl','titleIcon')+note('一度で聞き取れた言葉　'+clean+' / '+earRound+(coins?'　＋'+coins+' G':'')+'<br>聞き取った言葉　'+earCount()+' / '+earWords().length)+rows+buttons(button('book','魔法書')+button('ear','もう3問')+button('close','冒険に戻る','ok')))
 }
 
 // The combat clock belongs to a single encounter. Only active typing time counts.
@@ -10563,11 +10640,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.9.0'
+const gameVersion='4.10.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'meadow','言葉で変わる原野','集めた単語が景色に現れます。FLOWER で花が咲き、DUCK でアヒルが泳ぎだします。景色が変わる言葉は12語です。')+
+ panel('versions','バージョン情報',row(gameVersion,'owl','ルゥの耳だめし','ルゥが仲間になると、英単語を聞いて書き取る練習ができます。「魔法書」から始めよう。')+
+ row('4.9.0','meadow','言葉で変わる原野','集めた単語が景色に現れます。FLOWER で花が咲き、DUCK でアヒルが泳ぎだします。景色が変わる言葉は12語です。')+
  row('4.8.0','scroll','原野のことばが30語に','光る巻物をくり返し調べると、その場所に関係する新しい言葉が出てきます。全部集めると100 G。')+
  row('4.7.0','book','思い出して書こう','正しく書けた単語から、お手本の文字が少しずつ隠れます。間違えたときはお手本が戻ります。「お手本を見る」や設定でいつでも表示できます。')+
  row('4.6.1','hourglass','すぐに始まる','タイトルに必要な絵だけを先に読み込み、残りは遊んでいる間に読み込みます。戦う相手の絵が届くまで、敵の攻撃は始まりません。')+
@@ -11244,7 +11322,7 @@ function dispatch(act){
  if(locked||!act)return
  const [cmd,k]=act.split('-'),i=+k
  if(onTitle&&!['arena','start','explore','help','gear','toggle','pace','close','versions','records','openbook','retrySave','keepSave','takeSave'].includes(cmd))return
- if(casting&&!menu&&!['pad','key','erase','back','example','say','select','run','drink','dual','focus','ether','counter','pause','palette'].includes(cmd))return
+ if(casting&&!menu&&!['pad','key','erase','back','example','say','slow','select','run','drink','dual','focus','ether','counter','pause','palette'].includes(cmd))return
  if(timed()&&!menu){const current=casting;tickBattle();if(locked||current!==casting)return}
  snd('tap')
  if(depthAction(cmd,i,k,act)||sagaAction(cmd,i,k,act))return
@@ -11285,6 +11363,8 @@ function dispatch(act){
  case 'pin':selectArea(i);break
  case 'find':findItem(k);break
  case 'practice':newPractice();break
+ case 'ear':startEar();break
+ case 'slow':if(practice?.ear)sayEar(true);focusWord();break
  case 'retrywords':startBattleReview();break
  case 'pad':case 'example':
   if(cmd==='example')toggleGuide()
@@ -11292,7 +11372,7 @@ function dispatch(act){
   startCast(casting.id,casting.i,$('#word').value,casting.dual,casting.focus);break
  case 'key':case 'erase':
   let el=$('#word');el.value=cmd==='key'?(el.value+k).slice(0,el.maxLength):el.value.slice(0,-1);feedback();focusWord();break
- case 'say':speak(casting.sent?casting.sent[0]+casting.sent[2]:inspectCast($('#word').value).target,true);focusWord();break
+ case 'say':if(practice?.ear)sayEar();else speak(casting.sent?casting.sent[0]+casting.sent[2]:inspectCast($('#word').value).target,true);focusWord();break
  case 'duovoice':speak(duo[i][0],true);break
  case 'duel':closePanel();battle('knight');break
  case 'slot':changeSlot();break
