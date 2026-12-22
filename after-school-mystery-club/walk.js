@@ -237,7 +237,7 @@ const {places,points,step,route,length,sites,seasons,sights,seasonFor}=Campus;
   const id=guest(),i=current().ids.indexOf(id);
   if(i<0||!investigating())return;
   if(g.asked.includes(i)){readAt(i,null);return}
-  if(g.members.includes(id)){
+  if(g.members.includes(id)&&!Bonds.due(g,i)){
    return speech(id,'部室ではあんなに話せたのに、いざ証言するとなると……。これを言ったら、仲間のことまで疑われるかな。',bt('campDirect','見たことだけでいいよ')+gold('campWait','話せるまで待つ','heart'),'言いかけて、目を伏せた');
   }
   look(i,true);

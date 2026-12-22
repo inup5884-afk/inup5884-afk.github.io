@@ -675,8 +675,11 @@ function outcome(v,answers,heard){
  return heard&&answers[2]===v?'TRUE':'GOOD';
 }
 function chooseTruth(c,album){
- const remaining=[0,1,2].filter(v=>!album.some(row=>row.c===c&&row.v===v));
- const pool=remaining.length?remaining:[0,1,2];
+ const rows=v=>album.filter(row=>row.c===c&&row.v===v);
+ const unseen=[0,1,2].filter(v=>!rows(v).length);
+ // A truth that only ended in a misunderstanding has not been revealed yet.
+ const unsolved=[0,1,2].filter(v=>rows(v).every(row=>row.end==='BAD'));
+ const pool=unseen.length?unseen:unsolved.length?unsolved:[0,1,2];
  return pool[Math.floor(Math.random()*pool.length)];
 }
 if(typeof module!=='undefined')module.exports={cases,outcome,chooseTruth};

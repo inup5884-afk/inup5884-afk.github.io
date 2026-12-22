@@ -173,7 +173,7 @@ const ClubGuide=(()=>{
   const home=view==='title',unlocked=sideUnlocked();
   if(!Number.isInteger(index))index=home?0:g?.walk||g?.under?4:
    ['intro','brief','explore','witness','question','outpost','snapshot','probe'].includes(g?.stage)?1:
-   ['compare','battle','hearing','timeline','reason'].includes(g?.stage)?2:['after','end','final'].includes(g?.stage)?5:0;
+   ['compare','battle','hearing','timeline','reason','rethink'].includes(g?.stage)?2:['after','end','final'].includes(g?.stage)?5:0;
   const t=topics[index];if(!t)return;
   const points=t.points.slice(),links=t.links.slice();
   if(index===3&&unlocked){

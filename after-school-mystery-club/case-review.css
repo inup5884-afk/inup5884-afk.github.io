@@ -106,3 +106,10 @@
  .crFoot .ico{display:none}
  .crFoot .btn,.crFoot .chip{padding:6px 12px;min-height:36px;font-size:13px}
 }
+/* 仲間との向き合い方、あと一歩の推理 */
+.crBody .crBond{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;color:var(--accent)}
+.slDesk .item.slOn{outline:3px solid #90284c;outline-offset:-1px;background:#fff1d8}
+.slDesk .item:disabled{opacity:.55;text-decoration:line-through}
+.slPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-block:12px}
+.bdNote{margin-block:14px 12px}
+.slDesk .item>b{flex:none}

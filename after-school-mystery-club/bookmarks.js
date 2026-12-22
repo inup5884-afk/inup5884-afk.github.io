@@ -1,7 +1,7 @@
 'use strict';
 // A bookmark only uses what the player has already seen. It never needs a truth index.
 const Bookmarks=(()=>{
- const stages=['prologue','first','founding','hub','intro','brief','explore','snapshot','witness','outpost','question','probe','compare','battle','hearing','timeline','reason','after','end','final'];
+ const stages=['prologue','first','founding','hub','intro','brief','explore','snapshot','witness','outpost','question','probe','compare','battle','hearing','timeline','reason','rethink','after','end','final'];
  const valid=r=>r?.version===1&&typeof r.name==='string'&&Array.isArray(r.members)&&[0,1].includes(r.lead)&&
   Number.isInteger(r.c)&&r.c>=0&&r.c<10&&stages.includes(r.stage)&&Array.isArray(r.results)&&Array.isArray(r.album);
  function inspect(storage,key){
@@ -61,6 +61,7 @@ const Bookmarks=(()=>{
    case 'hearing':return '生徒会との対決';
    case 'timeline':return '出来事を順番に並べる';
    case 'reason':return '最終推理 ・ '+(['人物','仕掛け','理由','最後の確認'][r.edit??r.answers?.length]||'手帳を確認する');
+   case 'rethink':return 'あと一歩 ・ 推理を一つだけ選び直す';
    case 'after':return `解決編 ・ ${page}ページ目`;
    case 'end':return '結末を確認して、次を選ぶ';
    case 'final':return r.results.length<10?'部室で次の調査を始める':'全10話を終えた放課後の部室';
