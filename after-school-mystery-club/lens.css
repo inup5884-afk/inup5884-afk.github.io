@@ -1,0 +1,162 @@
+/* A contact print next to a handwritten case note. All hit areas use photo coordinates. */
+#app:has(.lfLayout,.lfReply,.lfLesson){gap:12px;padding-block:14px}
+.lfLayout,.lfReply,.lfLesson{margin:auto;display:flex;align-items:center;justify-content:center;gap:clamp(20px,3vw,52px);width:min(1260px,100%)}
+.lfPrint{width:min(57%,calc((100svh - 173px)*var(--ratio,1.5)));flex:1 1 0;min-width:0;background:linear-gradient(125deg,#fffdfa,#f0ded1);padding:12px 12px 0;box-shadow:1px 3px 0 #bf9772,0 15px 45px #100414a6;position:relative}
+.lfPrint:before{content:"";position:absolute;width:24%;height:22px;top:-10px;left:37%;background:#f6d495ac;transform:rotate(-3deg);z-index:2;pointer-events:none;box-shadow:inset 0 1px #fff7}
+.lfFrame,.lfCrop{position:relative;overflow:hidden;aspect-ratio:var(--ratio);background:#302039}
+.lfFrame{container-type:inline-size}
+.lfShot{position:absolute;inset:0;background:var(--img) calc(var(--x)*100%) calc(var(--y)*100%) / 200% var(--atlasH,200%) no-repeat;pointer-events:none}
+.lfFrame>.lfShot{transform:scale(1.024)}
+.lfBoard{cursor:crosshair}
+.lfCrop{flex:none;width:82px;aspect-ratio:1;border:2px solid #b68759;border-radius:50%;box-shadow:0 1px 5px #461d2744}
+.lfCrop .lfShot{width:360%;height:auto;aspect-ratio:var(--ratio);inset:50% auto auto 50%;transform:translate(calc(-1% * clamp(15,var(--cx),85)),calc(-1% * clamp(28,var(--cy),72)))}
+.lfLoupe{pointer-events:none;position:absolute;translate:-50% -50%;width:clamp(80px,22%,174px);border:3px solid #ffe19d;box-shadow:0 0 0 3px #3b163b,0 14px 30px #180b2182;z-index:2}
+.lfLoupe .lfShot{width:186cqw;transform:translate(calc(-1% * clamp(8,var(--cx),92)),calc(-1% * clamp(13,var(--cy),87)))}
+.lfLoupe:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 1px 10px 3px #fff8cd80,inset 0 0 0 2px #351c35b5;background:radial-gradient(ellipse at 29% 21%,#fff6,transparent 31%)}
+.lfHit{position:absolute;translate:-50% -50%;border-radius:10px;min-height:38px;min-width:38px;display:grid;place-items:center}
+.lfHit span{display:none}
+.lfBoard .lfHit:is(.current,.marked,.seen,:focus-visible){border:2px solid #ffedad;outline:1px solid #522542;box-shadow:0 0 12px #ffeab3bb,inset 0 0 11px #ffeba955}
+.lfBoard .lfHit.seen{border-style:dashed}
+.lfHit:is(.current,.marked,.seen) span{display:grid;place-items:center;background:#401a37ef;border:1px solid #ffe0a9;color:#ffe5b5;border-radius:50%;font-size:16px;position:absolute;width:31px;height:31px;right:-5px;top:-6px}
+.lfHit.current span{color:#3a1233;background:#ffe8a5}
+.lfCaption,.lfBy,.lfSubject,.lfFinding,.lfCompanion,.lfWho,.lfPortrait,.lfTotal,.lfRow,.lfJump,.lfToggle{display:flex;gap:12px;align-items:center}
+.lfCaption{justify-content:space-between;color:var(--ink);padding:8px 3px}
+.lfCaption b{font:700 19px var(--serif);letter-spacing:.08em}
+.lfToggle{gap:6px;padding:6px 13px;min-height:38px;color:#772541;border:1px solid #b68c77;font-size:15px;border-radius:3px;background:#fff9ed}
+.lfPanel{background:linear-gradient(135deg,#fffdf4,#fff5e8 60%,#f6e1d9);color:var(--ink);border:2px solid #c9a16b;outline:1px solid #c49a7b;outline-offset:-8px;padding:clamp(20px,2.2vw,34px);box-shadow:0 12px 34px #120a1b66}
+.lfLayout>.lfPanel{width:41%}
+.lfKicker{font:700 14px var(--sans);letter-spacing:.12em;color:#882c50}
+.lfBy{margin:10px 0;color:#591d40;font:700 21px var(--serif)}
+.lfBy h2,.lfSubject h3{margin:0;font-size:23px}
+.lfBy .face{--size:53px}
+.lfRiddle,.lfLesson p,.lfPage p{font:600 clamp(17px,1.42vw,21px)/1.68 var(--serif)}
+.lfCompanion{border-top:1px dashed #be9b84;margin-top:12px;color:#793551}
+.lfCompanion .act2d{position:static;flex:none;width:90px;height:110px;display:block}
+.lfFinding,.lfSubject,.lfBackNote{margin:14px 0;padding:12px;background:#fffefaad;border-block:1px solid #cca789}
+.lfFinding b,.lfBackNote b{font:700 17px var(--serif);color:#81284d}
+.lfFinding p,.lfLead,.lfStatus{font:600 15px/1.6 var(--sans)}
+.lfStatus{margin-top:12px;color:#7a2b41}
+.lfWho{justify-content:space-evenly;gap:5px;margin-top:12px}
+.lfPortrait{flex-direction:column;gap:3px;font-size:15px;min-width:29%}
+.lfPortrait .face{--size:clamp(52px,5vw,69px);border:2px solid #ffdfaa;box-shadow:0 0 0 1px #9b6d58,0 3px 9px #4b223a37}
+.lfPanel .actions{margin-top:15px;gap:7px}
+.lfPanel .actions .btn{font-size:16px;padding-inline:21px}
+.lfReply .portrait{flex:none}
+.lfReply>.lfPanel{width:min(53%,570px)}
+.lfSubject{margin-top:0;padding:6px 0;background:none;border-top:0}
+.lfSubject .lfCrop{width:72px}
+.lfLesson,.lfDemoReply{flex-direction:column;gap:0;width:min(920px,100%);box-shadow:0 12px 50px #1c0e2566}
+.lfLesson>.lfPanel,.lfDemoReply>.lfPanel{width:100%;padding:20px clamp(20px,3.3vw,46px)}
+.lfEvent{width:100%;aspect-ratio:3.04;background:url(assets/lens3.webp) center top / 100% auto no-repeat;border:2px solid #e6b16b;border-bottom:0}
+.lfHappy{background-position:center bottom}
+.lfLesson h2{margin-bottom:6px;color:#712747;font-size:clamp(19px,2vw,28px)}
+.lfLesson p{margin-bottom:4px}
+.lfLesson p.dim{font:600 13px var(--sans);text-align:center;margin-top:8px}
+.lfChoices{margin:10px 0;display:grid;gap:7px;grid-template-columns:repeat(3,1fr)}
+.lfChoices button{text-align:center;justify-content:center;font-size:16px;padding:10px}
+.lfDemoReply .lfSubject{float:right;width:43%;margin:0 0 4px 10px;border-bottom:none;padding:0}
+.lfDemoReply .lfSubject h3{font-size:18px}
+.lfDemoReply .lfRiddle{clear:both;padding-top:10px}
+.lfJump,.lfTotal{justify-content:center;margin-top:13px;color:var(--wine)}
+.lfRow{padding-block:10px;border-bottom:1px dashed #c2a584}
+.lfRow .lfFrame,.lfRow .lfEmpty{width:23%;flex:none}
+.lfEmpty{display:grid;place-items:center;background:#8a625a26;color:#917160;aspect-ratio:2}
+.lfRow .chip{font-size:14px;min-height:34px;padding:5px 16px;margin:4px 4px 0 0}
+.lfRow .chip:after{background:#492047}
+.lfPage>.lfFrame{width:min(100%,54svh);margin:0 auto}
+.lfPage p{font-size:16px}
+.lfTools .lfPin:after{background:#86294c}
+.lfTools .lfPin{color:#fff3d9}
+@media(min-width:801px){
+ .lfPrint{flex:0 1 auto;min-width:41%}
+ .lfLayout:has(.lfBoard[style*="1.025"]) .lfPrint{width:min(49%,calc(100svh - 170px))}
+}
+@media(max-height:690px) and (min-width:801px),(max-width:1000px){
+ .lfPanel{padding:17px}
+ .lfFinding,.lfBy,.lfSubject{margin:7px 0;gap:8px}
+ .lfFinding{padding:7px}
+ .lfRiddle,.lfLesson p{font-size:16px;line-height:1.55}
+ .lfFinding p,.lfLead,.lfStatus{font-size:14px;line-height:1.45}
+ .lfBy .face,.lfPortrait .face{--size:43px}
+ .lfPortrait{font-size:14px}
+ .lfPanel .actions{margin-top:10px}
+ .lfPanel .actions .btn{min-height:38px;padding:6px 16px;font-size:15px}
+ .lfWho{margin-top:9px}
+ .lfCrop:not(.lfLoupe){width:57px}
+ .lfCaption b{font-size:16px;letter-spacing:0}
+ .lfPrint{padding:7px 7px 0}
+ .lfCaption{padding:5px 0}
+ .lfToggle{font-size:14px;padding:5px 9px}
+}
+@media(max-width:800px) and (orientation:portrait), (max-width:640px){
+ #app:has(.lfLayout,.lfLesson,.lfReply){padding:10px;gap:7px}
+ .lfLayout,.lfReply{flex-direction:column;gap:13px;width:min(580px,100%)}
+ .lfLayout>.lfPanel,.lfReply>.lfPanel,.lfPrint{width:100%;flex:none}
+ .lfPrint{margin-top:6px}
+ .lfPanel{padding:15px 16px}
+ .lfBy{margin:5px 0;font-size:17px}
+ .lfBy .face{--size:36px}
+ .lfCompanion{margin-top:5px;font-size:14px}
+ .lfCompanion .act2d{width:65px;height:76px}
+ .lfKicker{font-size:12px}
+ .lfLayout .lfKicker{float:right}
+ .lfRiddle{clear:both}
+ .lfReply .portrait{height:min(40svh,84vw)}
+ .lfLesson>.lfPanel,.lfDemoReply>.lfPanel{padding:18px}
+ .lfDemoReply{gap:0}
+ .lfEvent{aspect-ratio:2.28;background-size:auto 204%}
+ .lfChoices{grid-template-columns:1fr}
+ .lfChoices button{font-size:15px;padding:8px}
+ .lfDemoReply .lfSubject{float:none;width:100%;margin:0}
+ .lfDemoReply .lfRiddle{padding-top:0}
+ .lfRow .chip{font-size:12px}
+ .lfRow b{font-size:14px}
+ .lfTools .chip .ico,.lfTools .btn .ico{display:none}
+ #app .console:has(.lfTools){margin:10px 0 auto;padding-block:10px;gap:6px}
+ .console .lfTools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #app .console .lfTools button{font-size:14px;min-height:39px;padding:7px 15px}
+ .lfJump{margin-top:7px}
+}
+@media(max-width:365px){
+ .lfLayout .lfKicker{float:none}
+ .lfPortrait{font-size:12px}
+ .lfCaption{gap:4px}
+ .lfCaption b{font-size:14px}
+ .lfToggle{padding:4px 6px;font-size:13px;flex:none}
+}
+@media(max-height:540px) and (min-width:641px){
+ #app:has(.lfLayout,.lfReply,.lfLesson){padding:6px 10px;gap:6px}
+ .lfLayout,.lfReply{gap:12px}
+ .lfLayout>.lfPanel,.lfPrint{width:48%;flex:none}
+ .lfLayout .lfPrint:has(.lfBoard[style*="1.025"]){width:min(43%,calc(100svh - 116px));min-width:0}
+ .lfLayout .lfKicker{float:right}
+ .lfCompanion .act2d{width:58px;height:70px}
+ .lfPanel .lfBy{font-size:15px;margin:0 0 4px;gap:7px}
+ .lfPanel{padding:12px 14px}
+ .lfKicker{font-size:12px}
+ .lfBy .face{--size:30px}
+ .lfRiddle,.lfLesson p{font-size:14px;line-height:1.45}
+ .lfFinding,.lfStatus,.lfWho,.lfPanel .actions,.lfSubject,.lfJump{margin-top:5px;margin-bottom:0}
+ .lfFinding{padding:4px}
+ .lfWho .lfPortrait{flex-direction:row;min-width:0;font-size:13px}
+ .lfWho .face{--size:32px}
+ .lfFinding b,.lfSubject h3{font-size:15px}
+ .lfFinding p,.lfLead,.lfStatus{font-size:13px}
+ .lfLesson,.lfDemoReply{flex-direction:row;gap:0}
+ .lfLesson>.lfPanel,.lfDemoReply>.lfPanel{width:54%;padding:14px}
+ .lfEvent{width:46%;aspect-ratio:2.35;background-size:auto 204%}
+ .lfDemoReply .lfSubject{float:none;width:auto}
+ .lfDemoReply .lfRiddle{padding:0}
+ .lfChoices{grid-template-columns:1fr;gap:4px;margin-block:6px}
+ .lfChoices button{padding:5px;font-size:14px}
+ .lfPanel .actions .btn{padding:5px 12px;font-size:14px}
+ .lfPanel .btn .ico,.lfTools .ico{display:none}
+ #app .console .lfTools button{font-size:13px;padding-inline:12px}
+ .lfToggle{min-height:31px}
+ .lfJump+.dim{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lfFinding,.lfReply .lfPanel,.lfLesson{animation:arrive .28s ease-out}
+ .lfHappy{animation:lfSnap .48s ease-out}
+ @keyframes lfSnap{from{filter:brightness(1.45)}}
+}

@@ -1,0 +1,11 @@
+{
+  "packId": "study.en.spelling",
+  "itemId": "word:favorite",
+  "title": "favorite",
+  "grade": "中2",
+  "category": "名詞・形容詞",
+  "meaning": "お気に入り・一番好きな",
+  "encyclopedia": {
+    "partOfSpeech": "名詞・形容詞"
+  }
+}

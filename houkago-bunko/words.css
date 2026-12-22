@@ -1,0 +1,96 @@
+.readtools{display:flex;position:absolute;left:0;bottom:-7px;align-items:center;gap:8px}
+.readtools .lookart{position:static}
+.wordcue{display:inline-flex;align-items:center;gap:6px;font:13px/1.35 var(--sans);color:#c5ebe9;min-height:34px;padding:6px 8px}
+.wordicon{display:inline-grid;place-items:center;border:1px solid currentColor;font:12px/1 var(--min);border-radius:4px;width:17px;height:17px;letter-spacing:0;vertical-align:middle}
+.wordlink .wordicon{margin-right:7px}
+.wordlink{color:#bce6e5}
+.allprints.wordlink{background:linear-gradient(110deg,#7cd5d023,#33396921);border-color:#a2d1dc4f}
+.allprints.wordlink .wordicon{width:21px;height:21px;font-size:15px;margin:0}
+.allprints.wordlink b{color:#bee5e4}
+.wordview .scroll{padding:16px 6% 23px}
+.wordview .scroll>p{font:14px/1.75 var(--sans)}
+.wordview .scroll .cluedef{font:18px/1.8 var(--min);margin:18px 0}
+.wordview .scroll>.slim{margin-top:16px}
+.lesson{font-size:calc(16px * var(--size));line-break:strict;overflow-wrap:anywhere}
+.lesson+.lesson{border-top:1px solid var(--line);margin-top:17px;padding-top:17px}
+.lesson h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 13px;font-weight:500;letter-spacing:.07em;color:#ffe0ae}
+.lesson h3 small,.wordrow small{font:14px/1.7 var(--sans);color:#c8e7e5;letter-spacing:.06em}
+.lesson blockquote{margin:12px 0;padding:12px 16px;background:#0c142f8c;border-left:2px solid #99c7c6;line-height:1.9;border-radius:0 6px 6px 0}
+.lesson strong{display:inline-block;max-width:100%;font-weight:500;color:#ffda9f;border-bottom:1px dotted}
+.wordview .scroll p.usagenote{font:14px/1.85 var(--sans);color:#d7d6e8}
+.wordrow{display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px;align-items:center;gap:8px;min-height:50px;text-align:left;border-top:1px solid #9b98ab54;padding-block:9px}
+.wordrow b{font-weight:500;font-size:16px}
+.wordrow small{font-size:13px}
+.wordrow svg{width:16px;color:var(--gold)}
+.trywords,.trykana{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;width:100%;min-height:48px;color:#112135;background:#c8e7e5;border-radius:6px;margin:14px 0 20px;font:15px/1.6 var(--sans)}
+@media(max-height:540px) and (orientation:landscape){
+ .readtools{bottom:-4px;gap:1px}
+ .wordcue{font-size:12px;min-height:25px;padding:4px}
+}
+@media(max-width:360px){.readtools{gap:1px}.wordcue{padding-inline:4px}}
+
+.inline-term{cursor:pointer;touch-action:manipulation;padding:.16em 0;text-decoration:underline dotted #9edbd9;text-decoration-thickness:1.5px;text-underline-offset:.27em;text-decoration-skip-ink:none;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.inline-term:focus-visible,.inline-term:active{background:#77d5ce33;outline:1px solid #a9efea}
+@media(hover:hover){.inline-term:hover{background:#77d5ce24;text-decoration-style:solid}}
+.inline-term[inert]{text-decoration:none;pointer-events:none}
+.quickword .lesson h3{font-size:1.45em;line-height:1.55}
+.quickword .lesson h3 small{font-size:.74em}
+.quickword .baseword{color:#c2dadf;font:14px/1.85 var(--sans);margin-top:.2em}
+.quickword .lesson>p{line-height:1.9}
+.quickword .lesson .usagenote{margin:12px 0}
+
+.trywords:has(+.trykana){margin-bottom:9px}
+.trykana{margin-top:0;background:#f5dcb3}
+
+/* Revisit a line in the panel where the reader first encountered it. */
+.court-popup .comic-vocabulary,.comic-end .comic-vocabulary{
+ display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;
+ width:100%;min-height:46px;border:1px solid #84aeaa;border-radius:12px;
+ padding:8px 4px;letter-spacing:0;font:600 14px/1.5 var(--sans);
+ color:#205655;background:#edf6f3
+}
+.comic-end .comic-vocabulary{max-width:360px;color:#cefff3;background:#193c49}
+.comic-vocabulary svg{width:16px;height:16px}
+.word-panel{display:grid;align-items:center;gap:12px;margin:14px 0 18px;padding:12px;border-radius:12px;background:#141e39;border:1px solid #577380}
+.word-panel img{border-radius:6px;display:block;width:100%;height:auto;max-height:213px;object-fit:contain}
+.word-panel figcaption{font:500 calc(16px * var(--size))/1.85 var(--min);white-space:pre-line;line-break:strict;overflow-wrap:anywhere}
+.word-panel small{display:block;font:13px/1.6 var(--sans);color:#abe2dc;margin-bottom:6px}
+.word-panel mark{font-weight:600;background:#ffe4a9;color:#34213b;border-radius:4px;padding:1px 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(min-width:600px),(max-height:540px) and (orientation:landscape){
+ .word-panel{grid-template-columns:37% minmax(0,1fr)}
+}
+
+.word-panel+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.word-panel+.actions button{flex:1 1 auto;min-width:72px;min-height:46px;padding:7px 10px;overflow-wrap:anywhere}
+@media(max-height:660px){
+ .word-panel{margin:7px 0 10px;padding:8px;gap:8px}
+ .word-panel img{max-height:132px}
+ .word-panel figcaption{font-size:calc(15px * var(--size));line-height:1.65}
+}
+@media(max-height:400px) and (orientation:landscape){
+ .wordview .scroll:has(>.word-panel+.actions){padding-block:6px}
+ .word-panel:has(+.actions) img{max-height:82px}
+ .word-panel:has(+.actions){grid-template-columns:29% minmax(0,1fr);margin-block:4px}
+}
+
+/* The score and the missed questions fit above the folded explanations. */
+.word-recap .scroll>h3{font-size:clamp(18px,6vw,22px);margin-bottom:5px}
+.word-recap .scroll>small{display:block;font:14px/1.55 var(--sans);color:#d4d3e3}
+.word-recap .trywords{margin:10px 0}
+.word-checks{margin:10px 0 12px;border-bottom:1px solid var(--line)}
+.word-check{border-top:1px solid var(--line)}
+.word-check summary{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 0;line-height:1.5;list-style:none}
+.word-check summary::-webkit-details-marker{display:none}
+.word-check summary:focus-visible{outline:2px solid #ffe6ad;outline-offset:3px}
+.word-check summary b{flex:1;overflow-wrap:anywhere;font:500 calc(17px * var(--size))/1.5 var(--min)}
+.word-check summary small{display:block;font:13px/1.5 var(--sans);color:#cecfe2}
+.word-check summary span{color:#b1ede8;font-size:13px}
+.word-check summary .again{color:#ffdb9f}
+.word-check summary svg{width:15px;height:15px;transform:rotate(90deg)}
+.word-check[open] summary svg{transform:rotate(-90deg)}
+.word-check .lesson p{font:inherit;line-height:1.85;margin-top:5px}
+.word-check .lesson blockquote{margin-bottom:15px}
+@media(max-height:400px) and (orientation:landscape){
+ .word-recap .scroll{padding-block:8px}
+ .word-recap .trywords{margin:6px 0}
+}

@@ -1,0 +1,288 @@
+/* Two facing pages in the hearing notebook. */
+#pop:has(.xDesk){width:min(950px,96vw);max-height:96dvh;padding:21px 26px 23px;background:linear-gradient(122deg,#fff9ef,#faecdf);animation:none}
+#pop:has(.xDesk) .spread{margin-bottom:10px}
+#pop:has(.xDesk) h2{font-size:22px;letter-spacing:.14em}
+.xSpread{display:grid;grid-template-columns:1fr 1fr;box-shadow:0 4px 10px #70352e24}
+.xPage{min-width:0;padding:0 17px 14px;border:1px solid #c69a7a;background:linear-gradient(90deg,#fff0 92%,#5935361c),#fffaf1}
+.xPage+.xPage{background:linear-gradient(90deg,#5935361c,#fff0 8%),#fffaf1;border-left:none}
+.xPage h3,.xNote b,.xSealed{display:flex;align-items:center;gap:8px}
+.xPage h3{background:linear-gradient(115deg,#732345,#a13857);color:var(--paper);margin:0 -17px 12px;padding:8px 14px;font-size:18px;letter-spacing:.05em}
+.xPage+.xPage h3{background:linear-gradient(100deg,#302044,#573164)}
+.xPage h3 small{margin-left:auto;font:600 14px var(--sans)}
+.xPage h3 .ico,.xNote b .ico{width:1.15em;height:1.15em;color:var(--gold)}
+.xStatements,.xFacts{display:flex;gap:5px;flex-wrap:wrap}
+.xStatements button,.xFacts button,.xFirst,.xPressHere{border:1px solid #c4a182;border-radius:3px;background:#fff6e8;min-height:40px;padding:6px 10px;font:700 15px/1.33 var(--sans)}
+.xStatements button{flex:1;white-space:nowrap;padding-inline:3px}
+.xFacts button{flex:auto}
+.xFirst{display:flex;align-items:center;color:var(--wine)}
+.xFacts .xFailed{color:#725358;background:#f5e8dc}
+.xStatements [aria-pressed=true],.xFacts [aria-pressed=true]{background:#88284f;color:white;border-color:#732345;box-shadow:inset 0 0 0 2px #ffffff4f}
+.xFacts [aria-pressed=true]{background:#4b295c;border-color:#2b203e}
+.xFacts .xFailed small{font-size:1em;font-weight:900}
+.xWords{font:600 17px/1.7 var(--serif);padding:12px 0;min-height:138px}
+.xWords>p{background:repeating-linear-gradient(transparent 0 calc(1.7em - 1px),#9968492e calc(1.7em - 1px) 1.7em)}
+.xExtra{margin-top:11px;padding-left:10px;border-left:3px solid #ad4565;font:600 15px/1.6 var(--sans);color:#752646}
+.xWords b{font:700 15px var(--sans);display:block;color:#652456}
+.xWait{display:flex;gap:12px;padding-top:8px;align-items:center;color:#71555b;font:600 15px/1.7 var(--sans)}
+.xWait .ico{width:30px;height:30px;color:#a77559}
+.xPressHere{display:flex;align-items:center;gap:6px;color:#7f2845;border-color:#bf7f7c;background:#ffece2;margin:0 auto}
+.xHelp,.xReceipt{text-align:center;color:#802449;font:700 16px/1.5 var(--serif);margin:14px 0 8px}
+#pop .xDesk .actions{margin-top:0}
+.xRecord small{white-space:nowrap;margin-left:auto;color:var(--wine)}
+#pop:has(.xReceipt) .dim{margin-top:10px;text-align:center}
+.hearingDesk.second .shout,.hearingDesk.counterPose .shout{color:#471132;-webkit-text-stroke:1px white;paint-order:stroke fill;text-shadow:0 0 4px #fff,0 0 9px white,0 0 22px #ffbfa1}
+#app .hearingDesk .shout{pointer-events:none}
+.hearingDesk .btn,.hearingDesk .minor button{white-space:nowrap}
+.xDesk button:focus-visible,.xPicks button:focus-visible{outline:3px solid #e98c39;outline-offset:1px}
+.xLink{width:min(1100px,100%);margin:auto;border:1px solid #b48876;background:#231532;box-shadow:0 8px 40px #110716a8}
+.xLink .courtRibbon{border-bottom:1px solid #d0a279}
+.xLink .courtRibbon span{color:var(--gold);white-space:nowrap;font-size:15px}
+.xStage{display:grid;grid-template-columns:56% 44%;border-bottom:2px solid #d6ae7e}
+.xTeam{display:flex;flex-direction:column;background:linear-gradient(165deg,#431f43,#281738)}
+.xScene{position:relative;overflow:hidden;flex:auto;aspect-ratio:2.36;min-height:184px;width:100%;container-type:size}
+.xScene:before{content:"";position:absolute;inset:0;background:url(assets/reasoning.webp) center top / max(101cqw,304cqh) auto no-repeat}
+.xSolved .xScene:before{background-position:center bottom}
+.xDialogue{display:flex;gap:14px;align-items:center;border-top:1px solid #b99378;padding:12px 18px;min-height:106px}
+.xDialogue b,.xNote b{color:var(--gold);font-size:16px}
+.xDialogue .face{flex:none;--size:58px}
+.xDialogue p,.xQuestion p{font:600 clamp(17px,1.45vw,21px)/1.6 var(--serif)}
+.xQuestion{padding:clamp(15px,2.2vw,29px);display:flex;justify-content:center;flex-direction:column;background:linear-gradient(130deg,#fff9ef,#f3dfd4);outline:1px solid #bf9381;outline-offset:-7px;color:var(--ink)}
+.xQuestion h2{font-size:clamp(17px,1.6vw,21px);line-height:1.6;margin-bottom:15px;color:#631d46}
+.xPicks{display:grid;gap:9px}
+.xChoice{padding:10px 9px;min-height:49px;border-left:4px solid #832c4f;background:#fffdf5;box-shadow:0 0 0 1px #d5b698,0 2px 4px #783f2921;text-align:left;display:flex;align-items:center;gap:10px;font-size:clamp(15px,1.29vw,18px)}
+.xChoice b{font:700 19px Georgia;color:#8e284d;text-align:center;width:1.4em;flex:none;border-right:1px solid #d2aa8f;padding-right:8px}
+.xChoice:not(:disabled):is(:hover,:focus-visible){background:#ffe2aa;filter:none}
+.xChoice:disabled{opacity:1;color:#755b5f;background:#f5e6db;border-left-color:#a6878a}
+.xSealed{font:700 17px var(--serif);color:#8d3056;margin-bottom:6px;padding-top:11px;border-top:1px dashed #b08173}
+.xQuestion .actions{margin-top:18px}
+.xQuestion .btn{font-size:17px}
+.xPair{display:grid;grid-template-columns:1fr 1fr;background:#1d112bd9;position:relative}
+.xNote{padding:14px 24px;font-size:15px;line-height:1.65}
+.xNote b{margin-bottom:4px}
+.xNote+.xNote{border-left:1px solid #a58076}
+.xPair:before{content:"×";position:absolute;left:50%;top:50%;translate:-50% -50%;width:28px;text-align:center;border:1px solid #dea876;font:700 24px/28px Georgia;color:var(--gold);background:#712345;transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){
+ .xSolved .xScene:before{animation:duoLight .64s ease-out}
+ @keyframes duoLight{from{filter:brightness(1.65);transform:scale(1.09)}}
+ .xSealed{animation:arrive .36s ease-out}
+}
+@media(max-width:930px),(max-height:680px){
+ #app:has(.xLink){padding:8px 2.2vw;gap:7px}
+ .xStage{grid-template-columns:50% 50%}
+ .xLink .courtRibbon{font-size:14px;padding:5px 12px}
+ .xQuestion{padding:16px}
+ .xQuestion h2{font-size:17px;margin-bottom:10px}
+ .xChoice{padding:6px;gap:6px;font-size:15px;min-height:43px;line-height:1.48}
+ .xScene{min-height:146px}
+ .xDialogue{min-height:86px;padding:8px 12px;gap:10px}
+ .xDialogue .face{--size:42px}
+ .xDialogue p,.xQuestion p{font-size:16px;line-height:1.5}
+ .xNote{padding:8px 17px;font-size:14px;line-height:1.55}
+ .xPair:before{width:19px;font:700 18px/19px Georgia}
+ .xQuestion .btn{font-size:15px;padding-inline:19px}
+}
+@media(max-width:700px){
+ #pop:has(.xDesk){width:96vw;padding:13px 12px 16px}
+ #pop:has(.xDesk) .spread{margin:0 2px 6px}
+ #pop:has(.xDesk) h2{font-size:18px}
+ .xSpread{grid-template-columns:100%;gap:6px;box-shadow:none}
+ .xPage,.xPage+.xPage{border:1px solid #c69a7a;padding:0 10px 8px;background:#fffbf3}
+ .xPage h3{font-size:15px;padding:5px 10px;margin:0 -10px 8px}
+ .xStatements button,.xFacts button,.xFirst,.xPressHere{min-height:36px;padding:6px;font-size:14px}
+ .xWords{min-height:0;font-size:16px;padding:7px 0 0}
+ .xWait,.xExtra,.xWords b{font-size:14px}
+ .xExtra{margin-top:6px}
+ .xPressHere{margin:7px auto 0}
+ .xWait{padding:0}
+ .xHelp{font-size:14px;margin:9px 0 5px}
+ #pop .xDesk .btn{font-size:15px;min-height:42px;padding:7px 18px}
+ .xRecord{flex-wrap:wrap}
+ .xStage,.xPair{grid-template-columns:1fr}
+ .xLink .courtRibbon{font-size:13px;letter-spacing:0;padding:5px 9px}
+ .xLink .courtRibbon span{font-size:13px}
+ .xScene{aspect-ratio:2.5;min-height:0;max-height:220px}
+ .xDialogue{min-height:76px;gap:10px}
+ .xDialogue p{font-size:15px}
+ .xQuestion{padding:15px}
+ .xQuestion h2{font-size:16px;margin-bottom:9px;line-height:1.48}
+ .xChoice{min-height:41px}
+ .xPicks{gap:7px}
+ .xNote{padding:9px 12px}
+ .xNote+.xNote{border:0;border-top:1px solid #b58d70}
+ .xPair:before{display:none}
+ .xNote b,.xDialogue b{font-size:15px;margin-bottom:1px}
+ .xQuestion .actions{margin-top:10px}
+}
+@media(max-height:540px) and (min-width:701px){
+ #pop:has(.xDesk){padding:10px 15px 13px;max-height:99dvh}
+ #pop:has(.xDesk) .spread{margin:0 0 4px}
+ #pop:has(.xDesk) h2{font-size:17px}
+ .xPage h3{font-size:14px;padding-block:4px;margin-bottom:5px}
+ .xFacts button,.xStatements button,.xPressHere,.xFirst{min-height:32px;font-size:13px;padding:4px 6px}
+ .xWords,.xExtra,.xWords b,.xWait,.xHelp{font-size:14px}
+ .xWords{min-height:0;padding-block:4px;line-height:1.5;background:none}
+ .xWords>p{background:none}
+ .xPage{padding-bottom:5px}
+ .xExtra,.xHelp{margin:4px auto}
+ #pop .xDesk .btn{min-height:36px;font-size:14px;padding-block:3px}
+ .xScene{aspect-ratio:3;min-height:0}
+ .xStage{grid-template-columns:44% 56%}
+ .xDialogue{padding:6px 10px}
+ .xDialogue p,.xChoice,.xQuestion p{font-size:14px}
+ .xQuestion h2{font-size:16px}
+ .xQuestion{padding:12px 15px}
+ .xChoice{min-height:35px}
+ .xPicks{gap:6px}
+ .xNote{font-size:13px}
+}
+
+.xPage h3 small{color:#ffe7b2}
+.xFacts .xFailed small{color:inherit}
+.xPractice{display:grid;grid-template-columns:50% 50%;margin:auto;width:min(100%,1080px);border:2px solid #be956c;box-shadow:0 14px 38px #190618b8}
+.xPractice:has(.xReturned){grid-template-columns:1fr;max-width:815px}
+.xCover{background:url(assets/bellCover.webp) 86% 50% / cover;min-height:390px}
+.xIntro{background:linear-gradient(122deg,#fffdf4,#fff7ed 50%,#f8e7e2);color:var(--ink);outline:1px solid #b78168;outline-offset:-7px;padding:clamp(20px,2.6vw,38px)}
+.xIntro h2{color:#772747;letter-spacing:.06em;font-size:clamp(21px,2.3vw,32px);margin:4px 0 12px}
+.xIntro p{font:600 clamp(16px,1.34vw,20px)/1.8 var(--serif);margin-bottom:10px}
+.xIntro .dim{font:600 13px/1.5 var(--sans);text-align:center;margin:12px 0 0}
+.xIntro .actions{margin-top:17px}
+.xLead{display:flex;align-items:center;justify-content:center;gap:8px;border-block:1px solid #b97657;clip-path:var(--cut);background:#452651;color:var(--paper);padding:8px 19px;font:700 clamp(16px,1.4vw,20px) var(--serif)}
+.xLead:nth-child(2){background:#86294d}
+.xLead .face{--size:clamp(33px,3.8vw,52px)}
+.xDelivery:before{background-image:url(assets/delivery.webp)}
+.xDelivery{aspect-ratio:3.03;min-height:0;margin:4px 0 6px}
+.xReturned{margin:0;aspect-ratio:3.07}
+.xReturned:before{background-position:center bottom}
+.xReturned+.xIntro{padding-block:19px}
+.xReturned+.xIntro p{margin:3px 0}
+.launch+#app .titletools [data-act=practice]:after{background:linear-gradient(125deg,#a82c50,#682142)}
+@media(max-width:1000px){
+ .xLead{padding:7px 12px;font-size:15px;gap:4px}
+ .xIntro .actions{gap:6px}
+}
+@media(max-width:800px) and (min-height:541px){
+ .xPractice{grid-template-columns:1fr;max-width:560px}
+ .xCover{aspect-ratio:1.8;min-height:0}
+ .xReturned{aspect-ratio:2.1;max-height:none}
+ .xIntro p{line-height:1.65}
+ .xIntro h2{margin-bottom:6px}
+ .xIntro .actions .btn{font-size:15px;padding-inline:15px;min-height:43px}
+ .xIntro .actions .btn .ico{display:none}
+}
+@media(max-width:950px){
+ .launch+#app .titletools .chip{padding-inline:8px;font-size:11px}
+ .launch+#app .titletools .chip .ico{display:none}
+}
+@media(max-width:350px){
+ .launch+#app .titletools .chip{padding-inline:7px}
+ .xLead .face{--size:27px}
+ .xLead{font-size:13px}
+}
+@media(max-height:540px){
+ #app:has(.xPractice){padding:6px 12px;gap:5px}
+ .xPractice,.xPractice:has(.xReturned){grid-template-columns:42% 58%}
+ .xReturned,.xCover{min-height:100%;max-height:none;aspect-ratio:auto}
+ .xIntro,.xReturned+.xIntro{padding:13px 16px}
+ .xIntro h2{margin-block:3px;font-size:18px}
+ .xIntro p{font-size:14px;line-height:1.5;margin-bottom:6px}
+ .xIntro .dim{font-size:11px;margin:7px 0 0}
+ .xIntro .actions{margin-top:6px}
+ .xIntro .actions .btn{font-size:14px;padding:5px 15px;min-height:38px}
+ .xIntro .actions .btn .ico{display:none}
+ .xLead{font-size:14px;padding:4px 12px}
+ .xLead .face{--size:29px}
+ .xIntro .over{display:none}
+}
+
+/* Long exhibit lists scroll between the heading and the two actions. */
+#pop:has(.xDesk)[open]{display:flex;flex-direction:column}
+#pop:has(.xDesk)>.spread{flex:none}
+.xDesk{min-height:0;display:flex;flex-direction:column}
+.xDesk .actions,.xDesk .xHelp{flex:none}
+.xSpread{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#996177 #f6e5da}
+.xPage{min-height:min-content}
+.xDesk .xPage button{scroll-margin:5px}
+@media(max-height:660px) and (max-width:700px){
+ #pop:has(.xDesk){padding:10px;max-height:98dvh}
+ #pop:has(.xDesk) .spread{margin:0 2px 4px}
+ .xSpread{gap:4px}
+ .xPage h3{padding-block:3px;margin-bottom:4px;font-size:14px}
+ .xPage,.xPage+.xPage{padding-bottom:5px}
+ .xWords{font-size:15px;line-height:1.45;padding-top:4px}
+ .xWords>p{background:none}
+ .xExtra,.xWords b{margin-top:2px;font-size:13px;line-height:1.45}
+ .xHelp{font-size:13px;margin-block:5px}
+ .xFacts button,.xStatements button,.xPressHere{font-size:13px;padding:4px;min-height:34px}
+ .xDesk .xDelivery{max-width:195px;margin:3px auto}
+}
+@media(max-height:540px) and (min-width:701px){
+ .xDesk .xDelivery{max-width:225px;margin:3px auto}
+ .xDesk .xWords{min-height:0}
+}
+
+@media(max-width:420px) and (max-height:740px) and (orientation:portrait){
+ #app:has(.xPractice){padding:7px 10px;gap:5px}
+ .xIntro{padding:14px}
+ .xIntro p{font-size:15px;line-height:1.55;margin-bottom:6px}
+ .xIntro h2{margin:2px 0 5px}
+ .xIntro .actions{margin-top:9px}
+ .xIntro .dim{font-size:12px;margin:6px 0 0}
+ .xIntro .over{display:none}
+ .xLead{flex:1;white-space:nowrap;padding:7px 10px;font-size:clamp(13px,3.8vw,15px)}
+ .xCover{max-height:29svh;aspect-ratio:auto;height:29svh;background-position:85% 66%}
+}
+
+/* Pinpoint the supporting detail on the original evidence card. */
+.xpDesk .xWords>p{background:none}
+.xpDesk .xPage+.xPage .xWords{line-height:2.25;padding:9px 0}
+.xpMark{font:inherit;line-height:1.6;vertical-align:baseline;min-height:34px;max-width:100%;padding:2px 4px;border-radius:3px;color:#84284c;background:linear-gradient(transparent 56%,#f9d79e 56% 86%,transparent 86%);text-underline-offset:4px;text-decoration:underline 2px;overflow-wrap:anywhere}
+.xpMark[aria-pressed=true],.xpMark:focus-visible{background:#8b2750;color:#fff8e9;box-shadow:0 2px 0 #571936;text-decoration:none}
+.xpMark.xpMiss{color:#695869;background:#efe3df;text-decoration:line-through 1px}
+.xpMark.xpMiss[aria-pressed=true]{box-shadow:inset 0 0 0 1px #a06467}
+.xpDesk .xpHelp{display:flex;align-items:center;gap:11px;margin:12px auto;padding:8px 13px;background:#fffaf2;border:1px solid #c59c7e;text-align:left;color:#492a4c;max-width:680px}
+.xpHelp .face{--size:44px;flex-shrink:0}
+.xpHelp b{color:#8b274c}
+.xNote mark{color:#391632;background:#ffdf91;padding:0 2px;border-radius:2px;font-weight:700}
+.xpText{background:linear-gradient(transparent 48%,#ffdc86 48% 95%,transparent 95%);font-weight:700;color:#81183d}
+.xpDesk .xFirst{font-size:14px}
+.xpDesk .xFacts button small{font-size:.87em}
+@media(hover:hover){.xpMark:not(.xpMiss):hover{background:#ffde9f;color:#6e173c}}
+@media(max-width:700px){
+ .xpDesk .xPage+.xPage .xWords{padding:6px 0 0;line-height:2.05}
+ .xpDesk .xpHelp{font-size:14px;margin:6px auto;padding:5px 7px;gap:7px}
+ .xpHelp .face{--size:32px}
+ .xpDesk .xpMark{min-height:33px}
+ #pop .xpDesk .actions{gap:5px}
+ .xpDesk .xPage h3{margin-bottom:5px}
+ .xpDesk .xFirst{font-size:13px;padding:4px 6px;min-height:28px}
+}
+@media(max-height:540px) and (min-width:701px){
+ #pop:has(.xpDesk) h2{font-size:18px}
+ .xpDesk .xPage+.xPage .xWords{line-height:2.05;padding-block:4px}
+ .xpDesk .xpMark{min-height:30px}
+ .xpDesk .xpHelp{font-size:14px;margin:5px auto;padding:3px 9px}
+ .xpHelp .face{--size:31px}
+}
+@media(max-width:360px){
+ #pop .xpDesk .btn{padding-inline:15px;font-size:14px}
+ .xpDesk .xFacts button{font-size:12px;padding-inline:4px}
+ .xpDesk .xHelp{font-size:13px}
+}
+/* A short exchange across the two portraits. */
+#app .hearingDesk .xpBurst{
+ --flare:#cd2060;isolation:isolate;left:50%;translate:-50% 0;width:max-content;max-width:100%;line-height:1.27;
+ color:#921137;letter-spacing:.015em;white-space:nowrap;-webkit-text-stroke:3px #fff;paint-order:stroke fill;
+ text-shadow:0 2px #fff,0 0 9px #fff,0 0 18px #ffe49e;
+}
+#app .hearingDesk.counterPose .xpBurst{--flare:#6331bf;color:#3d164b;transform:rotate(4deg);bottom:14%}
+.xpBurst:before,.xpBurst:after{content:"";position:absolute;inset:-48% -32%;z-index:-1}
+.xpBurst:before{background:radial-gradient(ellipse,#fff 4%,#fff5dcf5 24%,var(--flare) 49%,transparent 72%);clip-path:polygon(0 25%,28% 40%,9% 0,33% 32%,28% 5%,42% 30%,44% 15%,48% 31%,59% 1%,57% 32%,74% 4%,67% 32%,98% 0,75% 36%,96% 22%,80% 43%,100% 48%,78% 52%,97% 66%,76% 60%,92% 95%,69% 68%,71% 85%,62% 72%,64% 98%,54% 72%,49% 96%,47% 73%,28% 100%,34% 72%,11% 99%,25% 69%,1% 85%,19% 61%,2% 62%,24% 51%)}
+.xpBurst:after{inset:-10% -15%;background:radial-gradient(ellipse at center,#fff 28%,#fff2 72%,transparent)}
+@media(max-width:700px),(max-height:540px){
+ #app .hearingDesk.counterPose .xpBurst{bottom:20%}
+ #app .hearingDesk .xpBurst{-webkit-text-stroke:2px #fff}
+}
+@media(prefers-reduced-motion:no-preference){
+ .xpBurst:before{animation:xpOpen .4s cubic-bezier(.12,.75,.22,1)}
+ @keyframes xpOpen{from{opacity:.2;scale:.4}65%{scale:1.12}to{scale:1}}
+}

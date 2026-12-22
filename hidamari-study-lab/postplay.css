@@ -1,0 +1,164 @@
+@media (orientation: portrait) {
+  #game :is(#resultScreen, #pauseScreen) {
+    --postplay-ink: #113b3a;
+    --postplay-paper: #fff8ea;
+    --postplay-mint: #55e8be;
+    --postplay-shadow: #14b99a;
+    --postplay-yellow: #ffda3e;
+    background: radial-gradient(#edd0b5 1px, transparent 1px) center / 14px 14px var(--postplay-paper) !important;
+    backdrop-filter: none;
+    color: var(--postplay-ink);
+    padding: max(54px, calc(env(safe-area-inset-top) + 48px)) 14px max(14px, env(safe-area-inset-bottom)) !important;
+  }
+
+  #game :is(#resultScreen, #pauseScreen)[hidden] { display: none !important; }
+
+  #game :is(#resultScreen, #pauseScreen) > .card {
+    box-sizing: border-box;
+    width: min(100%, 430px) !important;
+    max-height: 100% !important;
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(10px, 3.2vw, 18px) !important;
+    background: var(--postplay-paper) !important;
+    border: 3px solid var(--postplay-ink);
+    border-radius: 24px;
+    box-shadow: 0 6px 0 var(--postplay-shadow);
+    color: inherit;
+  }
+
+  #game #pauseScreen { grid-template-rows: minmax(0, 1fr); }
+  #game #pauseScreen > .card { overflow-y: auto; }
+  #game #resultScreen:not([hidden]) {
+    display: grid !important;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center !important;
+  }
+
+  #game #resultScreen .result-card-scroll {
+    padding: 0 4px 9px;
+    scroll-padding-block: 8px;
+  }
+
+  #game :is(#resultScreen, #pauseScreen) h1 {
+    color: var(--postplay-ink) !important;
+    font-size: clamp(23px, 7vw, 33px) !important;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  #game :is(#resultScreen, #pauseScreen) .eyebrow {
+    color: #235f55;
+    font-weight: 900;
+  }
+
+  #game #resultScreen .result-score {
+    padding: 5px 12px;
+    border: 3px solid var(--postplay-ink);
+    border-radius: 15px;
+    background: var(--postplay-yellow) !important;
+    color: var(--postplay-ink) !important;
+    font-weight: 900;
+    box-shadow: 0 3px 0 var(--postplay-shadow);
+  }
+
+  #game #resultScreen :is(.growth-panel, .timeout-review, .result-record-row) {
+    border-color: var(--postplay-ink);
+    background: #e0f7eb !important;
+    color: var(--postplay-ink);
+  }
+
+  #game #resultScreen .growth-panel {
+    border-width: 2px;
+    border-radius: 15px;
+  }
+
+  #game #resultScreen .result-card-foot {
+    border-top: 2px solid var(--postplay-ink);
+    background: var(--postplay-paper);
+    padding: 5px 4px 3px !important;
+  }
+
+  #game :is(#resultScreen, #pauseScreen) button:is(.primary, .secondary):not([hidden]) {
+    display: block;
+    width: 100%;
+    min-height: 44px !important;
+    margin: 6px 0 3px !important;
+    padding: 6px 10px !important;
+    border: 3px solid var(--postplay-ink);
+    border-radius: 14px;
+    background: #fffdf5;
+    color: var(--postplay-ink);
+    font-size: 15px !important;
+    font-weight: 900;
+    box-shadow: 0 3px 0 var(--postplay-shadow);
+  }
+
+  #game :is(#resultScreen, #pauseScreen) button.primary:not([hidden]) {
+    background: var(--postplay-mint);
+  }
+
+  #game #resultScreen #resultRetryWrongButton:not([hidden]) {
+    background: var(--postplay-yellow);
+  }
+
+  #game :is(#resultScreen, #pauseScreen) button:focus-visible {
+    outline: 3px solid var(--postplay-ink);
+    outline-offset: 2px;
+  }
+
+  #game :is(#resultScreen, #pauseScreen) button:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+}
+
+#game #resultScreen #retryResultSave:not([hidden]),
+#game #retryRoundScreen #retryRoundSave:not([hidden]){
+  width:100%;min-height:42px!important;padding:6px 10px!important;
+  margin:4px 0 6px!important;font-size:15px!important;
+  border:2px solid #163c39;background:#fff2bc;color:#193c39;
+}
+@media (min-width:440px) and (max-height:440px){
+  #game #pauseScreen .card{
+    display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;
+    width:min(100%,550px);padding:8px 14px;
+  }
+  #game #pauseScreen .card> :is(.eyebrow,.sound-prefs,#pauseTitle,#pauseMessage,#retryPauseSave,.pause-note){
+    grid-column:1/-1;margin:0!important;
+  }
+  #game #pauseScreen .card>.eyebrow{display:none}
+  #game #pauseTitle{font-size:19px!important;line-height:1.15}
+  #game #pauseScreen .card>:is(.primary,.secondary):not([hidden]){
+    min-height:40px!important;margin:0!important;width:100%;font-size:14px!important;padding:4px;
+  }
+  #game #pauseScreen #continueButton[hidden]+#pauseBackButton{grid-column:1/-1}
+  #game #pauseScreen .card>p{font-size:13px;line-height:1.3}
+  #game #retrySummaryPanel .retry-summary-foot{display:flex;gap:8px}
+  #game #retrySummaryPanel .retry-summary-foot button{flex:1;min-width:0}
+  #game #retrySummaryPanel .retry-summary-actions>.primary{width:100%}
+  #game #retrySummaryText{margin:2px 0;font-size:17px;line-height:1.2}
+}
+#resultReaction {display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 8px}
+#resultReaction span {
+  flex:0 0 clamp(58px,19vw,82px);aspect-ratio:1;border-radius:50%;
+  background:url("home/reactions.webp") var(--look-x,0%) var(--mood-y,0%) / 300% 200%;
+  border:2px solid #103c3c;
+}
+#resultReaction[data-look="lilac"] {--look-x:50%}
+#resultReaction[data-look="sakura"] {--look-x:100%}
+#resultReaction[data-mood="sad"] {--mood-y:100%}
+#game #resultScreen #resultReaction h1 {
+  font-size:clamp(15px,4.45vw,21px)!important;line-height:1.45;margin:0;
+  padding:7px 10px;border:2px solid #113b3a;border-radius:15px;background:white;text-wrap:balance;
+}
+
+#resultReaction span:has(svg){overflow:hidden;background:#fff1bf}
+#resultReaction[data-mood="sad"] span:has(svg){background:#d9efff}
+#resultReaction span svg {display:block;width:100%;height:100%}
+
+#game #resultScreen>.result-card{background:white!important;border:2px solid #1d5255;box-shadow:0 5px #7edbc8}
+#game #resultScreen #resultCount{display:flex;align-items:center;justify-content:center;gap:16px;border:0;box-shadow:none;background:#edfaf7!important;color:#14434a!important;font-size:clamp(18px,5vw,26px);padding:8px;margin:6px auto}
+#resultCount:before{content:attr(data-rate);display:grid;place-items:center;width:70px;aspect-ratio:1;border-radius:50%;font:bold 18px sans-serif;background:radial-gradient(white 55%,transparent 57%),conic-gradient(#0a9e86 var(--rate),#c8e2df 0)}
+#game #resultScreen #resultGrowthPanel{border:1px solid #b5d7de;background:#f6fbff;color:#183e47;border-radius:16px;padding:12px}
+#game #resultScreen #resultLevelUpToast{background:#fff1bb;color:#684200;padding:6px;border-radius:10px}

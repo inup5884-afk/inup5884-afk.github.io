@@ -1,0 +1,5272 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "id": "study.content.nyushi_eigo_jukugo",
+    "version": 1,
+    "title": "高校入試 英熟語",
+    "mode": "single",
+    "gradeBand": [
+      "中3"
+    ],
+    "settings": {
+      "choiceCount": 4,
+      "shuffleEachPresentation": true
+    },
+    "source": {
+      "path": "content/nyushi_eigo_jukugo.json",
+      "adoptionStatus": "DONE"
+    }
+  },
+  "items": [
+    {
+      "id": "nyushi_eigo_jukugo-001",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Let's count ___ from twenty.（20から逆に数えよう）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "count down は「大きい数から順に数を減らす」。ここでは20、19、18と数えます。",
+      "choices": [
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "down",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-002",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "We warm ___ before each race.（準備運動をする）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "warm up で「準備運動をする」。競技の前に体を温めることです。",
+      "choices": [
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-003",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "They set ___ fireworks at night.（花火を打ち上げた）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "set off fireworks で「花火を打ち上げる」。set up は「設置する」などの意味です。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "off",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-004",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Please fill ___ this form.（記入してください）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "fill in a form は「用紙に記入する」。空いている欄に必要なことを書きます。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-005",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "She dealt ___ the problem calmly.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "deal with は「〜に対処する」。過去形は dealt with です。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-006",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Let's cheer ___ our team.（チームを応援しよう）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "cheer for は「〜を応援する」。cheer up は「元気づける」という意味です。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-007",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I kept ___ studying after dinner.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "keep on ＋ 動名詞 は「〜し続ける」。ここでは夕食後も勉強を続けました。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-008",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Please clean ___ your room.（部屋を片づけて）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "clean up は「片づける」。代名詞を使うときは clean it up の順になります。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-009",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I called ___ a friend last night.（電話した）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "call up は「電話する」。call on には「訪問する」という別の意味があります。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-010",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "The detective worked ___ who took the bag.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "work out は「考えて解明する」。探偵は誰がかばんを取ったのか突き止めました。",
+      "choices": [
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "out",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-011",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "The students set ___ a chess club last spring.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "set up a club は「クラブを設立する」。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-012",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I'll take ___ tennis this spring.（新しく始める）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "take up ＋ 趣味やスポーツ で「新しく〜を始める」という意味です。",
+      "choices": [
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-013",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Can you point ___ my mistake?（指摘する）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "point out は「〜を指摘する」。代名詞なら point it out と言います。",
+      "choices": [
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "out",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-014",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Please slow ___ near the school.（速度を落として）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "slow down は「速度を落とす」。学校の近くでゆっくり進むよう頼んでいます。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "down",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-015",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Let's figure ___ the total cost.（計算して求める）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "figure out は「考えて答えを出す」。ここでは費用の合計を計算します。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "out",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-016",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I wake ___ at six on school days.（目を覚ます）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "wake up は「目を覚ます」。学校のある日は6時に目を覚ますという意味です。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-017",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Think ___ the offer before you decide.（よく検討する）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "think over は「よく考える」。決める前にその申し出を検討します。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "over",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-018",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "She brought ___ a box of photos.（箱を取り出した）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "bring out は「〜を取り出す」。brought は bring の過去形です。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "out",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-019",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I'm trying to cut ___ on sugar.（砂糖を減らす）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "cut down on は「〜の量を減らす」。ここでは砂糖の摂取量のことです。",
+      "choices": [
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "down",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-020",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Look ___ the word in a dictionary.（単語を調べる）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "look up は「辞書などで調べる」。look it up のように代名詞は間に置きます。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-021",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I read the paper to keep ___ with the news.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "keep up with は「〜についていく」。新聞を読んで最新のニュースを追っています。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "down",
+          "display": "down"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-022",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "We used ___ all the milk.（使い切った）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "use up は「使い切る」。牛乳がもう残っていないということです。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-023",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Don't give ___ to peer pressure.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "give in to は「〜に屈する」。仲間からの圧力に負けないで、という意味です。",
+      "choices": [
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-024",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "We got our room keys after checking ___ at the hotel.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "check in はホテルに到着して宿泊手続きをすること。",
+      "choices": [
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-025",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "She blew ___ the candles.（ろうそくを吹き消した）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "blow out は「吹き消す」。blew は blow の過去形です。",
+      "choices": [
+        {
+          "value": "out",
+          "display": "out"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "out",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-026",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I tried to hold ___ my laughter.（笑いをこらえる）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "hold back は「抑える」。ここでは笑い出さないようにこらえています。",
+      "choices": [
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "back",
+          "display": "back"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "back",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-027",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Can I join ___ the game?（参加してもいいですか）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "join in は「活動に参加する」。一緒にゲームに加わりたいと伝えています。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-028",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "Please pass ___ this message to Ken.（伝えて）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "pass on は「伝える」。to Ken で相手がケンだと分かります。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-029",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I take ___ my father.（父に似ている）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "take after は「家族などに似ている」。見た目にも性格にも使います。",
+      "choices": [
+        {
+          "value": "before",
+          "display": "before"
+        },
+        {
+          "value": "after",
+          "display": "after"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        }
+      ],
+      "answer": "after",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-030",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "句動詞",
+      "prompt": "I get ___ well with my classmates.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "get along with は「〜と仲良くする」。well を入れると仲の良さを強調できます。",
+      "choices": [
+        {
+          "value": "across",
+          "display": "across"
+        },
+        {
+          "value": "away",
+          "display": "away"
+        },
+        {
+          "value": "along",
+          "display": "along"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        }
+      ],
+      "answer": "along",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・句動詞",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-031",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "I'm bored ___ this game.（このゲームには飽きた）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be bored with は「〜に飽きている」。飽きた対象を with の後に置きます。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-032",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "This cup is made ___ plastic.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be made of は「〜でできている」。ここではカップの材質がプラスチックだと伝えています。",
+      "choices": [
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-033",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Walking is good ___ your health.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be good for は「〜によい」。be good at は「〜が得意だ」という意味です。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-034",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Be careful ___ that hot pan.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be careful with は「〜の扱いに気をつける」。注意する対象は熱いフライパンです。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-035",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "They were angry ___ the unfair rule.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be angry at は「〜に腹を立てている」。ここでは不公平な規則に怒っています。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-036",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Our coach is strict ___ us.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be strict with ＋ 人 は「人に厳しい」。コーチは私たちに厳しく接します。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-037",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "She was successful ___ business.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be successful in は「〜で成功する」。in の後に成功した分野を置きます。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-038",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "I'm weak ___ science.（理科が苦手だ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be weak in ＋ 科目 は「〜が苦手だ」。ここでは理科を指します。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-039",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "My brother is curious ___ space.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be curious about は「〜に興味津々だ」。宇宙のことをもっと知りたい様子です。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "about",
+          "display": "about"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "about",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-040",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "We are open ___ new ideas.（新しい考えを受け入れる）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be open to は「〜を受け入れる用意がある」。ここでは新しい考えに対する姿勢です。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-041",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "I'm grateful ___ you for your help.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be grateful to ＋ 人 で感謝する相手を示します。for の後は感謝の理由です。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "about",
+          "display": "about"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-042",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Please be polite ___ our guests.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be polite to は「〜に礼儀正しく接する」。to の後に相手を置きます。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-043",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Hurry! We're short ___ time.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be short of は「〜が足りない」。時間が足りないので急いでいます。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-044",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "He was guilty ___ cheating on the test.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be guilty of は「〜をした責任がある」。ここでは試験で不正をしたという意味です。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-045",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "One hour is equal ___ sixty minutes.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be equal to は「〜に等しい」。1時間と60分は同じ長さです。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-046",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "She is engaged ___ a nurse.（看護師と婚約している）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be engaged to ＋ 人 は「人と婚約している」。to の後に婚約相手を置きます。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-047",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "I'm involved ___ a school project.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be involved in は「〜に関わっている」。ここでは学校の活動に参加しています。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-048",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "She is devoted ___ music.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be devoted to は「〜に打ち込んでいる」。彼女は音楽に熱心に取り組んでいます。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-049",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "We were satisfied ___ the meal.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be satisfied with は「〜に満足している」。ここでは食事に満足しました。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-050",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Our bags are similar ___ each other.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be similar to は「〜に似ている」。each other は「お互い」を指します。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-051",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Please be kind ___ animals.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be kind to は「〜に親切にする」。動物に優しく接するように頼んでいます。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-052",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "I'm busy ___ my homework.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be busy with ＋ 名詞 で「〜で忙しい」。ここでは宿題に追われています。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-053",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "My sister is married ___ a doctor.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be married to ＋ 人 は「人と結婚している」。to の後に結婚相手を置きます。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-054",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "He's nervous ___ his speech tomorrow.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be nervous about は「〜のことで緊張している」。明日のスピーチが気になっています。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "about",
+          "display": "about"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "about",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-055",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "She's serious ___ studying abroad.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be serious about は「〜に本気だ」。about の後に動名詞 studying が続きます。",
+      "choices": [
+        {
+          "value": "about",
+          "display": "about"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "about",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-056",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Smoke is harmful ___ your health.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be harmful to は「〜に有害だ」。to の後に影響を受けるものを置きます。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-057",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "This map will be helpful ___ visitors.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be helpful to は「〜にとって役に立つ」。地図を使うのは訪問者です。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "about",
+          "display": "about"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-058",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "I'm jealous ___ his talent.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be jealous of は「〜をうらやむ」。ここでは彼の才能をうらやましく思っています。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-059",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "My parents are fond ___ classical music.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be fond of は「〜が好きだ」。両親はクラシック音楽が好きです。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-060",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "be動詞句",
+      "prompt": "Your hard work is worthy ___ praise.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be worthy of は「〜に値する」。努力が称賛に値するという意味です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・be動詞句",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-061",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "We train hard in order ___ win.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "in order to ＋ 動詞の原形 は「〜するために」。勝つことが練習の目的です。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "that",
+          "display": "that"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-062",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I'd rather take the bus ___ walk home.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "would rather A than B は「BするよりAしたい」。ここでは歩くよりバスを選びたいのです。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "than",
+          "display": "than"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "than",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-063",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "Call me as soon ___ you arrive.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "as soon as は「〜するとすぐに」。着いたらすぐに電話してほしいという意味です。",
+      "choices": [
+        {
+          "value": "so",
+          "display": "so"
+        },
+        {
+          "value": "if",
+          "display": "if"
+        },
+        {
+          "value": "as",
+          "display": "as"
+        },
+        {
+          "value": "when",
+          "display": "when"
+        }
+      ],
+      "answer": "as",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-064",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "You can stay as long ___ you're quiet.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "as long as は「〜する限り」。静かにしていることが条件です。",
+      "choices": [
+        {
+          "value": "as",
+          "display": "as"
+        },
+        {
+          "value": "if",
+          "display": "if"
+        },
+        {
+          "value": "once",
+          "display": "once"
+        },
+        {
+          "value": "that",
+          "display": "that"
+        }
+      ],
+      "answer": "as",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-065",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "My house is close ___ the station.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "close to は「〜の近くに」。家は駅の近くにあります。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-066",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "We have plenty ___ time to practice.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "plenty of は「たっぷりの」。ここでは練習する時間が十分あります。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-067",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "The race went ahead regardless ___ the rain.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "regardless of は「〜にかかわらず」。雨でもレースが行われました。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-068",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "The bell rang in the middle ___ class.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "in the middle of は「〜の途中で」。授業中にベルが鳴りました。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-069",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I walk to school no matter ___ cold it is.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "no matter how ＋ 形容詞 は「どれほど〜でも」。どんなに寒くても歩いて通います。",
+      "choices": [
+        {
+          "value": "what",
+          "display": "what"
+        },
+        {
+          "value": "why",
+          "display": "why"
+        },
+        {
+          "value": "how",
+          "display": "how"
+        },
+        {
+          "value": "when",
+          "display": "when"
+        }
+      ],
+      "answer": "how",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-070",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "This yogurt is out ___ date.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "out of date は「期限切れの」。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-071",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "She moved to the city in search ___ work.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "in search of は「〜を探して」。仕事を探すために都会へ引っ越したという意味です。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-072",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I'm speaking on behalf ___ my class.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "on behalf of は「〜を代表して」。ここではクラスの代表として話しています。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-073",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "We kept in touch by means ___ email.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "by means of は「〜を使って」。メールを使って連絡を取り合いました。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-074",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "We live far ___ the city center.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "far from は「〜から遠く離れて」。住んでいる場所は街の中心から遠いのです。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "from",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-075",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "She started skiing at the age ___ ten.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "at the age of ＋ 数 は「〜歳のときに」。10歳でスキーを始めました。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-076",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "Our trip starts at the end ___ April.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "at the end of は「〜の終わりに」。4月の末に旅行が始まります。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-077",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "We changed the route for the sake ___ safety.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "for the sake of は「〜のために」。安全のために通る道を変えました。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-078",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I made this cake together ___ my sister.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "together with は「〜と一緒に」。ここでは姉か妹と一緒に作ったことを表します。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-079",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "Apart ___ tennis, what sports do you play?",
+      "meaning": null,
+      "hint": null,
+      "explanation": "apart from はここでは「〜以外に」。テニスのほかにするスポーツを尋ねています。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "from",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-080",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "We finished ahead ___ schedule.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "ahead of schedule は「予定より早く」。計画より早く終わったことを表します。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-081",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I was out ___ breath after running.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "out of breath は「息を切らして」。走った後で息が上がっています。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-082",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "So ___, there is no news.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "so far は「今のところ」。",
+      "choices": [
+        {
+          "value": "far",
+          "display": "far"
+        },
+        {
+          "value": "that",
+          "display": "that"
+        },
+        {
+          "value": "much",
+          "display": "much"
+        },
+        {
+          "value": "well",
+          "display": "well"
+        }
+      ],
+      "answer": "far",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-083",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "Welcome ___ board, everyone!",
+      "meaning": null,
+      "hint": null,
+      "explanation": "on board は「乗り物に乗って」。Welcome on board! は乗客を迎えるあいさつです。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-084",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "In addition ___ art, I like music.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "in addition to は「〜に加えて」。美術も音楽も好きだと伝えています。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-085",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I was late. On top ___ that, it started to rain.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "on top of that は「その上」。遅刻に加えて雨まで降り始めました。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-086",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "I invited Mia as well ___ Tom.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "A as well as B は「BだけでなくAも」。トムに加えてミアも招待しました。",
+      "choices": [
+        {
+          "value": "like",
+          "display": "like"
+        },
+        {
+          "value": "as",
+          "display": "as"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "as",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-087",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "The game was canceled due ___ the rain.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "due to は「〜が原因で」。試合が中止になったのは雨のためです。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-088",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "The bus was late owing ___ heavy snow.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "owing to は「〜のために」。大雪がバスの遅れの原因です。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-089",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "Read the rules prior ___ the test.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "prior to は「〜より前に」。試験の前に規則を読むよう伝えています。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-090",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞の連語",
+      "prompt": "Contrary ___ my expectations, we won.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "contrary to は「〜に反して」。予想とは違い、私たちは勝ちました。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・前置詞の連語",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-091",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be anxious about 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I'm anxious about my exam.（試験のことが心配です）",
+      "choices": [
+        {
+          "value": "〜を心配している",
+          "display": "〜を心配している"
+        },
+        {
+          "value": "〜に満足している",
+          "display": "〜に満足している"
+        },
+        {
+          "value": "〜を誇りに思う",
+          "display": "〜を誇りに思う"
+        },
+        {
+          "value": "〜と競っている",
+          "display": "〜と競っている"
+        }
+      ],
+      "answer": "〜を心配している",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-092",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be crowded with 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "The train was crowded with people.（電車は人で混雑していました）",
+      "choices": [
+        {
+          "value": "〜で混雑している",
+          "display": "〜で混雑している"
+        },
+        {
+          "value": "〜で飾られている",
+          "display": "〜で飾られている"
+        },
+        {
+          "value": "〜で知られている",
+          "display": "〜で知られている"
+        },
+        {
+          "value": "〜から逃げている",
+          "display": "〜から逃げている"
+        }
+      ],
+      "answer": "〜で混雑している",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-093",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be disappointed with 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I was disappointed with the result.（結果にがっかりしました）",
+      "choices": [
+        {
+          "value": "〜に安心している",
+          "display": "〜に安心している"
+        },
+        {
+          "value": "〜にがっかりしている",
+          "display": "〜にがっかりしている"
+        },
+        {
+          "value": "〜に興味がある",
+          "display": "〜に興味がある"
+        },
+        {
+          "value": "〜に感謝している",
+          "display": "〜に感謝している"
+        }
+      ],
+      "answer": "〜にがっかりしている",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-094",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be fit for 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "This room is fit for a meeting.（この部屋は会議に適しています）",
+      "choices": [
+        {
+          "value": "〜に適している",
+          "display": "〜に適している"
+        },
+        {
+          "value": "〜に責任がある",
+          "display": "〜に責任がある"
+        },
+        {
+          "value": "〜に人気がある",
+          "display": "〜に人気がある"
+        },
+        {
+          "value": "〜に慣れている",
+          "display": "〜に慣れている"
+        }
+      ],
+      "answer": "〜に適している",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-095",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be free from 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "The town is free from noise.（その町は騒音がありません）",
+      "choices": [
+        {
+          "value": "〜でいっぱいだ",
+          "display": "〜でいっぱいだ"
+        },
+        {
+          "value": "〜がない、〜を免れている",
+          "display": "〜がない、〜を免れている"
+        },
+        {
+          "value": "〜で有名だ",
+          "display": "〜で有名だ"
+        },
+        {
+          "value": "〜に反対している",
+          "display": "〜に反対している"
+        }
+      ],
+      "answer": "〜がない、〜を免れている",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-096",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be independent of 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "He is independent of his parents.（彼は親から自立しています）",
+      "choices": [
+        {
+          "value": "〜に依存している",
+          "display": "〜に依存している"
+        },
+        {
+          "value": "〜から独立している",
+          "display": "〜から独立している"
+        },
+        {
+          "value": "〜に似ている",
+          "display": "〜に似ている"
+        },
+        {
+          "value": "〜を恐れている",
+          "display": "〜を恐れている"
+        }
+      ],
+      "answer": "〜から独立している",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-097",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be rich in 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "This fruit is rich in vitamin C.（この果物はビタミンCが豊富です）",
+      "choices": [
+        {
+          "value": "〜が不足している",
+          "display": "〜が不足している"
+        },
+        {
+          "value": "〜が豊富だ",
+          "display": "〜が豊富だ"
+        },
+        {
+          "value": "〜に無関係だ",
+          "display": "〜に無関係だ"
+        },
+        {
+          "value": "〜を禁止している",
+          "display": "〜を禁止している"
+        }
+      ],
+      "answer": "〜が豊富だ",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-098",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be sick of 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I'm sick of waiting.（待つのはもううんざりです）of の後に動名詞が続きます。",
+      "choices": [
+        {
+          "value": "〜にうんざりしている",
+          "display": "〜にうんざりしている"
+        },
+        {
+          "value": "〜を誇りに思っている",
+          "display": "〜を誇りに思っている"
+        },
+        {
+          "value": "〜に賛成している",
+          "display": "〜に賛成している"
+        },
+        {
+          "value": "〜に気づいている",
+          "display": "〜に気づいている"
+        }
+      ],
+      "answer": "〜にうんざりしている",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-099",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be tired from 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I'm tired from running.（走って疲れました）from の後に疲れた原因を置きます。",
+      "choices": [
+        {
+          "value": "〜に驚いている",
+          "display": "〜に驚いている"
+        },
+        {
+          "value": "〜で疲れている",
+          "display": "〜で疲れている"
+        },
+        {
+          "value": "〜に夢中だ",
+          "display": "〜に夢中だ"
+        },
+        {
+          "value": "〜に賛成している",
+          "display": "〜に賛成している"
+        }
+      ],
+      "answer": "〜で疲れている",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-100",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「by mistake」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I took your pen by mistake.（間違ってあなたのペンを持っていきました）",
+      "choices": [
+        {
+          "value": "間違って〜",
+          "display": "間違って〜"
+        },
+        {
+          "value": "わざと〜",
+          "display": "わざと〜"
+        },
+        {
+          "value": "せっかく〜",
+          "display": "せっかく〜"
+        },
+        {
+          "value": "一人で",
+          "display": "一人で"
+        }
+      ],
+      "answer": "間違って〜",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-101",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be true of 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "The same is true of me.（同じことが私にも当てはまります）",
+      "choices": [
+        {
+          "value": "〜にも当てはまる",
+          "display": "〜にも当てはまる"
+        },
+        {
+          "value": "〜を必要としている",
+          "display": "〜を必要としている"
+        },
+        {
+          "value": "〜を拒否する",
+          "display": "〜を拒否する"
+        },
+        {
+          "value": "〜を発表する",
+          "display": "〜を発表する"
+        }
+      ],
+      "answer": "〜にも当てはまる",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-102",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「be useful for 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "This app is useful for reading.（このアプリは読書に役立ちます）",
+      "choices": [
+        {
+          "value": "〜に役立つ",
+          "display": "〜に役立つ"
+        },
+        {
+          "value": "〜に遅れる",
+          "display": "〜に遅れる"
+        },
+        {
+          "value": "〜に反対する",
+          "display": "〜に反対する"
+        },
+        {
+          "value": "〜を忘れる",
+          "display": "〜を忘れる"
+        }
+      ],
+      "answer": "〜に役立つ",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-103",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「by hand」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "She made it by hand.（彼女はそれを手作業で作りました）",
+      "choices": [
+        {
+          "value": "機械で",
+          "display": "機械で"
+        },
+        {
+          "value": "手で、手作業で",
+          "display": "手で、手作業で"
+        },
+        {
+          "value": "偶然に",
+          "display": "偶然に"
+        },
+        {
+          "value": "夜に",
+          "display": "夜に"
+        }
+      ],
+      "answer": "手で、手作業で",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-104",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「in danger」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "The birds are in danger.（その鳥たちは危険な状態にあります）",
+      "choices": [
+        {
+          "value": "安全な状態で",
+          "display": "安全な状態で"
+        },
+        {
+          "value": "危険な状態で",
+          "display": "危険な状態で"
+        },
+        {
+          "value": "秘密に",
+          "display": "秘密に"
+        },
+        {
+          "value": "満員で",
+          "display": "満員で"
+        }
+      ],
+      "answer": "危険な状態で",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-105",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「in detail」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Tell me in detail.（詳しく教えてください）話す内容の詳しさを表します。",
+      "choices": [
+        {
+          "value": "急いで",
+          "display": "急いで"
+        },
+        {
+          "value": "詳しく",
+          "display": "詳しく"
+        },
+        {
+          "value": "時々",
+          "display": "時々"
+        },
+        {
+          "value": "声に出して",
+          "display": "声に出して"
+        }
+      ],
+      "answer": "詳しく",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-106",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「in secret」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "We met in secret.（私たちはひそかに会いました）",
+      "choices": [
+        {
+          "value": "公に",
+          "display": "公に"
+        },
+        {
+          "value": "秘密に",
+          "display": "秘密に"
+        },
+        {
+          "value": "同時に",
+          "display": "同時に"
+        },
+        {
+          "value": "大急ぎで",
+          "display": "大急ぎで"
+        }
+      ],
+      "answer": "秘密に",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-107",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「in silence」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "We ate in silence.（私たちは黙って食べました）会話をしない様子を表します。",
+      "choices": [
+        {
+          "value": "静かに、沈黙して",
+          "display": "静かに、沈黙して"
+        },
+        {
+          "value": "詳しく",
+          "display": "詳しく"
+        },
+        {
+          "value": "全体として",
+          "display": "全体として"
+        },
+        {
+          "value": "手作業で",
+          "display": "手作業で"
+        }
+      ],
+      "answer": "静かに、沈黙して",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-108",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「under construction」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "The bridge is under construction.（その橋は工事中です）",
+      "choices": [
+        {
+          "value": "工事中で",
+          "display": "工事中で"
+        },
+        {
+          "value": "営業中で",
+          "display": "営業中で"
+        },
+        {
+          "value": "危険な状態で",
+          "display": "危険な状態で"
+        },
+        {
+          "value": "満席で",
+          "display": "満席で"
+        }
+      ],
+      "answer": "工事中で",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-109",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「as a whole」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Look at the picture as a whole.（絵を全体として見てください）",
+      "choices": [
+        {
+          "value": "一部だけ",
+          "display": "一部だけ"
+        },
+        {
+          "value": "全体として",
+          "display": "全体として"
+        },
+        {
+          "value": "時々",
+          "display": "時々"
+        },
+        {
+          "value": "一人ずつ",
+          "display": "一人ずつ"
+        }
+      ],
+      "answer": "全体として",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-110",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「at the same time」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "We arrived at the same time.（私たちは同時に着きました）",
+      "choices": [
+        {
+          "value": "順番に",
+          "display": "順番に"
+        },
+        {
+          "value": "同時に",
+          "display": "同時に"
+        },
+        {
+          "value": "秘密に",
+          "display": "秘密に"
+        },
+        {
+          "value": "一度だけ",
+          "display": "一度だけ"
+        }
+      ],
+      "answer": "同時に",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-111",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「from time to time」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I see him from time to time.（私は時々彼に会います）",
+      "choices": [
+        {
+          "value": "いつも",
+          "display": "いつも"
+        },
+        {
+          "value": "時々",
+          "display": "時々"
+        },
+        {
+          "value": "一度も〜ない",
+          "display": "一度も〜ない"
+        },
+        {
+          "value": "毎日きまって",
+          "display": "毎日きまって"
+        }
+      ],
+      "answer": "時々",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-112",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「in a hurry」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I'm in a hurry.（私は急いでいます）急いでいる状態を表す表現です。",
+      "choices": [
+        {
+          "value": "急いで",
+          "display": "急いで"
+        },
+        {
+          "value": "詳しく",
+          "display": "詳しく"
+        },
+        {
+          "value": "ゆっくりと",
+          "display": "ゆっくりと"
+        },
+        {
+          "value": "ひそかに",
+          "display": "ひそかに"
+        }
+      ],
+      "answer": "急いで",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-113",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「make a difference」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Your help can make a difference.（あなたの助けで状況を変えられます）",
+      "choices": [
+        {
+          "value": "違いを生む、影響を与える",
+          "display": "違いを生む、影響を与える"
+        },
+        {
+          "value": "約束を守る",
+          "display": "約束を守る"
+        },
+        {
+          "value": "予定を変更する",
+          "display": "予定を変更する"
+        },
+        {
+          "value": "借りを返す",
+          "display": "借りを返す"
+        }
+      ],
+      "answer": "違いを生む、影響を与える",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-114",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「take place」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "The game will take place on Sunday.（試合は日曜日に行われます）",
+      "choices": [
+        {
+          "value": "延期される",
+          "display": "延期される"
+        },
+        {
+          "value": "行われる、開催される",
+          "display": "行われる、開催される"
+        },
+        {
+          "value": "中止される",
+          "display": "中止される"
+        },
+        {
+          "value": "席を譲る",
+          "display": "席を譲る"
+        }
+      ],
+      "answer": "行われる、開催される",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-115",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「hear of 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Have you heard of this band?（このバンドのことを聞いたことがありますか）",
+      "choices": [
+        {
+          "value": "〜のことを聞いたことがある",
+          "display": "〜のことを聞いたことがある"
+        },
+        {
+          "value": "〜に返事をする",
+          "display": "〜に返事をする"
+        },
+        {
+          "value": "〜を世話する",
+          "display": "〜を世話する"
+        },
+        {
+          "value": "〜を笑う",
+          "display": "〜を笑う"
+        }
+      ],
+      "answer": "〜のことを聞いたことがある",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-116",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「keep in touch with 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I keep in touch with Ken.（私はケンと連絡を取り合っています）",
+      "choices": [
+        {
+          "value": "〜と連絡を取り合う",
+          "display": "〜と連絡を取り合う"
+        },
+        {
+          "value": "〜と別れる",
+          "display": "〜と別れる"
+        },
+        {
+          "value": "〜に追いつく",
+          "display": "〜に追いつく"
+        },
+        {
+          "value": "〜と仲直りする",
+          "display": "〜と仲直りする"
+        }
+      ],
+      "answer": "〜と連絡を取り合う",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-117",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「run after 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "He ran after the bus.（彼はバスを追いかけました）ran は run の過去形です。",
+      "choices": [
+        {
+          "value": "〜から逃げる",
+          "display": "〜から逃げる"
+        },
+        {
+          "value": "〜を追いかける",
+          "display": "〜を追いかける"
+        },
+        {
+          "value": "〜を見送る",
+          "display": "〜を見送る"
+        },
+        {
+          "value": "〜を追い越す",
+          "display": "〜を追い越す"
+        }
+      ],
+      "answer": "〜を追いかける",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-118",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「send for 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "They sent for a doctor.（彼らは医者を呼びにやりました）sent は send の過去形です。",
+      "choices": [
+        {
+          "value": "〜を呼びにやる",
+          "display": "〜を呼びにやる"
+        },
+        {
+          "value": "〜を送り出す",
+          "display": "〜を送り出す"
+        },
+        {
+          "value": "〜を待つ",
+          "display": "〜を待つ"
+        },
+        {
+          "value": "〜を送り返す",
+          "display": "〜を送り返す"
+        }
+      ],
+      "answer": "〜を呼びにやる",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-119",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「get rid of 〜」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Let's get rid of this box.（この箱を処分しましょう）",
+      "choices": [
+        {
+          "value": "〜を取り除く",
+          "display": "〜を取り除く"
+        },
+        {
+          "value": "〜を手に入れる",
+          "display": "〜を手に入れる"
+        },
+        {
+          "value": "〜を見つける",
+          "display": "〜を見つける"
+        },
+        {
+          "value": "〜を借りる",
+          "display": "〜を借りる"
+        }
+      ],
+      "answer": "〜を取り除く",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-120",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "熟語の意味",
+      "prompt": "「come true」の意味は？",
+      "meaning": null,
+      "hint": null,
+      "explanation": "My dream came true.（私の夢がかないました）came は come の過去形です。",
+      "choices": [
+        {
+          "value": "実現する",
+          "display": "実現する"
+        },
+        {
+          "value": "失敗する",
+          "display": "失敗する"
+        },
+        {
+          "value": "秘密にする",
+          "display": "秘密にする"
+        },
+        {
+          "value": "戻ってくる",
+          "display": "戻ってくる"
+        }
+      ],
+      "answer": "実現する",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・熟語の意味",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-121",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "The meeting starts ___ nine sharp.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "時刻の前は at です。at nine sharp で「9時ちょうどに」と表します。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-122",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "We talked ___ the phone for an hour.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "on the phone は「電話で」。私たちは電話で1時間話しました。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-123",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Knock ___ the door before entering.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "knock on the door は「ドアをノックする」。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-124",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I dream ___ visiting London someday.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "dream of ＋ 動名詞 で「〜することを夢見る」。いつかロンドンを訪れるのが夢です。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-125",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Our school was built ___ 1980.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "年を表す 1980 の前には in を使う。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-126",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "She succeeded ___ passing the exam.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "succeed in ＋ 動名詞 で「〜することに成功する」。彼女は試験に合格しました。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-127",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "We are preparing ___ the school festival.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "prepare for ＋ 名詞 で「〜の準備をする」。文化祭に向けて準備中です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-128",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I'll graduate ___ high school next March.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "graduate from ＋ 学校 で「〜を卒業する」。来年の3月に高校を卒業します。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "from",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-129",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I returned ___ the library after lunch.（図書館へ戻った）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "return to ＋ 場所 は「〜に戻る」。昼食後に図書館に戻りました。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-130",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Everyone escaped ___ the burning building.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "escape from は「〜から逃げる」。全員が燃えている建物から逃げ出しました。",
+      "choices": [
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "about",
+          "display": "about"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "from",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-131",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Compare this bag ___ that one.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "compare A with B は「AとBを比べる」。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-132",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Her hard work contributed ___ our success.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "contribute to は「〜に貢献する」。彼女の努力が成功につながりました。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-133",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "We participated ___ the relay race.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "participate in は「〜に参加する」。競技や行事を in の後に置きます。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-134",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I applied ___ a summer job online.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "apply for ＋ 仕事 は「仕事に応募する」。夏の仕事にオンラインで応募しました。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-135",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I switched ___ the lamp. The room became bright.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "switch on は明かりをつけるという意味。",
+      "choices": [
+        {
+          "value": "off",
+          "display": "off"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-136",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Calm ___ and listen to the teacher.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "calm down は「落ち着く」。落ち着いて先生の話を聞くように伝えています。",
+      "choices": [
+        {
+          "value": "down",
+          "display": "down"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "off",
+          "display": "off"
+        }
+      ],
+      "answer": "down",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-137",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "We got ___ the classroom quietly.（教室に入った）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "get into は「〜の中に入る」。ここでは静かに教室に入りました。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "into",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-138",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I rely ___ my friend for advice.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "rely on は「〜を頼りにする」。ここでは助言が欲しいときに友達を頼りにしています。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-139",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "We saved money ___ a new bike.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "save money for は「〜のためにお金を貯める」。新しい自転車を買うのが目的です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-140",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "The sign warns us ___ swimming here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "warn ＋ 人 ＋ against ＋ 動名詞 は「人に〜しないよう注意する」。ここで泳がないよう促す標識です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "against",
+          "display": "against"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "against",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-141",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "She apologized ___ being late.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "apologize for は「〜について謝る」。遅刻したことが謝罪の理由です。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-142",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "He insisted ___ staying home.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "insist on ＋ 動名詞 は「どうしても〜すると言い張る」。彼は家にいると言い張りました。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-143",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "They objected ___ the plan.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "object to は「〜に反対する」。ここでの object は動詞で、計画が反対の対象です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-144",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "I borrowed a book ___ the library.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "borrow a book from the library は図書館から本を借りること。",
+      "choices": [
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "from",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-145",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "She divided the cake ___ three equal parts.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "divide A into B は「AをBに分ける」。ここではケーキを3等分しました。",
+      "choices": [
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "into",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-146",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Thank you ___ your kindness.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Thank you for ... は「〜をありがとう」。親切にしてくれたことに感謝を伝えています。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-147",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "The desk is ___ the window.（窓のすぐそば）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "by the window は「窓のそばに」。ここでの by はすぐ近くという位置関係を表します。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "by",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-148",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "A path runs ___ the river.（川に沿って）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "along the river は「川に沿って」。小道が川沿いに続いている様子です。",
+      "choices": [
+        {
+          "value": "along",
+          "display": "along"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "along",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-149",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "A kite flew ___ the building.（建物の上を越えて）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "fly over は「〜の上を飛び越える」。飛んだのは建物の中や下ではありません。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "under",
+          "display": "under"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "over",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_jukugo-150",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "空所補充",
+      "prompt": "Stay ___ me until the bus comes.（私と一緒にいて）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "stay with は「〜と一緒にいる」。バスが来るまでそばにいてほしいと伝えています。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・空所補充",
+        "sourceFile": "nyushi_eigo_jukugo.json"
+      }
+    }
+  ]
+}

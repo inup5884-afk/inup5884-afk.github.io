@@ -1,0 +1,7022 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "id": "study.content.nyushi_eigo_tekigo",
+    "version": 1,
+    "title": "高校入試 適語補充",
+    "mode": "single",
+    "gradeBand": [
+      "中3"
+    ],
+    "settings": {
+      "choiceCount": 4,
+      "shuffleEachPresentation": true
+    },
+    "source": {
+      "path": "content/nyushi_eigo_tekigo.json",
+      "adoptionStatus": "DONE"
+    }
+  },
+  "items": [
+    {
+      "id": "nyushi_eigo_tekigo-001",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Amy stayed ___ home today.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "stay at home で「家にいる」。場所を表す at が入ります。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-002",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "We walked ___ the river.（川に沿って）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "along は「〜に沿って」。川の流れに沿って歩きました。",
+      "choices": [
+        {
+          "value": "among",
+          "display": "among"
+        },
+        {
+          "value": "along",
+          "display": "along"
+        },
+        {
+          "value": "against",
+          "display": "against"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        }
+      ],
+      "answer": "along",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-003",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "This gift is meant ___ you.（あなたへの贈り物）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be meant for で「〜のためのものだ」。贈る相手は you です。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-004",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "She waited ___ the bus stop.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "バス停を待ち合わせなどの地点として表すときは at the bus stop と言います。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-005",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "He dove ___ the pool.（プールの中へ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "飛び込む先はプールの中なので、外から中への動きを表す into です。",
+      "choices": [
+        {
+          "value": "onto",
+          "display": "onto"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "among",
+          "display": "among"
+        }
+      ],
+      "answer": "into",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-006",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Birds flew ___ our heads, high in the sky.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「空高く」とあるので、頭よりも高い位置を表す above です。",
+      "choices": [
+        {
+          "value": "under",
+          "display": "under"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "above",
+          "display": "above"
+        },
+        {
+          "value": "against",
+          "display": "against"
+        }
+      ],
+      "answer": "above",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-007",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "The cat hid ___ the desk.（机の下に）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "under the desk は「机の下に」。under は隠れた場所を表します。",
+      "choices": [
+        {
+          "value": "under",
+          "display": "under"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "under",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-008",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Climb ___ these stairs.（階段を上って）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "上の方へ進むので up です。climb up で「上る」と言います。",
+      "choices": [
+        {
+          "value": "along",
+          "display": "along"
+        },
+        {
+          "value": "up",
+          "display": "up"
+        },
+        {
+          "value": "across",
+          "display": "across"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        }
+      ],
+      "answer": "up",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-009",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Look ___ this photo.（この写真を見て）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "視線を向ける対象を look at の後に置きます。",
+      "choices": [
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "onto",
+          "display": "onto"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-010",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "We sat ___ the fire.（火のそばに）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "by the fire は「火のそばに」。ここでの by は場所を表します。",
+      "choices": [
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "by",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-011",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Please divide the cake ___ four pieces.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "divide A into B で「AをBに分ける」。ケーキを4切れに分けます。",
+      "choices": [
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "into",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-012",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "She is afraid ___ dogs.（犬が怖い）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be afraid of は「〜が怖い」。be afraid for は「〜を心配する」です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "of",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-013",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Thanks ___ the lovely gift.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Thanks for ... は「〜をありがとう」。for の後に感謝の理由を置きます。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-014",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "He listened ___ music.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "listen to ～で「～を聴く」。",
+      "choices": [
+        {
+          "value": "under",
+          "display": "under"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-015",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "She laughed ___ the joke.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "laugh at a joke は「冗談を聞いて笑う」という意味です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-016",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "We agree ___ him.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "人の意見に賛成するときは agree with ＋ 人 の形を使います。",
+      "choices": [
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "with",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-017",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "They arrived ___ noon.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "正午という時刻を表すので at noon と言います。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-018",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "It happened ___ Monday.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "曜日の前には on を置きます。on Monday で「月曜日に」です。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-019",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "We met ___ summer.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "季節の前には in を置きます。in summer で「夏に」です。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-020",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "She left ___ Osaka.（大阪に向けて出発した）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "leave for ＋ 目的地 で「〜に向けて出発する」と言います。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "for",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-021",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "He is ___ Canada.（カナダ出身）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be from ＋ 地名 で「〜の出身だ」。in なら今いる場所を表します。",
+      "choices": [
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        }
+      ],
+      "answer": "from",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-022",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Look up! The clock is ___ the door.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "ドアより上を見上げる場面なので、位置関係を表す above です。",
+      "choices": [
+        {
+          "value": "above",
+          "display": "above"
+        },
+        {
+          "value": "below",
+          "display": "below"
+        },
+        {
+          "value": "through",
+          "display": "through"
+        },
+        {
+          "value": "among",
+          "display": "among"
+        }
+      ],
+      "answer": "above",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-023",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Hang the coat ___ the hook.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "hang ... on the hook で「〜をそのフックに掛ける」と言います。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-024",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "She leaned ___ the wall.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "lean against the wall は「壁にもたれかかる」という意味です。",
+      "choices": [
+        {
+          "value": "among",
+          "display": "among"
+        },
+        {
+          "value": "between",
+          "display": "between"
+        },
+        {
+          "value": "against",
+          "display": "against"
+        },
+        {
+          "value": "during",
+          "display": "during"
+        }
+      ],
+      "answer": "against",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-025",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "The secret is ___ you and me.（二人だけの秘密）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "between you and me は「あなたと私の間だけで」。秘密を共有する二人を示します。",
+      "choices": [
+        {
+          "value": "between",
+          "display": "between"
+        },
+        {
+          "value": "among",
+          "display": "among"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "between",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-026",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Choose ___ these two.（二つのうち一つを選んで）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二つを比べて選ぶときは choose between the two と言います。",
+      "choices": [
+        {
+          "value": "along",
+          "display": "along"
+        },
+        {
+          "value": "between",
+          "display": "between"
+        },
+        {
+          "value": "through",
+          "display": "through"
+        },
+        {
+          "value": "under",
+          "display": "under"
+        }
+      ],
+      "answer": "between",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-027",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Share the prize money ___ all the winners.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "受賞者全員で分けるので、集団の中での分配を表す among を使います。",
+      "choices": [
+        {
+          "value": "above",
+          "display": "above"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "among",
+          "display": "among"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "among",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-028",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "The cat jumped ___ the box to hide inside it.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "箱の中に隠れるために飛び込んだので into を使う。",
+      "choices": [
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "between",
+          "display": "between"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        }
+      ],
+      "answer": "into",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-029",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "He jumped ___ the fence to leave.（柵を飛び越えた）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "柵の向こう側へ飛び越える動きを jump over で表します。",
+      "choices": [
+        {
+          "value": "along",
+          "display": "along"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "among",
+          "display": "among"
+        }
+      ],
+      "answer": "over",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-030",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Pour the tea ___ the cup.（カップの中へ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "容器の中へ注ぐので into です。onto は表面に向かう動きです。",
+      "choices": [
+        {
+          "value": "onto",
+          "display": "onto"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "into",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-031",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "Keep ___ the left side of the road.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「道の左側を通る」は keep on the left side of the road です。",
+      "choices": [
+        {
+          "value": "on",
+          "display": "on"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        }
+      ],
+      "answer": "on",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-032",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "She smiled ___ him.（彼にほほえみかけた）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "smile at ＋ 人 で「人にほほえみかける」。ほほえみを向ける相手を示します。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        },
+        {
+          "value": "into",
+          "display": "into"
+        }
+      ],
+      "answer": "at",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-033",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "The bank is ___ the post office and the library.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "2つの場所の間にあるので between を使う。",
+      "choices": [
+        {
+          "value": "between",
+          "display": "between"
+        },
+        {
+          "value": "through",
+          "display": "through"
+        },
+        {
+          "value": "across",
+          "display": "across"
+        },
+        {
+          "value": "among",
+          "display": "among"
+        }
+      ],
+      "answer": "between",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-034",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "前置詞",
+      "prompt": "We paid ___ coins.（硬貨で支払った）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "硬貨で支払うときは pay in coins と言います。",
+      "choices": [
+        {
+          "value": "in",
+          "display": "in"
+        },
+        {
+          "value": "from",
+          "display": "from"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "over",
+          "display": "over"
+        }
+      ],
+      "answer": "in",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-035",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Work now, ___ you will regret it.（さもないと）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "命令文の後の or は「さもないと」。今やらないと後悔するという意味です。",
+      "choices": [
+        {
+          "value": "and",
+          "display": "and"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        }
+      ],
+      "answer": "or",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-036",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "You can borrow my umbrella ___ you return it.（返すなら）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "明示した条件は「返すこと」です。「もし〜なら」という条件を if で表します。",
+      "choices": [
+        {
+          "value": "if",
+          "display": "if"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "while",
+          "display": "while"
+        }
+      ],
+      "answer": "if",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-037",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "___ I was tired, I finished the race.（疲れていたが）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "疲れていたのに完走したので、予想に反する結果を表す Though が入ります。",
+      "choices": [
+        {
+          "value": "Though",
+          "display": "Though"
+        },
+        {
+          "value": "Because",
+          "display": "Because"
+        },
+        {
+          "value": "If",
+          "display": "If"
+        },
+        {
+          "value": "Unless",
+          "display": "Unless"
+        }
+      ],
+      "answer": "Though",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-038",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "You'll be late ___ you hurry.（急がないと）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "unless you hurry は if you don't hurry と同じで「急がないと」です。",
+      "choices": [
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "if",
+          "display": "if"
+        }
+      ],
+      "answer": "unless",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-039",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "She phoned us ___ she got home.（帰宅したとき）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "帰宅した時点を when she got home で表します。",
+      "choices": [
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "when",
+          "display": "when"
+        },
+        {
+          "value": "during",
+          "display": "during"
+        }
+      ],
+      "answer": "when",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-040",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "He had a fever. ___, he stayed home to rest.（そのため）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "熱があったので家で休みました。前の文の結果を表す Therefore が入ります。",
+      "choices": [
+        {
+          "value": "Therefore",
+          "display": "Therefore"
+        },
+        {
+          "value": "However",
+          "display": "However"
+        },
+        {
+          "value": "Meanwhile",
+          "display": "Meanwhile"
+        },
+        {
+          "value": "Otherwise",
+          "display": "Otherwise"
+        }
+      ],
+      "answer": "Therefore",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-041",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "I'll call you ___ the bell rings.（ベルが鳴ったら）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "電話をかける時を when で示します。未来のことでも時を表す節は現在形です。",
+      "choices": [
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "when",
+          "display": "when"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        }
+      ],
+      "answer": "when",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-042",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "I like tea, ___ she likes coffee.（一方で）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二人の好みを対比しているので「一方で」という意味の but が入ります。",
+      "choices": [
+        {
+          "value": "so",
+          "display": "so"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "therefore",
+          "display": "therefore"
+        }
+      ],
+      "answer": "but",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-043",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "I wanted to go out, ___ it started to rain.（しかし）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「しかし」という逆接を表すので but を使う。",
+      "choices": [
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        }
+      ],
+      "answer": "but",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-044",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Wait inside ___ the snow stops.（雪がやむまで）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "待ち続ける期限を表すので until です。until は「〜するまで」の意味です。",
+      "choices": [
+        {
+          "value": "while",
+          "display": "while"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        }
+      ],
+      "answer": "until",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-045",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "She not only sings ___ also dances.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "not only A but also B は「AだけでなくBも」。歌うことと踊ることを並べています。",
+      "choices": [
+        {
+          "value": "and",
+          "display": "and"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        }
+      ],
+      "answer": "but",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-046",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "___ he is young, he speaks English well.（幼いのに）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「幼いのに」と予想に反する結果を述べるので Although を使います。",
+      "choices": [
+        {
+          "value": "Although",
+          "display": "Although"
+        },
+        {
+          "value": "Because",
+          "display": "Because"
+        },
+        {
+          "value": "Unless",
+          "display": "Unless"
+        },
+        {
+          "value": "So",
+          "display": "So"
+        }
+      ],
+      "answer": "Although",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-047",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Don't move ___ I tell you to.（私が指示するまで）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "動かずにいるのは指示を出すまでなので、期限を表す until が入ります。",
+      "choices": [
+        {
+          "value": "while",
+          "display": "while"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "after",
+          "display": "after"
+        },
+        {
+          "value": "during",
+          "display": "during"
+        }
+      ],
+      "answer": "until",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-048",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "___ you tell me, I won't know.（教えてくれなければ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Unless you tell me は If you don't tell me と同じ意味です。",
+      "choices": [
+        {
+          "value": "Because",
+          "display": "Because"
+        },
+        {
+          "value": "But",
+          "display": "But"
+        },
+        {
+          "value": "Unless",
+          "display": "Unless"
+        },
+        {
+          "value": "Or",
+          "display": "Or"
+        }
+      ],
+      "answer": "Unless",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-049",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "First wash your hands. ___ that, dry them.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "手洗いの後で手を拭きます。After that は「その後で」です。",
+      "choices": [
+        {
+          "value": "After",
+          "display": "After"
+        },
+        {
+          "value": "Before",
+          "display": "Before"
+        },
+        {
+          "value": "Until",
+          "display": "Until"
+        },
+        {
+          "value": "While",
+          "display": "While"
+        }
+      ],
+      "answer": "After",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-050",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Brush your teeth ___ going to bed.（寝る前に）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "before は「〜する前に」。前置詞の後なので going とします。",
+      "choices": [
+        {
+          "value": "after",
+          "display": "after"
+        },
+        {
+          "value": "before",
+          "display": "before"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "since",
+          "display": "since"
+        }
+      ],
+      "answer": "before",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-051",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "We couldn't leave ___ the rain stopped.（雨がやむまで）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "couldn't ... until は「〜するまで…できなかった」。雨がやむまで出発できませんでした。",
+      "choices": [
+        {
+          "value": "while",
+          "display": "while"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        }
+      ],
+      "answer": "until",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-052",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "He read ___ I cooked.（私が料理している間）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "読書と料理が同時に進んでいるので「〜している間」を表す while です。",
+      "choices": [
+        {
+          "value": "while",
+          "display": "while"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "despite",
+          "display": "despite"
+        }
+      ],
+      "answer": "while",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-053",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "She is both honest ___ kind.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "both A and B で「AもBも両方」。",
+      "choices": [
+        {
+          "value": "and",
+          "display": "and"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        }
+      ],
+      "answer": "and",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-054",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "___ tired he was, he kept running.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "However ＋ 形容詞 ＋ 主語 ＋ 動詞 で「どんなに〜でも」。ここでは tired が形容詞です。",
+      "choices": [
+        {
+          "value": "Because",
+          "display": "Because"
+        },
+        {
+          "value": "Whenever",
+          "display": "Whenever"
+        },
+        {
+          "value": "However",
+          "display": "However"
+        },
+        {
+          "value": "Although",
+          "display": "Although"
+        }
+      ],
+      "answer": "However",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-055",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Turn left ___ you reach the bank.（銀行に着いたら）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "曲がるタイミングを示すときは when を使います。",
+      "choices": [
+        {
+          "value": "when",
+          "display": "when"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        }
+      ],
+      "answer": "when",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-056",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Take a map, ___ you'll get lost.（さもないと）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "命令文の後の or は「さもないと」。地図を持っていかないと迷うという意味です。",
+      "choices": [
+        {
+          "value": "and",
+          "display": "and"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        }
+      ],
+      "answer": "or",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-057",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Speak softly ___ others are sleeping.（ほかの人が眠っている間）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "眠っている間は小声で話すように頼んでいるので、期間を表す while です。",
+      "choices": [
+        {
+          "value": "before",
+          "display": "before"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "while",
+          "display": "while"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        }
+      ],
+      "answer": "while",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-058",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "You won't succeed ___ you try.（挑戦しなければ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "unless you try は「挑戦しなければ」。if you don't try と同じ意味です。",
+      "choices": [
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "during",
+          "display": "during"
+        }
+      ],
+      "answer": "unless",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-059",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Call me ___ you reach home.（家に着いたら）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "電話をかける時を表すので when です。reach home で「家に着く」と言います。",
+      "choices": [
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "when",
+          "display": "when"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        }
+      ],
+      "answer": "when",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-060",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "___ she was sick, she came to school.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Although の後には she was sick のような節が続きます。Despite の後は名詞や動名詞です。",
+      "choices": [
+        {
+          "value": "Although",
+          "display": "Although"
+        },
+        {
+          "value": "Despite",
+          "display": "Despite"
+        },
+        {
+          "value": "However",
+          "display": "However"
+        },
+        {
+          "value": "Unless",
+          "display": "Unless"
+        }
+      ],
+      "answer": "Although",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-061",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Put the vegetables in a bowl, ___ add dressing.（それから）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二つの動作を順に行うので and です。or ならどちらかを選ぶことになります。",
+      "choices": [
+        {
+          "value": "but",
+          "display": "but"
+        },
+        {
+          "value": "and",
+          "display": "and"
+        },
+        {
+          "value": "or",
+          "display": "or"
+        },
+        {
+          "value": "yet",
+          "display": "yet"
+        }
+      ],
+      "answer": "and",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-062",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Stay here ___ Mom comes back.（母が戻るまで）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "ここにいるのは母が戻る時までなので、期限を表す until です。",
+      "choices": [
+        {
+          "value": "while",
+          "display": "while"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "but",
+          "display": "but"
+        }
+      ],
+      "answer": "until",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-063",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "Hand it in ___ you finish.（終わってから）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "終えた後に提出するので after です。hand in は「提出する」という意味です。",
+      "choices": [
+        {
+          "value": "before",
+          "display": "before"
+        },
+        {
+          "value": "until",
+          "display": "until"
+        },
+        {
+          "value": "after",
+          "display": "after"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        }
+      ],
+      "answer": "after",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-064",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "We left early ___ we could catch the train.（乗れるように）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "電車に乗れるように早く出たので、目的を表す so that を使います。",
+      "choices": [
+        {
+          "value": "because",
+          "display": "because"
+        },
+        {
+          "value": "so that",
+          "display": "so that"
+        },
+        {
+          "value": "unless",
+          "display": "unless"
+        },
+        {
+          "value": "during",
+          "display": "during"
+        }
+      ],
+      "answer": "so that",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-065",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "接続詞",
+      "prompt": "___ hard he tried, he lost.（どんなに努力しても）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "However ＋ 副詞 ＋ 主語 ＋ 動詞 で「どんなに〜しても」。hard は tried を修飾します。",
+      "choices": [
+        {
+          "value": "Whenever",
+          "display": "Whenever"
+        },
+        {
+          "value": "However",
+          "display": "However"
+        },
+        {
+          "value": "Whatever",
+          "display": "Whatever"
+        },
+        {
+          "value": "Whoever",
+          "display": "Whoever"
+        }
+      ],
+      "answer": "However",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-066",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "No eating. You ___ eat here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "No eating は「食べるのは禁止」。許可されていないことを cannot で表します。",
+      "choices": [
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "might",
+          "display": "might"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-067",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "It's hot. ___ I open the window?（窓を開けてもいいですか）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "May I ...? で「〜してもよいですか」と丁寧に許可を求めます。",
+      "choices": [
+        {
+          "value": "May",
+          "display": "May"
+        },
+        {
+          "value": "Must",
+          "display": "Must"
+        },
+        {
+          "value": "Will",
+          "display": "Will"
+        },
+        {
+          "value": "Would",
+          "display": "Would"
+        }
+      ],
+      "answer": "May",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-068",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "You ___ take a break.（休憩したほうがいいよ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「〜したほうがいい」と助言するときは should の後に動詞の原形を置きます。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "should",
+          "display": "should"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "might",
+          "display": "might"
+        }
+      ],
+      "answer": "should",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-069",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "She ___ type sixty words a minute.（入力できる）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "1分間に60語入力する能力を表すので can を使います。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "shall",
+          "display": "shall"
+        }
+      ],
+      "answer": "can",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-070",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "We ___ keep quiet during the test.（静かにする義務がある）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "守らなければならない決まりなので、義務を表す must です。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-071",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "The forecast is uncertain. It ___ rain tonight.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "予報は不確かです。「雨が降るかもしれない」と可能性を表す may を使います。",
+      "choices": [
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        }
+      ],
+      "answer": "may",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-072",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "No parking. You ___ park here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "No parking は「駐車禁止」。ここに駐車してはいけないので cannot です。",
+      "choices": [
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-073",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "He ___ be at home now.（家にいるかもしれない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今どこにいるかは不確かです。「〜かもしれない」という可能性を表す might です。",
+      "choices": [
+        {
+          "value": "might",
+          "display": "might"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "will",
+          "display": "will"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        }
+      ],
+      "answer": "might",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-074",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "You ___ finish this now.（今終えなければならない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今すぐ終える義務があるので must です。must の後には動詞の原形が続きます。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "would",
+          "display": "would"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-075",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "___ you be able to help me tomorrow?",
+      "meaning": null,
+      "hint": null,
+      "explanation": "未来に手伝えるか尋ねています。Will you be able to ...? で「〜できそうですか」です。",
+      "choices": [
+        {
+          "value": "Will",
+          "display": "Will"
+        },
+        {
+          "value": "Did",
+          "display": "Did"
+        },
+        {
+          "value": "Are",
+          "display": "Are"
+        },
+        {
+          "value": "Do",
+          "display": "Do"
+        }
+      ],
+      "answer": "Will",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-076",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I ___ like to join.（参加したいのですが）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "would like to ＋ 動詞の原形 は「〜したいです」と丁寧に希望を伝える表現です。",
+      "choices": [
+        {
+          "value": "will",
+          "display": "will"
+        },
+        {
+          "value": "shall",
+          "display": "shall"
+        },
+        {
+          "value": "would",
+          "display": "would"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        }
+      ],
+      "answer": "would",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-077",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "You ___ worry about it.（心配する必要はない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "needn't は need not の短縮形です。「〜する必要はない」と伝えます。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "needn't",
+          "display": "needn't"
+        },
+        {
+          "value": "should",
+          "display": "should"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        }
+      ],
+      "answer": "needn't",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-078",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "Students ___ wear uniforms.（制服の着用は義務です）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "制服を着る義務を表すので must を使います。might は可能性を表します。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "might",
+          "display": "might"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-079",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "The sky is dark. It ___ rain later.（降るかもしれない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "雨が降る可能性を表すので may です。空が暗いことが判断の手がかりです。",
+      "choices": [
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "can't",
+          "display": "can't"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        }
+      ],
+      "answer": "may",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-080",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "He ___ run one lap in a minute.（走ることができる）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "1周を1分で走れるという能力を表すので、can の後に run を置きます。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "shall",
+          "display": "shall"
+        }
+      ],
+      "answer": "can",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-081",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "We ___ leave by eight.（8時までに出る必要がある）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "期限までに出る必要があるので must を使います。by eight は「8時までに」です。",
+      "choices": [
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "might",
+          "display": "might"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-082",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I saw it myself. That ___ be true.（本当のはずだ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "自分で見たことを根拠に「〜に違いない」と強く推測するので must です。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "might",
+          "display": "might"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-083",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "No smoking. You ___ smoke here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "No smoking は「禁煙」。ここでは吸えないことを cannot で表します。",
+      "choices": [
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-084",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I ___ rather walk.（むしろ歩きたい）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "would rather ＋ 動詞の原形 で「むしろ〜したい」と好みを表します。",
+      "choices": [
+        {
+          "value": "will",
+          "display": "will"
+        },
+        {
+          "value": "shall",
+          "display": "shall"
+        },
+        {
+          "value": "would",
+          "display": "would"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        }
+      ],
+      "answer": "would",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-085",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I'm sure. His name is on it. It ___ be Ken's bag.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "名前が書いてあることを根拠に「ケンのかばんに違いない」と判断しているので must です。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-086",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "No talking. You ___ speak now.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "No talking は「私語禁止」。今は話してはいけないので cannot を使います。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-087",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "You ___ eat more vegetables.（もっと野菜を食べたほうがいいよ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「〜したほうがいい」と相手に勧めるので should を使います。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "should",
+          "display": "should"
+        },
+        {
+          "value": "would",
+          "display": "would"
+        }
+      ],
+      "answer": "should",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-088",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "It's past ten. No entry after ten. Guests ___ enter.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "10時を過ぎており、入場が禁止されているので cannot を使います。",
+      "choices": [
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-089",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "Someone ___ be playing the piano.（弾いているに違いない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「〜しているに違いない」は must be ＋ 動詞の ing 形です。",
+      "choices": [
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "shall",
+          "display": "shall"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-090",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I promise. I ___ be back by five.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "I promise. は「約束します」。5時までに必ず戻るという意志を will で表します。",
+      "choices": [
+        {
+          "value": "would",
+          "display": "would"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "will",
+          "display": "will"
+        },
+        {
+          "value": "might",
+          "display": "might"
+        }
+      ],
+      "answer": "will",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-091",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "You ___ drive without a license.（運転してはいけない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "免許がなければ運転は認められないので、禁止を表す cannot が入ります。",
+      "choices": [
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-092",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "He ___ not come.（来ないかもしれない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "may not で「〜しないかもしれない」。来るかどうかはまだ分かりません。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "will",
+          "display": "will"
+        },
+        {
+          "value": "shall",
+          "display": "shall"
+        }
+      ],
+      "answer": "may",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-093",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "To save power, we ___ turn off the lights.（消すべきだ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "電気の節約のためにするべきことを should で表します。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "should",
+          "display": "should"
+        },
+        {
+          "value": "cannot",
+          "display": "cannot"
+        }
+      ],
+      "answer": "should",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-094",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "Is this seat free? ___ I sit here?（座ってもいいですか）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "空いている席に座ってよいか、May I ...? で許可を求めています。",
+      "choices": [
+        {
+          "value": "May",
+          "display": "May"
+        },
+        {
+          "value": "Must",
+          "display": "Must"
+        },
+        {
+          "value": "Will",
+          "display": "Will"
+        },
+        {
+          "value": "Did",
+          "display": "Did"
+        }
+      ],
+      "answer": "May",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-095",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "You ___ answer all the questions.（全問解答が必須）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "すべての問題に答える義務を must で表します。",
+      "choices": [
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "would",
+          "display": "would"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-096",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I'm not sure. It ___ snow tonight.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "降雪の可能性はありますが、確信はありません。「〜かもしれない」を表す might です。",
+      "choices": [
+        {
+          "value": "might",
+          "display": "might"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        }
+      ],
+      "answer": "might",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-097",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "I'm free then. I ___ help you.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "時間が空いていて手伝えることを can で表します。can の後は動詞の原形です。",
+      "choices": [
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "am",
+          "display": "am"
+        }
+      ],
+      "answer": "can",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-098",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "No photos. You ___ take pictures here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "No photos は「撮影禁止」。「ここで写真は撮れない」ので cannot です。",
+      "choices": [
+        {
+          "value": "can",
+          "display": "can"
+        },
+        {
+          "value": "cannot",
+          "display": "cannot"
+        },
+        {
+          "value": "may",
+          "display": "may"
+        },
+        {
+          "value": "would",
+          "display": "would"
+        }
+      ],
+      "answer": "cannot",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-099",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "助動詞",
+      "prompt": "They ___ finish this by Friday.（終えなければならない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "金曜日までに終える義務があるので must です。by Friday は「金曜日までに」です。",
+      "choices": [
+        {
+          "value": "ought",
+          "display": "ought"
+        },
+        {
+          "value": "need",
+          "display": "need"
+        },
+        {
+          "value": "must",
+          "display": "must"
+        },
+        {
+          "value": "are",
+          "display": "are"
+        }
+      ],
+      "answer": "must",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-100",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "She ___ tennis every week.（今の習慣）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "現在の習慣は現在形で表します。主語が She なので play に s を付けて plays です。",
+      "choices": [
+        {
+          "value": "plays",
+          "display": "plays"
+        },
+        {
+          "value": "play",
+          "display": "play"
+        },
+        {
+          "value": "playing",
+          "display": "playing"
+        },
+        {
+          "value": "played",
+          "display": "played"
+        }
+      ],
+      "answer": "plays",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-101",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "They ___ playing cards now.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今している動作を表す現在進行形です。主語は They なので are playing とします。",
+      "choices": [
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "are",
+          "display": "are"
+        },
+        {
+          "value": "was",
+          "display": "was"
+        },
+        {
+          "value": "am",
+          "display": "am"
+        }
+      ],
+      "answer": "are",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-102",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "My sister ___ a letter last night.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "last night とあるので write の過去形 wrote を使う。",
+      "choices": [
+        {
+          "value": "write",
+          "display": "write"
+        },
+        {
+          "value": "written",
+          "display": "written"
+        },
+        {
+          "value": "wrote",
+          "display": "wrote"
+        },
+        {
+          "value": "writes",
+          "display": "writes"
+        }
+      ],
+      "answer": "wrote",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-103",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "We ___ lunch at noon every day.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "毎日の習慣を現在形で表します。主語は We なので have を使います。",
+      "choices": [
+        {
+          "value": "have",
+          "display": "have"
+        },
+        {
+          "value": "has",
+          "display": "has"
+        },
+        {
+          "value": "having",
+          "display": "having"
+        },
+        {
+          "value": "to have",
+          "display": "to have"
+        }
+      ],
+      "answer": "have",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-104",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "Have you ___ your homework yet?",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Have you ＋ 過去分詞 ... yet? は「もう〜しましたか」。finish の過去分詞は finished です。",
+      "choices": [
+        {
+          "value": "finish",
+          "display": "finish"
+        },
+        {
+          "value": "finished",
+          "display": "finished"
+        },
+        {
+          "value": "finishing",
+          "display": "finishing"
+        },
+        {
+          "value": "finishes",
+          "display": "finishes"
+        }
+      ],
+      "answer": "finished",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-105",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "She ___ lived in Tokyo since 2020.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "2020年から今まで住み続けています。主語は She なので has lived とします。",
+      "choices": [
+        {
+          "value": "have",
+          "display": "have"
+        },
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "has",
+          "display": "has"
+        },
+        {
+          "value": "do",
+          "display": "do"
+        }
+      ],
+      "answer": "has",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-106",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "The letter ___ sent yesterday.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "手紙は送られる側です。昨日の出来事で主語が単数なので、受け身の was sent を使います。",
+      "choices": [
+        {
+          "value": "was",
+          "display": "was"
+        },
+        {
+          "value": "were",
+          "display": "were"
+        },
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "are",
+          "display": "are"
+        }
+      ],
+      "answer": "was",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-107",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "Rice ___ grown here now.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "米は栽培される側です。rice は数えられない名詞なので、現在の受け身は is grown です。",
+      "choices": [
+        {
+          "value": "are",
+          "display": "are"
+        },
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "was",
+          "display": "was"
+        },
+        {
+          "value": "be",
+          "display": "be"
+        }
+      ],
+      "answer": "is",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-108",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "He ___ playing soccer when it started to rain.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "雨が降り始めたときにしていた動作なので、過去進行形の was playing です。",
+      "choices": [
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "were",
+          "display": "were"
+        },
+        {
+          "value": "was",
+          "display": "was"
+        },
+        {
+          "value": "are",
+          "display": "are"
+        }
+      ],
+      "answer": "was",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-109",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "I want ___ drink some water.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "want to ＋ 動詞の原形 で「〜したい」。水を飲みたいという希望を表します。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-110",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "They finished ___ the classroom before lunch.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "finish の後ろは動名詞なので cleaning を使う。",
+      "choices": [
+        {
+          "value": "cleaning",
+          "display": "cleaning"
+        },
+        {
+          "value": "to clean",
+          "display": "to clean"
+        },
+        {
+          "value": "cleaned",
+          "display": "cleaned"
+        },
+        {
+          "value": "clean",
+          "display": "clean"
+        }
+      ],
+      "answer": "cleaning",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-111",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "Let me ___ you.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "let ＋ 人 ＋ 動詞の原形 で「人に〜させる」。Let me help you. は「手伝わせて」です。",
+      "choices": [
+        {
+          "value": "helps",
+          "display": "helps"
+        },
+        {
+          "value": "helped",
+          "display": "helped"
+        },
+        {
+          "value": "help",
+          "display": "help"
+        },
+        {
+          "value": "helping",
+          "display": "helping"
+        }
+      ],
+      "answer": "help",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-112",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "He made me ___ the room.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "make ＋ 人 ＋ 動詞の原形 で「人に〜させる」。me の後には clean が入ります。",
+      "choices": [
+        {
+          "value": "clean",
+          "display": "clean"
+        },
+        {
+          "value": "cleans",
+          "display": "cleans"
+        },
+        {
+          "value": "cleaned",
+          "display": "cleaned"
+        },
+        {
+          "value": "cleaning",
+          "display": "cleaning"
+        }
+      ],
+      "answer": "clean",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-113",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "We practiced ___ English.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "practice の後に動作を続けるときは動名詞を使うので、speaking になります。",
+      "choices": [
+        {
+          "value": "speak",
+          "display": "speak"
+        },
+        {
+          "value": "speaking",
+          "display": "speaking"
+        },
+        {
+          "value": "speaks",
+          "display": "speaks"
+        },
+        {
+          "value": "spoke",
+          "display": "spoke"
+        }
+      ],
+      "answer": "speaking",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-114",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "She seems ___ be happy.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "seem to be ＋ 形容詞 で「〜のようだ」。ここでは「幸せそうだ」という意味です。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "as",
+          "display": "as"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-115",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "They will ___ soon.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "助動詞 will の後は動詞の原形です。arrive soon で「もうすぐ到着する」となります。",
+      "choices": [
+        {
+          "value": "arrive",
+          "display": "arrive"
+        },
+        {
+          "value": "arrives",
+          "display": "arrives"
+        },
+        {
+          "value": "arriving",
+          "display": "arriving"
+        },
+        {
+          "value": "arrived",
+          "display": "arrived"
+        }
+      ],
+      "answer": "arrive",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-116",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "He does not ___ coffee.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "does not の後は動詞の原形です。三人称単数の s は like に付けません。",
+      "choices": [
+        {
+          "value": "likes",
+          "display": "likes"
+        },
+        {
+          "value": "like",
+          "display": "like"
+        },
+        {
+          "value": "liked",
+          "display": "liked"
+        },
+        {
+          "value": "liking",
+          "display": "liking"
+        }
+      ],
+      "answer": "like",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-117",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "My brother ___ playing the piano now.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今ピアノを弾いているので現在進行形です。主語は単数の My brother なので is を使います。",
+      "choices": [
+        {
+          "value": "are",
+          "display": "are"
+        },
+        {
+          "value": "was",
+          "display": "was"
+        },
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "am",
+          "display": "am"
+        }
+      ],
+      "answer": "is",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-118",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "I ___ him last week.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "last week は「先週」。過去の出来事なので meet の過去形 met です。",
+      "choices": [
+        {
+          "value": "met",
+          "display": "met"
+        },
+        {
+          "value": "meet",
+          "display": "meet"
+        },
+        {
+          "value": "meeting",
+          "display": "meeting"
+        },
+        {
+          "value": "meets",
+          "display": "meets"
+        }
+      ],
+      "answer": "met",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-119",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "She ___ never tried sushi.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今までの経験は現在完了で表します。She has never tried ... は「一度も試したことがない」です。",
+      "choices": [
+        {
+          "value": "have",
+          "display": "have"
+        },
+        {
+          "value": "has",
+          "display": "has"
+        },
+        {
+          "value": "is",
+          "display": "is"
+        },
+        {
+          "value": "does",
+          "display": "does"
+        }
+      ],
+      "answer": "has",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-120",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "The letters were ___ by Mia yesterday.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "受け身は be 動詞＋過去分詞。write の過去分詞は written。",
+      "choices": [
+        {
+          "value": "write",
+          "display": "write"
+        },
+        {
+          "value": "written",
+          "display": "written"
+        },
+        {
+          "value": "wrote",
+          "display": "wrote"
+        },
+        {
+          "value": "writing",
+          "display": "writing"
+        }
+      ],
+      "answer": "written",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-121",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "We are ___ to win.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "be going to ＋ 動詞の原形 でこれからのことを表します。ここでは are going to win です。",
+      "choices": [
+        {
+          "value": "going",
+          "display": "going"
+        },
+        {
+          "value": "go",
+          "display": "go"
+        },
+        {
+          "value": "went",
+          "display": "went"
+        },
+        {
+          "value": "gone",
+          "display": "gone"
+        }
+      ],
+      "answer": "going",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-122",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "He stopped ___ games to study.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "stop ＋ 動名詞 は「〜するのをやめる」。ゲームをやめたので stopped playing とします。",
+      "choices": [
+        {
+          "value": "play",
+          "display": "play"
+        },
+        {
+          "value": "playing",
+          "display": "playing"
+        },
+        {
+          "value": "plays",
+          "display": "plays"
+        },
+        {
+          "value": "played",
+          "display": "played"
+        }
+      ],
+      "answer": "playing",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-123",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "It began ___ rain.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "begin to ＋ 動詞の原形 で「〜し始める」。雨が降り始めました。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "by",
+          "display": "by"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-124",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "He left early ___ catch the train.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "早く出た目的は電車に乗ることです。「〜するために」は to ＋ 動詞の原形 で表します。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "with",
+          "display": "with"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-125",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "They ___ hard last night.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "last night は「昨夜」。study の過去形は y を i に変えて ed を付けた studied です。",
+      "choices": [
+        {
+          "value": "study",
+          "display": "study"
+        },
+        {
+          "value": "studied",
+          "display": "studied"
+        },
+        {
+          "value": "studies",
+          "display": "studies"
+        },
+        {
+          "value": "studying",
+          "display": "studying"
+        }
+      ],
+      "answer": "studied",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-126",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "She smiled ___ say hello.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「あいさつするために」とほほえんだ目的を表すので、to say hello とします。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "in",
+          "display": "in"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-127",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "I study hard ___ pass the test.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "勉強する目的は試験に合格することです。to pass で「合格するために」と表します。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "so",
+          "display": "so"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-128",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "I ___ just eaten.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「ちょうど〜したところだ」は have just ＋ 過去分詞。主語は I なので have です。",
+      "choices": [
+        {
+          "value": "has",
+          "display": "has"
+        },
+        {
+          "value": "have",
+          "display": "have"
+        },
+        {
+          "value": "am",
+          "display": "am"
+        },
+        {
+          "value": "do",
+          "display": "do"
+        }
+      ],
+      "answer": "have",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-129",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "The old bridge ___ during the storm last night.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "昨夜の嵐で橋が被害を受けたので、過去の受け身 was damaged を使う。",
+      "choices": [
+        {
+          "value": "damages",
+          "display": "damages"
+        },
+        {
+          "value": "was damaged",
+          "display": "was damaged"
+        },
+        {
+          "value": "is damaging",
+          "display": "is damaging"
+        },
+        {
+          "value": "has damaged",
+          "display": "has damaged"
+        }
+      ],
+      "answer": "was damaged",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-130",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "She asked me ___ wait.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "ask ＋ 人 ＋ to ＋ 動詞の原形 で「人に〜するよう頼む」。ここでは私に待つよう頼みました。",
+      "choices": [
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "about",
+          "display": "about"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-131",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "We need ___ leave early.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "need to ＋ 動詞の原形 で「〜する必要がある」。早く出る必要があります。",
+      "choices": [
+        {
+          "value": "for",
+          "display": "for"
+        },
+        {
+          "value": "to",
+          "display": "to"
+        },
+        {
+          "value": "at",
+          "display": "at"
+        },
+        {
+          "value": "of",
+          "display": "of"
+        }
+      ],
+      "answer": "to",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-132",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "He keeps ___ mistakes.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "keep ＋ 動名詞 は「〜し続ける」。間違いを繰り返すので keeps making mistakes です。",
+      "choices": [
+        {
+          "value": "make",
+          "display": "make"
+        },
+        {
+          "value": "makes",
+          "display": "makes"
+        },
+        {
+          "value": "making",
+          "display": "making"
+        },
+        {
+          "value": "made",
+          "display": "made"
+        }
+      ],
+      "answer": "making",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-133",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "動詞の形",
+      "prompt": "They have ___ the project.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "have の後に過去分詞を置いて完了を表します。finish の過去分詞は finished です。",
+      "choices": [
+        {
+          "value": "finished",
+          "display": "finished"
+        },
+        {
+          "value": "finish",
+          "display": "finish"
+        },
+        {
+          "value": "finishing",
+          "display": "finishing"
+        },
+        {
+          "value": "been finished",
+          "display": "been finished"
+        }
+      ],
+      "answer": "finished",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-134",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "This book is ___.（私のもの）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「私のもの」は mine です。my の後には book などの名詞が必要です。",
+      "choices": [
+        {
+          "value": "my",
+          "display": "my"
+        },
+        {
+          "value": "mine",
+          "display": "mine"
+        },
+        {
+          "value": "me",
+          "display": "me"
+        },
+        {
+          "value": "I",
+          "display": "I"
+        }
+      ],
+      "answer": "mine",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-135",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "That pen is ___.（彼女のもの）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "hers は「彼女のもの」。ここでは her pen の代わりに使います。",
+      "choices": [
+        {
+          "value": "her",
+          "display": "her"
+        },
+        {
+          "value": "she",
+          "display": "she"
+        },
+        {
+          "value": "hers",
+          "display": "hers"
+        },
+        {
+          "value": "herself",
+          "display": "herself"
+        }
+      ],
+      "answer": "hers",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-136",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "The bags are ___.（彼らのもの）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「彼らのもの」は theirs です。their bags を一語で表します。",
+      "choices": [
+        {
+          "value": "theirs",
+          "display": "theirs"
+        },
+        {
+          "value": "their",
+          "display": "their"
+        },
+        {
+          "value": "them",
+          "display": "them"
+        },
+        {
+          "value": "they",
+          "display": "they"
+        }
+      ],
+      "answer": "theirs",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-137",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "Is this coat ___?（あなたのものですか）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「あなたのもの」は yours です。Is this coat yours? は「このコートはあなたのですか」です。",
+      "choices": [
+        {
+          "value": "your",
+          "display": "your"
+        },
+        {
+          "value": "yours",
+          "display": "yours"
+        },
+        {
+          "value": "you",
+          "display": "you"
+        },
+        {
+          "value": "yourself",
+          "display": "yourself"
+        }
+      ],
+      "answer": "yours",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-138",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "He hurt ___ on the bike.（彼自身がけがをした）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "動作をする人とけがをした人が同じです。hurt himself で「彼自身がけがをした」と言います。",
+      "choices": [
+        {
+          "value": "him",
+          "display": "him"
+        },
+        {
+          "value": "his",
+          "display": "his"
+        },
+        {
+          "value": "himself",
+          "display": "himself"
+        },
+        {
+          "value": "he",
+          "display": "he"
+        }
+      ],
+      "answer": "himself",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-139",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "She taught ___ to cook.（彼女は料理を独学で覚えた）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "自分で学んだので、教えた人も学んだ人も彼女です。She に対応する herself を使います。",
+      "choices": [
+        {
+          "value": "herself",
+          "display": "herself"
+        },
+        {
+          "value": "her",
+          "display": "her"
+        },
+        {
+          "value": "she",
+          "display": "she"
+        },
+        {
+          "value": "hers",
+          "display": "hers"
+        }
+      ],
+      "answer": "herself",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-140",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "We enjoyed ___ at the party.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "enjoy oneself で「楽しく過ごす」。主語が We なので ourselves です。",
+      "choices": [
+        {
+          "value": "us",
+          "display": "us"
+        },
+        {
+          "value": "ourselves",
+          "display": "ourselves"
+        },
+        {
+          "value": "our",
+          "display": "our"
+        },
+        {
+          "value": "we",
+          "display": "we"
+        }
+      ],
+      "answer": "ourselves",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-141",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "Help ___ to some cake.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Help yourself to ... は「〜を自由に召し上がってください」と一人に勧める表現です。",
+      "choices": [
+        {
+          "value": "you",
+          "display": "you"
+        },
+        {
+          "value": "your",
+          "display": "your"
+        },
+        {
+          "value": "yourself",
+          "display": "yourself"
+        },
+        {
+          "value": "yours",
+          "display": "yours"
+        }
+      ],
+      "answer": "yourself",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-142",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "A guest is waiting at the door. ___ is there.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "戸口にお客さんがいるので、特定していない人を表す Someone を使います。",
+      "choices": [
+        {
+          "value": "Someone",
+          "display": "Someone"
+        },
+        {
+          "value": "Anyone",
+          "display": "Anyone"
+        },
+        {
+          "value": "Nobody",
+          "display": "Nobody"
+        },
+        {
+          "value": "Him",
+          "display": "Him"
+        }
+      ],
+      "answer": "Someone",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-143",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "I see a toy in this box. There is ___ inside.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "箱の中におもちゃが見えるので、「何かが入っている」を There is something inside. と表します。",
+      "choices": [
+        {
+          "value": "anything",
+          "display": "anything"
+        },
+        {
+          "value": "something",
+          "display": "something"
+        },
+        {
+          "value": "nothing",
+          "display": "nothing"
+        },
+        {
+          "value": "somewhere",
+          "display": "somewhere"
+        }
+      ],
+      "answer": "something",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-144",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "We have none. We don't have ___ equipment.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "equipment は数えられない名詞。全くないという否定文では any を使う。",
+      "choices": [
+        {
+          "value": "some",
+          "display": "some"
+        },
+        {
+          "value": "any",
+          "display": "any"
+        },
+        {
+          "value": "every",
+          "display": "every"
+        },
+        {
+          "value": "many",
+          "display": "many"
+        }
+      ],
+      "answer": "any",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-145",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "No one could answer it. The phone rang, but ___ answered.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "誰も電話に出られなかったので、「誰も〜しなかった」を表す nobody が入ります。",
+      "choices": [
+        {
+          "value": "nobody",
+          "display": "nobody"
+        },
+        {
+          "value": "everybody",
+          "display": "everybody"
+        },
+        {
+          "value": "somebody",
+          "display": "somebody"
+        },
+        {
+          "value": "anybody",
+          "display": "anybody"
+        }
+      ],
+      "answer": "nobody",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-146",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "This is the town ___ I spent my childhood.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "場所を表す先行詞 the town の後ろで、そこで過ごしたことを表す where を使う。",
+      "choices": [
+        {
+          "value": "where",
+          "display": "where"
+        },
+        {
+          "value": "which",
+          "display": "which"
+        },
+        {
+          "value": "who",
+          "display": "who"
+        },
+        {
+          "value": "when",
+          "display": "when"
+        }
+      ],
+      "answer": "where",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-147",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "The dog ___ barked is mine.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "犬を説明する節で、吠えたのは犬自身です。節の主語になる関係代名詞 that を使います。",
+      "choices": [
+        {
+          "value": "what",
+          "display": "what"
+        },
+        {
+          "value": "whose",
+          "display": "whose"
+        },
+        {
+          "value": "that",
+          "display": "that"
+        },
+        {
+          "value": "where",
+          "display": "where"
+        }
+      ],
+      "answer": "that",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-148",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "Give the book to ___.（彼女に）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "前置詞 to の後に「彼女に」と言うときは、目的格の her です。",
+      "choices": [
+        {
+          "value": "her",
+          "display": "her"
+        },
+        {
+          "value": "she",
+          "display": "she"
+        },
+        {
+          "value": "hers",
+          "display": "hers"
+        },
+        {
+          "value": "he",
+          "display": "he"
+        }
+      ],
+      "answer": "her",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-149",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "___ and I are friends.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「彼女と私」が文の主語です。I と同じく主格の She を使います。",
+      "choices": [
+        {
+          "value": "Her",
+          "display": "Her"
+        },
+        {
+          "value": "She",
+          "display": "She"
+        },
+        {
+          "value": "Hers",
+          "display": "Hers"
+        },
+        {
+          "value": "Herself",
+          "display": "Herself"
+        }
+      ],
+      "answer": "She",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-150",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "I saw ___ at the shop.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "saw の目的語になるので、they の目的格 them を使います。",
+      "choices": [
+        {
+          "value": "they",
+          "display": "they"
+        },
+        {
+          "value": "their",
+          "display": "their"
+        },
+        {
+          "value": "them",
+          "display": "them"
+        },
+        {
+          "value": "themselves",
+          "display": "themselves"
+        }
+      ],
+      "answer": "them",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-151",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "It was ___ idea.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "名詞 idea の前に「私たちの」と置くので、所有格 our を使います。",
+      "choices": [
+        {
+          "value": "our",
+          "display": "our"
+        },
+        {
+          "value": "us",
+          "display": "us"
+        },
+        {
+          "value": "we",
+          "display": "we"
+        },
+        {
+          "value": "ours",
+          "display": "ours"
+        }
+      ],
+      "answer": "our",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-152",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "Each boy has ___ own desk.（それぞれ自分の机）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "Each boy は一人ずつを指します。「彼自身の机」は his own desk です。",
+      "choices": [
+        {
+          "value": "her",
+          "display": "her"
+        },
+        {
+          "value": "his",
+          "display": "his"
+        },
+        {
+          "value": "them",
+          "display": "them"
+        },
+        {
+          "value": "its",
+          "display": "its"
+        }
+      ],
+      "answer": "his",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-153",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "One of the girls lost ___ bag.（その子自身のかばん）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "ここでは、かばんをなくした女の子の持ち物なので、所有格の her が入ります。",
+      "choices": [
+        {
+          "value": "hers",
+          "display": "hers"
+        },
+        {
+          "value": "his",
+          "display": "his"
+        },
+        {
+          "value": "her",
+          "display": "her"
+        },
+        {
+          "value": "he",
+          "display": "he"
+        }
+      ],
+      "answer": "her",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-154",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "This room is bigger than ___ one.（あの部屋）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "one が room の代わりをしています。単数の「あの部屋」は that one です。",
+      "choices": [
+        {
+          "value": "that",
+          "display": "that"
+        },
+        {
+          "value": "those",
+          "display": "those"
+        },
+        {
+          "value": "them",
+          "display": "them"
+        },
+        {
+          "value": "himself",
+          "display": "himself"
+        }
+      ],
+      "answer": "that",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-155",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "These shoes are older than ___ shoes.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "those shoes は「あの靴」。these shoes（この靴）と対比する。",
+      "choices": [
+        {
+          "value": "them",
+          "display": "them"
+        },
+        {
+          "value": "those",
+          "display": "those"
+        },
+        {
+          "value": "they",
+          "display": "they"
+        },
+        {
+          "value": "that",
+          "display": "that"
+        }
+      ],
+      "answer": "those",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-156",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "This tea is better than ___.（彼女のお茶より）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "比較しているのはお茶同士です。hers はここでは her tea を指します。",
+      "choices": [
+        {
+          "value": "her",
+          "display": "her"
+        },
+        {
+          "value": "she",
+          "display": "she"
+        },
+        {
+          "value": "hers",
+          "display": "hers"
+        },
+        {
+          "value": "herself",
+          "display": "herself"
+        }
+      ],
+      "answer": "hers",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-157",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "Who broke the cup? ___ was Ken.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「誰が〜したの？」に「ケンだよ」と答えるときは It was Ken. と言います。",
+      "choices": [
+        {
+          "value": "It",
+          "display": "It"
+        },
+        {
+          "value": "This",
+          "display": "This"
+        },
+        {
+          "value": "These",
+          "display": "These"
+        },
+        {
+          "value": "He",
+          "display": "He"
+        }
+      ],
+      "answer": "It",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-158",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "The twins are the same height. ___ of them is taller.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二人は同じ身長です。「二人のどちらも〜ない」は Neither of them で表します。",
+      "choices": [
+        {
+          "value": "Both",
+          "display": "Both"
+        },
+        {
+          "value": "Neither",
+          "display": "Neither"
+        },
+        {
+          "value": "All",
+          "display": "All"
+        },
+        {
+          "value": "Each",
+          "display": "Each"
+        }
+      ],
+      "answer": "Neither",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-159",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "I will do it ___.（自分で）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「私が自分でやる」と強調しています。I に対応する再帰代名詞は myself です。",
+      "choices": [
+        {
+          "value": "me",
+          "display": "me"
+        },
+        {
+          "value": "my",
+          "display": "my"
+        },
+        {
+          "value": "myself",
+          "display": "myself"
+        },
+        {
+          "value": "mine",
+          "display": "mine"
+        }
+      ],
+      "answer": "myself",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-160",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "The children did it ___.（子どもたちだけで）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "子どもたち自身でやったことを強調します。複数なので themselves を使います。",
+      "choices": [
+        {
+          "value": "themselves",
+          "display": "themselves"
+        },
+        {
+          "value": "them",
+          "display": "them"
+        },
+        {
+          "value": "their",
+          "display": "their"
+        },
+        {
+          "value": "theirs",
+          "display": "theirs"
+        }
+      ],
+      "answer": "themselves",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-161",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "I don't see ___ else here.（ほかには誰も見えない）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "don't see anyone else で「ほかには誰も見えない」。否定の範囲が全員に及びます。",
+      "choices": [
+        {
+          "value": "someone",
+          "display": "someone"
+        },
+        {
+          "value": "anyone",
+          "display": "anyone"
+        },
+        {
+          "value": "everyone",
+          "display": "everyone"
+        },
+        {
+          "value": "nobody",
+          "display": "nobody"
+        }
+      ],
+      "answer": "anyone",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-162",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "He didn't say ___ unusual.（特に変わったことは何も言わなかった）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "didn't say anything で「何も言わなかった」。unusual は anything の後ろに置きます。",
+      "choices": [
+        {
+          "value": "something",
+          "display": "something"
+        },
+        {
+          "value": "everything",
+          "display": "everything"
+        },
+        {
+          "value": "anything",
+          "display": "anything"
+        },
+        {
+          "value": "somebody",
+          "display": "somebody"
+        }
+      ],
+      "answer": "anything",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-163",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "This is the house ___ we built.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "家は built の目的語です。ものを指す関係代名詞として that を使います。",
+      "choices": [
+        {
+          "value": "that",
+          "display": "that"
+        },
+        {
+          "value": "what",
+          "display": "what"
+        },
+        {
+          "value": "whose",
+          "display": "whose"
+        },
+        {
+          "value": "who",
+          "display": "who"
+        }
+      ],
+      "answer": "that",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-164",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "I met a girl ___ loves cats.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "猫が好きなのは a girl です。人を指し、後ろの節の主語になる関係代名詞は who です。",
+      "choices": [
+        {
+          "value": "which",
+          "display": "which"
+        },
+        {
+          "value": "who",
+          "display": "who"
+        },
+        {
+          "value": "whom",
+          "display": "whom"
+        },
+        {
+          "value": "whose",
+          "display": "whose"
+        }
+      ],
+      "answer": "who",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-165",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "Take care of ___ parents.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "名詞 parents の前に「あなたの」と置くので、所有格の your が入ります。",
+      "choices": [
+        {
+          "value": "you",
+          "display": "you"
+        },
+        {
+          "value": "yours",
+          "display": "yours"
+        },
+        {
+          "value": "your",
+          "display": "your"
+        },
+        {
+          "value": "yourself",
+          "display": "yourself"
+        }
+      ],
+      "answer": "your",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-166",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "代名詞",
+      "prompt": "___ was rainy all day yesterday.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "天気を表すときは It を主語にします。It was rainy. は「雨でした」です。",
+      "choices": [
+        {
+          "value": "It",
+          "display": "It"
+        },
+        {
+          "value": "He",
+          "display": "He"
+        },
+        {
+          "value": "She",
+          "display": "She"
+        },
+        {
+          "value": "They",
+          "display": "They"
+        }
+      ],
+      "answer": "It",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-167",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "Ken speaks English ___ than I do.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "話す速さの比較です。speaks を修飾する副詞 slowly の比較級 more slowly を使います。",
+      "choices": [
+        {
+          "value": "more slowly",
+          "display": "more slowly"
+        },
+        {
+          "value": "slowly",
+          "display": "slowly"
+        },
+        {
+          "value": "most slowly",
+          "display": "most slowly"
+        },
+        {
+          "value": "as slowly",
+          "display": "as slowly"
+        }
+      ],
+      "answer": "more slowly",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-168",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "The new bridge is ___ long as the old one.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "同じ長さを表す as ... as の形。",
+      "choices": [
+        {
+          "value": "as",
+          "display": "as"
+        },
+        {
+          "value": "more",
+          "display": "more"
+        },
+        {
+          "value": "most",
+          "display": "most"
+        },
+        {
+          "value": "very",
+          "display": "very"
+        }
+      ],
+      "answer": "as",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-169",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "Today's weather is ___ than yesterday's.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "than がある比較なので warm の比較級 warmer を使う。",
+      "choices": [
+        {
+          "value": "warmest",
+          "display": "warmest"
+        },
+        {
+          "value": "warmer",
+          "display": "warmer"
+        },
+        {
+          "value": "warm",
+          "display": "warm"
+        },
+        {
+          "value": "warmly",
+          "display": "warmly"
+        }
+      ],
+      "answer": "warmer",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-170",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "June is ___ than May here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "6月と5月を比べます。hot の比較級は最後の t を重ねた hotter です。",
+      "choices": [
+        {
+          "value": "hot",
+          "display": "hot"
+        },
+        {
+          "value": "hotter",
+          "display": "hotter"
+        },
+        {
+          "value": "hottest",
+          "display": "hottest"
+        },
+        {
+          "value": "hotly",
+          "display": "hotly"
+        }
+      ],
+      "answer": "hotter",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-171",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "She is ___ at tennis than her brother.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "than がある比較で、good の比較級 better を使う。",
+      "choices": [
+        {
+          "value": "best",
+          "display": "best"
+        },
+        {
+          "value": "well",
+          "display": "well"
+        },
+        {
+          "value": "better",
+          "display": "better"
+        },
+        {
+          "value": "more good",
+          "display": "more good"
+        }
+      ],
+      "answer": "better",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-172",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This test is the ___ of the five.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "五つの中で「最も難しい」ので、hard の最上級 hardest を使います。",
+      "choices": [
+        {
+          "value": "hardest",
+          "display": "hardest"
+        },
+        {
+          "value": "harder",
+          "display": "harder"
+        },
+        {
+          "value": "hard",
+          "display": "hard"
+        },
+        {
+          "value": "hardly",
+          "display": "hardly"
+        }
+      ],
+      "answer": "hardest",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-173",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "He is the ___ player on the team.（一番上手な）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「最も上手な」は good の最上級 best です。better は「より上手な」という比較級です。",
+      "choices": [
+        {
+          "value": "better",
+          "display": "better"
+        },
+        {
+          "value": "best",
+          "display": "best"
+        },
+        {
+          "value": "good",
+          "display": "good"
+        },
+        {
+          "value": "most good",
+          "display": "most good"
+        }
+      ],
+      "answer": "best",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-174",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "She is the ___ singer in our class.（一番歌が苦手だ）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "クラスの中で歌が最も苦手だという意味なので、bad の最上級 worst です。",
+      "choices": [
+        {
+          "value": "worse",
+          "display": "worse"
+        },
+        {
+          "value": "bad",
+          "display": "bad"
+        },
+        {
+          "value": "worst",
+          "display": "worst"
+        },
+        {
+          "value": "most bad",
+          "display": "most bad"
+        }
+      ],
+      "answer": "worst",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-175",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "My room is ___ than yours.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "私の部屋とあなたの部屋を比べるので、small の比較級 smaller を使います。",
+      "choices": [
+        {
+          "value": "smaller",
+          "display": "smaller"
+        },
+        {
+          "value": "small",
+          "display": "small"
+        },
+        {
+          "value": "smallest",
+          "display": "smallest"
+        },
+        {
+          "value": "most small",
+          "display": "most small"
+        }
+      ],
+      "answer": "smaller",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-176",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This test is ___ than the last one.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二つのテストを比べます。easy の比較級は y を i に変えて er を付けた easier です。",
+      "choices": [
+        {
+          "value": "easy",
+          "display": "easy"
+        },
+        {
+          "value": "easier",
+          "display": "easier"
+        },
+        {
+          "value": "easiest",
+          "display": "easiest"
+        },
+        {
+          "value": "easily",
+          "display": "easily"
+        }
+      ],
+      "answer": "easier",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-177",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This puzzle is ___ difficult than the first one.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "「最初のものほど難しくない」という比較なので less を使う。",
+      "choices": [
+        {
+          "value": "less",
+          "display": "less"
+        },
+        {
+          "value": "most",
+          "display": "most"
+        },
+        {
+          "value": "many",
+          "display": "many"
+        },
+        {
+          "value": "much",
+          "display": "much"
+        }
+      ],
+      "answer": "less",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-178",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "It is ___ important than money.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "お金よりも重要だという比較です。important の前に more を置きます。",
+      "choices": [
+        {
+          "value": "more",
+          "display": "more"
+        },
+        {
+          "value": "most",
+          "display": "most"
+        },
+        {
+          "value": "much",
+          "display": "much"
+        },
+        {
+          "value": "many",
+          "display": "many"
+        }
+      ],
+      "answer": "more",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-179",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "July is the ___ month here.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "1年の中で最も暑い月なので、hot の最上級 hottest を使います。",
+      "choices": [
+        {
+          "value": "hotter",
+          "display": "hotter"
+        },
+        {
+          "value": "hottest",
+          "display": "hottest"
+        },
+        {
+          "value": "hot",
+          "display": "hot"
+        },
+        {
+          "value": "hotly",
+          "display": "hotly"
+        }
+      ],
+      "answer": "hottest",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-180",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "She is ___ careful than he is.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "careful は2音節の形容詞で、比較級は more careful です。「彼よりも注意深い」となります。",
+      "choices": [
+        {
+          "value": "most",
+          "display": "most"
+        },
+        {
+          "value": "much",
+          "display": "much"
+        },
+        {
+          "value": "more",
+          "display": "more"
+        },
+        {
+          "value": "very",
+          "display": "very"
+        }
+      ],
+      "answer": "more",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-181",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This road is ___ than that one.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二つの道路の幅を比べています。narrow に er を付けた narrower が比較級です。",
+      "choices": [
+        {
+          "value": "narrower",
+          "display": "narrower"
+        },
+        {
+          "value": "narrow",
+          "display": "narrow"
+        },
+        {
+          "value": "narrowest",
+          "display": "narrowest"
+        },
+        {
+          "value": "narrowly",
+          "display": "narrowly"
+        }
+      ],
+      "answer": "narrower",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-182",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "I feel ___ today than I did yesterday.（体調がよい）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "体調が「よい」を表す well の比較級は better です。今日は昨日より調子がよいという意味です。",
+      "choices": [
+        {
+          "value": "good",
+          "display": "good"
+        },
+        {
+          "value": "better",
+          "display": "better"
+        },
+        {
+          "value": "best",
+          "display": "best"
+        },
+        {
+          "value": "well",
+          "display": "well"
+        }
+      ],
+      "answer": "better",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-183",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This bag is the ___ of the three.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "三つの中で最も大きいので、最後の g を重ねた big の最上級 biggest です。",
+      "choices": [
+        {
+          "value": "bigger",
+          "display": "bigger"
+        },
+        {
+          "value": "big",
+          "display": "big"
+        },
+        {
+          "value": "biggest",
+          "display": "biggest"
+        },
+        {
+          "value": "most big",
+          "display": "most big"
+        }
+      ],
+      "answer": "biggest",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-184",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "He is as ___ as his brother.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "as と as の間には形容詞の原級を置きます。as tall as は「〜と同じくらい背が高い」です。",
+      "choices": [
+        {
+          "value": "tall",
+          "display": "tall"
+        },
+        {
+          "value": "taller",
+          "display": "taller"
+        },
+        {
+          "value": "tallest",
+          "display": "tallest"
+        },
+        {
+          "value": "height",
+          "display": "height"
+        }
+      ],
+      "answer": "tall",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-185",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "She is not so ___ as he is.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "not so ＋ 形容詞の原級 ＋ as は「〜ほど…ではない」。strong が原級です。",
+      "choices": [
+        {
+          "value": "stronger",
+          "display": "stronger"
+        },
+        {
+          "value": "strong",
+          "display": "strong"
+        },
+        {
+          "value": "strongest",
+          "display": "strongest"
+        },
+        {
+          "value": "strength",
+          "display": "strength"
+        }
+      ],
+      "answer": "strong",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-186",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "Your idea is ___ than mine.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "あなたの案と私の案を比べています。good の比較級は better です。",
+      "choices": [
+        {
+          "value": "good",
+          "display": "good"
+        },
+        {
+          "value": "best",
+          "display": "best"
+        },
+        {
+          "value": "better",
+          "display": "better"
+        },
+        {
+          "value": "well",
+          "display": "well"
+        }
+      ],
+      "answer": "better",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-187",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "The road was ___ than it looked on the map.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "than がある比較なので narrow の比較級 narrower を使う。",
+      "choices": [
+        {
+          "value": "narrower",
+          "display": "narrower"
+        },
+        {
+          "value": "narrowest",
+          "display": "narrowest"
+        },
+        {
+          "value": "narrow",
+          "display": "narrow"
+        },
+        {
+          "value": "more narrower",
+          "display": "more narrower"
+        }
+      ],
+      "answer": "narrower",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-188",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "He works ___ than anyone else.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "動詞 works を修飾する副詞 hard の比較級は harder です。hardly は「ほとんど〜ない」です。",
+      "choices": [
+        {
+          "value": "hard",
+          "display": "hard"
+        },
+        {
+          "value": "harder",
+          "display": "harder"
+        },
+        {
+          "value": "hardest",
+          "display": "hardest"
+        },
+        {
+          "value": "hardly",
+          "display": "hardly"
+        }
+      ],
+      "answer": "harder",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-189",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "Tokyo is ___ than Kyoto.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二つの都市の大きさを比べるので、large の比較級 larger が入ります。",
+      "choices": [
+        {
+          "value": "large",
+          "display": "large"
+        },
+        {
+          "value": "largest",
+          "display": "largest"
+        },
+        {
+          "value": "larger",
+          "display": "larger"
+        },
+        {
+          "value": "largely",
+          "display": "largely"
+        }
+      ],
+      "answer": "larger",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-190",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "It gets ___ and warmer.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "比較級を and でつなぐと「ますます〜」。warmer and warmer で「ますます暖かく」です。",
+      "choices": [
+        {
+          "value": "warmer",
+          "display": "warmer"
+        },
+        {
+          "value": "warm",
+          "display": "warm"
+        },
+        {
+          "value": "warmest",
+          "display": "warmest"
+        },
+        {
+          "value": "warmly",
+          "display": "warmly"
+        }
+      ],
+      "answer": "warmer",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-191",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "She is one of the ___ students.（最も優秀な生徒の一人）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "one of the ＋ 最上級 ＋ 複数名詞 の形です。bright の最上級は brightest です。",
+      "choices": [
+        {
+          "value": "brightness",
+          "display": "brightness"
+        },
+        {
+          "value": "brightest",
+          "display": "brightest"
+        },
+        {
+          "value": "bright",
+          "display": "bright"
+        },
+        {
+          "value": "brightly",
+          "display": "brightly"
+        }
+      ],
+      "answer": "brightest",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-192",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This book is ___ useful than that one.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "less useful than ... で「〜ほど役に立たない」。二冊の本の役立ち方を比べています。",
+      "choices": [
+        {
+          "value": "least",
+          "display": "least"
+        },
+        {
+          "value": "little",
+          "display": "little"
+        },
+        {
+          "value": "less",
+          "display": "less"
+        },
+        {
+          "value": "very",
+          "display": "very"
+        }
+      ],
+      "answer": "less",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-193",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "He runs as ___ as a deer.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "as と as の間には原級を置きます。走る速さを表す副詞は fast です。",
+      "choices": [
+        {
+          "value": "fast",
+          "display": "fast"
+        },
+        {
+          "value": "faster",
+          "display": "faster"
+        },
+        {
+          "value": "fastest",
+          "display": "fastest"
+        },
+        {
+          "value": "speed",
+          "display": "speed"
+        }
+      ],
+      "answer": "fast",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-194",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "My score was ___ than hers.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "私の点数と彼女の点数を比べています。high の比較級は higher です。",
+      "choices": [
+        {
+          "value": "high",
+          "display": "high"
+        },
+        {
+          "value": "higher",
+          "display": "higher"
+        },
+        {
+          "value": "highest",
+          "display": "highest"
+        },
+        {
+          "value": "highly",
+          "display": "highly"
+        }
+      ],
+      "answer": "higher",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-195",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "It was the ___ day of the year.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "1年の中で最も暑い日なので、hot の最上級 hottest が入ります。",
+      "choices": [
+        {
+          "value": "hotter",
+          "display": "hotter"
+        },
+        {
+          "value": "hot",
+          "display": "hot"
+        },
+        {
+          "value": "hottest",
+          "display": "hottest"
+        },
+        {
+          "value": "heat",
+          "display": "heat"
+        }
+      ],
+      "answer": "hottest",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-196",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "You need to be ___ careful.（もっと注意する必要がある）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今より注意深くという意味なので、careful の比較級 more careful を使います。",
+      "choices": [
+        {
+          "value": "more",
+          "display": "more"
+        },
+        {
+          "value": "most",
+          "display": "most"
+        },
+        {
+          "value": "much",
+          "display": "much"
+        },
+        {
+          "value": "many",
+          "display": "many"
+        }
+      ],
+      "answer": "more",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-197",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "This cafe is ___ popular than before.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "以前と比べて人気が増したので、popular の比較級 more popular を使います。",
+      "choices": [
+        {
+          "value": "most",
+          "display": "most"
+        },
+        {
+          "value": "more",
+          "display": "more"
+        },
+        {
+          "value": "much",
+          "display": "much"
+        },
+        {
+          "value": "many",
+          "display": "many"
+        }
+      ],
+      "answer": "more",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-198",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "Ken is the ___ boy on our team.（最年少）",
+      "meaning": null,
+      "hint": null,
+      "explanation": "チームの中で最も年下なので、young の最上級 youngest を使います。",
+      "choices": [
+        {
+          "value": "younger",
+          "display": "younger"
+        },
+        {
+          "value": "young",
+          "display": "young"
+        },
+        {
+          "value": "youngest",
+          "display": "youngest"
+        },
+        {
+          "value": "youth",
+          "display": "youth"
+        }
+      ],
+      "answer": "youngest",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-199",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "Her voice is ___ than mine.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "二人の声を比べています。sweet の比較級は sweeter です。",
+      "choices": [
+        {
+          "value": "sweeter",
+          "display": "sweeter"
+        },
+        {
+          "value": "sweet",
+          "display": "sweet"
+        },
+        {
+          "value": "sweetest",
+          "display": "sweetest"
+        },
+        {
+          "value": "sweetly",
+          "display": "sweetly"
+        }
+      ],
+      "answer": "sweeter",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    },
+    {
+      "id": "nyushi_eigo_tekigo-200",
+      "kind": "fixed",
+      "grade": "中3",
+      "difficulty": null,
+      "category": "比較",
+      "prompt": "The river is ___ than it was last week.",
+      "meaning": null,
+      "hint": null,
+      "explanation": "今と先週の川の深さを比べます。deep の比較級は deeper です。",
+      "choices": [
+        {
+          "value": "deep",
+          "display": "deep"
+        },
+        {
+          "value": "deeper",
+          "display": "deeper"
+        },
+        {
+          "value": "deepest",
+          "display": "deepest"
+        },
+        {
+          "value": "deeply",
+          "display": "deeply"
+        }
+      ],
+      "answer": "deeper",
+      "encyclopedia": {},
+      "source": {
+        "sourceNote": "中3入試・適語補充",
+        "sourceFile": "nyushi_eigo_tekigo.json"
+      }
+    }
+  ]
+}

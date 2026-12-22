@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>こねこのおさかな探し</title>
+<style>
+:root{--ink:#503524;--cream:#fff9de}
+body{margin:0;background:#acd976;color:var(--ink);font:bold 16px "Yu Gothic",sans-serif;overflow:hidden;user-select:none}
+canvas{display:block;touch-action:none;cursor:crosshair}
+header,footer,section{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--cream);border:3px solid var(--ink);border-radius:32px;box-shadow:0 4px #50352440;padding:9px 18px;pointer-events:none}
+header{top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:18px}
+b{color:#b84428;font-size:20px}footer{bottom:max(16px,env(safe-area-inset-bottom));font-size:14px}
+section{top:45%;transform:translate(-50%,-50%);text-align:center;pointer-events:auto;padding:24px}
+button{font:inherit;border:2px solid var(--ink);border-radius:24px;background:#ffb74a;padding:10px 24px;cursor:pointer;color:inherit}
+</style>
+<canvas aria-label="草原を歩いて魚を5匹集めよう"></canvas>
+<header>おさかなを集めよう <b aria-live="polite">0 / 5</b></header>
+<footer>クリック・タップで移動　／　矢印キー</footer>
+<section hidden><h2>ぜんぶ集めたにゃ！</h2><p></p><button>もう一度あそぶ</button></section>
+<script>
+const $=q=>document.querySelector(q),canvas=$('canvas'),c=canvas.getContext('2d'),end=$('section')
+const ink='#633d2a',orange='#ff9c39',cream='#fff4d4',keys=new Set()
+let w,h,u,x=.5,y=.5,target=null,dir=1,start=0,finish=false,last=0,step=0,fish=[],spark=[]
+const X=a=>w*.15+a*w*.7,Y=a=>88+a*(h-168)
+function resize(){
+ w=innerWidth;h=innerHeight;u=Math.min(1.25,w/480,h/480)
+ const d=Math.min(devicePixelRatio,2)
+ canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px'
+ c.setTransform(d,0,0,d,0,0);c.lineCap=c.lineJoin='round'
+}
+onresize=resize;resize()
+function reset(){
+ fish=[[.08,.1],[.87,.14],[.98,.67],[.45,.95],[.05,.64]].map(([a,b])=>[a+Math.random()*.04-.02,b+Math.random()*.06-.03])
+ x=y=.5;target=null;finish=false;start=0;end.hidden=true;$('footer').hidden=false;$('b').textContent='0 / 5'
+}
+$('button').onclick=reset;reset()
+function shape(fill,stroke,width=3){
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function oval(a,b,r,s,f,l){c.beginPath();c.ellipse(a,b,r,s,0,0,7);shape(f,l)}
+function path(points,f,l,width){
+ c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
+ if(f)c.closePath();shape(f,l,width)
+}
+function at(a,b,scale,fn){c.save();c.translate(a,b);c.scale(scale,scale);fn();c.restore()}
+function field(){
+ c.fillStyle='#b4dc80';c.fillRect(0,0,w,h)
+ let seed=83
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let i=0;i<w*h/3400;i++)at(rand()*w,rand()*h,u,()=>{
+ if(i%7)path([-5,-3,0,2,4,-5],null,'#93c765',2)
+ else{for(let j=0;j<5;j++){c.rotate(1.257);oval(4,0,4,3,i%2?'#fffde6':'#ffb5a1')}oval(0,0,3,3,'#f8b933')}
+ })
+ for(let side of [0,1])for(let j=-20;j<h+60;j+=41*u)at(side*w,j,u,()=>{
+ let r=24+rand()*18
+ oval(0,5,r,r,'#639c57');oval(0,-2,r,r,'#75b65d','#589951');oval(0,-12,r*.75,r*.65,'#8ac864')
+ oval(side?-12:12,-17,6,4,'#b4df77')
+ })
+}
+function kitten(t,moving){
+ oval(0,32,39,9,'#53794255')
+ c.scale(dir,1)
+ c.beginPath();c.moveTo(-14,19);c.bezierCurveTo(-64,27,-49,-22,-48+9*Math.sin(t*5),-12)
+ shape(null,ink,17);shape(null,orange,11)
+ oval(0,10,29,26,orange,ink);oval(0,15,19,18,cream)
+ for(let k of [-1,1])oval(k*16,30+(moving?4*k*Math.sin(step):0),11,7,cream,ink)
+ c.translate(0,-12+(moving?2*Math.cos(step*2):0));c.rotate(.12*Math.sin(t*1.6))
+ path([-34,0,-32,-36,-9,-21,9,-21,32,-36,34,0],orange,ink)
+ for(let k of [-1,1])path([k*28,-26,k*17,-17,k*29,-9],'#ffae96')
+ oval(0,0,37,27,orange,ink)
+ for(let k of [-1,0,1])path([k*10,-23,k*9,k?-16:-12],null,'#db682b',5)
+ oval(0,13,23,12,cream)
+ for(let k of [-1,1]){
+ oval(k*15,0,5,7,'#402e29');oval(k*15+1,-2,2,2,'white')
+ oval(k*24,9,5,3,'#f77d60')
+ for(let j of [-1,1])path([k*29,9+j*3,k*43,9+j*6],null,ink,2)
+ }
+ path([-4,7,4,7,0,11],ink);path([-7,13,-4,15,0,12,4,15,7,13],null,ink,2)
+}
+function snack(){
+ path([-9,0,-26,-12,-26,12],'#42adc1','#285674')
+ oval(2,0,19,13,'#66d4e4','#285674');oval(2,6,13,4,'#c7f5ef')
+ oval(10,-3,3,3,'#233b55');path([-8,-6,-6,0,-8,4],null,'#3198be',2)
+ path([21,-23,23,-17,29,-15,23,-13,21,-7,19,-13,13,-15,19,-17],'#fffce1')
+}
+function aim(e){
+ if(finish)return
+ target=[Math.max(0,Math.min(1,(e.clientX-X(0))/(w*.7))),Math.max(0,Math.min(1,(e.clientY-Y(0))/(h-168)))]
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);aim(e)}
+canvas.onpointermove=e=>{if(e.buttons)aim(e)}
+onkeydown=e=>{if(e.key.startsWith('Arrow')){keys.add(e.key);target=null;e.preventDefault()}}
+onkeyup=e=>keys.delete(e.key);onblur=()=>keys.clear()
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now
+ let dx=+keys.has('ArrowRight')-keys.has('ArrowLeft'),dy=+keys.has('ArrowDown')-keys.has('ArrowUp')
+ if(target){dx=X(target[0])-X(x);dy=Y(target[1])-Y(y)}
+ const dist=Math.hypot(dx,dy),moving=dist>0&&!finish
+ if(moving){
+ if(!start){start=now;$('footer').hidden=true}
+ const speed=Math.min(target?dist:Infinity,dt*Math.max(220,Math.max(w,h)*.42))
+ x=Math.max(0,Math.min(1,x+dx/dist*speed/(w*.7)))
+ y=Math.max(0,Math.min(1,y+dy/dist*speed/(h-168)))
+ if(target&&dist<=speed)target=null
+ if(dx)dir=Math.sign(dx);step+=dt*15
+ }
+ field()
+ if(target&&!finish)oval(X(target[0]),Y(target[1]),11*u,6*u,null,cream)
+ fish=fish.filter(([a,b],i)=>{
+ const px=X(a),py=Y(b)
+ if(start&&Math.hypot(px-X(x),py-Y(y))<40*u){spark.push([px,py,t]);return false}
+ oval(px,py+15*u,20*u,5*u,'#55753244')
+ at(px,py+4*u*Math.sin(t*3+i),u,snack);return true
+ })
+ if(spark.some(s=>s[2]===t))$('b').textContent=(5-fish.length)+' / 5'
+ at(X(x),Y(y),u,()=>kitten(t,moving))
+ spark=spark.filter(([a,b,time])=>{
+ const p=(t-time)*2;if(p>=1)return false
+ for(let i=0;i<8;i++)oval(a+Math.cos(i*.785)*p*60,b+Math.sin(i*.785)*p*60,5*(1-p),5*(1-p),'#fff9aa')
+ return true})
+ if(!fish.length&&!finish){finish=true;end.hidden=false;$('p').textContent='タイム '+((now-start)/1000).toFixed(1)+' 秒';$('button').focus()}
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</html>
