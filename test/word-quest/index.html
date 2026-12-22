@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.10.0">
+<meta name="version" content="4.11.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -271,6 +271,8 @@ b.gold,.gold{color:var(--gold)}
 #feedback{min-height:1.95rem;display:flex;flex-wrap:wrap;gap:.17rem .56rem;justify-content:center;align-items:center}
 .runes{display:inline-flex;align-items:center;font:bold 1.2rem var(--latin);gap:.23rem}
 .runes span{width:1.34rem;line-height:1.7rem;border-radius:.27rem;color:#ffde96;background:#0817319c;border-bottom:.11rem solid #a18867}
+.sentenceRunes{max-width:100%;min-width:0;flex-wrap:wrap;justify-content:center}
+.sentenceRunes b{display:inline-flex;gap:inherit}
 .runes .blank{color:#ffde9680}
 .runes .next.blank{color:#623a1299}
 .runes .off.blank{color:#fff0e199}
@@ -570,6 +572,18 @@ b.gold,.gold{color:var(--gold)}
 @media(orientation:portrait){
  .titleOptions button{min-height:clamp(34px,5.2vh,46px)}
 }
+.shiroPage{padding:.8rem 1rem;border-radius:.6rem;background:#fff6dd;color:#3d2a1c;text-align:left;font:600 1.15rem/1.5 var(--latin)}
+.shiroPage p{margin:.35rem 0}
+.shiroPage small{display:block;font:400 .88rem/1.5 "Yu Gothic UI",sans-serif;color:#6a4a2c}
+.shiroPage small[hidden]{display:none}
+.shadeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.4rem,1fr));gap:.6rem;margin:.7rem 0}
+.shadeCard{display:grid;justify-items:center;align-content:start;gap:.2rem;padding:.6rem .4rem;color:#fff6dc;border:1px solid #89accd;border-radius:.8rem;background:linear-gradient(165deg,#34547b,#17294a);text-align:center}
+.shadeCard:disabled{opacity:1;color:#b9c6dc;background:#14233f}
+.shadeArt{width:100%;height:5.6rem;object-fit:contain}
+.shadeCard small{font-size:.82rem;line-height:1.4}
+.shadeSuit{display:inline-flex;align-items:center;gap:.35rem;font-size:.86rem;color:#ffe59b}
+.shadeSuit .fabricChip{width:1.1rem;height:1.1rem}
+.shiroPicks{display:grid;gap:.5rem;margin:.5rem 0}
 .bookCard:focus-visible{outline:2px solid #fff6be;outline-offset:.25rem}
 .saveAlert p{margin:.42rem 0 .68rem}
 /* Field controls */
@@ -1808,6 +1822,28 @@ b.gold,.gold{color:var(--gold)}
  .panel:has(.skyChart) .buttons{margin-top:.45rem}
 }
 @media(prefers-reduced-motion:reduce){.skyShip{transition:none}#bobber.waiting{animation:none}}
+/* The four letters on the route map. Keep the current stop within thumb reach. */
+.volumeTabs,.mailChoices{display:flex;justify-content:center;gap:.45rem;flex-wrap:wrap;margin:.85rem 0}
+.volumeTabs button,.mailChoices button{flex:1;min-height:2.7rem;white-space:nowrap;padding:.55rem .65rem}
+.mailChoices button{font:700 1.15rem/1.3 var(--latin);color:#ffe5a4}
+.mailWords{padding:.75rem;margin:.65rem 0 1rem;border:1px solid #ab8545;border-radius:.6rem;background:#fff2d3;color:#4d321c;font:700 1.17rem/1.5 var(--latin);overflow-wrap:anywhere}
+.mailStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:1rem 0}
+.mailStops .line{margin:0;text-align:left;gap:.65rem;min-height:4.6rem;padding:.55rem}
+.mailReview{margin:.8rem 0;padding:.62rem .8rem;border:1px solid #8197b6;border-radius:.6rem;background:#0d1c33}
+.mailReview summary{color:#ffe3a1;cursor:pointer;font-weight:700;padding:.2rem}
+.mailStops .line>img:first-child{width:4.3rem;height:3.4rem;border-radius:.45rem;object-fit:cover}
+.mailStops .lockIcon{flex:none;width:1.1rem;height:1.38rem;margin:0 .5rem;fill:#c5d8ed}
+.mailWords small{display:block;font:700 .85rem/1.5 "Yu Gothic UI",sans-serif;color:#705124}
+.mailStops .line>img:last-child{width:2.3rem;height:2.5rem}
+.mailStops .line small{display:block;color:#ffd37a}
+.mailStops .line:disabled{opacity:.71}
+.mailStops .line:disabled small{color:#b6c4d9}
+.mailStops .line:enabled:hover{border-color:#ffe183;background:#2c5271}
+@media(max-width:680px){
+ .mailStops{grid-template-columns:1fr}
+ .volumeTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mailChoices button{padding:.42rem .36rem;font-size:1.02rem}
+}
 
 .patrolPin{position:absolute;transform:translate(-50%,-50%);width:11%;max-width:4.2rem;aspect-ratio:1;border:1px solid #ffa66e;border-radius:50%;background:#4c1b2fde;box-shadow:0 2px 3px #0007}
 .patrolPin img:first-child{width:100%;height:100%;object-fit:contain}
@@ -2637,7 +2673,7 @@ b.gold,.gold{color:var(--gold)}
 // Checks one stored adventure. Pure: storage, backups and messages live in game.js and title.js.
 const guardNums = ['xp', 'gold', 'pots', 'best', 'combo', 'casts']
 const guardObjs = ['done', 'words', 'fail']
-const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall', 'heard']
+const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall', 'heard', 'shades']
 const guardOptArrs = ['ranks', 'forge', 'reactions', 'fish', 'look', 'kit', 'savedLooks']
 const guardOptNums = ['ore', 'ethers', 'caught', 'toNext', 'restSteps', 'quietLeft']
 
@@ -2793,7 +2829,16 @@ const emptySave=()=>({zone:0,reach:0,hp:[60,48],xp:0,items:[],gold:20,pots:2,don
 const touchFirst=()=>matchMedia('(pointer: coarse) and (hover: none)').matches
 const load=(k,base)=>{try{return Object.assign(base,JSON.parse(localStorage.getItem(k)))}catch{return base}}
 const sideKey=dataKey+'.air',slotKey=dataKey+'.slot'
+// The second journey has a third slot. `side` and `lap` are never both true.
+const lapKey=dataKey+'.lap'
 let side=load(slotKey,{side:false}).side===true
+let lap=load(slotKey,{side:false}).lap===true&&(()=>{try{return localStorage.getItem(lapKey)!==null}catch{return false}})()
+if(lap)side=false
+const slotNow=()=>lap?'lap':side
+const keyOf=air=>air==='lap'?lapKey:air?sideKey:dataKey
+const nowKey=()=>keyOf(slotNow())
+const slotName=(air=slotNow())=>air==='lap'?'2周目':air?'別枠':'本編'
+function pickSlot(air){lap=air==='lap';side=air===true;tuneLap()}
 const airSave=()=>({...emptySave(),zone:5,reach:5,hp:[114,102],xp:244,items:['staff'],gold:180,pots:4})
 // Chapter count is checked against the finished scene list in save-guard-test.cjs.
 const lastZone=24
@@ -2834,8 +2879,8 @@ function keepDamaged(key){
  damaged.delete(key)
 }
 const otherWrote=key=>{const now=storedText(key);return now!==null&&now!==(seenText.get(key)??null)}
-let state=adoptSave(side?sideKey:dataKey), prefs=load(optKey,{example:true,fade:true,pad:touchFirst(),music:false,sound:true,voice:false}),saved=true
-for(const key of [dataKey,sideKey]){
+let state=adoptSave(nowKey()), prefs=load(optKey,{example:true,fade:true,pad:touchFirst(),music:false,sound:true,voice:false}),saved=true
+for(const key of [dataKey,sideKey,lapKey]){
  try{
   const r=readSave(key),hurt=damaged.has(key)
   keepDamaged(key)
@@ -2844,13 +2889,13 @@ for(const key of [dataKey,sideKey]){
    const text=recovered.get(key)==='broken'?null:JSON.stringify(r.state)
    if(text===null)localStorage.removeItem(key)
    else localStorage.setItem(key,text)
-   if(key===(side?sideKey:dataKey))seenText.set(key,text)
+   if(key===(nowKey()))seenText.set(key,text)
   }
   if(r.status==='ok'&&localStorage.getItem(key+'.last')!==r.text)localStorage.setItem(key+'.last',r.text)
  }catch{}
 }
 function save(){
- const key=side?sideKey:dataKey
+ const key=nowKey()
  slots.set(key,state);pendingSlots.add(key)
  try{
   let failure=null
@@ -2865,7 +2910,7 @@ function save(){
     seenText.set(id,text);pendingSlots.delete(id)
    }catch(e){failure=e}
   }
-  localStorage.setItem(slotKey,JSON.stringify({side}))
+  localStorage.setItem(slotKey,JSON.stringify({side,lap}))
   localStorage.setItem(optKey,JSON.stringify(prefs))
   if(failure)throw failure
   saved=!pendingSlots.size
@@ -2917,7 +2962,7 @@ const power=(who=null,element=-1)=>attackBonus(who,element)+trainingBonus(0)+17+
 const heal=n=>{state.hp=state.hp.map((h,i)=>Math.min(maxHp(i),h+n))}
 const injured=()=>state.hp.some((h,i)=>h<maxHp(i))
 const obj=()=>scenes[state.zone].find(a=>!done(a[0]))
-const goal=()=>{if(state.town)return townGoal();const [id,label,x,y,spell]=obj();return {id,label:state.zone===24&&id==='outro'&&done('finale')?'結末を読む':label,x,y,spell}}
+const goal=()=>{if(state.town)return townGoal();if(activeEpisode())return episodeGoal(activeEpisode());const [id,label,x,y,spell]=obj();return {id,label:state.zone===24&&id==='outro'&&done('finale')?'結末を読む':label,x,y,spell}}
 const hero={x:660,y:529,d:1}, ally={x:523,y:562,d:2}, held=new Set()
 let fight=null, casting=null, menu='', locked=false, moving=false, movingAlly=false, progress=0, travel=null, freeze=0, hint='',musicBeat=0,awakening=null
 let audioCtx=null, timer, toastTimer
@@ -2960,8 +3005,10 @@ function hud(){
  $('#field').title='物語と原野を切り替える　F'
  $('#location').innerHTML='<svg viewBox="0 0 16 22"><path fill-rule="evenodd" d="M8 22C5 18 0 12 0 8a8 8 0 1 1 16 0c0 4-5 10-8 14M8 4a4 4 0 1 0 .01 0Z"/></svg>'+regions[state.zone]
  $('#tools').innerHTML=['map','bag','gear'].map((k,i)=>button(k,img(k),'orb','title="'+['地図とクエスト','持ち物・装備','設定・遊び方'][i]+'"')).join('')
- const route=missions(state.zone),completed=route.filter(([id])=>done(id)).length
- $('#quest').innerHTML=diamond+'<span><small>'+sagaGoal()+'　<span class="questSteps" aria-label="'+completed+' / '+route.length+'">'+route.map((_,j)=>'<i class="'+(j<completed?'filled':j===completed?'current':'')+'"></i>').join('')+'</span></small><strong>'+goal().label+'</strong></span>'
+ const e=activeEpisode()
+ if(e)$('#location').lastChild.textContent=e.title
+ const route=e?episodeKeys(e).map(id=>[id]):missions(state.zone),completed=route.filter(([id])=>done(id)).length
+ $('#quest').innerHTML=diamond+'<span><small>'+(e?'第'+e.n+'話':sagaGoal())+'　<span class="questSteps" aria-label="'+completed+' / '+route.length+'">'+route.map((_,j)=>'<i class="'+(j<completed?'filled':j===completed?'current':'')+'"></i>').join('')+'</span></small><strong>'+goal().label+'</strong></span>'
  $('#target').innerHTML=button('go',diamond,'','aria-label="'+goal().label+'"')
  $('#book').innerHTML=img('book')+'<span>魔法書</span>'
  $('#action').innerHTML=img('journal')+'<span>しらべる</span>'
@@ -2973,7 +3020,9 @@ function hud(){
 }
 function stopWalk(){land();releaseStick();travel=null;held.clear();moving=false;movingAlly=false}
 function complete(k){state.done[k]=1;save();hud()}
-function region(z,intro=true){
+function region(z,intro=true,episode=0){
+ if(episode)state.episode=episode
+ else delete state.episode
  state.town=0;inVale=false;state.inVale=false;state.started=true
  initMana()
  hover='';toast('',1);awakening=null;poses[0]={};poses[1]={}
@@ -2988,7 +3037,9 @@ function interact(t){
  const k=t.id
  if(k==='next'){region(state.zone+1);return}
  if(k==='ending'){ending();return}
+ if(mailInteract(k))return
  if(state.zone>=9&&islandInteract(k))return
+ if(lap&&lapInteract(k))return
  if(airInteract(k))return
  if(k==='chest'){
   let id='chest'+state.zone
@@ -3025,6 +3076,7 @@ function useSpell(i){
 function countWord(w){
  state.words[w]=(state.words[w]||0)+1;state.casts++;state.combo++;state.best=Math.max(state.best,state.combo)
  if(prefs.fade||!prefs.example)growWord(w)
+ else aided.delete(w)
 }
 function wrong(s,key=castText(casting)){
  if(timed()){fight.clock.streak=0;fight.clock.misses++;drawStats()}
@@ -3033,7 +3085,7 @@ function wrong(s,key=castText(casting)){
  $('#feedback').textContent=s;$('#feedback').className='err'
  emote(0,'surprise')
 }
-function normal(s){return s.normalize('NFKC').trim().replace(/[.。!！]$/,'').trim().replace(/\s+/g,' ').toUpperCase()}
+function normal(s){return s.normalize('NFKC').trim().replace(/[.。!！?？]$/,'').trim().replace(/\s+/g,' ').toUpperCase()}
 async function send(){
  if(locked||!casting||menu)return
  if(timed()){const current=casting;tickBattle();if(locked||menu||current!==casting)return}
@@ -3046,8 +3098,8 @@ async function send(){
  locked=true;refreshCounter()
  if(plan)spendMana(plan)
  if(!fight?.lesson)countWord(word)
- speak(sent?sent[0]+word+'.':word)
- if(sent){$('#prompt').innerHTML=sent[0]+'<em style="color:#9affbd">'+word+'</em>.';if(id==='singSoft'||id==='singLoud')songChime(id==='singLoud');else snd('good');await sleep(470)}
+ speak(sent?sent[0]+word+(sent.mark||'.'):word)
+ if(sent){$('#prompt').innerHTML=sent[0]+'<em style="color:#9affbd">'+word+'</em>'+(sent.mark||'.');if(id==='singSoft'||id==='singLoud')songChime(id==='singLoud');else snd('good');await sleep(470)}
  closeCast(true)
  if(fight){
   if(counter)return reverseAttack(sent)
@@ -3079,11 +3131,13 @@ async function send(){
 }
 function weak(){return vulnerability(fight)}
 function battle(id,pre){
- stopWalk();let m=id.startsWith('roam')?roamingStats(id):monsters[id]
+ stopWalk();let m=id.startsWith('roam')?roamingStats(id):lap&&scenes[state.zone].some(e=>e[0]===id)?lapFoe(id,monsters[id]):monsters[id]
  fight={id,m,hp:m[1],turn:0,burn:0,stun:0,charge:0,shield:id==='dragon',half:false,haste:id==='knight',cool:0}
  if(patrolCount()===7)fight.charge=1
  if(id.startsWith('wild')||id.startsWith('roam'))fight.stage=3
  trailSetup(fight)
+ if(lap&&lapBosses[id])fight.trait=lapBosses[id][2]
+ if(id.startsWith('warden'))fight.trait=(+id.slice(6)+1)%4
  initBattleClock(fight)
  snd('move');drawStats();emote(1,'surprise')
  startCast(fight.haste?'slow':fight.shield?'curse':'attack',pre??weak())
@@ -3160,14 +3214,15 @@ function finishRound(){
 function victory(){
  hover=''
  const {m,id,rewrites=0,clock,missed,discoveries}=fight,old=level()
- beforeSpoils=prizeNames()
+ beforeSpoils=prizeNames();countShade(id)
+ const {allShades}=fight
  restPatrol(id,true);grantLoot(id)
  state.gold+=m[6];state.xp+=m[5];if(old!==level())recharge();else restoreMp(has('owl')?9:6)
  if(id==='bat')state.hp[1]=Math.min(8,state.hp[1])
  complete(id);emote(0,'cheer');emote(1,'cheer');snd('win')
  setTimeout(()=>{
   fight=null;locked=false;game.classList.remove('busy');hud()
-  winPanel(m,id,old,rewrites,clock)
+  winPanel(m,id,old,rewrites,clock,allShades)
   offerRetry(missed);earnedReactions(discoveries)
  },520)
 }
@@ -3282,13 +3337,13 @@ function startCast(id,i=0,keep='',dual=false,focus=false){
  casting={id,i,sent,ready:-1,dual,focus,counter}
  refreshCounter()
  const options=fight&&!sent?skillBar(dual,i):''
- const choices=sent?'<div id="prompt">'+sent[0]+'<em>'+sent[1]+'</em>.</div>':''
+ const choices=sent?'<div id="prompt">'+sent[0]+'<em>'+sent[1]+'</em>'+(sent.mark||'.')+'</div>':''
  const head=counter?'<div class="reverseLabel">'+img('shield')+(fight.lesson?' 反撃の練習':' 大技を防いで反撃')+' <small>MP 0</small></div>'+sent[3]:review?reviewHeading():sent?sent[3]:'<span id="effectName"></span> <span id="mpInfo"></span>'
  const meditate=!sent&&id!=='meditate'?button('focus',focus?'魔法に戻る':'集中',focus?'isFocus':'focusKey','title="'+openName('FOCUS','集中')+' でMPを回復"'):''
  const ether=button('ether',img('ether')+'<span class="itemLabel">魔力薬 </span>×<span id="etherNum">'+state.ethers+'</span>','','title="魔力薬で2人のMPを20回復"')
  const hp=button('drink',img('potion')+'<span class="itemLabel">回復薬 </span>×<span id="num">'+state.pots+'</span>','','title="回復薬で2人のHPを45回復"')
  const more=button('example',showHint?'お手本を隠す':'お手本を見る','')+(practice?.ear?button('say','♪ もう一度','earSay')+button('slow','♪ ゆっくり','earSay'):button('say','発音を聞く',''))+(counter?button('counter',fight.lesson?'練習をやめる':'魔法に戻る','focusKey'):review?'':meditate+(fight?hp+ether+button('run','撤退',''):!sent?ether:''))
- $('#cast').innerHTML='<form class="caster" id="entry" autocomplete="off">'+(fight?'':button('back','×','cross','aria-label="閉じる"'))+options+'<div id="heading">'+head+'</div>'+choices+'<div id="feedback" aria-live="polite"></div><div class="entry">'+button('pad',keyboard+'<span>'+(pad?'キーボード':'文字パネル')+'</span>','switch','aria-label="入力方法を切り替える"')+'<input id="word" aria-describedby="feedback" name="word" aria-label="英単語を入力" type="text" inputmode="'+(pad?'none':'text')+'" enterkeyhint="send" lang="en" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="46" placeholder="'+(sent?'新しい単語を入力':dual&&!focus?'英語で2語入力':'英単語を入力')+'" '+(pad?'readonly':'')+'><button type="submit" class="ok">'+(counter?'反撃':review?'答える':sent?'書き換え':'発動')+' ➤</button></div><div id="pad"></div><div class="extra">'+more+'</div></form>'
+ $('#cast').innerHTML='<form class="caster" id="entry" autocomplete="off">'+(fight?'':button('back','×','cross','aria-label="閉じる"'))+options+'<div id="heading">'+head+'</div>'+choices+'<div id="feedback" aria-live="polite"></div><div class="entry">'+button('pad',keyboard+'<span>'+(pad?'キーボード':'文字パネル')+'</span>','switch','aria-label="入力方法を切り替える"')+'<input id="word" aria-describedby="feedback" name="word" aria-label="英単語を入力" type="text" inputmode="'+(pad?'none':'text')+'" enterkeyhint="send" lang="en" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="46" placeholder="'+(sent?.whole?'英文を入力':sent?'新しい単語を入力':dual&&!focus?'英語で2語入力':'英単語を入力')+'" '+(pad?'readonly':'')+'><button type="submit" class="ok">'+(counter?'反撃':review?'答える':sent?'書き換え':'発動')+' ➤</button></div><div id="pad"></div><div class="extra">'+more+'</div></form>'
  $('#word').value=keep
  let composing=false
  $('#word').oncompositionstart=()=>composing=true
@@ -3322,11 +3377,12 @@ function panel(id,title,body,wide=false){
 }
 function story(){
  if(state.zone>=9)return sagaIntro()
- const [name,s]=stories[state.zone],who=state.zone%2===0?'sol':'serena'
+ const [name,s]=(lap?lapStories:stories)[state.zone],who=state.zone%2===0?'sol':'serena'
  panel('story',name,'<div class="tale">'+img(who)+'<p><b>'+(who==='sol'?'ソル':'セレナ')+'</b>'+s+'</p></div>'+buttons(button('close','冒険を続ける','ok')))
 }
 function reward(icon,title,text){panel('reward',title,img(icon,'titleIcon')+'<p>'+text+'</p>'+buttons(button('close','受け取る','ok')))}
 function ending(){
+ if(lap)return lapEnding(1)
  panel('ending','光を取り戻した王国','<div class="heroic">The sky is BRIGHT.</div>'+img('journal','titleIcon')+'<p>最後の一文がページに戻ると、王国に朝が来た。ソルとセレナの魔法書には、ふたりが旅で使った言葉が金色に輝いている。</p><h3>第1章クリア！</h3><div class="box">Lv. '+level()+'　魔法を使った回数　'+state.casts+' 回<br>覚えた言葉　'+Object.keys(state.words).length+' 種類　／　星のかけら　'+gemCount()+' 個</div>'+buttons(newPost(0)+button('map','地図を開く')+button('book','言葉を復習')+button('again','影竜に再挑戦')+button('sail','第2章へ進む','ok')))
 }
 function bag(){
@@ -3349,7 +3405,7 @@ function buy(k){
 }
 function book(){
  const row=(w,k,desc,trans,act)=>button(act,img(k)+'<span><strong>'+w+'　<small>'+trans+'</small></strong><small>'+desc+'</small></span><b class="gold">'+recallStars(w)+(state.words[w]?state.words[w]+'回':state.training?.[w]?'練習済み':'0回')+'</b>','line','title="発音を聞く"')
- panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(done('mail')?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
+ panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(knowsDuo()?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
 }
 function settings(){
  const choices={sound:'効果音',music:'冒険の音楽',voice:'成功時の英語読み上げ',example:'英語のお手本',fade:'覚えた単語のお手本を隠す',pad:'文字パネルで入力'}
@@ -3413,7 +3469,7 @@ function viewSize(){
 }
 const X=x=>x*view.sx+view.ox,Y=y=>y*view.sy+view.oy,S=n=>n*view.s
 function draw(key,x,y,width,h=0,rotate=0,opacity=1){
- let im=images[key],w=S(width),hh=h?S(h):w*im.height/im.width
+ let im=lap?lapPicture(key):images[key],w=S(width),hh=h?S(h):w*im.height/im.width
  ctx.save();ctx.translate(X(x),Y(y)-hh*.5);if(rotate)ctx.rotate(rotate);ctx.globalAlpha*=opacity
  ctx.drawImage(im,-w/2,-hh/2,w,hh);ctx.restore()
 }
@@ -3459,6 +3515,8 @@ function landscape(){
   }
  }
  ctx.restore()
+ if(fight?.id.startsWith('warden'))mailSky(episodes[fight.id.slice(6)].part)
+ else if(lap)lapSky(z)
  if(z>=5&&z<=8)skyDetails(z)
  if(z===0&&fight&&done('river')){
   let bh=Math.min(h*.18,w*.127)
@@ -3492,8 +3550,9 @@ function landscape(){
 }
 function actors(){
  const z=state.zone,g=goal(),list=[]
- function add(id,key,x,y,w,label='',anim='',marker=0){list.push({id,key,x,y,w,label,anim,marker})}
+ function add(id,key,x,y,w,label='',anim='',marker=0){if(lap&&lapLooks[key])label=lapLooks[key][0];list.push({id,key,x,y,w,label,anim,marker})}
  if(state.town){townActors(add);return list}
+ if(activeEpisode()){episodeActors(add,activeEpisode(),g);return list}
  if(z>=9)islandActors(add,z,g)
  else if(z>=5)skyLandmarks(add,z,g)
  if(z===0){
@@ -3534,6 +3593,7 @@ function actors(){
  if(z<3&&!done('gem'+z)&&(z!==2||done('dark'))){
   add('gem','gem',[812,575,1285][z],[350,667,670][z],43,'星のかけら','gem')
  }
+ if(lap)lapActors(add,z)
  if(g.id==='friend')add('friend','',ally.x,ally.y,130,g.label,'',165)
  return list
 }
@@ -3892,19 +3952,20 @@ const duo=[
  ['ICE SHIELD','iceguard','氷の盾','攻撃して、敵の一撃を完全に防ぐ'],
  ['WIND DANCE','tempest','風の舞','追撃を発動し、2人のHPを22回復']]
 const castText=c=>c.id==='practice'?practice.question.word:c.sent?c.sent[2]:c.focus?'FOCUS':c.dual?duo[c.i][0]:words[c.i]
-const canLink=()=>fight&&done('mail')&&fight.cool===0&&!casting?.sent
+const knowsDuo=()=>lap||done('mail')
+const canLink=()=>fight&&knowsDuo()&&fight.cool===0&&!casting?.sent
 const hasSide=()=>slots.has(sideKey)||storedText(sideKey)!==null
 function readAdventure(air){
- const key=air?sideKey:dataKey
+ const key=keyOf(air)
  // Memory wins only while it holds progress that storage has not accepted.
  return pendingSlots.has(key)?slots.get(key):readSave(key).state
 }
 function takeAdventure(air){
- const key=air?sideKey:dataKey
+ const key=keyOf(air)
  return pendingSlots.has(key)?slots.get(key):adoptSave(key)
 }
 function changeSlot(){
- rememberWalk();save();side=!side
+ rememberWalk();save();pickSlot(!side)
  state=takeAdventure(side)
  state.started=true;initMana();awakening=null
  closePanel();toast('',1);restoreField(state.inVale===true);save();snd('move')
@@ -3953,6 +4014,7 @@ function answerPost(i){
  reward(n===3?'feather':'coin',n===3?'空色の羽根を入手！':'手紙を届けた！',phrase+'<br>'+meaning+'<br><br>報酬　45 G　／　手紙 '+n+' 通目'+(n===3?'<br>ピピからもらった羽根を装備した。連携魔法を使うたび、2人のHPが18回復する。':''))
 }
 function airEnding(){
+ if(lap)return lapEnding(2)
  panel('airEnd','明日への手紙','<div class="heroic">The hands move FORWARD.</div>'+img('pipi','titleIcon')+
  '<p>「明日は配達をお休みして、兄さんの誕生日を一緒にお祝いするよ。ピピより」</p><p>オルロはそっと剣を置いた。「また遠くへ飛んでいくと思って、何度も今日に巻き戻したんだ」</p><p>時計塔が十二時を告げた。七回目の朝の次に来たのは、ふたりで迎える新しい朝だった。</p>'+
  '<h3>第2章クリア！</h3><div class="box">Lv. '+level()+'　／　連携魔法 '+duo.reduce((n,d)=>n+(state.words[d[0]]||0),0)+' 回　／　手紙 '+postCount()+' 通</div>'+
@@ -4101,9 +4163,10 @@ function inspectCast(input){
  if(!typed)error='英字を入力してから発動しよう'
  else if(!ok){
   if(!fight&&!review&&!sent&&words.includes(typed)&&id!=='meditate')error=focus?'集中のつづりを確かめよう':'ここでは「'+jp[index]+'」の魔法を使おう'
-  else if(fight&&!sent&&done('mail')&&fight.cool&&duo.some(d=>d[0]===typed)){
+  else if(fight&&!sent&&knowsDuo()&&fight.cool&&duo.some(d=>d[0]===typed)){
    error='連携魔法はあと'+fight.cool+'回で使えるよ';resource=true
   }else if(c.dual&&!mismatch&&text===target.split(' ')[0])error='スペースを入れて、次の単語に進もう'
+  else if(mismatch&&sent?.whole)error=prefix===target.length?'最後の余分な文字を消そう':target.slice(0,prefix+1).trim().split(' ').length+'番目の単語を見直そう'
   else if(mismatch)error=prefix===target.length?'最後の余分な文字を消そう':(prefix+1)+'文字目から見直そう'
   else error='あと'+(target.length-prefix)+'文字で完成！'
  }else if(!review){
@@ -4122,10 +4185,14 @@ function commonPrefix(a,b){
 function spellGuide(r){
  // Only known dictionary words are rendered as HTML.
  const {target,prefix,mismatch}=r,mask=guideMask(r),hidden=j=>j>=prefix&&mask.has(j)
- return '<span class="runes" aria-label="'+[...target].map((s,j)=>hidden(j)?'＿':s).join('')+'">'+[...target].map((letter,j)=>{
+ const wrap=target.length>=18&&target.includes(' ')
+ const label=[...target].map((s,j)=>hidden(j)?'＿':s).join('')
+ const cells=[...target].map((letter,j)=>{
   const cls=j<prefix?'lit':j===prefix?(mismatch?'off':'next'):''
-  return '<span class="'+cls+(hidden(j)?' blank':'')+'">'+(hidden(j)?'?':letter===' '?'␣':letter)+'</span>'
- }).join('')+'</span>'
+  const split=wrap&&target[j-1]===' '?'</b><b>':''
+  return split+'<span class="'+cls+(hidden(j)?' blank':'')+'">'+(hidden(j)?'?':letter===' '?'␣':letter)+'</span>'
+ }).join('')
+ return '<span class="runes'+(wrap?' sentenceRunes':'')+'" aria-label="'+label+'">'+(wrap?'<b>'+cells+'</b>':cells)+'</span>'
 }
 function feedback(){
  if(!casting||!$('#word'))return
@@ -4168,8 +4235,8 @@ function feedback(){
  }else if(ready){
   el.innerHTML=(hint?spellGuide(r)+' ':'')+(review?'正解！':c.counter?'反撃できるよ':sent?'書き換えよう':focus?'MPを回復しよう':'発動できるよ')
  }else if(hint){
-  el.innerHTML=(sent&&target===sent[2]?sent[1]+'　→　':'')+spellGuide(r)+(label&&!review?'　'+label:'')
- }else el.textContent=(review?'英語で書いてみよう':sent?'新しい単語を英語で書こう':focus?'集中を英語で書こう':label+'の魔法を英語で書こう')+'　'+prefix+' / '+target.length
+  el.innerHTML=(sent&&!sent.whole&&target===sent[2]?sent[1]+'　→　':'')+spellGuide(r)+(label&&!review?'　'+label:'')
+ }else el.textContent=(review?'英語で書いてみよう':sent?.whole?'過去の文を英語で書こう':sent?'新しい単語を英語で書こう':focus?'集中を英語で書こう':label+'の魔法を英語で書こう')+'　'+prefix+' / '+target.length
  if(prefs.pad){
   if(c.keyTarget!==target&&!sent)supplyKeys(target)
   c.keyTarget=target
@@ -4212,6 +4279,8 @@ const recallScore=w=>{const n=Number(state.recall?.[w]);return n>0?Math.min(Math
 const recallStage=w=>recallSteps.filter(n=>recallScore(w)>=n).length
 // What the example hides right now. Lessons and the three-question review keep their own full example.
 function guideStage(w){
+ // Second journey: a sentence stays closed until it is missed or opened, whatever the settings say.
+ if(wholeLine()&&w===casting.sent[2])return aided.get(w)?0:3
  if(!prefs.fade||fight?.lesson||casting?.id==='practice'&&!practice?.field||aided.get(w))return 0
  return recallStage(w)
 }
@@ -4243,6 +4312,7 @@ function growWord(w){
  if(fight&&recallStage(w)>before)(fight.grew??=[]).push(w)
 }
 function slipWord(w){
+ if(wholeLine()&&w===casting.sent[2])aided.set(w,true)
  const stage=recallStage(w)
  if(!recallScore(w)||!prefs.fade)return
  state.recall[w]=stage>1?recallSteps[stage-2]:0
@@ -4259,7 +4329,7 @@ function toggleGuide(){
  const set=v=>{if(field)practice.hint=v;else{prefs.example=v;save()}}
  if(!on||guideMask(r).size){
   // A lesson hides nothing and scores nothing, so it must not mark the word for real battles.
-  if(prefs.fade&&recallStage(w)&&!fight?.lesson)aided.set(w,true)
+  if((wholeLine()||prefs.fade&&recallStage(w))&&!fight?.lesson)aided.set(w,true)
   if(!on)set(true)
   return
  }
@@ -4324,14 +4394,14 @@ function markCasters(plan){
   }
  })
 }
-function winPanel(m,id,old,rewrites,clock){
+function winPanel(m,id,old,rewrites,clock,allShades){
  if(patrolVictory(id,m,old,clock)||trailWin(id,m,old,clock))return
  const record=rewrites?'<div class="counterResult">'+img('shield')+' 英文で反撃　'+rewrites+' 回成功</div>':''
  const lv=level(),next=xpSteps[lv-1],base=xpSteps[lv-2]||0
  const follow=next?'<div class="xp"><span>Lv. '+lv+'</span>'+meter(state.xp-base,next-base)+'<span>次まで '+(next-state.xp)+' EXP</span></div>':''
  const reward=lv!==old?'<div class="heroic">LEVEL UP　'+old+' → '+lv+'</div>'+note('最大HP・最大MP・攻撃力が上がった！<br>HPとMPが全回復！'):note(has('owl')?'ルゥの力で2人のMPが9回復！':'2人のMPが6回復！')
  const objective=id==='bat'?'セレナが呪いにかかった！　回復の魔法で助けよう。':goal().label
- panel('result','勝利！','<div class="winArt">'+img('victory')+'<strong>VICTORY</strong></div><div class="winInfo"><div class="won">'+m[0]+'を倒した！</div><div class="spoils">＋'+m[5]+' EXP　'+img('coin')+' ＋'+m[6]+' G</div>'+lootMessage(id)+prizeNote(beforeSpoils)+reward+record+battleRecord(clock)+(old!==level()?xpReport(old):follow)+'<div class="nextGoal">'+diamond+objective+'</div>'+buttons((islandBoss(id)||id==='dragon'||id==='knight'?button('rail','分岐の旅'):'')+button('close','冒険を続ける','ok'))+'</div>')
+ panel('result','勝利！','<div class="winArt">'+img('victory')+'<strong>VICTORY</strong></div><div class="winInfo"><div class="won">'+m[0]+'を倒した！</div><div class="spoils">＋'+m[5]+' EXP　'+img('coin')+' ＋'+m[6]+' G</div>'+lootMessage(id)+prizeNote(beforeSpoils)+shadeNote(id,allShades)+reward+record+battleRecord(clock)+(old!==level()?xpReport(old):follow)+'<div class="nextGoal">'+diamond+objective+'</div>'+buttons((islandBoss(id)||id==='dragon'||id==='knight'?button('rail','分岐の旅'):'')+button('close','冒険を続ける','ok'))+'</div>')
 }
 // Practice has its own history. It never casts a spell or advances a battle.
 let practice=null
@@ -4391,7 +4461,7 @@ function returnToResult(p){
 function newPractice(){
  const pool=words.map((word,i)=>({word,jp:jp[i],icon:word})).concat(fieldWords.filter(collected).map(q=>({...q})))
  pool.push({word:'FOCUS',jp:'集中する',icon:'ether'})
- if(done('mail'))duo.forEach(([word,icon,jp])=>pool.push({word,icon,jp}))
+ if(knowsDuo())duo.forEach(([word,icon,jp])=>pool.push({word,icon,jp}))
  knownSentences().forEach(([,sent])=>{
   if(learned(sent))pool.push({sent,icon:'scroll',word:sent[2],jp:sent[3]})
  })
@@ -4716,7 +4786,7 @@ function knownSentences(){
  return [...unique.values()]
 }
 const learned=line=>state.words[line[2]]||state.training?.[line[2]]
-const lessonList=()=>scenes.flatMap((events,z)=>z>state.reach||side&&z<5?[]:events.filter(([id])=>reversals[id]).map(([id])=>({id,z}))).concat(wanderers.map((_,i)=>({id:'roam'+i,z:3})).filter(p=>done(p.id))).concat(patrols.filter(p=>done(p.id)).map(p=>({id:p.id,z:3})))
+const lessonList=()=>Object.values(episodes).filter(e=>done(e.id)).map(e=>({id:e.id,z:e.zone})).concat(scenes.flatMap((events,z)=>z>state.reach||side&&z<5?[]:events.filter(([id])=>reversals[id]).map(([id])=>({id,z})))).concat(wanderers.map((_,i)=>({id:'roam'+i,z:3})).filter(p=>done(p.id))).concat(patrols.filter(p=>done(p.id)).map(p=>({id:p.id,z:3})))
 function lessons(){
  const list=lessonList(),n=list.filter(({id})=>learned(reversals[id])).length
  const rows=list.map(({id,z})=>{
@@ -4750,7 +4820,7 @@ function endLesson(success){
 // percentages of the visible half so every layout shares the same coordinates.
 const coordinates=[[13,73],[30,43],[48,72],[67,43],[87,67],[15,70],[37,44],[59,71],[85,55]]
 const lockIcon='<svg class="lockIcon" viewBox="0 0 18 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.3" d="M4 10V6a5 5 0 0 1 10 0v4"/><rect fill="currentColor" x="1" y="8" width="16" height="11" rx="2"/><path stroke="#172844" stroke-width="2" d="M9 12v4"/></svg>'
-const areaOpen=z=>z>=0&&z<regions.length&&(!side||z>=5)&&(z<=state.reach||z===5&&done('sky')||z===9&&done('forward')||z>=10&&z===state.reach+1&&cleared(z-1))
+const areaOpen=z=>z>=0&&z<regions.length&&(!side||z>=5)&&(!lap||z<lapEnd)&&(z<=state.reach||z===5&&done('sky')||z===9&&done('forward')||z>=10&&z===state.reach+1&&cleared(z-1))
 const missions=z=>scenes[z].filter(([id])=>!['next','ending','epilogue','outro'].includes(id))
 const cleared=z=>missions(z).every(([id])=>done(id))
 const landmark=z=>scenes[z].find(([id])=>!done(id))
@@ -4803,20 +4873,21 @@ function selectArea(z){
  $('#areaInfo').innerHTML='<div class="areaView">'+img('field'+z,'thumb')+'<div>'+title+'<div class="objective">'+objective+'</div></div></div><div class="lootRow">'+loot+'</div><div class="areaActions">'+controls+'</div>'
 }
 function mapPanel(page=state.zone>=5?2:1){
+ if(arguments.length===0&&activeEpisode())return episodeMap()
  if(arguments.length===0&&state.zone>=9||page>2)return skyMap()
  if(side)page=2
  const two=page===2,start=two?5:0,end=two?9:5,here=state.zone>=start&&state.zone<end
  const list=regions.slice(start,end)
  const chapterTab=(n,label)=>button('pages-'+n,label,n===page?'now':'','aria-pressed="'+(n===page)+'"')
  const tabs=side?'<b class="gold">第2章　空の時計塔　・　別の記録</b>':chapterTab(1,'第1章　影竜の城')+chapterTab(2,'第2章　空の時計塔')
- const shortcut=side?button('slot','本編の記録に戻る'):((done('sky')&&state.reach<5?button('sail','第2章へ進む','ok'):'')+(hasSide()?button('slot',img('ship')+' 別枠を再開'):!done('sky')?button('invite',img('ship')+' 第2章から遊ぶ'):''))
+ const shortcut=lap?button('shades',img('book')+' 色違い図鑑 '+shadeCount()+' / '+lapSuits.length)+button('shiroList',img('journal')+' シロの日記 '+shiroCount()+' / '+shiroPages.length)+(done('sky')&&state.reach<5?button('sail','第2章へ進む','ok'):''):side?button('slot','本編の記録に戻る'):((done('sky')&&state.reach<5?button('sail','第2章へ進む','ok'):'')+(hasSide()?button('slot',img('ship')+' 別枠を再開'):!done('sky')?button('invite',img('ship')+' 第2章から遊ぶ'):''))
  const map='<div id="atlas" class="'+(two?'air':'earth')+'">'+img('atlas','artwork')+atlasRoute(start,end)+list.map((_,j)=>mapPin(start+j,j)).join('')+'</div>'
  const count=list.filter((_,j)=>cleared(start+j)).length
  const finds=two?img('letter')+' 手紙 '+postCount()+' / 3':img('gem')+' 星のかけら '+gemCount()+' / 3'
  const chests=list.filter((_,j)=>done('chest'+(start+j))).length
- const header='<div class="chapter"><div class="chartTitle">'+img('map')+' 冒険の地図</div>'+tabs+button('isles','第3〜10章','isleBtn')+'</div>'
+ const header='<div class="chapter"><div class="chartTitle">'+img('map')+' 冒険の地図</div>'+tabs+(lap&&!done('forward')?'<b class="gold">2周目</b>':button('isles','第3〜10章','isleBtn'))+'</div>'
  const foot='<div class="chartFoot"><div class="chartCount"><span>踏破 '+count+' / '+list.length+'</span><span>'+img('chest')+' 宝箱 '+chests+' / '+(list.length-1)+'</span>'+button('collect-'+page,finds+' 〉','rewardInfo','title="集めたときの報酬を見る"')+'</div><div class="shortcut">'+shortcut+'</div></div>'
- panel('map','冒険の地図',header+map+'<div id="areaInfo" aria-live="polite"></div>'+foot+'<div class="tripNav">'+waypoints()+button('rail','分岐の旅・中ボス')+'</div>')
+ panel('map','冒険の地図',header+map+'<div id="areaInfo" aria-live="polite"></div>'+foot+'<div class="tripNav">'+episodeLink()+waypoints()+button('rail','分岐の旅・中ボス')+'</div>')
  selectArea(here?state.zone:clamp(state.reach,start,end-1))
 }
 function collectInfo(page){
@@ -4867,12 +4938,12 @@ function showTitle(){
  closePanel()
  game.classList.add('intro')
  toast('',0);fx.length=0
- const current='第'+chapter()+'章'
+ const current=journeyNumber(state)
  const primary=hasRecord?'つづきから':'冒険をはじめる'
  const second=state.inVale?'物語に戻る':'自由に探索'
  $('#title').innerHTML=img('title','titleArt')+'<div class="titleLight"></div><div class="stardust" aria-hidden="true">'+Array.from({length:26},(_,i)=>'<i style="left:'+((i*23.1+4)%99)+'%;top:'+((i*31.4)%94)+'%;animation-delay:-'+(i*.37)+'s"></i>').join('')+'</div>'+
  '<div class="titleContent"><h1><img alt="WORD QUEST" src="'+art.logo+'"><span>言葉の魔法使い</span></h1>'+
- '<div class="titleButtons">'+button('start','<span>'+primary+'</span>'+(hasRecord?'<small>'+(side?'別枠':'本編')+'　'+current+'　Lv. '+level()+'</small>':'<small>全10章</small>'),'begin')+
+ '<div class="titleButtons">'+button('start','<span>'+primary+'</span>'+(hasRecord?'<small>'+slotName()+'　'+current+'　Lv. '+level()+'</small>':'<small>全50話</small>'),'begin')+
  button('arena',img('sword')+'<span>魔法決闘場</span><small>VS</small>','explore duelGate')+
  button('explore',img('map')+'<span>'+second+'</span>','explore')+
  '<div class="titleOptions">'+button('records',img('journal')+'冒険の書','')+button('help',img('book')+'遊び方','')+button('gear',img('gear')+'設定','')+'</div></div></div>'+versionBadge(true)
@@ -4898,7 +4969,7 @@ function startJourney(alternate=false){
 }
 // Nothing is unsaved on the title, so the newest record can simply be used.
 function refreshTitleSave(){
- const key=side?sideKey:dataKey
+ const key=nowKey()
  if(!onTitle||pendingSlots.has(key)||!otherWrote(key))return false
  state=adoptSave(key);initMana();awakening=null
  hasRecord=journeyStarted(state)
@@ -4906,14 +4977,14 @@ function refreshTitleSave(){
 }
 function noticeOtherTab(){
  if(document.hidden)return
- const key=side?sideKey:dataKey
+ const key=nowKey()
  if(onTitle){if(!arena&&!menu&&refreshTitleSave())showTitle()}
  else if(otherWrote(key))conflict=key
 }
 window.addEventListener('storage',noticeOtherTab)
 window.addEventListener('pageshow',noticeOtherTab)
 document.addEventListener('visibilitychange',noticeOtherTab)
-const slotTitle=key=>key===sideKey?'別枠':'本編'
+const slotTitle=key=>slotName(key===lapKey?'lap':key===sideKey)
 // Shown by the renderer as soon as no animation or other panel is in the way.
 function conflictPanel(){
  const other=readSave(conflict).state,mine=slots.get(conflict)??state
@@ -4931,7 +5002,7 @@ function settleConflict(mine){
   seenText.set(key,storedText(key))
   closePanel();save();return
  }
- const current=key===(side?sideKey:dataKey),next=adoptSave(key)
+ const current=key===(nowKey()),next=adoptSave(key)
  if(!current){closePanel();save();return}
  fight=null;locked=false;fx.length=0;closeCast();closePanel()
  state=next;initMana();awakening=null;saved=!pendingSlots.size
@@ -4950,6 +5021,7 @@ function saveAlert(){
  return saved?'':'<div class="saveAlert" role="alert"><strong>冒険を保存できませんでした</strong><p>ページを閉じると、保存できていない分は失われます。ブラウザの保存設定や空き容量を確認してください。</p>'+button('retrySave','保存を再試行','ok')+'</div>'
 }
 function bookObjective(s){
+ if(presentEpisode(s))return '第'+s.episode+'話　'+presentEpisode(s).title
  if(s.town)return townGoal(s).label+'へ'
  if(s.inVale){
   const dest=tripDestination(s.destination)
@@ -4961,26 +5033,28 @@ function bookObjective(s){
  return s.zone===24&&next?.[0]==='outro'&&s.done.finale?'結末を読む':next?.[1]||'冒険を続けよう'
 }
 function bookCard(air){
- const active=air===side,s=active?state:readAdventure(air)
- const ready=air?hasSide()||active&&hasRecord:journeyStarted(s)
+ const active=air===slotNow(),fresh=air==='lap'&&!active&&!hasLap(),s=active?state:fresh?lapSave():readAdventure(air)
+ const ready=air==='lap'?!fresh:air?hasSide()||active&&hasRecord:journeyStarted(s)
  const where=s.town?districts[s.town]:s.inVale?'星風の原野':regions[s.zone]
  const pic=s.town?'field'+(28+s.town):s.inVale?'meadow':'field'+s.zone
- const title=air?'別枠':'本編'
+ const title=slotName(air)
  const action=ready?'再開':'始める'
- const objective=ready?bookObjective(s):air?'第2章から別の記録で遊ぶ':'第1章から物語を始める'
- return button('openbook-'+Number(air),
-  img(pic)+'<span class="bookInfo"><span class="bookHead">'+title+'　'+(ready&&active?'<em>前回</em>':!ready?'<em>新規</em>':'')+'<small>第'+chapter(s.zone)+'章　Lv. '+levelOf(s)+'</small></span>'+
+ const objective=ready?bookObjective(s):air==='lap'?'レベルと装備をそのままに、過去の文で全10章をもう一度':air?'第2章から別の記録で遊ぶ':'第1章から物語を始める'
+ return button('openbook-'+(air==='lap'?2:Number(air)),
+  img(pic)+'<span class="bookInfo"><span class="bookHead">'+title+'　'+(ready&&active?'<em>前回</em>':!ready?'<em>新規</em>':'')+'<small>'+journeyNumber(s)+'　Lv. '+levelOf(s)+'</small></span>'+
   '<b>'+where+'</b><span class="bookGoal">'+objective+'</span></span><span class="bookPlay">'+action+' 〉</span>','bookCard'+(ready&&active?' lastBook':''))
 }
 function adventureBooks(){
- panel('records','冒険の書',saveAlert()+'<div class="bookShelf">'+bookCard(false)+bookCard(true)+'</div>'+
-  note('本編と別枠はそれぞれ別に保存されます。設定は共通です。')+
+ panel('records','冒険の書',saveAlert()+'<div class="bookShelf">'+bookCard(false)+bookCard(true)+(lapOpen()?bookCard('lap'):'')+'</div>'+
+  note(lapOpen()?'3つの記録はそれぞれ別に保存されます。2周目を始めても、本編は変わりません。':'本編と別枠はそれぞれ別に保存されます。設定は共通です。')+
   buttons(button('close','タイトルへ')))
 }
 function resumeBook(air){
- const first=air&&!hasSide()&&!side
- if(air!==side){
-  side=air;state=takeAdventure(air);initMana();awakening=null
+ const first=air==='lap'?!hasLap():air&&!hasSide()&&!side
+ if(air==='lap'&&!lapOpen())return
+ if(air!==slotNow()){
+  const next=air==='lap'&&first?lapSave():takeAdventure(air)
+  pickSlot(air);state=next;initMana();if(air==='lap'&&first)recharge();awakening=null
  }
  startJourney()
  if(first)story()
@@ -4991,7 +5065,7 @@ function manual(){
  '<div class="line">'+img('journal')+'<span><strong>近くを調べる</strong><small>「しらべる」か E・Enter を押そう。物語を進めるなら、金色の「！」を選ぶと自動で向かうよ。</small></span></div>'+
  '<div class="line">'+img('ICE')+'<span><strong>英語を唱えて世界を変える</strong><small>まずは ICE で川を凍らせよう。つづりを入力して「発動」か Enter。文字パネルでも遊べるよ。敵の大技は英文で反撃！</small></span></div>'+
  '<div class="line">'+img('hourglass')+'<span><strong>敵の攻撃を見きわめよう</strong><small>時間制では入力中も敵が攻撃。残り1秒で ICE を唱えると完全防御！ Esc で一時停止。設定で速さやターン制を選べるよ。</small></span></div>'+
- '<div class="line">'+img('ship')+'<span><strong>島々を巡る全10章の旅</strong><small>地図 M から島の位置を確認。第2章クリアで第3章へ。持ち物の「ギルド」か G で転職や鍛冶、釣りができるよ。</small></span></div>'+
+ '<div class="line">'+img('ship')+'<span><strong>島々を巡る全50話の旅</strong><small>地図 M から島の位置を確認。第2章クリアで第3章へ。第10章を終えると地図から第11〜50話へ。持ち物の「ギルド」か G で転職や鍛冶、釣りができるよ。</small></span></div>'+
  '<div class="line">'+img('hat0')+'<span><strong>村・城・装備</strong><small>V で原野の地図を開き、村や城を選んで歩こう。R の「分岐の旅」では中ボスを倒して七属性の武器を手に入れよう。C で実際の装備と見た目を変更。村の店で試着しよう。L で成長ポイントを使えるよ。</small></span></div>'+
  '<div class="line">'+img('THUNDER')+'<span><strong>弱点と組み合わせ</strong><small>金枠の弱点に合わせると1.6倍、外すと0.65倍。WATER の後に THUNDER で放電、POISON の後に BLAST で起爆！</small></span></div>'+
  '<div class="line">'+img('owl')+'<span><strong>星風の原野でことば探し</strong><small>「自由に探索」または F で原野へ。光る巻物を6つ探して、フクロウを旅の仲間にしよう。同じ巻物をまた調べると、新しい言葉が出てくるよ。草むらでは野生の魔物も出るよ。魔物に触れると戦闘開始！ 金の矢印の反対側から近づくと先手を取れるよ。</small></span></div></div>'+
@@ -9046,7 +9120,7 @@ function trialMove(i){
   if(++t.n<trialAnswers[j].length)return renderSanctum('正解！　'+t.n+' / '+trialAnswers[j].length)
  }
  sealGame=null;recharge();complete('trial'+j);snd('win');emote(0,'cheer');emote(1,'smile')
- reward(sanctuaries[j][1],'仕掛けを解いた！','HPとMPが全回復した。<br>'+islands[j].boss[0]+'が姿を現した！')
+ reward(sanctuaries[j][1],'仕掛けを解いた！','HPとMPが全回復した。<br>'+(lap?lapLooks['lord'+j][0]:islands[j].boss[0])+'が姿を現した！')
 }
 
 // Each island has two walkable regions. Event ids are stable across both save slots.
@@ -9206,7 +9280,7 @@ function islandWalk(x,y,vault){
  return vault||islandRocks.every(([u,v,a,b])=>((x-u)/a)**2+((y-v)/b)**2>=1)
 }
 function monsterWidth(id){
- const m=images[id],s=id.startsWith('encore')||id==='lord7'?385:islandBoss(id)?347:262
+ const m=images[id],s=id.startsWith('encore')||id.startsWith('warden')&&monsters[id][3].length===3||id==='lord7'?385:islandBoss(id)?347:262
  return Math.min(s,s*m.width/m.height)
 }
 function islandActors(add,z,g){
@@ -9235,6 +9309,12 @@ function islandActors(add,z,g){
  }
 }
 function islandHud(){
+ if(activeEpisode()){
+  $('#field').innerHTML=img('letter')+'<span>物語の地図</span>'
+  $('#field').dataset.act='episodes'
+  $('#field').title='第11〜50話　M'
+  return
+ }
  $('#field').innerHTML=img('ship')+'<span>飛空艇の地図</span>'
  $('#field').dataset.act='isles'
  $('#field').title='島と島を移動　M'
@@ -9243,6 +9323,9 @@ function islandHud(){
 function paintIsland(z){
  const {w,h,ox,oy,s}=view,j=islandIndex()
  ctx.drawImage(images['field'+z],ox,oy,s*fieldSize.w,s*fieldSize.h)
+ const route=activeEpisode()
+ if(route)mailSky(route.part)
+ else if(lap)lapSky(z)
  const glints=['#ffe89a','#fff3bd','#ff7737','#e8ffff','#ff662d','#ffd3ef','#9ebdf3','#ffe591']
  if(!reduce.matches)for(let i=0;i<38;i++){
   const up=j===4||j===7,phase=(i*.317+time*(j===6?.65:.04+i%5*.012))%1
@@ -9299,7 +9382,7 @@ function islandInteract(k){
  case 'hunt':if(done('scout'+j))battle('scout'+j);break
  case 'meet'+j:
   if(!done(k)){complete(k);emote(0,'wave')}
-  panel('meet',v.person,'<div class="tale">'+img('villager'+j)+'<p>'+v.call+'</p></div>'+note(done('spark'+j)?goal().label:v.task[0])+buttons(button('favor-'+j,'町の依頼')+button('close','冒険を続ける','ok')));break
+  panel('meet',v.person,'<div class="tale">'+img('villager'+j)+'<p>'+(lap?lapIslands[j].call:v.call)+'</p></div>'+note(done('spark'+j)?goal().label:v.task[0])+buttons(button('favor-'+j,'町の依頼')+button('close','冒険を続ける','ok')));break
  case 'rune'+j:
   if(!done(k)){complete(k);recharge();save();drawStats();snd('win');emote(0,'cheer');emote(1,'cheer')}
   islandEnd(j);break
@@ -9310,17 +9393,23 @@ function islandInteract(k){
 }
 function sagaIntro(){
  const j=islandIndex(),v=islands[j]
- panel('story','第'+(j+3)+'章　'+v.name,img('field'+state.zone,'vista')+'<div class="tale">'+img(dungeon()?'serena':'sol')+'<p>'+stories[state.zone][1]+'</p></div>'+buttons(button('close',goal().label,'ok')))
+ panel('story','第'+(j+3)+'章　'+(lap?lapIslands[j].title:v.name),img('field'+state.zone,'vista')+'<div class="tale">'+img(dungeon()?'serena':'sol')+'<p>'+(lap?lapStories:stories)[state.zone][1]+'</p></div>'+buttons(button('close',goal().label,'ok')))
 }
 function islandEnd(j){
  const v=islands[j],last=j===7
- panel('islandEnd','第'+(j+3)+'章　'+v.name,'<div class="wordRune">'+img('letter')+'<div><small>取り戻した言葉　'+seals()+' / 8</small><strong>'+v.rune+'</strong>'+v.meaning+'</div></div>'+
- '<div class="tale">'+img('villager'+j)+'<p>'+v.end+'</p></div>'+note('HPとMPが全回復した！')+
- buttons(newPost(j+2)+button('isles','飛空艇の地図')+(last?button(done('finale')?'credits':'finishLine',done('finale')?'結末を読む':'最後の一文を書く','ok'):button('depart-'+(j+1),'第'+(j+4)+'章へ進む','ok'))))
+ panel('islandEnd','第'+(j+3)+'章　'+(lap?lapIslands[j].title:v.name),'<div class="wordRune">'+img('letter')+'<div><small>取り戻した言葉　'+seals()+' / 8</small><strong>'+v.rune+'</strong>'+v.meaning+'</div></div>'+
+ '<div class="tale">'+img('villager'+j)+'<p>'+(lap?lapIslands[j].end:v.end)+'</p></div>'+note('HPとMPが全回復した！')+
+ buttons((lap?button('shiroList','シロの日記 '+shiroCount()+' / 10'):newPost(j+2))+button('isles','飛空艇の地図')+(last?button(done('finale')?'credits':'finishLine',done('finale')?'結末を読む':'最後の一文を書く','ok'):button('depart-'+(j+1),'第'+(j+4)+'章へ進む','ok'))))
 }
 // A second seal on the final boss. Both time and turn rules enter the same story input.
 function bossEvent(f){
  if(f.id.startsWith('encore'))return encoreShift(f)
+ if(f.id.startsWith('warden')&&f.m[3].length===3){
+  const n=f.id.slice(6)
+  if(!f.half&&f.hp<=f.m[1]*.68){f.half=true;return 'echoMail'+n+'_0'}
+  if(f.half&&!f.bond&&f.hp<=f.m[1]*.32){f.bond=true;return 'echoMail'+n+'_1'}
+  return
+ }
  if(!f.half&&f.hp<=f.m[1]*(f.id==='lord7'?.68:.5)){
   f.half=true
   if(islandBoss(f.id))return 'phase'+f.id.slice(4)
@@ -9329,9 +9418,10 @@ function bossEvent(f){
  if(f.id==='lord7'&&!f.bond&&f.hp<=f.m[1]*.31){f.bond=true;return 'lastBond'}
 }
 function bossShift(f,id){
- f.stun=id==='lastBond'?3:2
+ const bond=id==='lastBond'||id.startsWith('echoMail')&&f.bond
+ f.stun=bond?3:2
  f.cool=0;f.guard=false
- if(id==='lastBond'){heal(1000);restoreMp();f.charge=2}
+ if(bond){heal(1000);restoreMp();f.charge=2}
  else restoreMp(15)
  if(f.clock)nextBeat(f)
 }
@@ -9344,7 +9434,7 @@ function skyMap(j=clamp(islandIndex(),0,7)){
   const loc=i===islandIndex(),status=done('rune'+i)?'✓':access?i+3:lockIcon
   return button('isle-'+i,'<b>'+status+'</b><span>'+islands[i].town+'</span>','skyPin'+(access?'':' sealed')+(loc?' here':''),'style="left:'+x+'%;top:'+y+'%" aria-label="第'+(i+3)+'章 '+islands[i].town+(loc?' 現在地':'')+'"')
  }).join('')
- panel('skyMap','飛空艇の地図','<div class="skyHeader">'+img('ship')+'<strong>八つの島</strong><span>手紙　'+seals()+' / 8</span></div><div class="skyWrap"><div class="skyChart">'+img('islands')+pins+'<div class="skyShip">'+img('ship')+'</div></div><div id="skyInfo" aria-live="polite"></div></div>'+buttons(button('pages-'+(side?2:1),'第1・2章の地図')+button('guild','ギルド')+button('journal','旅の記録')+waypoints()+button('rail','分岐の旅')),true)
+ panel('skyMap','飛空艇の地図','<div class="skyHeader">'+img('ship')+'<strong>八つの島</strong><span>手紙　'+seals()+' / 8</span></div><div class="skyWrap"><div class="skyChart">'+img('islands')+pins+'<div class="skyShip">'+img('ship')+'</div></div><div id="skyInfo" aria-live="polite"></div></div>'+buttons(episodeLink()+button('pages-'+(side?2:1),'第1・2章の地図')+button('guild','ギルド')+button('journal','旅の記録')+waypoints()+button('rail','分岐の旅')),true)
  skySelect(j)
 }
 function skySelect(j){
@@ -9354,9 +9444,9 @@ function skySelect(j){
  fly.style.left=x+'%';fly.style.top=y+'%'
  for(const b of document.querySelectorAll('.skyPin'))b.setAttribute('aria-pressed',String(b.dataset.act==='isle-'+j))
  const open=areaOpen(z)
- const gate=done('finale')&&j===7?'全10章クリア！':done('rune'+j)?'言葉を取り戻した！':open?'目的地を選んで出発':j?'第'+(j+2)+'章の手紙を取り戻そう':'第2章で時計の針を進めよう'
+ const gate=done('finale')&&j===7?'第1部クリア！':done('rune'+j)?'言葉を取り戻した！':open?'目的地を選んで出発':j?'第'+(j+2)+'章の手紙を取り戻そう':'第2章で時計の針を進めよう'
  const area=i=>{
-  const here=i===state.zone&&!inVale,known=areaOpen(i)
+  const here=i===state.zone&&!inVale&&!activeEpisode(),known=areaOpen(i)
   return button(here?'go':'voyage-'+i,img('field'+i)+'<span><strong>'+regions[i]+'</strong><small>'+(here?'現在地　':known&&cleared(i)?'踏破　':'')+(known?i===24&&done('finale')?'結末を読む':landmark(i)[1]:'未開放')+'</small></span>'+(known?'<b>'+ (here?'進む':'移動')+'</b>':lockIcon),'passage',known?'':'disabled')
  }
  let extras=''
@@ -9367,7 +9457,8 @@ function skySelect(j){
    for(const [k,ic,label] of [['chest','chest','宝箱'],['ore','gem','採掘']])if(!done(k+at))extras+=jump(k,ic,(at===z?'町':'奥')+'の'+label,at)
   }
  }
- $('#skyInfo').innerHTML='<h3>第'+(j+3)+'章　'+v.name+'</h3>'+note(gate)+area(z)+area(z+1)+'<div class="excursions">'+extras+'</div>'
+ if(lap)extras+=button('shiroList',img('journal')+'シロの日記 '+shiroCount()+' / 10','loot')+button('shades',img('book')+'色違い図鑑 '+shadeCount()+' / '+lapSuits.length,'loot')
+ $('#skyInfo').innerHTML='<h3>第'+(j+3)+'章　'+(lap?lapIslands[j].title:v.name)+'</h3>'+note(gate)+area(z)+area(z+1)+'<div class="excursions">'+extras+'</div>'
 }
 function flyKey(e,k){
  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:4,ArrowDown:-4}[k]
@@ -9382,7 +9473,7 @@ function travelIsland(z){
 }
 function detour(k,z){
  if(z<9||!areaOpen(z)||menu!=='skyMap')return
- if(z!==state.zone||inVale)region(z,false);else closePanel()
+ if(z!==state.zone||inVale||activeEpisode())region(z,false);else closePanel()
  const item=actors().find(o=>o.id===k)
  if(item)approach(item)
 }
@@ -9464,7 +9555,7 @@ function journeyLog(){
   const open=areaOpen(islandZone(j)),got=done('rune'+j),solved=done('favor'+j)
   return button('isle-'+j,img(open?'villager'+j:'letter')+'<span><strong>第'+(j+3)+'章　'+v.name+'</strong><small>'+(got?v.rune+'　'+v.meaning:open?'手紙を探そう':'未開放')+(solved?'　／ 依頼 ✓':'')+'</small></span>','line')
  }).join('')
- panel('journal','白紙の手紙',button('postbox',img('letter')+' 旅の絵はがき　'+stampCount()+' / 10','miniTab')+note('取り戻した言葉 '+seals()+' / 8　　町の依頼 '+questTotal()+' / 8')+'<div class="guildList">'+list+'</div>'+
+ panel('journal','白紙の手紙',episodeLink()+button('postbox',img('letter')+' 旅の絵はがき　'+stampCount()+' / 10','miniTab')+note('取り戻した言葉 '+seals()+' / 8　　町の依頼 '+questTotal()+' / 8')+'<div class="guildList">'+list+'</div>'+
   buttons(button('isles','地図')+button('guild','ギルド')+(seals()===8?button(done('finale')?'credits':'finishLine',done('finale')?'結末を読む':'最後の一文','ok'):button('close','冒険に戻る','ok'))),true)
 }
 // Fish bite once per cast. The reel window uses the same timestamp as the visual cue.
@@ -9531,9 +9622,9 @@ function arrange(parts,j){
   ;[order[i],order[k]]=[order[k],order[i]]
  }
  if(order.every((b,i)=>b===i))order.reverse()
- const v=islands[j]
+ const v=islands[j],volume=j<-1?volumes[episodes[-j].part]:null
  phraseTask={parts,order,j,step:0}
- panel('phrase',v?v.person+'の依頼':'最後の一文','<div class="tale">'+img(v?'villager'+j:'letter')+'<p>'+(v?v.ja:'一緒なら、私たちはまったく新しい物語を書ける。')+'</p></div>'+
+ panel('phrase',v?v.person+'の依頼':'最後の一文','<div class="tale">'+img(v?'villager'+j:'letter')+'<p>'+(v?v.ja:volume?volume.ja:'一緒なら、私たちはまったく新しい物語を書ける。')+'</p></div>'+
  '<div id="joined"></div><div class="tiles"></div><div class="note" id="composeHint" role="status">単語を選んで英文を組み立てよう。</div>'+buttons(button('hearLine','音声を聞く')+button('wordHint','次の単語')+button('close','あとで解く'))+(v?note('お礼　80 G ＋ 星鉱石 ×2'):''))
  paintPhrase()
 }
@@ -9550,6 +9641,7 @@ function chooseTile(i){
  if(t.step<t.parts.length){$('#composeHint').textContent='その調子！　'+t.step+' / '+t.parts.length;return}
  const line=t.parts.join(' ')+'.'
  speak(line);phraseTask=null
+ if(t.j<-1){deliverMail(episodes[-t.j]);return}
  if(t.j!==-1){
   if(done('favor'+t.j))return
   state.gold+=80;state.ore=(state.ore||0)+2;state.done['favor'+t.j]=1
@@ -9565,6 +9657,7 @@ function favorResult(j,earned){
 }
 function credits(){
  if(!done('finale'))return
+ if(shiroReady())return shiroCredits()
  const line='Together we can write a whole new story.'
  const replies=islands.filter((_,j)=>done('favor'+j))
  panel('credits','第10章　白紙の魔法使い','<div class="lastSky">'+img('field23')+img('villager7')+img('pipi')+'</div>'+
@@ -9573,8 +9666,8 @@ function credits(){
  '<p>ピピが最後の一通を運んできた。宛名はソルとセレナ。「明日のことは、明日会って決めよう。シロより」</p>'+
  (replies.length?note('返事をくれた仲間　'+replies.map(v=>v.person).join('、')):'')+
  (replies.length===8?'<p class="gold">八通の返事を裏返すと、一枚の招待状になった。今夜は貝がらの港で、みんなそろって星空の下の晩餐会だ。</p>':'')+
- '<h3>全10章クリア　◆　THE END</h3>'+note('Lv. '+level()+'　／　魔法 '+state.casts+' 回　／　町の依頼 '+questTotal()+' / 8')+
- buttons(newPost(9)+button('trail-10','後日譚へ','ok')+button('isles','島を巡る')+button('journal','旅の記録')+button('close','冒険を続ける','ok')))
+ '<h3>第1部　全10章クリア</h3>'+(lap?note('日記を10枚そろえると、もうひとつの結末へ。')+button('shiroList','シロの日記 '+shiroCount()+' / 10'):note('物語は第11話へ。タイトルの「冒険の書」からは2周目も始められるよ。'))+note('Lv. '+level()+'　／　魔法 '+state.casts+' 回　／　町の依頼 '+questTotal()+' / 8')+
+ buttons(episodeLink()+newPost(9)+button('trail-10','後日譚へ','ok')+button('isles','島を巡る')+button('journal','旅の記録')+button('close','冒険を続ける','ok')))
 }
 function sagaAction(cmd,i,k,act){
  switch(cmd){
@@ -9774,7 +9867,7 @@ function skillBar(dual,i){
  const bar=dual?duo.map((d,j)=>button('select-'+j,img(d[1])+spellName(d[0],d[2]),j===i?'active':'')).join(''):
   [...elements,...support].map(j=>button('select-'+j,img(words[j])+'<span>'+spellName(words[j],jp[j])+'</span>','','aria-label="'+jp[j]+'　MP '+mpCosts[j]+'" title="'+jp[j]+'　MP '+mpCosts[j]+'　'+usage[j]+'" data-skill="'+j+'"')).join('')+
   button('palette','補助','moreSkills','title="風・光・育てる・回復と七属性を切り替える"')
- const duoBtn=done('mail')?button('dual',dual?'通常魔法':fight.cool?'あと'+fight.cool+'回':'連携魔法','linkMagic',fight.cool?'disabled':''):''
+ const duoBtn=knowsDuo()?button('dual',dual?'通常魔法':fight.cool?'あと'+fight.cool+'回':'連携魔法','linkMagic',fight.cool?'disabled':''):''
  return (dual?'':'<div id="reactions" role="group" aria-label="今使える属性の組み合わせ"></div>')+'<div class="hot'+(dual?' dual':' seven')+'">'+bar+duoBtn+'</div>'
 }
 // The shortcuts only select a spell. A correct word is still required to spend MP.
@@ -9884,6 +9977,7 @@ function giftedCaster(i){
 }
 function prizeLock(k,i){
  if(!i)return ''
+ if(lapSuit(k,i))return suitLock(i)
  const cost=shopCost(k,i)
  if(cost)return goodsOwned(k,i)?'':(k?'防具屋':'武器屋')+'で購入　'+cost+' G'
  const beaten=miniTotal()
@@ -9897,13 +9991,13 @@ function prizeLock(k,i){
   return beaten>=n?'':'中ボスを'+n+'体撃破　'+beaten+'/'+n
  }
  if(k===2){
-  const locks=['','','',done('slime')||side?'':'若葉スライムを撃破',done('dragon')||side?'':'第1章のボスを撃破',done('forward')?'':'第2章をクリア',beaten>=56?'':'中ボス全56体を撃破']
+  const locks=['','','',done('slime')||side||lap?'':'若葉スライムを撃破',done('dragon')||side||lap?'':'第1章のボスを撃破',done('forward')||lap?'':'第2章をクリア',beaten>=56?'':'中ボス全56体を撃破']
   return locks[i]
  }
- return ['',done('finale')?'':'第10章をクリア',trailCount()?'':'分岐の旅を1編クリア','',allCaches()>=3?'':'分岐の秘宝を3つ集める'][i]
+ return ['',done('finale')||lap?'':'第10章をクリア',trailCount()?'':'分岐の旅を1編クリア','',allCaches()>=3?'':'分岐の秘宝を3つ集める'][i]
 }
 function prizeCount(){
- return closet.reduce((n,items,k)=>n+items.filter((_,i)=>i&&!shopCost(k,i)&&!prizeLock(k,i)).length,0)
+ return closet.reduce((n,items,k)=>n+items.filter((_,i)=>i&&!lapSuit(k,i)&&!shopCost(k,i)&&!prizeLock(k,i)).length,0)
 }
 function prizeNames(){
  return closet.flatMap((items,k)=>items.flatMap(([name],i)=>i&&!shopCost(k,i)&&!prizeLock(k,i)?[name]:[]))
@@ -9925,7 +10019,7 @@ function adventureLinks(){
 }
 let dressing={who:0,slot:0,trial:0,pose:0}
 function prizeGallery(){
- const list=closet.map((items,k)=>'<h3>'+slotNames[k]+'</h3><div class="guildList">'+items.slice(1,shopStart[k]).map(([n,icon],index)=>{
+ const list=closet.map((items,k)=>'<h3>'+slotNames[k]+'</h3><div class="guildList">'+items.slice(1,k===2?suitStart:shopStart[k]).map(([n,icon],index)=>{
   const i=index+1,lock=prizeLock(k,i)
   return button('preview-'+k+'-'+i,img(icon)+'<span><strong>'+n+'</strong><small>'+(lock||'獲得済み　試着する')+'</small></span>'+(lock?lockIcon:'✓'),'line')
  }).join('')+'</div>').join('')
@@ -10640,11 +10734,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.10.0'
+const gameVersion='4.11.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'owl','ルゥの耳だめし','ルゥが仲間になると、英単語を聞いて書き取る練習ができます。「魔法書」から始めよう。')+
+ panel('versions','バージョン情報',row(gameVersion,'letter','全50話の冒険と2周目','第10章の結末か飛空艇の地図から第11話へ。手紙を読み、英語で返事を書いて星の王に会いに行こう。「冒険の書」の2周目にはシロの日記10枚と色違いの敵26体が登場！')+
+ row('4.10.0','owl','ルゥの耳だめし','ルゥが仲間になると、英単語を聞いて書き取る練習ができます。「魔法書」から始めよう。')+
  row('4.9.0','meadow','言葉で変わる原野','集めた単語が景色に現れます。FLOWER で花が咲き、DUCK でアヒルが泳ぎだします。景色が変わる言葉は12語です。')+
  row('4.8.0','scroll','原野のことばが30語に','光る巻物をくり返し調べると、その場所に関係する新しい言葉が出てきます。全部集めると100 G。')+
  row('4.7.0','book','思い出して書こう','正しく書けた単語から、お手本の文字が少しずつ隠れます。間違えたときはお手本が戻ります。「お手本を見る」や設定でいつでも表示できます。')+
@@ -10943,7 +11038,7 @@ function chooseDress(who=0,k=0,trial,pose=0,mode=k>=2?'style':'equip'){
  const selected=closet[k][kit[k]],equipped=current===trial&&(!style||styleOn(who)),lock=trial<0?'':prizeLock(k,trial)
  dressing={who,slot:k,trial,kit,pose,mode}
  const price=shopCost(k,trial)
- const pieces=closet[k].flatMap((entry,i)=>shop?!shopCost(k,i)?[]:[i]:!shopCost(k,i)||goodsOwned(k,i)?[i]:[])
+ const pieces=closet[k].flatMap((entry,i)=>shop?!shopCost(k,i)?[]:[i]:lapSuit(k,i)&&!lap?[]:!shopCost(k,i)||goodsOwned(k,i)?[i]:[])
  if(style&&!shop&&k<2)pieces.unshift(-1)
  const swatches=pieces.map(i=>{
   const name=i<0?'実装備と同じ':closet[k][i][0]
@@ -11262,6 +11357,608 @@ function drawArena(){
  }
 }
 
+// Stops 11–50. Square brackets enclose the word to supply before writing the reply.
+const episodeData=[
+ // II – A continent that never writes back
+ ['霧の岬の郵便局',9,'villager0','ピピが消印のない袋を運んできた。海の向こうで、千通の手紙が一通も開かれずに戻ったという。窓口の札から動詞が抜け落ちている。','Every letter [has] a name','どの手紙にも名前がある','have|having','Every のあとは一つずつ考えるよ。主語が一つなら has。','最初の封筒の名は「エコー」。霧笛がその名を二度繰り返した。','霧笛の船長','rogue0',7],
+ ['こだまの谷',10,'owl','谷底から子どもの声がする。ルゥは首をかしげた。「声を聞くのと、ここにいるのは、同じ音でもつづりが違うぞ」','I can [hear] you','あなたの声が聞こえる','here|hair','hear は聞こえる、here はここ。英語を聞いてから意味も確かめよう。','「きみの声が聞こえる」。同じ返事が一拍遅れて返った。最後に小さなくしゃみが混じった。','反響の梟','rogue2',0],
+ ['名札のない町',11,'villager1','市場では誰もが人を「ぼく」と呼んでいた。ラシは自分の胸から古い名札を外し、ソルの手にのせた。','This is for [you]','これはあなたにあげるよ','your|yours','for のあとに「あなた」を置こう。your は次に名詞が必要だよ。','名札に「きみ」が戻ると、二人分の靴跡が川まで続いた。片方は途中で引き返している。','借り名の蛇','rogue12',1],
+ ['半分の橋',13,'villager2','川の両岸から橋を造っていた二人が、真ん中で手を止めていた。右岸には釘だけ、左岸には板だけ。','We [share] our tools','ぼくらは道具を分け合う','shares|sharing','主語が We なら動詞には s をつけないよ。','板を渡すと向こう岸から釘が来た。橋の真ん中に、雲の高さを測る物差しが立っていた。','板橋の鉄兵','rogue15',10],
+ ['明日の測候所',15,'villager3','毎日「昨日は雪」とだけ告げる予報係。ユキは凍った窓に明日の約束を書いた。「会いに来てくれるかい？」','I [will] come tomorrow','明日、会いに来るよ','did|was','明日の約束には will と動詞の原形を使おう。','霧の中に冠をかぶった小さな影が立った。窓越しに手を振ると、同じ手を振って消えた。','予報の雪男','rogue9',0],
+ ['灯りの地下水路',18,'villager4','ガドが水路の上から灯りを落とした。水面にも船にもない。底から見上げると、船板に金色の輪が引っかかっている。','Look [under] the boat','舟の下を見て','on|in','上なら on、中なら in、下なら under を選ぼう。','輪は大きな鍵の持ち手だった。歯の形は、夜市で売っている小さな家の形。','暗渠の釣り師','rogue1',7],
+ ['影絵の夜市',19,'villager5','夜市の小屋で、影絵の王が役者のせりふをまねている。リラが歌を止めても、誰かの声だけが今も歌い続けている。','Someone is [singing]','誰かが歌っている','sing|sings','今まさにしていることは is と動詞の ing 形で表せるよ。','幕の裏には誰もいなかった。影の王だけが、口を開けたまま小さく息をしている。','幕間の毒茸','rogue5',10],
+ ['問いの博物館',21,'villager6','「なぜ」「いつ」「どこで」。問いだけが展示された部屋。ノエがひとつだけ空の額を見つけた。人をたずねる言葉がない。','[Who] sent this','誰がこれを送ったの？','When|Where','誰なら Who、いつなら When、場所なら Where だよ。','額の裏に差出人の名が現れた。夜市の影も、谷の声も、まだ子どものこだまの王だった。','質問の蜂','rogue10',9],
+ ['鐘の止まった都',16,'villager7','「どうしてまだ待ってるの？」シロが門に呼びかける。鐘の内側に爪で刻んだ返事がある。「だって、約束をしたから」','I wait [because] I care','大切に思っているから待つんだ','but|or','理由をあとから続けるときは because。','鐘の中に千通の控えがあった。町が届かないと嘆いた手紙は、どれも王が町へ出したものだった。','沈黙の巨亀','rogue14',6],
+ ['返事の塔',24,'villager7','返事を一度ももらえなかった王は、誰かの言葉しか話せなくなっていた。王が尋ねる。「そこに誰かいる？」今度は、こちらから答えよう。','[It] is me','ぼくだよ','He|They','自分だと伝えるときは It is me。ふだんは It’s me とも言うよ。','塔の影がひび割れた。その下で、答えをまねるしかなかった口が、自分の言葉を探しはじめた。','こだまの王','lord6',8],
+ // III – The train across the night
+ ['片道だけの切符',11,'villager1','線路の先には、行き先が空白の改札。ラシが大人用の切符を二枚と、小さな切符を一枚、窓口へ差し出した。','We need three [tickets]','切符が三枚必要です','ticket|ticketing','数が三つなので、数えられる名詞の最後に s をつけよう。','エコーの切符にだけ「降りる駅は自分で決める」と印字された。車掌の名はユラ。','改札の砲兎','rogue13',6],
+ ['眠らない食堂車',17,'villager4','食堂車のガドは油だらけの手で鍋を抱えている。火は強いのにスープは冷たい。まず腹ぺこのエコーにパンを頼もう。','May I [have] some bread','パンをいただけますか？','has|had','May I のあとは動詞の原形。丁寧にお願いできるよ。','パンの湯気だけはまっすぐ上がった。冷たいのは鍋の中の時間だけだ。','煤けた獅子','rogue7',1],
+ ['窓辺の逆さ時計',16,'villager3','窓の外を雪が下から上へ流れる。時計は一分ずつ戻っている。ユキが座席の下から二つ目の時計を引っ張り出した。','This clock is [slower]','この時計のほうが遅い','slowest|slowly','二つの速さを比べるときは slow に er をつけるよ。','遅い方の時計だけが列車の時間と合った。裏蓋に「夜明けまであと七駅」とある。','逆針の騎士','rogue15',7],
+ ['一番長いトンネル',12,'owl','トンネルに入ってから、窓の自分がひとつ年を取った。ルゥが地図を広げた。三本のうち、いちばん長い道を走っている。','It is the [longest]','それがいちばん長い','long|longer','三つ以上の中でいちばんは the と最上級。long に est をつけよう。','真っ暗な窓に、反対から走ってくる列車の灯りが映った。','岩壁の飛竜','rogue4',9],
+ ['すれ違いの駅',9,'villager0','向こうの列車には、まだ船長になる前のミナが乗っている。駅員が赤い旗を振った。二つの列車を同時に止めよう。','[Both] trains stop','両方の列車が止まる','Each|Every','二つとも、なら Both。あとの trains も複数形だね。','幼いミナが窓から紙飛行機を飛ばした。中には、誰もいない運転席の絵が描いてあった。','赤旗の船長','rogue0',10],
+ ['消えた運転士',22,'villager6','乗務員名簿にユラの名しかない。客車のどこかに運転士がいるはずだ。ノエが全員に尋ねて回る。','Has [anyone] seen her','誰か彼女を見かけましたか？','anything|anywhere','探すのは人なので anyone。物なら anything、場所なら anywhere。','一人だけうなずいた。エコーが指した鏡に、運転席で眠るユラの姿が浮かんだ。','手鏡の魔女','rogue5',0],
+ ['流れ星の分岐器',23,'pipi','鏡の中のレバーは左右逆。ピピが飛んで行く先に、崩れた線路が見える。「次の星が落ちる前に曲がって！」','Turn [before] the star falls','星が落ちる前に曲がって','after|until','before はその出来事よりも前、after はあとだよ。','列車の最後尾を星がかすめた。白い光の中に、切符を握ったまま眠る乗客の夢が見えた。','星狩りの虎','rogue3',1],
+ ['夢の荷物棚',14,'villager2','棚から落ちた夢が森になった。メルの足もとで、小さな芽が雨を待っている。乗客が眠っているあいだだけ育つ森だ。','Trees grow [while] we sleep','眠っている間に木が育つ','during|from','主語と動詞が続く「〜の間」は while。during のあとは名詞だよ。','最後の木に鍵が実った。札には「夢を終える係」。ユラは何年も乗客の夢を守っていた。','夢喰いの蛇','rogue12',8],
+ ['夜明け前の合図',19,'villager5','眠る人を無理に起こしたくないとユラは言った。リラが小さな笛を差し出す。聞こえた人から窓を開けてもらおう。','We wave [if] it rings','鳴ったら手を振るよ','So|But','「もし〜なら」という条件を if のあとに続けよう。','窓がひとつ、またひとつ開く。最後の窓でユラが手を振った。列車の影だけが、夜に取り残された。','夜警の雷鳥','rogue2',6],
+ ['真夜中の終着駅',20,'villager7','影は車輪に絡みつき、終わらない夜を望んでいた。「朝になれば、夢でしか会えない人が消える」。シロは切符の裏にその人の名を書いた。','We can [meet] again','ぼくらはまた会える','met|meeting','can のあとには原形の meet。met は過去形だよ。','車掌の笛が鳴った。眠りの番人は客車を離れ、乗客ひとりひとりのお守りになった。','永夜の車掌','epic3',10],
+ // IV – The drowned score
+ ['潮の引いた劇場',9,'villager5','リラの楽譜は水にぬれているのに、音符だけが乾いていた。浜辺の劇場では、何百もの貝が幕開けを待っている。','The sea [was] quiet','海は静かだった','were|be','ひとつの海について過去を語るから was だよ。','耳を当てた貝から、小さな拍手が聞こえた。舞台は波のはるか下に続いている。','潮待ちの大公','rogue8',7],
+ ['泡のエレベーター',10,'villager0','ミナの船の底から、丸い泡がひとつずつ降りていく。海の底まで息がもつだろうか。ミナは泡に頭を入れて笑った。','We [can] breathe here','ここでは息ができる','are|have','「できる」は can。後ろは動詞の原形 breathe だよ。','泡の中は空気でいっぱいだった。海底の街では誰もが声を出さずに手だけで話していた。','泡を割る針','rogue10',1],
+ ['声を預かる銀行',21,'villager6','ノエが銀行の帳簿を指した。街の人が歌声を預けると、代わりに海を鎮める真珠がもらえるらしい。引き出した人は一人もいない。','They [gave] us pearls','彼らはぼくらに真珠をくれた','give|giving','もう受け取った出来事だね。give の過去形は gave。','真珠を透かすと歌い手の顔が浮かんだ。最後の一粒にリラの母が映っている。','真珠の番竜','rogue4',9],
+ ['三つの貝の鍵',12,'pipi','声を取り戻すには、赤、青、白のどれかを選ばなくてはならない。ピピのくちばしが一番小さな貝のそばで止まった。','[Which] shell is hers','どの貝が彼女のもの？','Who|When','決まった中からどれかを選ぶなら Which。hers は「彼女のもの」。','白い貝の小さな傷。幼いリラが遊んでいてつけたものだった。ふたを開けると母の鼻歌がこぼれた。','貝殻の兵士','rogue6',6],
+ ['海藻の子守歌',13,'villager2','海藻が子守歌に合わせて体を左右に揺らす。メルは根もとから切れそうな一本を両手で支え、静かに歌い返した。','She sings [softly]','彼女はやさしく歌う','soft|softness','歌う様子を説明する言葉は副詞の softly。','海藻は海面まで伸びた。先端で眠っていた小さな鯨が、寝ぼけたまま大きなくしゃみをした。','海草の大蛇','rogue12',10],
+ ['鯨のくしゃみ',15,'villager3','くしゃみの勢いで海が雪のような泡に包まれた。ユキは迷子の子鯨を群れまで送るため、足りない音符を数え直す。','How [many] notes are missing','音符はいくつ足りないの？','much|long','ひとつずつ数えられる notes には How many を使うよ。','足りないのはひとつ。でも、どの真珠の音も譜面の穴には収まらなかった。','白波の巨人','rogue9',0],
+ ['ひと息ぶんの空白',14,'villager5','リラは一度も息を継がずに笛を吹いて顔を真っ赤にした。そこに必要なのは音だろうか。セレナが譜面に小さな休符を書いた。','We need [a] rest','ひと休みしよう','an|many','rest の最初の音は子音。ひと休みは a rest だよ。','みんなで一拍だけ黙ると、何年も聞こえなかった底の声が届いた。「重いよ」','せっかち梟','rogue2',7],
+ ['沈んだ指揮台',18,'villager4','海底を押さえつけているのは巨大な石の指揮台だった。ガドがてこをかけ、ソルは隙間に潜りこんだ。','Help me [lift] it','持ち上げるのを手伝って','lifts|lifted','Help me のあとに何を手伝うかを動詞の原形で続けよう。','指揮台の下で、子鯨の母が千人分の声を背負っていた。一人で海を鎮めてきたのだ。','珊瑚の大亀','rogue14',8],
+ ['千人の息継ぎ',19,'villager5','歌声を返せば嵐になる。顔を見合わせる街の人たちに、リラは楽譜を千枚に分けて渡した。「順番なら、息が続くよ」','We [take] turns','ぼくらは交代でする','taking|takes','「交代する」は take turns。主語は We だね。','千の真珠が割れた。誰かが休むと次の誰かが歌い出す。最後まで声を返さない一粒が、黒く膨らんだ。','黒潮の獅子','rogue7',6],
+ ['深海の指揮者',20,'villager5','黒い真珠の中で、かつての指揮者が腕を振っていた。「違う音が混じるのが怖かった」。リラはわざと、母の歌より少しだけ高く歌った。','Let [them] sing','みんなに歌わせて','they|their','Let のあとには目的格の them。その次は動詞の原形だよ。','指揮棒が降りた。指揮者が初めて客席に座る。千とひとり目の歌声は、驚くほど低い声だった。','深海の指揮者','lord5',1],
+ // V – Where the stars go home
+ ['もう一人のソル',23,'villager7','空の穴から「助けて」とソルの声がした。隣にいるソルは口を閉じている。シロが白紙に星を描くと、星の向こうで小さな手が動いた。','That voice is [mine]','あの声はぼくのものだ','my|me','あとに名詞を置かず「ぼくのもの」と言うなら mine。','穴の向こうにいたのは初めて魔法を使う日のソル。凍らない川の前で、ひとりで立ち尽くしている。','星影の虎','rogue3',9],
+ ['川を渡れなかった日',10,'owl','ルゥが静かに羽を広げる。「覚えているかい。成功した日だけが旅をつくるわけじゃない」。冷たい水に何度も試したつづりが浮かぶ。','I [tried] again','ぼくはもう一度試した','tryed|tries','try の過去形は y を i に替えて ed。','小さなソルは濡れた靴のまま立ち上がった。その足もとで川の水がほんの少しだけ凍った。','薄氷の狐','lord3',0],
+ ['名前を持たない星',21,'villager6','ノエが星図を開いた。失敗した魔法が名もない星になっている。何千もの書きかけの言葉が、今にも空から落ちそうだ。','Each star [has] a story','星には一つずつ物語がある','have|are','Each は一つずつ。後ろの名詞と動詞も単数の形にしよう。','最初の星に「もう一度」と名をつけた。星図の端に、セレナの字で書かれた小さな星が光った。','星図の魔女','rogue5',7],
+ ['セレナの白い杖',16,'villager3','セレナが最初に覚えた回復魔法は自分の傷に効かなかった。誰かが痛がっているときにだけ光る杖。「今度は、わたしが頼んでもいい？」','Could you [help] me','手伝ってくれませんか？','helped|helping','Could you と動詞の原形で、相手に丁寧に頼めるよ。','ソルが杖を支え、セレナが回復の言葉を唱えた。杖の白い木肌に、二人の手の跡が残った。','白杖の番狼','epic2',10],
+ ['折れた道しるべ',13,'villager2','星の帰り道を示す木が倒れていた。根の下に「冒険を終えると友だちに会えなくなる」と書いた小さな紙。セレナはポケットにしまった。','We are [still] friends','ぼくらは今も友だちだ','yet|soon','前から今も続いているなら still を使おう。','木は横倒しのまま芽を出した。枝の一本一本が、今までに通ってきた町の方角を示していた。','倒木の森王','lord2',0],
+ ['明日行きの郵便袋',11,'pipi','ピピが翼を広げても、袋が重くて浮き上がれない。中には、出会った人たちが未来の自分に書いた手紙がぎっしり詰まっている。','I will [carry] half','半分はぼくが運ぶよ','carried|carrying','今決めたことを伝える will。後ろの carry は原形だよ。','二人で持つと袋はふわりと浮き、星の道を飛んでいった。手紙を追いかけて一番古い鈴が鳴りはじめた。','砂時計の番竜','rogue11',1],
+ ['ふたつの鈴の丘',14,'villager7','丘の上で、シロとリンが花の世話をしている。ふたつの鈴が同時に鳴った。空の端から、文字をひとつずつ食べる大きな影が近づいてくる。','We [heard] two bells','ぼくらは鈴をふたつ聞いた','hear|heared','hear の過去形は heard。最後は d だけだよ。','影が食べるのは最後の句点。そのたびに、終われなかった物語が最初の行へと引き戻されていく。','句点喰い','rogue12',8],
+ ['終わらない一行',22,'villager6','ノエは同じ本を何度も読み始めていた。セレナが本を閉じる。「いちど、声に出して結末まで読んでみよう」','Please read [aloud]','声に出して読んでください','allowed|alone','aloud は声に出して。音の似た allowed は「許された」だよ。','本が静かになった。巻末の署名はソルとセレナ。影を生んだのは、まだ一緒に旅をしたい二人の願いだった。','行間の司書','lord6',6],
+ ['最後のたき火',17,'villager4','旅の仲間が火を囲み、食器を片づけずにいる。ガドが温かいスープをつぎ足した。「帰ったら、あんたらは何をする？」','We [want] to write','ぼくらは書きたい','wants|wanted','今の気持ちは want。やりたいことは to と原形で続けよう。','「旅の話を、まだ会ったことのない人に書くよ」。答えると、影は星を集めて最後の扉をつくった。','残り火の将','rogue15',7],
+ ['星の帰る家',24,'villager7','扉の前には、幼い二人の影がひとつになった星の王がいた。「おしまいって書いたら、ぼくらは消えるの？」ソルとセレナは最初の一冊を王に渡した。','This is [our] story','これはぼくらの物語だ','ours|us','story という名詞の前には our。名詞なしなら ours だよ。','「読み終わったら、今度はきみが誰かに話して」。王が最後の句点を返すと、ふたりの小さな影は本を抱えて川岸へ駆けていった。','星綴りの王','lord7',8]
+]
+
+// The four routes share the walking, casting and combat systems. The episode number and
+// its four checkpoints belong to the current book, independently of the original 25 regions.
+const volumes=[
+ ['返事のない大陸','Every word you share will find someone who needs it','あなたが届けるどんな言葉も、それを必要としている誰かに届く。','こだまの王は初めて「ありがとう」と返した。王冠を外した少年の名はエコー。金の鈴が鳴ると、彼の足もとに線路が一本延びた。','I hear you','あなたの声が聞こえる','I am here','ぼくはここにいる'],
+ ['夜を渡る列車','Even the longest night ends when we welcome morning together','どんなに長い夜も、みんなで朝を迎えれば終わる。','ユラが終着駅の扉を押すと、朝焼けが客車いっぱいに流れ込んだ。降りる客の中に、濡れた楽譜を抱えたリラがいた。','Let us go','さあ行こう','The sun is up','太陽が昇った'],
+ ['海の底の楽譜','Listen to the quiet voices and let their songs rise','小さな声に耳を傾け、その歌を響かせよう。','海が一斉に息を吐いた。ひとつずつ違う声が、ひとつの歌になった。最後の音が空に穴を開け、その向こうからソルの声がした。','Sing with me','一緒に歌って','We can breathe','ぼくらは息ができる'],
+ ['星の帰る家','Our story lives on whenever we tell it to others','誰かに語るたび、ぼくらの物語は生き続ける。','星の消えた空に、窓の明かりがひとつずつ灯る。ソルとセレナは最初の川岸に小さな郵便局を開いた。最初のお客は、自分の名をようやく書けた子だった。「宛先は？」とピピ。「明日のぼく！」','Open the last door','最後の扉を開けて','We are home','ただいま']
+].map(([title,line,ja,end,...seals])=>({title,words:line.split(' '),ja,end,seals}))
+
+// Each stop has an opening, a sentence with a single gap, distractors, a teaching hint,
+// a consequence, and an opponent. The same sentence is first understood and then written.
+const episodes={}
+episodeData.forEach(([title,zone,who,intro,phrase,ja,wrong,tip,end,foe,sprite,element],i)=>{
+ const n=i+11,part=Math.floor(i/10),index=i%10,boss=index===9,id='warden'+n
+ const answer=phrase.match(/\[(.+?)\]/)[1],line=phrase.replace('['+answer+']',answer)
+ const options=wrong.split('|');options.splice((i*7+part+1)%3,0,answer)
+ const v=volumes[part],word=v.words[index]
+ episodes[n]={n,title,zone,who,intro,line,ja,ask:phrase.replace(/\[.+?\]/,'____'),options,answer,tip,end,foe,id,boss,part,index,word}
+ const weak=elements.indexOf(element),cycle=[element]
+ if(boss)cycle.push(elements[(weak+3)%7],elements[(weak+5)%7])
+ art[id]=art[sprite]
+ const level=25+Math.floor(i/2)
+ monsters[id]=[foe,(boss?2020:880)+i*(boss?27:16),45+Math.floor(i*.7),cycle,level,boss?410:110+i*3,boss?400:90+i*2,boss?['声の洪水','真夜中の汽笛','無音の波','星の終止符'][part]:raidMoves[sprite.startsWith('rogue')?+sprite.slice(5):i%16]]
+ reversals[id]=sentences[reversalId(id)]=wardLines[weak]
+ sentences['verse'+n]=episodeSentence(line,ja,'手紙の封印がほどけた！')
+ if(boss)for(const j of [0,1])sentences['echoMail'+n+'_'+j]=episodeSentence(v.seals[2*j],v.seals[2*j+1],'みんなの返事が届いた！')
+})
+// Tint only the background. The original sprites, camera and walkable area stay in world space.
+const mailLight=[['#a9c8ef','#ffe6bd'],['#515493','#dcadce'],['#5cc7ee','#a9eadf'],['#b495fe','#ffd188']]
+function mailSky(part){
+ const {w,h}=view,light=ctx.createLinearGradient(0,0,0,h)
+ light.addColorStop(0,mailLight[part][0]);light.addColorStop(1,mailLight[part][1])
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=light;ctx.fillRect(0,0,w,h)
+ ctx.globalCompositeOperation='screen';ctx.lineWidth=1;ctx.strokeStyle='#d8ffff87'
+ if(part===2)for(let i=0;i<22;i++){
+  const t=reduce.matches?0:time
+  ctx.beginPath();ctx.arc(w*((i*.618)%1)+8*Math.sin(t+i),h*(1-(i*.413+t*.041)%1),2+i%6,0,Math.PI*2);ctx.stroke()
+ }
+ if(part===1||part===3)for(let i=0;i<44;i++){
+  ctx.fillStyle=i%3?'#ffebbaaa':'#ffffffcc'
+  ctx.fillRect(w*((i*.618)%1),h*((i*i*.113)%1)*.42,1+i%2,1+i%2)
+ }
+ ctx.restore()
+}
+function episodeSentence(line,ja,effect){
+ const text=line.toUpperCase()
+ return Object.assign(['',text.split(' ').map(w=>w[0]+'_'.repeat(w.length-1)).join(' '),text,'「'+ja+'」　英文を入力しよう',effect],{whole:true,mark:ja.endsWith('？')?'?':'.'})
+}
+const episodeOpen=n=>!!episodes[n]&&done('finale')&&(n===11||done('sent'+(n-1)))
+const episodeNext=()=>Object.values(episodes).find(e=>!done('sent'+e.n))?.n??50
+function presentEpisode(s){
+ const e=episodes[s.episode]
+ return e&&s.done.finale&&!s.town&&!s.inVale&&e.zone===s.zone&&(e.n===11||s.done['sent'+(e.n-1)])?e:null
+}
+const activeEpisode=()=>presentEpisode(state)
+const journeyNumber=s=>presentEpisode(s)?'第'+s.episode+'話':'第'+chapter(s.zone)+'章'
+function clearEpisodes(s){
+ delete s.episode
+ for(const e of Object.values(episodes))for(const id of episodeKeys(e))delete s.done[id]
+}
+const episodeKeys=e=>['readMail'+e.n,'verse'+e.n,e.id,'sent'+e.n]
+const episodeLink=()=>done('finale')?button('episodes',done('sent50')?'第11〜50話の記録':'第'+episodeNext()+'話へ　物語の続き','ok'):''
+const mailHeight=e=>[705,1040,805,940][e.index%4]
+function episodeGoal(e){
+ const [read,verse,foe,sent]=episodeKeys(e)
+ const y=mailHeight(e)
+ if(!done(read))return {id:read,label:'手紙の空欄を解こう',x:780,y}
+ if(!done(verse))return {id:verse,label:'返事を英文で書こう',x:1360,y:y<850?1080:718}
+ if(!done(foe))return {id:foe,label:e.foe+'を倒そう',x:1775,y:900}
+ return {id:sent,label:done(sent)?'旅の続きを選ぼう':e.boss?'最後の一文を組み立てよう':'手紙を届けよう',x:2210,y:825}
+}
+function episodeActors(add,e,g){
+ const [read,verse,foe,sent]=episodeKeys(e)
+ add('camp','camp',345,705,118,'たき火で休む','flame')
+ add(read,e.who,780,mailHeight(e),155,'手紙を読む','npc')
+ if(done(read))add(verse,done(verse)?'through':'journal',1360,e.index%2?718:1080,132,'英文の封印','portal')
+ if(g.id===foe)add(foe,foe,g.x,g.y,monsterWidth(foe),e.foe,'mob')
+ if(g.id===sent)add(sent,'pipi',g.x,g.y,137,'ピピに届ける','bird')
+}
+function episodeMap(part){
+ if(!done('finale'))return
+ if(!Number.isInteger(part))part=episodes[done('sent50')?50:episodeNext()].part
+ const volume=volumes[part]
+ if(!volume)return
+ const list=Object.values(episodes).filter(e=>e.part===part)
+ const tabs=volumes.map((v,i)=>button('episodes-'+i,(i*10+11)+'〜'+(i*10+20)+'話',i===part?'ok':'btn','aria-pressed="'+(i===part)+'"')).join('')
+ const stops=list.map(e=>{
+  const open=episodeOpen(e.n),won=done('sent'+e.n)
+  return button('tripMail-'+e.n,img('field'+e.zone)+'<span><strong>'+e.n+'　'+e.title+'</strong><small>'+(won?'✓ '+e.word:open?episodeGoal(e).label:'第'+(e.n-1)+'話のあと')+'</small></span>'+(!open?lockIcon:e.boss?img(e.id):''),'line',open?'':'disabled')
+ }).join('')
+ const next=list.find(e=>episodeOpen(e.n)&&!done('sent'+e.n))
+ panel('episodes','第'+(part+2)+'部　'+volume.title,'<div class="volumeTabs">'+tabs+'</div>'+
+  '<div class="mailWords"><small>集めた言葉　'+list.filter(e=>done('sent'+e.n)).length+' / 10</small><span lang="en">'+list.map(e=>done('sent'+e.n)?e.word:'＿').join(' ')+'</span></div>'+
+  (next?button('tripMail-'+next.n,'第'+next.n+'話　'+next.title+'へ','ok'):done('sent'+list[9].n)?button('letterEnd-'+list[9].n,'この部の結末を読む'):'')+
+  '<div class="mailStops">'+stops+'</div>'+buttons(button('isles','第1部の地図')+button('close','冒険に戻る')),true)
+}
+function departMail(n){
+ if(!episodeOpen(n))return
+ const e=episodes[n]
+ if(done('sent'+n))return mailEnd(e)
+ region(e.zone,false,n)
+ readMail(e)
+}
+function readMail(e){
+ const solved=done('readMail'+e.n)
+ panel('mailQuiz','第'+e.n+'話　'+e.title,'<div class="tale">'+img(e.who)+'<p>'+e.intro+'</p></div>'+
+  '<div class="shiroPage" lang="en">'+(solved?e.line:e.ask)+(e.ja.endsWith('？')?'?':'.')+'<small lang="ja">'+e.ja+'</small></div>'+
+  (solved?note(e.tip):'<div class="mailChoices">'+e.options.map((w,i)=>button('replyMail-'+i,w)).join('')+'</div><div class="note" id="mailTip" role="status">空欄に合う言葉を選ぼう</div>')+
+  buttons(button('voiceMail-'+e.n,'英語を聞く')+(solved?button('go',episodeGoal(e).label,'ok'):button('close','歩いてみる'))))
+}
+function mailInteract(k){
+ const e=activeEpisode()
+ if(!e||k==='camp')return false
+ if(k==='readMail'+e.n)readMail(e)
+ else if(k==='verse'+e.n&&done('readMail'+e.n)){
+  if(done(k))toast(e.line+'.　'+e.ja)
+  else startCast(k)
+ }else if(k==='sent'+e.n&&done(e.id)){
+  if(done(k))mailEnd(e)
+  else if(e.boss)arrange(volumes[e.part].words,-e.n)
+  else deliverMail(e)
+ }else return false
+ return true
+}
+function deliverMail(e){
+ if(!e||activeEpisode()!==e||!done(e.id)||done('sent'+e.n))return
+ recharge();complete('sent'+e.n);snd('win');emote(0,'cheer');emote(1,'cheer')
+ mailEnd(e)
+}
+function mailEnd(e){
+ if(!e||!done('finale')||!done('sent'+e.n))return
+ const v=volumes[e.part]
+ panel('mailEnd','第'+e.n+'話　'+e.title,'<div class="lastSky">'+img('field'+e.zone)+img(e.who)+img('pipi')+'</div>'+
+  '<div class="heroic">'+(e.boss?v.words.join(' ')+'.':e.word)+'</div>'+note(e.boss?v.ja:'第'+(e.part+2)+'部の言葉　'+(e.index+1)+' / 10')+
+  '<p>'+e.end+'</p>'+(e.boss?'<p>'+v.end+'</p>':'')+
+  '<details class="mailReview"><summary>手紙と英文を読み返す</summary><p>'+e.intro+'</p><div class="shiroPage" lang="en">'+e.line+(e.ja.endsWith('？')?'?':'.')+'<small lang="ja">'+e.ja+'</small></div>'+note(e.tip)+button('voiceLetter-'+e.n,'手紙を聞く','miniTab')+'</details>'+
+  (e.n===50?'<h3>全50話クリア　◆　THE END</h3>'+note('Lv. '+level()+'　魔法 '+state.casts+' 回　旅で集めた言葉 40 / 40'):'')+
+  buttons((e.n<50?button('tripMail-'+(e.n+1),'第'+(e.n+1)+'話へ','ok'):button('isles','最初の島々へ','ok'))+button('voiceMail-'+e.n,'英語を聞く')+button('episodes-'+e.part,'話を選ぶ')+button('close','冒険に戻る')))
+}
+function episodeAction(cmd,i){
+ const e=activeEpisode()
+ switch(cmd){
+ case 'episodes':episodeMap(i);break
+ case 'tripMail':departMail(i);break
+ case 'letterEnd':mailEnd(episodes[i]);break
+ case 'replyMail':
+  if(!e||menu!=='mailQuiz'||done('readMail'+e.n))break
+  if(e.options[i]!==e.answer){snd('bad');$('#mailTip').textContent=e.tip;break}
+  complete('readMail'+e.n);snd('good');readMail(e);break
+ case 'voiceLetter':if(episodeOpen(i)&&done('sent'+i))speak(episodes[i].line+sentences['verse'+i].mark,true);break
+ case 'voiceMail':if(episodeOpen(i))speak((menu==='mailEnd'&&episodes[i].boss?volumes[episodes[i].part].words.join(' '):episodes[i].line)+'.',true);break
+ default:return false
+ }
+ return true
+}
+
+// One entry per island, in story order. The first two pages are in second-lap.js.
+// The diary is a memory. The party follows the letter after the events it describes.
+const lapIslands=[
+ {
+  title:'波の消印',intro:'封筒から波の音がする。ピピが翼をすぼめた。「この手紙、一度だけ海に落としたんだ。あの子が拾ってくれた」',
+  call:'霧の中で、白い帽子の子が灯台に登っていったよ。あの日と同じように灯をともせば、あの子の足跡が見えるかもね。',
+  scene:'階段には小さなぬれた足跡。どれも、海の底から灯台へ向かっている。',
+  end:'ミナは封筒の塩をそっとぬぐった。「拾った手紙を、あの子は砂の国まで追いかけて返したんだよ」',
+  at:[1010,1050],
+  en:['The bird dropped a letter into the sea.','I jumped in and caught it.','My name was on it.'],
+  ja:['鳥が海に手紙を落とした。','ぼくは飛びこんで、それをつかまえた。','ぼくの名前が書いてあった。'],
+  ask:'シロが海でつかまえたものは？',picks:['白い帽子','鳥','手紙'],answer:2,tip:'caught it の it は、前の文で海に落ちたものだよ。',
+  path:['THE TIDE GOES OUT','THE TIDE WENT OUT','潮が引いた'],
+  seal:['THE SEA IS CALM','THE SEA WAS CALM','海は穏やかだった'],
+  phase:['THE WAVES STOP','THE WAVES STOPPED','波は止まった'],
+  tint:['#ffb2a5','#b6dffa','#bbaee8'],
+  scout:['夕凪のカニ',-58,1.2,1,7],lord:['深紅の潮王',142,1.3,1],boss:[[9,10],'赤潮の渦',1],
+  suits:[['夕凪の衣','#ee928c'],['深紅の衣','#b72f50']]
+ },
+ {
+  title:'ふた組の足跡',intro:'砂漠に細い一本道がある。ピピの足と、とんがり靴。よく見ると、道はところどころで輪っかになってる。',
+  call:'あのふたり、けんかしてたんだ。「届けさせて」「まだ読めない」ってね。風で砂を払ってみよう。続きを知りたいだろ？',
+  scene:'砂の渦の真ん中に、鳥と子どもが並んで座ったあとがある。小さな水筒がひとつ。',
+  end:'「結局、水を半分ずつ飲んだっけ」とピピ。「手紙は明日でいいって約束したんだ」',
+  at:[1695,910],
+  en:['I gave the letter back to the bird.','We sat by the well.','He gave me half of his water.'],
+  ja:['ぼくは鳥に手紙を返した。','ぼくらは井戸のそばに座った。','鳥は自分の水を半分くれた。'],
+  ask:'水を分けてくれたのはだれ？',picks:['鳥','ラシ','シロ'],answer:0,tip:'He gave me は「あの子がぼくにくれた」。一緒に座った相手はだれかな？',
+  path:['THE WELL FILLS UP','THE WELL FILLED UP','井戸が満水になった'],
+  seal:['WE GO DOWNSTAIRS','WE WENT DOWNSTAIRS','ぼくらは階段を下りた'],
+  phase:['THE SAND GETS HARD','THE SAND GOT HARD','砂が固くなった'],
+  tint:['#f3bddc','#ffe5ad','#91abf1'],
+  scout:['青銅の石兵',148,1.15,.95,9],lord:['月砂の大蠍',190,1.25,1.1],boss:[[1,7],'砂時計の針',3],
+  suits:[['青銅の衣','#3b9892'],['月砂の衣','#777cbf']]
+ },
+ {
+  title:'ふたつの植木鉢',intro:'里の入口に小さな鉢がふたつ。片方には白い花。もう片方には、丸い石ころがひとつだけ。',
+  call:'白い帽子の子が、友だちとけんかして、ふたりの花を抜いちゃったんだ。土の下にまだ種があるよ。手を貸して！',
+  scene:'大樹の幹に幼い字で「リンとシロ」と彫ってある。片方だけ消しかけた跡がある。',
+  end:'石ころを押しのけて芽が出た。「リンが水をあげてたの。ふたり分、毎朝ね」とメル。',
+  at:[1370,888],
+  en:['Rin and I had a fight.','I pulled out both flowers.','Rin kept the seeds.'],
+  ja:['リンとぼくはけんかをした。','ぼくは花をふたつとも抜いた。','リンは種をとっておいた。'],
+  ask:'リンがとっておいたものは？',picks:['花びら','種','石ころ'],answer:1,tip:'kept は keep の過去形。最後の文の seeds に注目しよう。',
+  path:['THE SEEDS GROW','THE SEEDS GREW','種から芽が出た'],
+  seal:['THE ROOTS LOOSEN','THE ROOTS LOOSENED','根がほどけた'],
+  phase:['THE TREE HEALS','THE TREE HEALED','木は元気になった'],
+  tint:['#ffcd9e','#c6f0aa','#98bada'],
+  scout:['若葉の番狼',96,1.6,1.2,1],lord:['紫苑の森王',165,1.5,1],boss:[[10,6],'眠りの花粉',3],
+  suits:[['若葉の衣','#80be4d'],['紫苑の衣','#8b5ab3']]
+ },
+ {
+  title:'窓に書いた返事',intro:'ユキの家の窓に、外からだと逆さまになる文字が並んでいる。セレナがそっと息をかけた。',
+  call:'あの子が「ごめんね」を練習した窓だよ。鏡みたいな湖を渡ってごらん。最後に何を書いたか、読めるはずさ。',
+  scene:'氷には一行だけ文字が映っている。最後の三文字は、袖で何度もこすったせいで読めない。',
+  end:'「リンに会いたい」。湖面に映る字を読んで、ピピは封筒を抱きしめた。「ふたりとも同じことを思ってたのか」',
+  at:[960,1045],
+  en:['I wrote a note on the window.','The sun came out.','My words were gone before lunch.'],
+  ja:['ぼくは窓に短い手紙を書いた。','太陽が顔を出した。','昼ごはんの前に、ぼくの言葉は消えていた。'],
+  ask:'窓の文字が消えたのはいつ？',picks:['夜','昼ごはんのあと','昼ごはんの前'],answer:2,tip:'before は「〜より前」。lunch はどのごはんかな？',
+  path:['THE SNOW MELTS','THE SNOW MELTED','雪が解けた'],
+  seal:['THE GLASS CLEARS','THE GLASS CLEARED','ガラスの曇りが取れた'],
+  phase:['THE ICE BREAKS','THE ICE BROKE','氷が割れた'],
+  tint:['#b8c5fb','#fbd8ee','#8bd7ee'],
+  scout:['琥珀の亡霊',154,1.5,1,0],lord:['桜雪の白狐',110,1.4,1.05],boss:[[7,8],'氷鏡の尾',1],
+  suits:[['琥珀の衣','#e2a339'],['桜雪の衣','#f1b6d1']]
+ },
+ {
+  title:'音のない鈴',intro:'鍛冶場の軒下に銀の鈴が下がっている。ピピがつついても、かすかな音さえしない。',
+  call:'シロの注文だ。合図の鈴をふたつ。だが中の玉を入れる前にあいつは飛び出していった。炉を起こしてくれんか。',
+  scene:'溶けた鉄の光に、ガドが丸めた小さな銀の玉がふたつ浮かび上がる。',
+  end:'ちりん。鈴が鳴った。「けんかをしても、話したくなったら窓の下で鳴らすんだとさ」。もうひとつの鈴はリラが持っている。',
+  at:[1710,893],
+  en:['Gado made two bells for us.','I took one to the window.','It made no sound.'],
+  ja:['ガドがぼくらに鈴をふたつ作った。','ぼくはひとつを窓まで持っていった。','音がしなかった。'],
+  ask:'シロは窓まで鈴をいくつ持っていった？',picks:['ひとつ','ふたつ','ひとつも持っていない'],answer:0,tip:'作った数は two。持っていった数は I took のあとだよ。',
+  path:['THE IRON GLOWS','THE IRON GLOWED','鉄が赤く光った'],
+  seal:['WE FIX THE BRIDGE','WE FIXED THE BRIDGE','ぼくらは橋を直した'],
+  phase:['THE FIRE GOES OUT','THE FIRE WENT OUT','火が消えた'],
+  tint:['#b4a2fb','#ffd89e','#ee8b94'],
+  scout:['赤銅の巨兵',-44,1.4,.94,6],lord:['蒼炎の炉神',194,1.4,1],boss:[[9,10],'蒼炎の槌',1],
+  suits:[['赤銅の衣','#b65e41'],['蒼炎の衣','#247fde']]
+ },
+ {
+  title:'八つ目の音',intro:'ちりん、と鳴らした鈴に、遠くから同じ音が返ってきた。二回鳴らすと、返事も二回。',
+  call:'リンが鈴に花の種を入れたの。どこかで誰かが鳴らしたら、必ず同じ数だけ返してって。花の笛で呼んでみよう。',
+  scene:'七つ目まではリラが吹いた。八つ目の音だけが、舞台の奥でずっと出番を待っている。',
+  end:'八つ目の音に合わせ、鈴の中から種が落ちた。包んでいたのは貸出票。「明日の日記　借りた人　シロ」',
+  at:[1325,875],
+  en:['I heard a bell in the hall.','It rang twice.','I knew that sound.'],
+  ja:['ぼくは音楽堂で鈴の音を聞いた。','鈴は二回鳴った。','ぼくはその音を知っていた。'],
+  ask:'鈴は何回鳴った？',picks:['一回','二回','八回'],answer:1,tip:'once は一回。twice はその倍だよ。',
+  path:['THE HALL FILLS UP','THE HALL FILLED UP','音楽堂が満員になった'],
+  seal:['WE SLOW DOWN','WE SLOWED DOWN','ぼくらは速さを落とした'],
+  phase:['WE SING THE SONG','WE SANG THE SONG','ぼくらはその歌を歌った'],
+  tint:['#ffc5e6','#fce09d','#ae9ae8'],
+  scout:['花霞の雷鳥',-122,1.35,1.12,8],lord:['翡翠の奏姫',114,1.3,1],boss:[[6,1],'こだまの輪舞',3],
+  suits:[['花霞の衣','#e680a9'],['翠音の衣','#48bf95']]
+ },
+ {
+  title:'明日の余白',intro:'本の背に「明日の日記」。そこには明日起きることが必ずひとつだけ書いてある。たったひとつだけ。',
+  call:'シロが本を借りたのは、けんかの前の晩。「明日、花のことでけんかする」って読んで、眠れなかったみたい。明かりを貸して。',
+  scene:'日記の最後に、白く削られた欄がある。ソルが紙を斜めにかざすと、鉛筆の跡が浮かび上がった。',
+  end:'「そのあと、どうしたい？」。未来を決める本には、書き手にしか埋められない空欄があった。',
+  at:[989,1060],
+  en:['I saw our fight in the book.','I tried to stop it.','I forgot to turn the page.'],
+  ja:['ぼくは本の中で、ぼくらのけんかを見た。','ぼくはそれを止めようとした。','ページをめくるのを忘れた。'],
+  ask:'シロが忘れたことは？',picks:['本を借りること','花を植えること','ページをめくること'],answer:2,tip:'forgot to のあとに、し忘れたことが続くよ。turn the page は何をすること？',
+  path:['THE INK RUNS','THE INK RAN','インクが流れた'],
+  seal:['THE SHELF MOVES','THE SHELF MOVED','本棚が動いた'],
+  phase:['WE SEE THE TRUTH','WE SAW THE TRUTH','ぼくらは真実を見た'],
+  tint:['#87abdd','#eccafb','#9b8fcf'],
+  scout:['白夜コウモリ',-70,.34,1.42,10],lord:['金羽の司書',176,1.55,1.25],boss:[[0,9],'金色の雨',3],
+  suits:[['白夜の衣','#c7ddeb'],['金羽の衣','#dab14c']]
+ },
+ {
+  title:'扉の向こう',intro:'空のてっぺんに扉が立っていた。ピピが封筒を差し出す。「今度こそ届けに来たよ、シロくん」',
+  call:'手紙を読んだら、何か返さなきゃって思うと、手が震えるんだ。王様が消した言葉を、もう一度照らしてくれる？',
+  scene:'「返事は間違えたら書き直せばいい」。ソルが鉛筆を差し出すと、王は大きな翼で扉を覆った。',
+  end:'王の翼がほどけ、最後の言葉が戻った。シロは鉛筆を握った。「あの本の、続きが書きたい」',
+  at:[1692,875],
+  en:['I stood by the door.','I heard two little rings.','This time, I rang my bell too.'],
+  ja:['ぼくは扉のそばに立った。','小さな鈴の音が二回聞こえた。','今度は、ぼくも鈴を鳴らした。'],
+  ask:'今度はシロも何をした？',picks:['鈴を鳴らした','扉を閉めた','時計を戻した'],answer:0,tip:'rang は ring の過去形。my bell は「ぼくの鈴」だよ。',
+  path:['THE STARS RETURN','THE STARS RETURNED','星が戻った'],
+  seal:['WE CHOOSE A PATH','WE CHOSE A PATH','ぼくらは道を選んだ'],
+  phase:['THE PEN STOPS','THE PEN STOPPED','ペンは止まった'],
+  tint:['#ffbe98','#ffedc4','#bc9aee'],
+  scout:['星影の騎士',210,1.35,.87,8],lord:['宵空王アルバ',96,1.6,.92],boss:[[6,1,8],'明けない夜',1],
+  suits:[['星影の衣','#615397'],['宵空の衣','#343e71']]
+ }
+]
+
+// The second journey: all ten chapters, told as a diary in the past tense.
+// It lives in its own save slot. Nothing here writes to the first journey.
+const lapEnd=regions.length
+// Whole sentences to write from the line in the present tense. `whole` keeps the example closed until a miss.
+const lapSentences={
+ door:['I OPEN THE DOOR','I OPENED THE DOOR','「わたしは扉を開けた」'],
+ gate:['WE UNLOCK THE GATE','WE UNLOCKED THE GATE','「わたしたちは門の鍵を外した」'],
+ lamp:['WE LIGHT THE LAMP','WE LIT THE LAMP','「わたしたちはランプをともした」'],
+ curse:['WE BREAK THE SHIELD','WE BROKE THE SHIELD','「わたしたちは盾を壊した」'],
+ sleep:['THE DRAGON SLEEPS','THE DRAGON SLEPT','「竜は眠った」'],
+ sky:['THE SKY IS BRIGHT','THE SKY WAS BRIGHT','「空は明るかった」'],
+ anchor:['WE RAISE THE ANCHOR','WE RAISED THE ANCHOR','「わたしたちは錨を上げた」'],
+ helm:['THE SHIP TURNS RIGHT','THE SHIP TURNED RIGHT','「船は右へ曲がった」'],
+ weather:['THE RAIN STOPS','THE RAIN STOPPED','「雨はやんだ」'],
+ gears:['THE GEARS MOVE','THE GEARS MOVED','「歯車は動いた」'],
+ sand:['THE SAND FALLS','THE SAND FELL','「砂は落ちた」'],
+ slow:['TIME SLOWS DOWN','TIME SLOWED DOWN','「時間はゆっくりになった」'],
+ calm:['THE KNIGHT CALMS DOWN','THE KNIGHT CALMED DOWN','「騎士は落ち着いた」'],
+ forward:['TOMORROW COMES','TOMORROW CAME','「明日が来た」']}
+// The clock keeps running during a counter, so these stay one word long.
+const lapCounters={
+ dragon:['The light ','GOES','CAME','光が「来た」に変えよう','光が牙をはね返した！'],
+ knight:['The clock ','GOES','STOPPED','時計が「止まった」に変えよう','十二の刃が止まった！']}
+// Weak points before and after the half, the name of the big move, and its trait (1 heavier, 3 also takes MP).
+const lapBosses={dragon:[[6,10],'月蝕の牙',1],knight:[[0,7],'十二の刃',3]}
+// The same creatures in other colours: name, hue turn, saturation, brightness, weak point.
+// The turn is painted once into a canvas, because Safari has no canvas filters.
+const lapLooks={
+ slime:['宵闇スライム',170,1.15,.78,7],
+ golem:['黒曜ゴーレム',255,1.15,.9,1],
+ bat:['緋色コウモリ',72,1.35,1,6],
+ ghost:['翡翠の亡霊',-60,1.3,1,10],
+ wolf:['銀月の番狼',0,.12,1.3,0],
+ dragon:['月蝕竜ノクス',68,1.45,1],
+ crab:['瑠璃ゼンマイガニ',185,1.1,1,9],
+ griffin:['蒼雷鳥ヴォルト',150,1.3,1,6],
+ titan:['黒鉄の巨兵',180,.7,.8,10],
+ knight:['暁の騎士オルロ',130,1.3,1.1]}
+const lapTints=[['#7d78d6','#ffc2a6'],['#5d6cc4','#b9a5ea'],['#8fe0c2','#7fa6d8'],['#6f8ae0','#c9b6f2'],['#ff8f8a','#c07ad0'],
+ ['#ffa98c','#ffd9a8'],['#ff9d9d','#c6a0ea'],['#86a4ee','#b7c4f4'],['#ff9c8a','#ffcf94']]
+const lapPaint=new Map()
+function lapPicture(key){
+ const im=images[key],look=lapLooks[key]
+ if(!look||!artFiles.get(art[key])?.ready)return im
+ if(lapPaint.has(key))return lapPaint.get(key)
+ let out=im
+ try{
+  const c=document.createElement('canvas'),w=c.width=im.naturalWidth||im.width,h=c.height=im.naturalHeight||im.height
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h)
+  const data=g.getImageData(0,0,w,h),d=data.data,[,turn,sat,bright]=look
+  const a=turn*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),R=.213,G=.715,B=.072
+  const m=[R+cos*(1-R)-sin*R,G-cos*G-sin*G,B-cos*B+sin*(1-B),R-cos*R+sin*.143,G+cos*(1-G)+sin*.14,B-cos*B-sin*.283,R-cos*R-sin*(1-R),G-cos*G+sin*G,B+cos*(1-B)+sin*B]
+  for(let i=0;i<d.length;i+=4){
+   if(!d[i+3])continue
+   const r=d[i],q=d[i+1],b=d[i+2],x=m[0]*r+m[1]*q+m[2]*b,y=m[3]*r+m[4]*q+m[5]*b,z=m[6]*r+m[7]*q+m[8]*b,l=R*x+G*y+B*z
+   d[i]=(l+(x-l)*sat)*bright;d[i+1]=(l+(y-l)*sat)*bright;d[i+2]=(l+(z-l)*sat)*bright
+  }
+  g.putImageData(data,0,0);out=c
+ }catch{}
+ lapPaint.set(key,out)
+ return out
+}
+// The hour of the day has moved on. Only the backdrop is tinted, so signs and creatures stay clear.
+function lapSky(z){
+ const tint=lapTints[z]
+ if(!tint||fight&&/^(wild|roam)/.test(fight.id))return
+ const {w,h}=view,g=ctx.createLinearGradient(0,0,0,h)
+ g.addColorStop(0,tint[0]);g.addColorStop(1,tint[1])
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.restore()
+}
+const lapStories=[
+ ['二度目の川岸','同じ川、同じ風。でも魔法書の文字が変わってる。「開ける」じゃなくて「開けた」……まるで、だれかの日記みたいだ。'],
+ ['羽根の覚えていること','この風車、わたしたちを覚えているみたい。書き換える英文も、もう終わった出来事として書かなくちゃ。'],
+ ['消えなかった落書き','壁に小さな字がある。前に来たときは暗くて気づかなかったんだ。「ここまで追ってきた」って。だれが、だれを？'],
+ ['花の下のページ','百合の根元で、古い紙が光っているわ。日記の一ページみたい。拾って読んでみましょう。'],
+ ['竜が守ったもの','ノクスの目、怒ってるんじゃない。何かを隠そうとしてるんだ。前より大技が重いから、反撃で止めよう！'],
+ ['八回目の朝','時間はもう進んだはずなのに、港の時計がまた七時を指しているの。ピピなら何か覚えているかしら。'],
+ ['雲の上の足跡','雷雲の上に、小さな足跡が残ってる。空を歩ける魔法使いなんて、ぼくはひとりしか知らないよ。'],
+ ['歯車のすきま','歯車のあいだに紙が挟まっているわ。これも日記のページね。止まっているうちに取りましょう。'],
+ ['巻き戻した人','オルロは、だれかの願いを聞いて針を戻したんだ。大技を受けるとMPまで奪われる。気をつけて！']]
+// Pages of Shiro's diary, from the days when he was still turning words blank.
+const shiroPages=[
+ {zone:3,at:[905,648],chapter:'第1章',
+  en:['I took the words from the book.','The dragon hid the last line from me.','He was kind, but I was scared.'],
+  ja:['ぼくは本から言葉を取った。','竜は、最後の一文をぼくから隠した。','竜はやさしかった。でも、ぼくはこわかった。'],
+  ask:'竜は、だれから最後の一文を隠した？',picks:['王さま','シロ','セレナ'],answer:1,tip:'hid ... from me の me は、日記を書いた人だよ。'},
+ {zone:7,at:[480,655],chapter:'第2章',
+  en:['I did not want tomorrow to come.','The clock went back, and I was happy.','But the bird cried. He had a letter for tomorrow.'],
+  ja:['ぼくは、明日に来てほしくなかった。','時計が戻って、ぼくはうれしかった。','でも、鳥は泣いた。明日届ける手紙を持っていたんだ。'],
+  ask:'鳥が泣いたのは、なぜ？',picks:['手紙を届けられないから','時計がこわれたから','空を飛べないから'],answer:0,tip:'letter for tomorrow は「明日のための手紙」。明日が来ないと……？'}]
+// Append in chapter order so the ten original suit numbers remain stable.
+const islandSuits=[]
+lapIslands.forEach((v,j)=>{
+ const z=islandZone(j),scout='scout'+j,lord='lord'+j
+ for(const k of ['path','seal','phase']){
+  const [now,past,ja]=v[k]
+  lapSentences[k+j]=[now,past,'「'+ja+'」']
+ }
+ lapStories.push([v.title,v.intro],[regions[z+1],v.scene])
+ lapTints.push(v.tint.slice(0,2),v.tint.slice(1))
+ lapLooks[scout]=v.scout;lapLooks[lord]=v.lord;lapBosses[lord]=v.boss
+ islandSuits.push([scout,...v.suits[0]],[lord,...v.suits[1]])
+ shiroPages.push({...v,zone:z,chapter:'第'+(j+3)+'章'})
+})
+lapSentences.lastBond=['WE STAND TOGETHER','WE STOOD TOGETHER','「ぼくらは共に立った」']
+const lapSteps=scenes.slice(0,lapEnd).flat().filter(e=>lapLooks[e[0]]).map(e=>[e,e[1]])
+const lapBase={sentences:{},reversals:{}}
+for(const id in lapSentences)lapBase.sentences[id]=sentences[id]
+for(const id in lapCounters)lapBase.reversals[id]=reversals[id]
+// The only place where lines and names change between the journeys.
+function tuneLap(){
+ for(const [id,[now,past,ja]] of Object.entries(lapSentences)){
+  sentences[id]=lap?Object.assign(['',now,past,ja+'　過去の文に書き直そう',lapBase.sentences[id][4]],{whole:true}):lapBase.sentences[id]
+ }
+ for(const [step,label] of lapSteps)step[1]=lap?lapLooks[step[0]][0]+(step[0]==='knight'?'を止めよう':'を倒そう'):label
+ for(const id in lapCounters)sentences[reversalId(id)]=reversals[id]=lap?lapCounters[id]:lapBase.reversals[id]
+}
+const wholeLine=()=>!!casting?.sent?.whole&&casting.id!=='practice'
+// A finished first journey, from either of its slots. The one with more experience is used.
+function lapSource(){
+ return [false,true].map(readAdventure).filter(s=>s.done.finale).sort((a,b)=>b.xp-a.xp)[0]||null
+}
+const hasLap=()=>slots.has(lapKey)||storedText(lapKey)!==null
+const lapOpen=()=>hasLap()||!!lapSource()
+// Level, gear, words and town deeds come along. The story of all ten chapters starts over.
+function lapSave(){
+ const s=guardClone(lapSource()||emptySave())
+ for(const [id] of scenes.flat())delete s.done[id]
+ for(const id of ['finale','epilogue','ending'])delete s.done[id]
+ for(let z=0;z<lapEnd;z++)delete s.done['chest'+z]
+ clearEpisodes(s)
+ for(const k of ['fieldPos','valePos','townPos','destination','started'])delete s[k]
+ return Object.assign(s,{zone:0,reach:0,town:0,inVale:false,lap:true,combo:0})
+}
+// Hits needed and damage taken stay as they were for a party of the enemy's own level.
+function lapFoe(id,m){
+ const lv=level(),own=17+3*m[4]+(m[4]>3?6:0),mine=Math.max(power(0),power(1)),boss=lapBosses[id]
+ const share=m[2]/(54+9*(m[4]-1)),life=(maxHp(0)+maxHp(1))/2,guard=(defense(0)+defense(1))/2
+ const exp=Math.min(136,16+lv*3)*(boss?3:1)
+ return [lapLooks[id][0],Math.round(m[1]*Math.max(1,mine/own)*(boss?1.15:1)),Math.round(Math.max(m[2],share*life*.85+guard)),
+  boss?boss[0]:[lapLooks[id][4]],lv,exp,m[6]+lv*2,boss?boss[1]:m[7]]
+}
+// One uniform per creature, in its colour. They follow the ordinary uniforms and stay out of the 22 prizes.
+const lapSuits=[['slime','宵闇の衣','#7b62d9'],['golem','黒曜の衣','#2f3488'],['bat','緋色の衣','#dc4a20'],['ghost','翡翠の衣','#35b98a'],['wolf','銀月の衣','#bcc4d2'],
+ ['dragon','月蝕の衣','#a01624'],['crab','瑠璃の衣','#12789a'],['griffin','蒼雷の衣','#31c3f2'],['titan','黒鉄の衣','#4c5c6b'],['knight','暁の衣','#e0913a']]
+const firstSuits=lapSuits.slice()
+lapSuits.push(...islandSuits)
+const suitStart=fabric.length
+fabric.push(...lapSuits.map(([id,name,color])=>[name,id,color]))
+const lapSuit=(k,i)=>k===2&&i>=suitStart
+// A second journey begun before this book existed still knows its wins from the story.
+const shadeWins=id=>state.shades?.[id]||(lap&&done(id)?1:0)
+const shadeCount=()=>lapSuits.filter(([id])=>shadeWins(id)>0).length
+const suitLock=i=>{const id=lapSuits[i-suitStart][0];return shadeWins(id)>0?'':'2周目で「'+lapLooks[id][0]+'」を撃破'}
+function countShade(id){
+ if(!lap||!lapLooks[id])return
+ state.shades??={}
+ state.shades[id]=(state.shades[id]||0)+1
+ fight.allShades=finishShades()
+}
+function finishShades(){
+ const awards=[]
+ for(const [group,key,label,gold,ore] of [[firstSuits,'all','第1・2章の図鑑が完成',300,5],[islandSuits,'islands','八つの島の図鑑が完成',600,10]]){
+  if(state.shades?.[key]||!group.every(([id])=>shadeWins(id)))continue
+  state.shades??={};state.shades[key]=1;state.gold+=gold;state.ore=(state.ore||0)+ore
+  awards.push(label+'！　'+gold+' G と星鉱石 ×'+ore)
+ }
+ return awards.join('　')
+}
+const shadeNote=(id,all)=>!lap||!lapLooks[id]?'':(all?'<div class="dropNotice">'+img('gem')+' '+all+'</div>':'')+button('shades',img('book')+' 色違い図鑑　'+shadeCount()+' / '+lapSuits.length,'miniTab')
+// The page draws the same colours with a style, since these are ordinary pictures.
+const shadeImage=(id,known)=>'<img draggable="false" alt="" class="shadeArt" src="'+art[id]+'" style="filter:'+(known?'hue-rotate('+lapLooks[id][1]+'deg) saturate('+lapLooks[id][2]+') brightness('+lapLooks[id][3]+')':'brightness(0) opacity(.55)')+'">'
+function shadeBook(){
+ const awards=finishShades()
+ if(awards){save();snd('win');toast(awards)}
+ const cards=lapSuits.map(([id,suit],i)=>{
+  const n=shadeWins(id),z=scenes.findIndex(list=>list.some(e=>e[0]===id)),weakness=(lapBosses[id]?.[0]||[lapLooks[id][4]]).map(w=>jp[w]).join(' → ')
+  return button('preview-2-'+(suitStart+i),shadeImage(id,n)+'<strong>'+(n?lapLooks[id][0]:'？？？')+'</strong><small>'+(n?'弱点 '+weakness+'　撃破 '+n:regions[z]+'にいる')+'</small><span class="shadeSuit"><i class="fabricChip" style="--fabric:'+(n?lapSuits[i][2]:'#35425c')+'"></i>'+(n?suit:'衣装 ？')+'</span>','shadeCard',n?'aria-label="'+suit+'を試着する"':'disabled')
+ }).join('')
+ panel('shades','色違い図鑑　'+shadeCount()+' / '+lapSuits.length,note('倒すと同じ色の衣装が手に入るよ。選ぶと試着できます。<br>'+(state.shades?.all?'第1・2章 ✓':'第1・2章の10体で 300 G と星鉱石 ×5')+'<br>'+(state.shades?.islands?'八つの島 ✓':'島の16体で 600 G と星鉱石 ×10'))+'<div class="shadeGrid">'+cards+'</div>'+buttons(button('map','地図へ')+button('close','冒険に戻る','ok')),true)
+}
+function lapActors(add,z){
+ shiroPages.forEach((p,i)=>{if(p.zone===z&&!done('shiro'+i))add('shiro','journal',...p.at,74,'落ちている日記','portal')})
+}
+function lapInteract(k){
+ if(k==='shiro'){shiroPage(shiroPages.findIndex(p=>p.zone===state.zone));return true}
+ if(k==='mail'){
+  if(!done('mail')){complete('mail');snd('good')}
+  panel('mail','郵便屋のピピ','<div class="tale">'+img('pipi')+'<p><b>ピピ</b>「あれ、前にも会ったよね？　ぼく、泣いてる子を見たんだ。時計塔の上で「明日なんて来なければいい」って言ってた。あの子にも手紙を届けたいな」</p></div>'+
+   note('連携魔法は、はじめから使えるよ。')+buttons(button('close','時計塔へ行こう','ok')))
+  return true
+ }
+ return false
+}
+const shiroCount=()=>shiroPages.filter((_,i)=>done('shiro'+i)).length
+function shiroPage(i,open=false){
+ const p=shiroPages[i],read=done('shiro'+i)
+ if(!p)return
+ panel('shiro','シロの日記　'+p.chapter,'<div class="shiroPage" lang="en">'+p.en.map((s,j)=>'<p>'+s+'<small lang="ja"'+(open||read?'':' hidden')+'>'+p.ja[j]+'</small></p>').join('')+'</div>'+
+  '<div class="parcelActions">'+button('shiroSay-'+i,'発音を聞く','miniTab')+(read?'':button('shiroJa','日本語を見る','miniTab'))+'</div>'+
+  (read?note('読み終えたページ　'+shiroCount()+' / '+shiroPages.length):'<h3>'+p.ask+'</h3><div class="shiroPicks">'+p.picks.map((s,j)=>button('shiroPick-'+i+'-'+j,s)).join('')+'</div><div id="shiroTip" class="note" role="status">英語を読んで選ぼう</div>')+
+  buttons((read?button('shiroList','日記の一覧')+shiroReturn():'')+button('close','冒険に戻る',read?'ok':'')))
+}
+const shiroReady=()=>lap&&done('finale')&&shiroCount()===shiroPages.length
+const shiroReturn=()=>shiroReady()?button('credits','もうひとつの結末へ','ok'):''
+function shiroList(){
+ panel('shiroList','シロの日記　'+shiroCount()+' / '+shiroPages.length,note('10枚そろえると第10章の結末が変わるよ。「探す」でその場所へ歩こう。')+shiroReturn()+shiroPages.map((p,i)=>
+  button('shiroOpen-'+i,img(done('shiro'+i)?'journal':'letter')+'<span><strong>'+p.chapter+'</strong><small>'+(done('shiro'+i)?p.ja[0]:regions[p.zone])+'</small></span><b class="gold">'+(done('shiro'+i)?'読む':areaOpen(p.zone)?'探す':'未開放')+'</b>','line',done('shiro'+i)||areaOpen(p.zone)?'':'disabled')).join('')+buttons(button('map','地図へ')+button('close','冒険に戻る','ok')))
+}
+function lapAction(cmd,i,k,act){
+ if(cmd==='shades'){if(lap)shadeBook();return true}
+ if(!cmd.startsWith('shiro')||!lap)return false
+ switch(cmd){
+ case 'shiroList':shiroList();break
+ case 'shiroOpen':{
+  const p=shiroPages[i]
+  if(menu!=='shiroList'||!p)break
+  if(done('shiro'+i))shiroPage(i)
+  else if(areaOpen(p.zone)){
+   region(p.zone,false)
+   approach(actors().find(o=>o.id==='shiro'))
+  }
+  break
+ }
+ case 'shiroSay':speak(shiroPages[i].en.join(' '),true);break
+ case 'shiroJa':for(const el of document.querySelectorAll('.shiroPage small'))el.hidden=false;break
+ case 'shiroPick':{
+  const p=shiroPages[i]
+  if(menu!=='shiro'||!p||p.zone!==state.zone||done('shiro'+i))break
+  if(+act.split('-')[2]!==p.answer){snd('bad');$('#shiroTip').textContent=p.tip;break}
+  state.gold+=60;complete('shiro'+i);snd('win');emote(1,'cheer')
+  shiroPage(i);$('#overlay h2').insertAdjacentHTML('afterend','<p class="gold" role="status">正解！　60 G を手に入れた</p>')
+  break
+ }
+ }
+ return true
+}
+const lapPages=()=>'<div class="box">色違い図鑑　'+shadeCount()+' / '+lapSuits.length+'<br>シロの日記　'+shiroCount()+' / '+shiroPages.length+(shiroCount()<shiroPages.length?note('まだ拾っていないページは、地図の「シロの日記」で探せるよ。'):'')+'</div>'
+// Starting over keeps the collection.
+function restartLap(){
+ const shades={...state.shades}
+ for(const [id] of lapSuits)if(shadeWins(id))shades[id]=shadeWins(id)
+ state=lapSave();state.shades=shades
+ initMana();recharge()
+}
+function shiroCredits(){
+ panel('credits','もうひとつの結末　明日の手紙','<div class="lastSky">'+img('field13')+img('villager7')+img('pipi')+'</div>'+
+  '<div class="heroic" lang="en">We opened the door together.</div>'+note('ぼくらは一緒に扉を開けた。')+
+  '<p>ちりん、ちりん。扉の向こうから二回。シロも二回、鈴を鳴らした。ノブに手をかけると、反対側からも同じ力が返ってきた。</p>'+
+  '<p>ピピがようやく届けた封筒から、花の種がひとつ転がった。「あした、いっしょに植えよう。リンより」</p>'+
+  '<p>「ごめんね」「ぼくも」。ふたりの声が重なった。十枚の日記を綴じると、竜が守った最後の一行が現れた。</p>'+
+  '<div class="shiroPage" lang="en">Tomorrow came, and we planted a seed.<small lang="ja">明日が来て、ぼくらは種を植えた。</small></div>'+
+  '<h3>シロの日記　10 / 10　◆　完</h3>'+buttons(episodeLink()+button('shiroList','日記を読み返す')+button('trail-10','後日譚へ')+button('isles','島を巡る')+button('close','冒険を続ける')))
+}
+function lapEnding(n){
+ if(n===1)return panel('ending','竜が守った一文','<div class="heroic">The sky was BRIGHT.</div>'+img('journal','titleIcon')+
+  '<p>ノクスは眠ったまま、最後の一文を翼の下に抱えていた。盗んだのではない。白紙にしようとする小さな魔法使いから、ずっと守っていたのだ。</p><h3>2周目　第1章クリア！</h3>'+lapPages()+
+  buttons(button('map','地図を開く')+button('sail','第2章へ進む','ok')))
+ panel('airEnd','明日が来た','<div class="heroic">Tomorrow CAME.</div>'+img('pipi','titleIcon')+
+  '<p>「針を戻してほしいと頼んだのは、泣いていた子だ」オルロが打ち明けた。「私も明日がこわかった。だから断れなかったんだ」</p><p>ピピは宛名のない封筒に、新しい名前を書いた。「シロくんへ。明日、会いに行くね」</p>'+
+  '<h3>2周目　第2章クリア！</h3>'+lapPages()+note('封筒の消印は、貝がらの港。ピピと八つの島を巡ろう。')+
+  buttons(button('map','地図を開く')+button('depart-0','第3章へ進む','ok')))
+}
+tuneLap()
+
 function canTravel(x){return inVale||state.zone!==0||done('river')||x<985}
 function approach(t,spell){
  if(!t||locked||casting||menu)return
@@ -11325,7 +12022,7 @@ function dispatch(act){
  if(casting&&!menu&&!['pad','key','erase','back','example','say','slow','select','run','drink','dual','focus','ether','counter','pause','palette'].includes(cmd))return
  if(timed()&&!menu){const current=casting;tickBattle();if(locked||current!==casting)return}
  snd('tap')
- if(depthAction(cmd,i,k,act)||sagaAction(cmd,i,k,act))return
+ if(episodeAction(cmd,i)||lapAction(cmd,i,k,act)||depthAction(cmd,i,k,act)||sagaAction(cmd,i,k,act))return
  switch(cmd){
  case 'arena':enterArena();break
  case 'pause':pauseBattle();break
@@ -11333,7 +12030,7 @@ function dispatch(act){
  case 'title':showTitle();break
  case 'start':startJourney();break
  case 'records':if(onTitle)adventureBooks();break
- case 'openbook':if(onTitle&&menu==='records')resumeBook(i===1);break
+ case 'openbook':if(onTitle&&menu==='records')resumeBook([false,true,'lap'][i]);break
  case 'retrySave':
   save()
   if(menu==='records')adventureBooks()
@@ -11413,10 +12110,11 @@ function dispatch(act){
  case 'buy':buy(k);break
  case 'again':closePanel();battle('dragon');break
  case 'reset':
-  panel('reset','新しい冒険','<p>「'+(side?'別枠':'本編')+'」の記録を消して、'+(side?'第2章の空港':'第1章の草原')+'からやり直しますか？</p>'+note('もう一方の記録は残ります。消した記録は元に戻せません。')+buttons(button('close','やめる')+button('fresh','記録を消して始める','ok')));break
+  panel('reset','新しい冒険','<p>「'+slotName()+'」の記録を消して、'+(side?'第2章の空港':'第1章の草原')+'からやり直しますか？</p>'+note('ほかの記録は残ります。消した記録は元に戻せません。')+buttons(button('close','やめる')+button('fresh','記録を消して始める','ok')));break
  case 'fresh':
-  try{localStorage.removeItem((side?sideKey:dataKey)+'.last')}catch{}
-  state=side?airSave():emptySave();region(state.zone,false);break
+  try{localStorage.removeItem(nowKey()+'.last')}catch{}
+  if(lap)restartLap();else state=side?airSave():emptySave()
+  region(state.zone,false);break
  }
 }
 $('#action').dataset.act='near'
@@ -11440,7 +12138,8 @@ window.addEventListener('keydown',e=>{
    e.preventDefault()
    const cards=[...document.querySelectorAll('.bookCard')]
    const idx=cards.indexOf(document.activeElement)
-   cards[idx<0?(k==='ArrowUp'||k==='ArrowLeft'?1:0):1-idx]?.focus()
+   const step=k==='ArrowUp'||k==='ArrowLeft'?-1:1
+   cards[idx<0?(step<0?cards.length-1:0):(idx+step+cards.length)%cards.length]?.focus()
    return
   }
   if(menu==='fish'&&k===' '){e.preventDefault();if(!e.repeat)bite?reel():castLine();return}
