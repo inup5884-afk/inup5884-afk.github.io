@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="version" content="4.5.1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="version" content="4.6.0">
 <meta name="theme-color" content="#16243a">
 <title>WORD QUEST 〜言葉の魔法使い〜</title>
 <style>:root{--navy:#10203b;--blue:#233d61;--gold:#f8cf78;--pale:#fff0be;--white:#fffbed;--edge:#925320;--shade:#0b1326;--shadow:0 .18rem .36rem #06132680;--rim:inset 0 0 0 1px #fff1b5,inset 0 0 0 3px #b07632,0 0 0 1.5px #462b1a,0 .24rem .32rem #06132688;--plate:linear-gradient(170deg,#30476a,#16294a 48%,#0e1931);--latin:Georgia,'Times New Roman',serif;--jp:'Yu Gothic UI','Hiragino Kaku Gothic ProN','Meiryo',sans-serif;font:clamp(12px,min(1.13vw,1.96vh),24px) var(--jp);color:var(--white);font-weight:700;background:#101a30}
@@ -2258,6 +2258,222 @@ b.gold,.gold{color:var(--gold)}
  .dresser :is(.storeLine .wardTab,.storeGrid small,.storeGrid em,.fittingNote .note,.kitStats,.spellDelta){font-size:max(10px,1rem)}
  #encounter{top:18%}
 }
+
+/* Phones: readable text and finger-sized controls. Loaded last, after every other sheet. */
+@media(pointer:coarse){.spell kbd{display:none}}
+@media(orientation:portrait) and (max-width:600px){
+ /* Party and enemy cards */
+ #game #party{scale:1;gap:.3rem;font-size:1rem}
+ #game .status{width:14.9rem;height:3.7rem}
+ #game .status .face{width:3.4rem;height:3.4rem}
+ #game .status .vitals{height:3.7rem;margin-left:-1.5rem;padding:.16rem .5rem .2rem 1.8rem}
+ #game .status .statline{font-size:.95rem;height:1.25rem}
+ #game .status .lvl{font-size:.94rem}
+ #game .vitals .barline{grid-template-columns:1.35rem minmax(1.4rem,1fr) max-content;gap:.22rem;font-size:.93rem;line-height:1.02rem;margin-top:.04rem;letter-spacing:0}
+ #game .barline small{font-size:.92rem;letter-spacing:-.03em}
+ #game #foe{top:0;width:calc(100% - 15.5rem)}
+ #game #enemy{padding:.42rem .55rem}
+ #game #enemy .statline{font-size:.98rem;letter-spacing:0}
+ #game #enemy .statline b{font-size:.96rem;overflow:hidden;text-overflow:ellipsis}
+ #game #enemy .lvl{font-size:.94rem;flex:none}
+ #game #enemy .barline{font-size:.93rem;letter-spacing:0;gap:.22rem;margin:.3rem 0 .2rem}
+ #game #enemy .intent{font-size:.93rem!important;min-height:1.5rem}
+ #game #counter{position:absolute;top:12.5rem;right:0;width:13.4rem;min-height:44px;margin:0;z-index:2}
+
+ /* Attack forecast */
+ #game #battleClock{top:8.15rem;width:100%;padding:.26rem .4rem;gap:.4rem}
+ #game .sand img{width:2rem;height:2.1rem}
+ #game .pauseKey{width:44px;height:40px;flex:none}
+ #game.timed #message{top:12.8rem}
+
+ /* Spells */
+ #game #cast{bottom:max(env(safe-area-inset-bottom),.45rem);width:calc(100% + .7rem)}
+ #game .caster{padding:.5rem}
+ #game #cast .hot.seven{display:grid;grid-template-columns:repeat(5,1fr);gap:.28rem;margin-bottom:.3rem}
+ #game #cast .hot.seven button{height:42px;padding:.1rem 0;font-size:.95rem}
+ #game #cast .hot.seven button[data-skill] img{height:23px;width:26px}
+ #game #cast .hot.seven button[data-skill] span{display:block;width:auto;transform:none;font-size:11px;line-height:13px;letter-spacing:-.01em}
+ #game #cast .hot.seven .linkMagic{grid-column:span 2;font-size:.98rem;white-space:nowrap}
+ #game #cast .hot.seven .moreSkills:last-child{grid-column:span 3}
+ #game #cast .hot.dual button{min-height:44px;font-size:.95rem;min-width:0}
+ #game #cast .hot.dual button img{height:22px;width:26px}
+ #game #reactions:not(:empty){margin-bottom:.28rem}
+ #game .reactOption{min-height:38px;font-size:12px}
+ #game #heading,#game #heading:has(.affinity){font-size:.95rem;line-height:1.5;padding:0}
+ #game .chain{font-size:.94rem}
+ #game #feedback{font-size:.96rem;margin:.1rem 0 .25rem;min-height:1.9rem}
+
+ /* Input, letter keys and helpers */
+ #game .entry{gap:.32rem}
+ #game .entry input{min-height:42px;padding:.2rem .6rem}
+ #game .entry .ok{padding:.3rem .8rem;font-size:1.06rem}
+ #game .entry .switch{min-width:44px;justify-content:center}
+ #game #cast .keys{gap:.25rem;margin-top:.36rem;flex-wrap:nowrap}
+ #game #cast .keys button{flex:1 1 0;width:auto;min-width:0;height:44px;font-size:1.35rem}
+ #game #cast .keys.longKeys{display:grid;grid-template-columns:repeat(6,1fr)}
+ #game #cast .longKeys button:nth-child(11):last-child{grid-column:span 2}
+ #game .extra{gap:.2rem;margin-top:.3rem;flex-wrap:nowrap;justify-content:space-between}
+ #game .extra button{min-height:36px;min-width:36px;padding:.1rem .3rem;font-size:.94rem;white-space:nowrap}
+
+ /* Travelling */
+ #game #location{top:8.1rem}
+ #game #field{top:10.6rem;min-height:36px;font-size:.95rem}
+ #game #adventureLinks{top:14.1rem;gap:.3rem}
+ #game #adventureLinks .miniTab{min-height:38px;font-size:.96rem;padding:.3rem .55rem}
+ #game #quest{padding-left:1rem;gap:.45rem}
+ #game #quest small{font-size:.92rem;letter-spacing:.03rem}
+ #game #quest strong{font-size:.96rem}
+ #game .mpTag{font-size:.94rem}
+}
+@media(orientation:portrait) and (max-width:370px){
+ #game .status{width:13.7rem}
+ #game #foe{width:calc(100% - 14.1rem)}
+ #game #enemy .lvl{display:none}
+ #game .sand{display:none}
+ #game .extra button{font-size:.92rem;padding:.1rem .08rem;letter-spacing:-.04em}
+ #game #quest{padding-left:.6rem}
+ #game #adventureLinks{gap:.2rem}
+ #game #adventureLinks .miniTab{padding:.3rem .42rem}
+ #game .spell{font-size:.92rem}
+}
+/* Short phones keep the same tap areas and give up decoration instead. */
+@media(orientation:portrait) and (max-width:600px) and (max-height:630px){
+ #game #counter{top:12.3rem}
+ #game #battleClock{top:7.95rem;padding:.14rem .4rem}
+ #game #cast .hot.seven button{height:38px}
+ #game #cast .hot.seven button[data-skill] img{height:20px}
+ #game #cast .keys button{height:40px}
+ #game .entry input{min-height:38px}
+ #game .reactOption{min-height:36px}
+ #game #feedback{min-height:1.75rem;margin:0 0 .15rem}
+}
+
+/* Very little height: an open keyboard, or the smallest phones inside the plaza. fitViewport adds .typing. */
+:root:has(#game.typing){font-size:12px}
+#game.typing #hud{inset:4px 6px}
+#game.typing #party{scale:1;gap:2px;width:56%;top:0}
+#game.typing .status{width:100%;height:23px}
+#game.typing .status .face{width:23px;height:23px;border-width:1px;flex:none}
+#game.typing .status .vitals{display:flex;gap:6px;align-items:center;height:21px;margin-left:-9px;padding:0 5px 0 13px;border-width:1px;border-radius:7px}
+#game.typing .status .statline{display:none}
+#game.typing .vitals .barline{flex:1;min-width:0;display:grid;grid-template-columns:minmax(6px,1fr) max-content;gap:3px;margin:0;font-size:11px;line-height:1;letter-spacing:-.02em}
+#game.typing .vitals .barline small{display:none}
+#game.typing .vitals .meter{height:6px}
+#game.typing #foe{scale:1;top:0;right:0;width:calc(44% - 5px)}
+#game.typing #enemy{padding:3px 7px;min-height:48px;border-width:1px}
+#game.typing #enemy .statline{font-size:12px;height:18px;letter-spacing:0}
+#game.typing #enemy .statline b{overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#game.typing #enemy .round,#game.typing #enemy .intent{display:none}
+#game.typing #enemy .lvl{font-size:11px;flex:none}
+#game.typing #enemy .barline{margin:3px 0 0;font-size:11px;letter-spacing:-.02em;gap:3px}
+#game.typing #enemy .barline small{display:none}
+#game.typing #counter{position:absolute;top:92px;right:0;width:150px;min-height:38px;margin:0;font-size:12px;z-index:2}
+#game.typing #battleClock{top:52px;left:0;transform:none;width:100%;padding:2px 3px 2px 8px;gap:6px;border-width:1px;border-radius:9px}
+#game.typing .sand{display:none}
+#game.typing .readout{font-size:12px;margin-bottom:2px}
+#game.typing #seconds{font-size:13px}
+#game.typing .track{height:5px}
+#game.typing .pauseKey{width:44px;height:30px;flex:none}
+#game.typing #message{top:92px}
+#game.typing #cast{bottom:3px;width:calc(100% - 6px)}
+#game.typing .caster{padding:5px 6px}
+#game.typing #cast .hot{position:static;display:flex;width:auto;gap:4px;margin:0 0 3px;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#game.typing #cast .hot button{flex:1 0 60px;width:auto;height:38px;min-width:60px;padding:1px 3px;font-size:12px;white-space:nowrap}
+#game.typing #cast .hot button img,#game.typing #cast .hot.seven button[data-skill] img{display:block;margin:auto;height:19px;width:24px}
+#game.typing #cast .hot.dual button{min-width:0;flex-basis:0;font-size:11px}
+#game.typing #cast .hot.seven button[data-skill] span{display:block;width:auto;transform:none;font-size:11px;line-height:13px;letter-spacing:0}
+#game.typing #cast .hot.seven .linkMagic{font-size:12px;white-space:nowrap;padding:1px 6px;flex-basis:68px}
+#game.typing #reactions:not(:empty){gap:4px;margin:0 0 3px}
+#game.typing .reactOption{min-height:32px;font-size:11.5px;padding:1px 3px;flex:1}
+#game.typing #heading{min-height:0;font-size:11.5px;line-height:18px;padding:0;white-space:nowrap;overflow:hidden}
+#game.typing #heading img{height:16px;width:16px}
+#game.typing .reverseLabel{position:static;transform:none;background:none;border:0;padding:0;margin:0;font-size:13px}
+#game.typing #heading .cost,#game.typing #heading .chain{font-size:11px}
+#game.typing #prompt{font-size:15px;line-height:20px;margin:0}
+#game.typing #feedback{min-height:22px;margin:0 0 3px;font-size:12px}
+#game.typing .runes{font-size:13px}
+#game.typing .runes span{line-height:18px;width:15px}
+#game.typing .entry{gap:4px}
+#game.typing .entry input{min-height:38px;padding:2px 8px}
+#game.typing .entry .ok{min-width:0;padding:2px 11px;font-size:13px}
+#game.typing .entry .switch{min-width:42px;justify-content:center}
+#game.typing .entry .switch span,#game.typing .itemLabel{display:none}
+#game.typing .extra{gap:2px;margin-top:3px;flex-wrap:nowrap;justify-content:space-between}
+#game.typing .extra button{min-height:32px;min-width:36px;padding:1px 3px;font-size:11px;white-space:nowrap}
+#game.typing .extra img{height:17px;width:15px}
+
+/* One line for the forecast: the target and damage always stay visible. */
+@media(max-width:600px),(max-height:540px){
+ #nextStrike{display:flex;min-width:0;flex:1;white-space:nowrap}
+ #nextStrike .strikeName{overflow:hidden;text-overflow:ellipsis;min-width:2em}
+ #nextStrike .strikeAim{flex:none;white-space:pre}
+}
+
+/* Sideways phone: input and letter keys share a row, so both can be taller. */
+@media(orientation:landscape) and (max-height:540px) and (min-width:560px){
+ #game .status{width:190px}
+ #game .status .vitals{flex:1;min-width:0;padding-right:7px}
+ #game .status .barline{font-size:11px;letter-spacing:-.02em;grid-template-columns:16px minmax(14px,1fr) max-content;gap:3px}
+ #game .status .barline small{font-size:10px}
+ #game #enemy .statline,#game #enemy .barline{font-size:11px}
+ #game #enemy .barline small{font-size:10px}
+ #game .status .statline{font-size:11.5px}
+ #game .status :is(.lvl,.statline b){font-size:11px}
+ #game .spell{font-size:11px}
+ #game #location{font-size:11.5px}
+ #game .medallion span{font-size:11px}
+ #game #enemy .statline b,#game #enemy .statline .round{font-size:11px}
+ #game #enemy .intent{font-size:11px!important}
+ #game .readout{font-size:11.5px}
+ #game .pauseKey{width:40px;height:34px}
+ #game #battleClock{width:calc(100% - 400px)}
+ #game #cast{width:min(860px,100%);bottom:.3rem}
+ #game .caster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 8px;padding:5px 9px}
+ #game #reactions:empty{display:none}
+ #game .caster>.extra,#game .caster:has(#prompt) #feedback{grid-column:1/3}
+ #game #prompt{margin:0;font-size:15px;line-height:22px;align-self:center}
+ #game .entry input::placeholder{font-size:12px}
+ #game #heading{font-size:11.5px;align-self:center;padding:0;min-height:0}
+ #game #heading .cost,#game #heading .chain{font-size:11px}
+ #game #feedback{margin:0;font-size:12px;min-height:22px}
+ #game .runes{font-size:14px}.runes span{line-height:1.45}
+ #game .entry{gap:5px}
+ #game .entry input{min-height:40px;padding:2px 8px}
+ #game .entry .ok{min-width:0;padding:2px 11px;font-size:12.5px}
+ #game #counter{min-height:34px;font-size:12px}
+ #game #counter small,#game .reverseLabel small{font-size:10px}
+ #game .entry .switch{min-width:42px;justify-content:center;font-size:11px}
+ #game .entry .switch span{display:none}
+ #game .keys{gap:4px;margin:0;flex-wrap:nowrap}
+ #game .keys button{flex:1 1 0;width:auto;min-width:0;height:40px;font-size:15px}
+ #game #pad:empty{display:none}
+ #game .caster:has(#pad:empty) .entry{grid-column:1/3}
+ #game .extra{margin:0;gap:6px}
+ #game .extra button{min-height:32px;min-width:40px;font-size:11.5px;padding:1px 8px}
+ #game #cast .hot{top:-42px;left:0}
+ #game #reactions:not(:empty){position:absolute;top:-42px;right:0;width:36%;height:39px;margin:0;gap:4px}
+ #game #reactions:not(:empty)+.hot{width:calc(64% - 5px)}
+ #game .reactOption{flex:1;min-width:0;font-size:11px;padding:1px 3px;gap:4px;min-height:0}
+ #game #cast .hot button{height:39px;font-size:12px}
+ #game #cast .hot.seven button[data-skill] img{height:22px;width:24px}
+ #game #cast .hot.seven button[data-skill] span{font-size:11px;line-height:13px;display:block;letter-spacing:-.01em}
+ #game #cast .hot.seven .linkMagic{font-size:11.5px}
+ #game #adventureLinks .miniTab{min-height:32px;font-size:11px}
+ #game #field{min-height:30px;font-size:11.5px}
+ #game #quest small{font-size:10.5px}
+ #game #quest strong{font-size:11.5px}
+ #game .orb{width:40px;height:40px}
+ #game .mpTag{font-size:10.5px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:560px) and (max-width:760px){
+ #game #cast .hot.seven button[data-skill] span{letter-spacing:-.05em}
+ #game #reactions:not(:empty)+.hot.seven{gap:2px}
+ #game #reactions:not(:empty)+.hot.seven button[data-skill] span{font-size:9.5px}
+ #game #reactions:not(:empty)+.hot.seven .linkMagic{font-size:10px;white-space:normal;line-height:1.2;word-break:keep-all}
+ #game .reactOption{font-size:10px;gap:2px;padding:1px}
+}
+/* The smallest phones have no room for the combination row above the keyboard. Its spells stay outlined below. */
+@media(max-width:370px){#game.typing #reactions{display:none}#game.typing #counter{min-height:33px}}
 </style>
 </head>
 <body>
@@ -2555,6 +2771,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const dataKey='wordquest.solserena.1', optKey=dataKey+'.options'
 const emptySave=()=>({zone:0,reach:0,hp:[60,48],xp:0,items:[],gold:20,pots:2,done:{},words:{},fail:{},best:0,combo:0,casts:0,won:false})
+// Phones and tablets without a mouse start with the letter keys. A saved choice always wins.
+const touchFirst=()=>matchMedia('(pointer: coarse) and (hover: none)').matches
 const load=(k,base)=>{try{return Object.assign(base,JSON.parse(localStorage.getItem(k)))}catch{return base}}
 const sideKey=dataKey+'.air',slotKey=dataKey+'.slot'
 let side=load(slotKey,{side:false}).side===true
@@ -2598,7 +2816,7 @@ function keepDamaged(key){
  damaged.delete(key)
 }
 const otherWrote=key=>{const now=storedText(key);return now!==null&&now!==(seenText.get(key)??null)}
-let state=adoptSave(side?sideKey:dataKey), prefs=load(optKey,{example:true,pad:false,music:false,sound:true,voice:false}),saved=true
+let state=adoptSave(side?sideKey:dataKey), prefs=load(optKey,{example:true,pad:touchFirst(),music:false,sound:true,voice:false}),saved=true
 for(const key of [dataKey,sideKey]){
  try{
   const r=readSave(key),hurt=damaged.has(key)
@@ -3396,7 +3614,7 @@ function marker(a){
 function frameBattle(f){
  if(!f.clock)return
  const horizontal=view.w>view.h
- if(horizontal?view.h>540||!prefs.pad:view.h>735)return
+ if(horizontal?view.h>540||!prefs.pad&&!game.classList.contains('typing'):view.h>735)return
  const c=f.clock
  if(!battleDial.hidden&&casting){
   const top=battleDial.offsetParent.offsetTop+battleDial.offsetTop+battleDial.offsetHeight+3
@@ -5025,7 +5243,7 @@ function showTempo(){
  }
  const special=f.turn%3===2
  const title=f.stun?'行動停止　あと'+f.stun+'回':f.guard?'次の一撃を完全防御':(special?'大技　':'')+f.m[7]
- intentLabel.innerHTML=wait?'英文の書き換え中':title+(prevented?'':' → '+names[t]+' <strong>−'+forecast(f,c.scale)+'</strong>')
+ intentLabel.innerHTML=wait?'英文の書き換え中':'<span class="strikeName">'+title+'</span>'+(prevented?'':'<span class="strikeAim"> → '+names[t]+' <strong>−'+forecast(f,c.scale)+'</strong></span>')
  battleDial.classList.toggle('blocked',!!prevented||!!wait)
  battleDial.classList.toggle('special',special&&!prevented&&!wait)
  paintClock(f)
@@ -9129,6 +9347,9 @@ function showSkills(i){
   b.classList.toggle('reactable',!!reactionOf(fight,j))
   b.classList.toggle('favored',j===weak()||!!fight.broken&&j!==5)
  }
+ // With the phone keyboard open this row scrolls sideways. Keep the chosen spell in view.
+ const bar=toggle.parentElement,chosen=bar.querySelector('[data-skill="'+i+'"]')
+ if(chosen&&bar.scrollWidth>bar.clientWidth+1)bar.scrollLeft=chosen.offsetLeft-bar.offsetLeft-(bar.clientWidth-chosen.offsetWidth)/2
 }
 function spellInfo(i,linked,who,word){
  const f=fight
@@ -9958,11 +10179,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.5.1'
+const gameVersion='4.6.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'shield','冒険の記録を守る','セーブデータが壊れても、直せる部分や前回の記録から再開できます。別のタブで進めた記録を、古い画面が上書きしなくなりました。一時停止中に枠の外を触っても、戦闘は再開しません。')+
+ panel('versions','バージョン情報',row(gameVersion,'WIND','スマホで遊びやすく','戦闘中の文字とボタンを大きくしました。攻撃予告は1行に収まり、狙われる相手とダメージがいつも見えます。スマホで初めて遊ぶときは文字パネルから始まり、入力欄の左の絵でキーボードに切り替えられます。')+
+ row('4.5.1','shield','冒険の記録を守る','セーブデータが壊れても、直せる部分や前回の記録から再開できます。別のタブで進めた記録を、古い画面が上書きしなくなりました。一時停止中に枠の外を触っても、戦闘は再開しません。')+
  row('4.5.0','GROW','まとめて育成','攻撃・防御・体力・魔力から伸ばしたい能力を選択。ソルとセレナの変化を見てから、残りの成長ポイントを一度に振り分けられます。')+
  row('4.4.0','journal','冒険の書と決闘の合図','タイトルから本編と別枠の現在地や次の目標を見て再開できます。地図から記録を替えても位置を保持。対戦ではふたりの合図で、3秒後に再開できます。')+
  row('4.3.0','villager2','騎士団長の課題と旅の絵はがき','戦闘で属性魔法の候補や追撃ダメージを表示。放電・氷結・起爆を使い七星城で騎士団の誓いを書き換えよう。全10章の仲間から絵はがきも届きます。')+
@@ -10787,14 +11009,29 @@ window.addEventListener('keydown',e=>{
 })
 window.addEventListener('keyup',e=>held.delete(keyName(e)))
 window.addEventListener('blur',()=>held.clear())
-function fitViewport(){
- const v=window.visualViewport
- if(!v||v.scale!==1)return
- game.style.height=v.height+'px'
- game.style.top=v.offsetTop+'px'
+// The plaza opens the game in a frame of the same site. Only the outer page sees its keyboard.
+const plaza=(()=>{try{return window.parent!==window&&window.frameElement?window.parent:null}catch{return null}})()
+function visibleArea(){
+ const v=(plaza||window).visualViewport
+ if(!v||v.scale!==1)return null
+ if(!plaza)return {top:v.offsetTop,height:v.height}
+ const top=window.frameElement.getBoundingClientRect().top
+ const from=clamp(v.offsetTop-top,0,innerHeight),to=clamp(v.offsetTop+v.height-top,0,innerHeight)
+ return to-from>120?{top:from,height:to-from}:{top:0,height:innerHeight}
 }
-window.visualViewport?.addEventListener('resize',fitViewport)
-window.visualViewport?.addEventListener('scroll',fitViewport)
+function fitViewport(){
+ const area=visibleArea()
+ if(!area)return
+ game.style.height=area.height+'px'
+ game.style.top=area.top+'px'
+ // The keyboard is open, or the phone is too small for the full layout. Both need the compact one.
+ game.classList.toggle('typing',innerWidth<=500&&area.height<480)
+}
+for(const page of new Set([window,plaza||window])){
+ page.visualViewport?.addEventListener('resize',fitViewport)
+ page.visualViewport?.addEventListener('scroll',fitViewport)
+}
+if(plaza)addEventListener('resize',fitViewport)
 fitViewport()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)held.clear()})
 async function boot(){
