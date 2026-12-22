@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 52,
+  "generation": 53,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -52,15 +52,15 @@
     },
     "fish": {
       "version": null,
-      "day": "2026-12-12",
-      "updated": 1797062010000,
-      "revision": "834a3d699cc005b31c234059"
+      "day": "2026-12-22",
+      "updated": 1797901711000,
+      "revision": "817a6661bbf95a7bfc6bea6a"
     },
     "island": {
       "version": null,
-      "day": "2026-12-19",
-      "updated": 1797686805000,
-      "revision": "d00e7be09bf2d1e408780083"
+      "day": "2026-12-22",
+      "updated": 1797901711000,
+      "revision": "d80c47c7539e6dfa63ffc0c5"
     },
     "jump": {
       "version": "10.8",
@@ -81,10 +81,10 @@
       "revision": "75f9895f562300a8027e4438"
     },
     "quest": {
-      "version": null,
-      "day": "2026-12-19",
-      "updated": 1797686805000,
-      "revision": "19ac6e6a42f1f9e11036f093"
+      "version": "4.5.0",
+      "day": "2026-12-22",
+      "updated": 1797901711000,
+      "revision": "1ebcf6528ddb6f21ca7616f6"
     },
     "quiz": {
       "version": "2.9.1",
