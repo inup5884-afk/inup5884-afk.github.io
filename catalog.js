@@ -168,5 +168,6 @@
   window.addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', refresh);
   setInterval(refresh, 10 * 60 * 1000);
-  void refresh();
+  if (window.checkHidamariUpdates) window.checkHidamariUpdates();
+  else void refresh(true);
 })();

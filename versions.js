@@ -2,22 +2,22 @@
   'use strict';
   // First visit without network access. A live catalog replaces this snapshot.
   const fallback = {
-    beat: [null, '2026-12-20T23:19:29+09:00'],
-    bell: [null, '2026-12-20T08:19:59+09:00'],
-    bomb: [null, '2026-12-19T23:29:37+09:00'],
-    books: ['1.15.0', '2026-12-20T08:31:17+09:00'],
-    dash: ['0.19.0', '2026-12-19T23:15:40+09:00'],
+    beat: [null, '2026-12-21T07:10:54+09:00'],
+    bell: ['1.0.0', '2026-12-21T07:14:02+09:00'],
+    bomb: ['1.0.0', '2026-12-21T07:13:57+09:00'],
+    books: ['1.30.0', '2026-12-21T07:15:20+09:00'],
+    dash: ['0.23.0', '2026-12-20T23:59:36+09:00'],
     fish: [null, '2026-12-12T16:53:30+09:00'],
-    island: [null, '2026-12-19T22:26:45+09:00'],
-    jump: ['8.1', '2026-12-19T23:26:21+09:00'],
-    mystery: ['2.4.0', '2026-12-19T23:20:17+09:00'],
-    night: ['1.0.0', '2026-12-20T10:07:48+09:00'],
-    quest: [null, '2026-12-19T22:26:45+09:00'],
+    island: [null, '2026-12-22T10:08:31+09:00'],
+    jump: ['10.8', '2026-12-21T03:51:49+09:00'],
+    mystery: ['2.22.0', '2026-12-21T03:56:37+09:00'],
+    night: ['1.0.0', '2026-12-20T23:46:32+09:00'],
+    quest: ['4.5.0', '2026-12-22T10:08:31+09:00'],
     quiz: ['2.9.1', '2026-12-13T10:04:23+09:00'],
     run: ['0.8.1', '2026-12-13T08:06:34+09:00'],
-    study: ['2.11.7', '2026-12-20T08:52:58+09:00'],
+    study: ['2.11.9', '2026-12-21T07:14:18+09:00'],
     twins: [null, '2026-12-19T22:26:45+09:00'],
-    types: ['2.10.0', '2026-12-20T20:52:44+09:00'],
+    types: ['2.16.6', '2026-12-21T03:56:01+09:00'],
     walk: ['0.4.30', '2026-12-21T22:13:12+09:00'],
   };
   const direct = {study:'version.json',dash:'version.json',books:'README.md',mystery:'README.md',types:'index.html'};
@@ -77,11 +77,63 @@
   const reload = document.getElementById('refresh-updates');
   const status = document.getElementById('update-status');
   const refreshing = () => reload.getAttribute('aria-disabled') === 'true';
+  const more = document.querySelector('#expand .more');
+  const seenKey = 'hidamari.square.seen-releases.v1';
+  let seen = null;
+  function readSeen() {
+    try {
+      const stamps = JSON.parse(localStorage.getItem(seenKey));
+      if (stamps && typeof stamps === 'object' && !Array.isArray(stamps)) return stamps;
+      const old = JSON.parse(localStorage.getItem('hidamari.square.catalog.v1'))?.data?.releases;
+      if (old && Object.keys(old).length) return Object.fromEntries(Object.entries(old).map(([id,r])=>[id,r.updated]));
+    } catch {}
+    return null;
+  }
+  seen = readSeen();
+  let confirmedOnce = false, currentEntries = [], unread = new Set();
+  function updateSummary() {
+    updates.classList.toggle('has-news', unread.size > 0);
+    more.textContent = refreshing() ? '確認中' : unread.size ? '新着' + unread.size + '件' :
+      catalogNotice ? '再確認' : '一覧';
+  }
+  function acknowledge() {
+    if (!confirmedOnce || !currentEntries.length) return;
+    const saved = readSeen();
+    const next = Object.create(null);
+    for (const item of currentEntries) {
+      next[item.id] = Math.max(Number(saved?.[item.id]) || 0, item.updated || 0);
+    }
+    seen = next;
+    try { localStorage.setItem(seenKey, JSON.stringify(next)); } catch {}
+  }
+  function updateBadges() {
+    unread.clear();
+    for (const item of currentEntries) {
+      if (!seen || !published.has(item.id) || !item.updated) continue;
+      if (item.updated > (Number(seen[item.id]) || 0)) unread.add(item.id);
+    }
+    for (const link of history.querySelectorAll('[data-open-app]')) {
+      const fresh = unread.has(link.dataset.openApp);
+      link.classList.toggle('unread', fresh);
+      const badge = link.querySelector('.release-new');
+      if (fresh && !badge) link.querySelector('strong').prepend(el('span','release-new','新着'));
+      if (!fresh) badge?.remove();
+    }
+    updateSummary();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === seenKey) { seen = readSeen(); updateBadges(); }
+  });
   let catalogNotice = '';
   document.addEventListener('hidamari:catalog-status', event => {
     const prior = catalogNotice;
     catalogNotice = event.detail === 'previous' ? '前回の一覧を表示中' :
       event.detail === 'missing' ? '一覧を確認できませんでした' : '';
+    if (event.detail === 'current' && published.size) {
+      confirmedOnce = true;
+      if (!seen) acknowledge();
+    }
+    updateBadges();
     if (!refreshing() && (catalogNotice || status.textContent === prior)) status.textContent = catalogNotice;
   });
   let added = [];
@@ -200,6 +252,8 @@
     const scroll = history.scrollTop;
     headline(entries[0]);
     history.replaceChildren(...Array.from(groups, ([day,items]) => dayGroup(day,items)));
+    currentEntries = entries;
+    updateBadges();
     history.scrollTop = scroll;
     updates.hidden = false;
     restore?.();
@@ -254,17 +308,20 @@
   function resumeRefresh() {
     if (reconnected && !document.hidden && !refreshing()) void refreshAll();
   }
-  async function refreshAll() {
+  let lastCheck = 0;
+  async function refreshAll(onOpen = false) {
     if (refreshing()) return;
-    const automatic = reconnected;
+    const automatic = reconnected || onOpen;
+    lastCheck = Date.now();
     reconnected = false;
     // Native disabled drops keyboard focus while the requests are pending.
     reload.setAttribute('aria-disabled','true');
+    updateSummary();
     status.textContent = '更新を確認中…';
     const before = rendered;
     try {
       const [catalog, sites] = await Promise.all([
-        window.refreshHidamariCatalog?.(automatic,!automatic),
+        window.refreshHidamariCatalog?.(automatic && !onOpen,!automatic),
         automatic && pending ? pending.then(check) : check()
       ]);
       if (!catalog || !sites.all) {
@@ -278,6 +335,7 @@
       status.textContent = '前回の情報を表示中';
     } finally {
       reload.removeAttribute('aria-disabled');
+      updateSummary();
       resumeRefresh();
     }
   }
@@ -292,11 +350,18 @@
   };
   updates.addEventListener('toggle', () => {
     if (updates.open) { rollover(); history.scrollTop = 0; }
-    else if (!refreshing()) status.textContent = catalogNotice;
+    else { acknowledge(); updateBadges(); }
   });
+  window.addEventListener('pagehide', () => { if (updates.open) acknowledge(); });
   document.addEventListener('visibilitychange',rollover);
   setInterval(rollover,60000);
   show();
-  window.addEventListener('load', check, {once:true});
-  window.addEventListener('pageshow', event => { if (event.persisted) check(); });
+  window.checkHidamariUpdates = () => void refreshAll(true);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) window.checkHidamariUpdates();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastCheck >= 60000) window.checkHidamariUpdates();
+  });
+  window.addEventListener('load', () => { if (!lastCheck) window.checkHidamariUpdates(); }, {once:true});
 })();

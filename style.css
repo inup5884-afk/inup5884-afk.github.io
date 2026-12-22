@@ -168,6 +168,9 @@ h1 em{font-style:normal;color:#e86621}
 #expand{white-space:nowrap;margin-left:auto;padding:6px 11px 6px 14px;background:#fffdf7;border:1px solid #f1dcab;gap:6px;border-radius:24px;font-size:13px;color:#805023}
 #expand svg{transform:rotate(90deg);stroke-width:2.8;width:14px;height:14px}
 #updates[open] #expand svg{transform:rotate(-90deg)}
+#updates.has-news:not([open]) #expand{background:#ac3914;color:white;border-color:#ac3914}
+#updates .release-link.unread{background:#fff5df;border-radius:12px}
+.release-new{display:inline-block;color:#a43612;background:#ffe0b5;font-size:12px;padding:1px 6px;border-radius:6px;margin-right:6px;vertical-align:1px}
 #updates[open] #latest,#updates[open] .more,#updates:not([open]) .less{display:none}
 #history{max-height:min(480px,54vh);max-height:min(480px,54dvh);overflow-y:auto;overscroll-behavior:contain;scroll-padding:max(42px,1.4em + 16px) 0 8px;scrollbar-color:#d8c6a4 transparent;scrollbar-width:thin}
 .release-day h3{position:sticky;z-index:1;top:0;gap:8px;margin:0;padding:9px 17px 6px;line-height:1.5;font-size:13px;background:#fffcf5;color:#796149;font-weight:700}
