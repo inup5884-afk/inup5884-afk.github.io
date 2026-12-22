@@ -140,7 +140,7 @@ const ClubGuide=(()=>{
    points:[
     ['気になる証言を揺さぶる','三つの証言を左右に送り、詳しく聞こう。「証拠を示す」でも証言を切り替えられるよ。×は試した組み合わせ。「気持ちを聞く」は一度きり。しぐさをよく見て声をかけよう。第５話まではどちらの道でも推理に進めるよ。第６話からは、話を聞けたあとも証拠で確かめよう。'],
     ['反論に答える','本編の第６話からは別の証拠を開き、根拠になる下線を選んで提示しよう。印をつけ直しても説得力は減らないよ。'],
-    ['真相を組み立てる','推理の前に、ソルとセレナの説が割れるよ。片方を選び、証拠を一つ使って確かめよう。相棒と証拠をつなぎ、出来事を古い順に整理しよう。人物・仕掛け・動機を推理して、最後に相手の話も聞こう。仲間が増えると調査の相談ができるよ。']
+    ['真相を組み立てる','推理の前に、ソルとセレナの説が割れるよ。片方を選び、証拠を一つ使って確かめよう。相棒と証拠をつなぎ、出来事を古い順に整理しよう。人物・仕掛け・動機を推理して、最後に相手の話も聞こう。仲間が増えると調査の相談ができるよ。推理を外しても、相手に会いに行けば一度だけ調べ直せるよ。']
    ],links:[1]
   },{
    tab:'番外編',photo:['mentor.webp',0],title:'今日はどの話で遊ぶ？',
@@ -173,7 +173,7 @@ const ClubGuide=(()=>{
   const home=view==='title',unlocked=sideUnlocked();
   if(!Number.isInteger(index))index=home?0:g?.walk||g?.under?4:
    ['intro','brief','explore','witness','question','outpost','snapshot','probe'].includes(g?.stage)?1:
-   ['compare','battle','hearing','timeline','reason','rethink'].includes(g?.stage)?2:['after','end','final'].includes(g?.stage)?5:0;
+   ['compare','battle','hearing','timeline','reason','rethink','amends'].includes(g?.stage)?2:['after','end','final'].includes(g?.stage)?5:0;
   const t=topics[index];if(!t)return;
   const points=t.points.slice(),links=t.links.slice();
   if(index===3&&unlocked){

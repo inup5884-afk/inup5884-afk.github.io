@@ -7,7 +7,7 @@ const Family=(()=>{
   prologue:'序章を開始',first:'最初の推理に挑戦',founding:'クラブ結成',hub:'部室で準備',
   intro:'事件の始まり',brief:'依頼を確認',explore:'現場を調査',snapshot:'スミレの写真を調査',outpost:'別の場所へ移動',
   question:'追加の聞き込み',witness:'証言を聞く',probe:'仮説を検証',compare:'証言と証拠を比較',
-  battle:'証言対決',hearing:'生徒会の公開審議',timeline:'時系列を整理',reason:'推理をまとめる',rethink:'推理を選び直す',
+  battle:'証言対決',hearing:'生徒会の公開審議',timeline:'時系列を整理',reason:'推理をまとめる',rethink:'推理を選び直す',amends:'外した推理を調べ直す',
   after:'解決編に到達',end:'事件の結末を記録',final:'終章に到達'
  };
  const shortLabels={intro:'短編の始まり',investigate:'現場を調査',deduce:'推理に挑戦',practice:'短編の実践',bonus:'写真の裏の約束',choose:'結末を選択',end:'短編の結末に到達'};

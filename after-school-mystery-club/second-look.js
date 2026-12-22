@@ -50,8 +50,8 @@ const SecondLook=(()=>{
    resolveAnswers();
   }
  }
- // Only a repaired deduction reaches the epilogue with this mark.
- const after=record=>record.rethink?.done?[[1-record.lead,thanks[1-record.lead]]]:[];
+ // A choice that still missed is marked failed when the case is taken up again.
+ const after=record=>record.rethink?.done&&!record.rethink.failed?[[1-record.lead,thanks[1-record.lead]]]:[];
  return {near,open,choose,show,act,after};
 })();
 if(typeof module!=='undefined')module.exports=SecondLook;

@@ -148,7 +148,7 @@ function show(){
  const words=bad?
   `<h3>${titles[kind]}</h3><p>チャイムが鳴った。${cast[id]}は言いかけた言葉を飲み込み、扉の向こうへ消えた。</p>
    <div class="crPoint">${icon('book')}<span>手帳のここが気になるよ。<b>${question(g.c,g.v,kind==='who'?0:1).prompt}</b></span></div>`:
-  `<p class="crTruth">${v.truth}</p><div class="crPoint">${Players.expression(partner,'',best||kind==='friend'?3:2)}<span><b>${titles[kind]}</b>${reflection(kind)}</span></div>${Heart.summary(g)}${Split.summary(g)}${Bonds.summary(g)}`;
+  `<p class="crTruth">${v.truth}</p><div class="crPoint">${Players.expression(partner,'',best||kind==='friend'?3:2)}<span><b>${titles[kind]}</b>${reflection(kind)}</span></div>${Amends.summary(g)}${Heart.summary(g)}${Split.summary(g)}${Bonds.summary(g)}`;
  draw(pics[g.c],header('事件記録')+`<section class="crPaper cr${g.end} arrive">
   <div class="crSide">
    ${bt('crPhoto',unpack(picture())+`<span>${icon('lens')} 挿絵を開く</span>`,'','crPrint')}
@@ -157,9 +157,9 @@ function show(){
   <div class="crBody">
    <div class="crTop"><span>第${g.c+1}話　${ep[g.c]}</span><b>${g.end} END</b></div>
    <h2>${title}</h2>${words}
-   <div class="crLink">${icon(bad?'book':'paw')}<span><b>${relation}　／　${status}</b>${bad?'同じ真相で再挑戦できます。':role}</span></div>
+   <div class="crLink">${icon(bad?'book':'paw')}<span><b>${relation}　／　${status}</b>${!bad?role:Amends.available(g)?`${cast[Amends.meets(g)]}に会って、調べ直すことができます。`:'同じ真相で再挑戦できます。'}</span></div>
   </div>
-  <div class="actions crFoot">${chip('crReview',label,'lens')}${!bad&&g.lens?.done?chip('lfPage:'+(g.c*3+g.v),'届いた写真','book'):''}${Letter.link()}${bt('retry','同じ真相で再挑戦')}${gold('advance',g.c===9?'終章へ':'部室へ','play')}</div>
+  <div class="actions crFoot">${chip('crReview',label,'lens')}${!bad&&g.lens?.done?chip('lfPage:'+(g.c*3+g.v),'届いた写真','book'):''}${Letter.link()}${bt('retry','同じ真相で再挑戦')}${Amends.available(g)?bt('advance',g.c===9?'このまま終章へ':'このまま部室へ')+gold('amStart',cast[Amends.meets(g)]+'に会いに行く','heart'):gold('advance',g.c===9?'終章へ':'部室へ','play')}</div>
  </section>`,'dusk crBack');
 }
 function review(axis,pick){
