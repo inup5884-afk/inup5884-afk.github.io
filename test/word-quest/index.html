@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.14.0">
+<meta name="version" content="4.15.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -1963,6 +1963,19 @@ b.gold,.gold{color:var(--gold)}
 .dailyDays .week{height:1.2rem;color:#cdb98b}
 .dailyDays .today{outline:2px solid #6fd8ff}
 .dailyDays .on{color:#fff7df;background:#b93a4c;font-weight:700}
+/* The rule of a last battle */
+#bossRule{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .7rem;width:max-content;max-width:min(calc(100% - 12px),34rem);padding:.32rem .8rem;border:1px solid #d8b070;border-radius:.6rem;color:#fff8df;background:#101d3aee;font-size:max(13px,.92rem);line-height:1.35;text-align:center}
+#bossRule[hidden]{display:none}
+#bossRule b{font:700 1.08em/1.3 var(--latin);color:#ffe6a1}
+.ruleMarks{display:flex;gap:.28rem}
+.ruleMarks i{width:.8rem;height:.8rem;border:1.5px solid #d8b070;border-radius:50%;background:#26304f}
+.ruleMarks .on{background:#ffd978;box-shadow:0 0 .4rem #ffd978}
+.ruleMarks.dawn i{height:1.05rem;border-radius:.35rem .35rem 0 0}
+.ruleMarks.tale i{border:0;border-radius:0;width:1rem;height:1rem;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,81% 97%,50% 75%,19% 97%,30% 60%,0 38%,38% 36%);background:#5b6284}
+.ruleMarks.tale .on{background:#ffe28a}
+.ruleNotes i{font-style:normal;font-weight:700;color:#9fe8ff;margin:0 .1rem}
+#bossRule .ruleLine{border:0;padding:.1rem .3rem;background:none;color:inherit;text-align:center;font-size:inherit}
+.ruleLine small{display:block;font-size:.92em;color:#dfe7f5}
 
 .patrolPin{position:absolute;transform:translate(-50%,-50%);width:11%;max-width:4.2rem;aspect-ratio:1;border:1px solid #ffa66e;border-radius:50%;background:#4c1b2fde;box-shadow:0 2px 3px #0007}
 .patrolPin img:first-child{width:100%;height:100%;object-fit:contain}
@@ -3197,6 +3210,7 @@ function useSpell(i){
  else toast(t.label+'　◆　！を選んで進もう')
 }
 function countWord(w){
+ if(fight)fight.said=w
  state.words[w]=(state.words[w]||0)+1;state.casts++;state.combo++;state.best=Math.max(state.best,state.combo)
  if(prefs.fade||!prefs.example)growWord(w)
  else aided.delete(w)
@@ -3226,8 +3240,9 @@ async function send(){
  closeCast(true)
  if(fight){
   if(counter)return reverseAttack(sent)
-  if(sent){if(id.startsWith('phase')||id.startsWith('echo')||id==='lastBond'){bossShift(fight,id)}else if(id==='curse')fight.shield=false;else if(id==='slow'){fight.haste=false;fight.stun=1}else fight.stun=2
-   spark(1135,366,'#ffd776');drawStats();toast(sent[4],1300);await sleep(640);locked=false;startCast('attack',weak());return}
+  if(id.startsWith('tale')&&taleWritten(fight))return
+  if(sent){if(id.startsWith('tale')){}else if(id.startsWith('phase')||id.startsWith('echo')||id==='lastBond'){bossShift(fight,id)}else if(id==='curse')fight.shield=false;else if(id==='slow'){fight.haste=false;fight.stun=1}else fight.stun=2
+   spark(1135,366,'#ffd776');drawStats();if(!fight.rule||!id.startsWith('tale')||!ruleDone(fight))toast(sent[4],1300);await sleep(640);locked=false;startCast('attack',weak());return}
   await strike(index,linked,plan.who);return
  }
  if(id==='singSoft'||id==='singLoud')return finishSong(id)
@@ -3267,6 +3282,7 @@ function battle(id,pre){
  initBattleClock(fight)
  snd('move');drawStats();emote(1,'surprise')
  startCast(fight.haste?'slow':fight.shield?'curse':'attack',pre??weak())
+ introRule(fight)
 }
 function spellDamage(f,i,linked,bonus,chainBoost=0,who=null){
   const impact=previewImpact(f,i,linked,who,chainBoost)
@@ -3895,7 +3911,8 @@ function paintFight(){
   if(f.stun)popupText(x,y-260,id==='knight'?'行動停止':'Z z z …','#dce7ff',28)
   ctx.restore()
  }
- if(f.helper)paintHelper(f)
+ if(f.rule)paintRuleSky(f)
+ if(f.helper||f.rule)paintHelper(f)
  drawActor(1,291,494,184,false,1)
  drawActor(0,490,539,209,false,1)
 }
@@ -3933,6 +3950,7 @@ function render(now){
  clockNow=now;settleArt(now);let dt=Math.min((now-last)/1000,.16);last=now
  if(arena){advanceDuel();drawArena();requestAnimationFrame(render);return}
  if(conflict&&!menu&&!locked)conflictPanel()
+ if(fight||!ruleStrip.hidden)paintRule()
  if(onTitle){requestAnimationFrame(render);return}
  if(menu==='dressing')paintDressing(now)
  if(timed())tickBattle()
@@ -4838,6 +4856,7 @@ async function reverseAttack(sentence){
  const f=fight,who=state.hp[0]?0:1
  const barrier=who?391:594,y=who?401:430
  if(f.cool)f.cool--
+ f.said=null
  f.rewrites=(f.rewrites||0)+1
  f.atk=performance.now()
  emote(who,'wave')
@@ -6100,6 +6119,7 @@ function liveAfterCast(f,impact){
 }
 function liveReversal(f,line){
  const who=state.hp[0]?0:1,barrier=who?385:598,y=who?398:431
+ f.said=null
  f.rewrites=(f.rewrites||0)+1;f.partial='';f.previous=null
  f.clock.blocks++
  f.atk=performance.now();f.rewriteAt=f.atk;f.stillPose=Math.sin(time*2.8)
@@ -9972,7 +9992,7 @@ function previewImpact(f,i,link,who,chain=0){
  const dot=(i===0||f.burn?5:0)+(reaction!=='起爆'&&(f.toxin||i===9)?Math.round(attack*.23):0)
  const linked=link?[2.5,1.35,1.68][i]:1
  const affinity=bonus?1.6:.65
- const dmg=Math.max(1,Math.round(attack*base*affinity*res*linked*(1+chain/100))+dot)
+ const dmg=Math.max(1,Math.round(attack*base*affinity*res*linked*(1+chain/100)*ruleScale(f,i,link))+dot)
  const chase=i!==5&&f.hp>dmg&&state.hp[1-who]>0&&f.charge+spellCharge(i,link)>=3?chaseDamage():0
  return {bonus,dmg,reaction,affinity,chase}
 }
@@ -10880,11 +10900,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.14.0'
+const gameVersion='4.15.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'letter','今日の3つの言葉','タイトルか魔法書の「今日の言葉」から、1日1回、3つの言葉を英語で書こう。前に間違えた言葉から先に届き、覚えた言葉は日をあけてまた届きます。スタンプは休んでも減りません。')+
+ panel('versions','バージョン情報',row(gameVersion,'shield','四つの決戦','第20・30・40・50話のボスが、それぞれ違う戦いに。こだまの王に返事をしたり、乗客の英語を読んで夜を明かしたり、楽譜の順に魔法を歌ったり。最後の物語は、旅の仲間といっしょに書こう。')+
+ row('4.14.0','letter','今日の3つの言葉','タイトルか魔法書の「今日の言葉」から、1日1回、3つの言葉を英語で書こう。前に間違えた言葉から先に届き、覚えた言葉は日をあけてまた届きます。スタンプは休んでも減りません。')+
  row('4.13.0','map','話ごとに変わる旅','第11〜50話の進み方が8種類に。逃げる相手を追いかけたり、英語の返事で心を開いたり、旅の仲間に合図を出して一緒に戦ったり。手紙を届けるたびに、ランタンや星座が少しずつ光ります。途中の話もそのまま続けられます。')+
  row('4.12.0','journal','消印の手紙と番人の大技','第11〜50話の全話に、英語で変わる仕掛けと番人の大技を追加。聞き取りや語順の問題も登場！　消印の手紙を40枚集めて、明日の自分に手紙を書こう。クリアした話も「この話をもう一度遊ぶ」で楽しめます。')+
  row('4.11.0','letter','全50話の冒険と2周目','第10章の結末か飛空艇の地図から第11話へ。手紙を読み、英語で返事を書いて星の王に会いに行こう。「冒険の書」の2周目にはシロの日記10枚と色違いの敵26体が登場！')+
@@ -11845,6 +11866,7 @@ function prepareMailFight(f){
  if(mailStamped(e))f.guard=true
  if(e.shape==='ambush')f.turn=2
  if(e.shape==='ally')f.helper=e
+ if(e.boss)prepareRule(f,e)
 }
 function mailPhase(f){
  const e=episodes[f.id.slice(6)]
@@ -11864,7 +11886,7 @@ function mailPhase(f){
 function mailSealFloor(f){
  if(!f.id?.startsWith('warden'))return
  const e=episodes[f.id.slice(6)]
- if(!f.hp&&(e.boss&&!f.bond||e.mid&&!f.half))f.hp=1
+ if(!f.hp&&(e.boss&&!f.bond||e.mid&&!f.half||f.rule&&!ruleDone(f)))f.hp=1
 }
 function mailInteract(k){
  const e=activeEpisode()
@@ -12148,10 +12170,6 @@ const laterMeetings={
   asks:[['Why are you still awake?','どうしてまだ起きているの？',['Because we want to see the morning.','In the next car.','At midnight.'],'Why は「なぜ」。Because で理由を答えよう。'],
    ['What will you do if the bell rings?','ベルが鳴ったら、どうするの？',['I will wave my hand.','It rang yesterday.','The bell is small.'],'これからすることは I will で答えよう。']],
   end:['I will wake them softly.','「みんなを、そっと起こすよ」','雷鳥は翼をたたみ、雷のかわりに小さな羽音を立てた。']},
- 30:{shape:'ally',open:'客車の窓が次々に開いた。「朝を迎えに行こう！」みんなが線路に降りてくる。',orders:[
-  ['owl','ルゥ',['Cover us with your wings!','翼でぼくらをおおって！'],['Sing us a gentle song!','やさしい歌を歌って！'],['Dive at the shadow!','影に向かって急降下して！']],
-  ['villager4','ガド',['Shut the heavy door!','重い扉を閉めて！'],['Bake us some warm bread!','温かいパンを焼いて！'],['Hit it with your hammer!','ハンマーでたたいて！']],
-  ['villager5','リラ',['Stop the attack with your song!','歌で攻撃を止めて！'],['Play something calm!','落ち着く曲を吹いて！'],['Blow your flute in its ear!','耳もとで笛を吹き鳴らして！']]]},
  // The drowned score
  31:{shape:'song',open:'大公は台本を落として、幕を開ける順番を忘れてしまった。',
   lines:[['First, the curtain opens.','まず、幕が開く。'],['Next, the music starts.','次に、音楽が始まる。'],['After the song, we clap.','歌のあとで、みんなが拍手する。'],['Finally, the lights go out.','最後に、灯りが消える。']],
@@ -12180,10 +12198,6 @@ const laterMeetings={
   asks:[['Who sings first?','誰が最初に歌うの？',['You do. I will sing next.','In a low voice.','We sang last night.'],'Who は「誰」。歌う人を答えよう。'],
    ['What if I get tired?','ぼくが疲れたら？',['Then I will sing for you.','You were not tired.','It is a long song.'],'「そのときは」と、これからすることを答えよう。']],
   end:['It is your turn.','「次は、きみの番だよ」','獅子は吠えるのをやめて、次の歌い手に場所をゆずった。']},
- 40:{shape:'ally',open:'千人の歌声が海の底まで届いた。「合図をちょうだい。みんなで合わせるから！」',orders:[
-  ['villager5','リラ',['Quiet the waves around us!','ぼくらのまわりの波を静めて！'],['Sing us a lullaby!','子守歌を歌って！'],['Hit it with your highest note!','いちばん高い音をぶつけて！']],
-  ['villager0','ミナ',['Turn the ship to cover us!','船の向きを変えて守って！'],['Share your fresh water!','真水を分けて！'],['Fire the cannon!','大砲を撃って！']],
-  ['villager6','ノエ',['Use your big book as a shield!','大きな本を盾にして！'],['Read us a happy story!','楽しい話を読んで！'],['Throw the heaviest book!','いちばん重い本を投げて！']]]},
  // Where the stars go home
  41:{shape:'proof',open:'虎の影が、ソルの思い出を一語ずつ書きかえている。',
   flaws:[['The river was hot.','川は冷たかった。','hot','cold'],['I felt brave.','ぼくはこわかった。','brave','afraid'],['Nobody helped me.','セレナが助けてくれた。','Nobody','Serena']],
@@ -12212,11 +12226,7 @@ const laterMeetings={
   end:['I am still hungry.','「まだ、おなかがすいてるんだ」','句点喰いは直った文をうらやましそうに見て、空の裂け目へ帰っていった。']},
  48:{shape:'song',open:'司書がページをばらまいた。順番を戻さないと、物語が最初に戻ってしまう。',
   lines:[['Once upon a time, two children lived by a river.','昔、川のそばに二人の子どもがいました。'],['One day, they found an empty book.','ある日、二人は白紙の本を見つけました。'],['After that, they wrote in it every night.','それから毎晩、その本に書きました。'],['In the end, it became this story.','そして最後に、この物語になりました。']],
-  end:['I know the ending now.','「結末がわかったよ」','司書はしおりを抜いて、最後のページを開いた。']},
- 50:{shape:'ally',open:'扉の前に、旅で出会ったみんながいた。「最後の一行は、みんなで書こう」',orders:[
-  ['villager7','シロ',['Draw a wall around us!','ぼくらのまわりに壁を描いて！'],['Write us a kind letter!','やさしい手紙を書いて！'],['Draw a falling star!','流れ星を描いて落として！']],
-  ['pipi','ピピ',['Carry us out of the way!','ぼくらを運んでよけて！'],['Deliver some medicine!','薬を届けて！'],['Drop the mailbag on it!','郵便袋を落として！']],
-  ['villager0','ミナ',['Protect our friends!','仲間を守って！'],['Bring everyone some tea!','みんなにお茶を配って！'],['Charge with all your strength!','全力で突撃して！']]]}
+  end:['I know the ending now.','「結末がわかったよ」','司書はしおりを抜いて、最後のページを開いた。']}
 }
 const laterPals={
  21:['villager1','ラシ','This is my seat.','ここがぼくの席だよ'],22:['villager4','ガド','The soup is hot now.','スープが熱くなったぞ'],23:['villager3','ユキ','We are on time.','時間どおりだね'],
@@ -12229,7 +12239,7 @@ const laterPals={
  44:['villager3','ユキ','It is okay to ask.','頼ってもいいんだよ'],45:['villager2','メル','The tree remembers us.','木がぼくらを覚えてる'],46:['pipi','ピピ','My bag is light now.','かばんが軽くなったよ'],
  47:['villager7','シロ','Can you hear the bells?','鈴の音が聞こえる？'],48:['villager6','ノエ','I finished the book.','本を読み終えたよ'],49:['villager4','ガド','Have some more soup.','スープをもう一杯どうだ']}
 
-// Eight ways to meet the guardian of a stop, so that neighbouring letters never play alike.
+// Eight ways to meet the guardian of a stop, and four last battles (boss-rules.js), so that neighbouring letters never play alike.
 // Saves keep the same four facts for every stop: readMail, verse, warden and sent.
 // A shape changes only their order (flow), or what earns the warden's mark.
 const mailShapes={
@@ -12275,10 +12285,6 @@ const mailMeetings={
  19:{shape:'twin',letters:[['門番','The bell stopped because it broke.','鐘はこわれたから止まった。'],['時計職人','The bell stopped because someone held it.','誰かが押さえていたから、鐘は止まった。']],truth:1,
   clue:['The bell is not broken. There are paw prints on it.','鐘はこわれていない。肉球の跡がついている。'],
   miss:'セレナが鐘をたたくと、きれいな音がした。not broken は「こわれていない」だね。'},
- 20:{shape:'ally',open:'「返事なら、わたしたちも手伝う！」旅で出会ったみんなが、塔の下に集まってきた。',orders:[
-  ['villager4','ガド',['Hold up your shield!','盾をかかげて！'],['Give us some soup!','スープを分けて！'],['Swing your hammer!','ハンマーを振って！']],
-  ['villager2','メル',['Grow a wall of trees!','木の壁を育てて！'],['Bring us fresh water!','きれいな水を持ってきて！'],['Shake the big tree!','大きな木を揺らして！']],
-  ['villager1','ラシ',['Hide us under your cloak!','マントの下にかくして！'],['Find us a place to rest!','休める場所を探して！'],['Throw your bag at it!','かばんを投げつけて！']]]},
  ...laterMeetings
 }
 // Residents whose letter arrived come along. Tap one to hear a short line of English.
@@ -12468,6 +12474,7 @@ function answerTwin(i){
 // A cue is offered after the second move, then after every fourth. The battle clock waits.
 function offerAlly(f){
  const e=f.helper
+ if(f.rule)return ruleBeat(f)
  if(!e||fight!==f||!f.hp||menu)return
  f.moves=(f.moves||0)+1
  if(casting?.id!=='attack'||f.moves<(f.nextCue||2))return
@@ -12492,9 +12499,9 @@ function orderAlly(i){
  drawStats();save()
 }
 function paintHelper(f){
- const e=f.helper
- if(!e)return
- const who=f.helperArt||e.plan.orders[0][0],t=reduce.matches?1:clamp((clockNow-(f.helperAt||-9999))/520,0,1)
+ const who=f.helperArt||f.helper?.plan.orders[0][0]
+ if(!who)return
+ const t=reduce.matches?1:clamp((clockNow-(f.helperAt||-9999))/520,0,1)
  shade(395,452,110);draw(who,395,452-60*Math.sin(t*Math.PI),118)
 }
 // Each part wakes up in its own way ------------------------------------------------------------------------------
@@ -12573,7 +12580,208 @@ function shapeAction(cmd,i){
  case 'ambush':if(menu==='ambush'){closePanel();battle(e.id)}return true
  case 'orderAlly':orderAlly(i);return true
  }
- return false
+ return ruleAction(cmd,i)
+}
+
+// The last battle of each part has its own rule. Everything else (clock, magic, seals) is shared.
+// reply: never repeat a word, and answer the king.   dawn: read a passenger's line and choose the spell.
+// score: sing the spells in the order of the line.   tale: friends bring sentences with one word missing.
+// The guardian keeps one HP until the rule is finished. fight.rule lives only as long as the battle.
+const bossPlans={
+ 20:{shape:'reply',open:'こだまの王は、聞いた言葉をまねることしかできない。同じ言葉を続けると、こだまに飲みこまれる。',how:'ちがう言葉を2回唱えると、王が質問してくるよ。英語で返事をしよう。',
+  asks:[['Is anyone there?','そこに誰かいる？',['Yes, we are here.','Yes, it is cold.','No, thank you.'],'「ここにいるよ」と答えよう。'],
+   ['Can you hear me?','ぼくの声が聞こえる？',['Yes, I can hear you.','Yes, I am ten.','No, it is not mine.'],'Can you …? には I can で答えよう。'],
+   ['What word do you like?','どんな言葉が好き？',['I like “friend”.','I was at school.','By boat.'],'What word は「どんな言葉」。好きな言葉を答えよう。'],
+   ['Will you write to me?','ぼくに手紙を書いてくれる？',['Yes, I will.','Yes, I did.','No, it was not.'],'これからの約束だよ。Will you …? には I will で答えよう。']]},
+ 30:{shape:'dawn',open:'車掌がカーテンを閉めた。客車は真っ暗で、眠ったままの乗客が寝言をつぶやいている。',how:'乗客の英語を読んで、助けになる魔法を選ぼう。入力欄のお手本は、答えとはかぎらないよ。窓が6つ開くと夜が明ける。',
+  cues:[['FIRE','It is so cold in here.','ここはとても寒い'],['LIGHT','It is too dark to read my ticket.','暗すぎて切符が読めない'],['WATER','I am very thirsty.','のどがからからだ'],
+   ['GROW','My plant has water, but it is still small.','水はあるのに、苗が小さいまま'],['ICE','My soup is too hot.','スープが熱すぎる'],['WIND','I need some fresh air.','新鮮な空気がほしい']]},
+ 40:{shape:'score',open:'指揮者の楽譜には、ひとりぶんの音しかない。リラが新しい楽譜を広げた。「みんなで順番に歌おう」',how:'英語の楽譜を読んで、その順に魔法を唱えよう。お手本は、答えとはかぎらないよ。rest は「集中」の FOCUS でひと休み。',
+  scores:[[['FIRE','WIND'],'Sing fire first, then wind.','最初に火、それから風を歌って'],[['LIGHT','ICE'],'Sing ice after light.','光のあとに氷を歌って'],[['GROW','WATER','FOCUS'],'Before water, sing grow. Rest at the end.','水の前に「育てる」を歌って。最後に休んで']]},
+ 50:{shape:'tale',open:'星の王が本をめくると、旅の思い出から言葉がひとつずつ消えていく。扉の前に、旅の仲間が集まってきた。',how:'2回唱えるたびに、仲間が思い出の文を持ってくるよ。消えた言葉を書いて、5つの星をつなごう。',
+  tales:[['villager0','ミナ','We sailed across the ','SEA','「いっしょに海を渡ったよね」'],['villager4','ガド','I made you hot ','SOUP','「熱いスープを作ってやったな」'],['villager5','リラ','We all sang the same ','SONG','「みんなで同じ歌を歌ったの」'],
+   ['pipi','ピピ','I carried every ','LETTER','「手紙は一通残らず、ぼくが運んだよ」'],['villager7','シロ','You are not ','ALONE','「きみは、ひとりじゃない」']]}
+}
+Object.assign(mailShapes,{
+ reply:['返事の決戦','こだまの王と、言葉で向き合おう。','に返事をしよう'],dawn:['夜明けの決戦','乗客を起こして、窓を開けよう。','を止めよう'],
+ score:['合唱の決戦','英語の楽譜の順に、魔法をつなごう。','と歌おう'],tale:['最後の物語','旅の仲間と、消えた言葉を取り戻そう。','と物語を書こう']})
+for(const [n,plan] of Object.entries(bossPlans)){
+ Object.assign(episodes[n],{plan,shape:plan.shape})
+ plan.tales?.forEach(([,who,start,word,ja],i)=>{sentences['tale'+i]=[start,word[0]+'＿'.repeat(word.length-1),word,who+ja,'星がひとつ、つながった！']})
+}
+const ruleGoal=f=>{const p=f.rule.plan;return (p.asks||p.cues||p.scores||p.tales).length}
+const ruleDone=f=>f.rule.step>=ruleGoal(f)
+const wordOf=(i,linked)=>linked?duo[i][0]:words[i]
+function prepareRule(f,e){f.rule={plan:e.plan,kind:e.shape,step:0,at:0,casts:0,last:'',miss:0}}
+function introRule(f){
+ if(!f?.rule||f.lesson||menu)return
+ panel('bossIntro',mailShapes[f.rule.kind][0],'<div class="tale">'+img(f.id)+'<p>'+f.rule.plan.open+'</p></div>'+note(f.rule.plan.how)+buttons(button('close','戦いを始める','ok')))
+}
+// Before the rule is finished, magic alone is weaker. A repeated word almost disappears in the echo.
+function ruleScale(f,i,linked){
+ const r=f.rule
+ if(!r)return 1
+ if(r.kind==='reply')return wordOf(i,linked)===r.last?.25:1
+ return ruleDone(f)||r.kind==='tale'?1:.75
+}
+// The word that moves the rule on now, or null when any word will do. Also used by the tests.
+function ruleWord(f){
+ const r=f?.rule
+ if(!r)return null
+ if(r.kind==='reply')return words[weak()]===r.last?words[elements.find(i=>words[i]!==r.last)]:null
+ if(ruleDone(f))return null
+ if(r.kind==='dawn')return r.plan.cues[r.step][0]
+ if(r.kind==='score'){return r.plan.scores[r.step][0][r.at]}
+ return null
+}
+// Called after every committed move, in both clock modes.
+function ruleBeat(f){
+ const r=f.rule,said=f.said;f.said=null
+ if(fight!==f||!f.hp)return
+ // Counters, seals and healing neither help nor disturb the rule, unless the line asks for them.
+ const spell=words.includes(said)&&said!=='HEAL'||duo.some(d=>d[0]===said),rest=said==='FOCUS'
+ if(r.kind==='reply'){
+  if(spell){
+   if(said===r.last)toast('こだまが「'+said+'」を飲みこんだ！　ちがう言葉を唱えよう',1700)
+   else r.casts++
+   r.last=said
+  }
+  if(!ruleDone(f)&&r.casts>=2)askKing(f)
+ }else if(!ruleDone(f)){
+  if(r.kind==='dawn'&&spell){
+   if(said===r.plan.cues[r.step][0])ruleStep(f,.9,'窓が開いた！')
+   else{r.miss++;if(r.miss===1)toast('まだ眠っている。お手本ではなく、英語の文に合う魔法を選ぼう',1500)}
+  }
+  if(r.kind==='score'&&(spell||rest)){
+   const line=r.plan.scores[r.step][0]
+   if(said===line[r.at]){
+    r.at++;snd('good');emote(1,'smile')
+    if(r.at>=line.length)ruleStep(f,1.7,'合唱がそろった！')
+   }else if(spell){
+    if(r.at||r.miss)toast('順番がちがうみたい。最初の音からもう一度',1500)
+    r.miss++;r.at=said===line[0]?1:0
+   }
+  }
+  if(r.kind==='tale'){
+   if(spell)r.casts++
+   if(r.casts>=2&&casting?.id==='attack'&&!menu){
+    r.casts=0;f.helperArt=r.plan.tales[r.step][0];f.helperAt=performance.now()
+    if(f.clock)f.clock.last=null
+    startCast('tale'+r.step)
+   }
+  }
+ }
+ suggestRule(f)
+ paintRule(true)
+}
+// The typing panel normally shows the weakness. It must not suggest a word that the king swallows,
+// and after two mistakes it shows the spell that the English line asks for.
+function suggestRule(f){
+ const w=f.rule.kind==='reply'||f.rule.miss>1?ruleWord(f):null,i=words.indexOf(w)
+ if(i>=0&&casting?.id==='attack'&&!casting.dual&&!menu&&!$('#word').value)selectSpell(i)
+}
+// One step of the rule. It hurts the guardian, and the last one also stops it for a while.
+function ruleStep(f,force,label){
+ const r=f.rule,n=Math.round(power()*force)
+ r.step++;r.at=0;r.miss=0
+ f.hp=Math.max(0,f.hp-n);mailSealFloor(f)
+ f.hit=performance.now();spark(1125,420,'#ffe08a');snd('good');popup(1115,365,label+' −'+n,'#fff0a8',34)
+ if(ruleDone(f)){
+  f.stun=2;heal(Math.round(maxHp(0)*.35));emote(0,'cheer');emote(1,'cheer')
+  toast({reply:'王の口から、初めて自分の声が出た！',dawn:'夜が明けた！　朝日が客車に流れこむ',score:'千人の声がひとつになった！',tale:'星座が完成した！　物語の続きが見える'}[r.kind],2300)
+ }
+ drawStats()
+ if(!f.hp)ruleWin(f)
+}
+function ruleWin(f){
+ locked=true;closeCast(true)
+ if(f.clock)f.clock.until=performance.now()+600
+ laterInFight(f,900,victory)
+}
+function askKing(f,tip=''){
+ const r=f.rule
+ if(menu&&menu!=='kingAsks'||casting?.id!=='attack')return
+ const [en,ja,replies]=r.plan.asks[r.step]
+ panel('kingAsks',f.m[0]+'の質問','<div class="mailTalk">'+img(f.id)+mailEnglish(en,tip?ja:'')+'</div>'+
+  '<div class="shiroPicks">'+mailShuffle(replies).map(i=>button('kingReply-'+i,replies[i],'btn','lang="en"')).join('')+'</div>'+
+  '<div class="note" role="status">'+(tip||'ぴったりの返事を選ぼう。')+'</div>'+buttons(button('hearKing','英語を聞く','miniTab')))
+}
+function replyKing(i){
+ const f=fight,r=f?.rule
+ if(menu!=='kingAsks'||r?.kind!=='reply'||ruleDone(f))return
+ const [,,replies,hint]=r.plan.asks[r.step]
+ if(!replies[i])return
+ if(i){snd('bad');askKing(f,hint);return}
+ closePanel();speak(replies[0]);r.casts=0
+ ruleStep(f,1.1,'返事が届いた！');save();paintRule(true)
+}
+// FOCUS cannot be cast with full MP (after a potion, for example). A rested party has already kept the rest.
+function ruleRest(f){
+ const r=f.rule
+ if(r?.kind!=='score'||ruleDone(f)||locked||menu||!f.hp||casting?.id!=='attack'||lowMp()||r.plan.scores[r.step][0][r.at]!=='FOCUS')return
+ ruleStep(f,1.7,'合唱がそろった！');save()
+}
+// send() comes here when a friend's sentence is complete. True means that the battle is over.
+function taleWritten(f){
+ ruleStep(f,1.1,f.rule.plan.tales[f.rule.step][1]+'の思い出！');save();paintRule(true)
+ return !f.hp
+}
+function hearRule(){
+ const f=fight,r=f?.rule
+ if(!r)return
+ const line=menu==='kingAsks'?r.plan.asks[r.step][0]:ruleDone(f)?'':r.plan.cues?.[r.step][1]||r.plan.scores?.[r.step][1]
+ if(line)speak(line,true)
+ focusWord()
+}
+// The strip under the enemy's clock. It is measured, because the panels above change with the screen.
+const ruleStrip=document.createElement('div')
+ruleStrip.id='bossRule';ruleStrip.hidden=true;game.append(ruleStrip)
+let ruleText='',ruleSeen=0
+function ruleHtml(f){
+ const r=f.rule,n=ruleGoal(f),done=ruleDone(f)
+ const marks='<span class="ruleMarks '+r.kind+'" role="img" aria-label="'+r.step+' / '+n+'">'+Array.from({length:n},(_,i)=>'<i class="'+(i<r.step?'on':'')+'"></i>').join('')+'</span>'
+ if(r.kind==='reply')return marks+'<span>'+(r.last?'こだま　<b lang="en">'+r.last+'</b>　続けて使うと飲まれるよ':'同じ言葉を続けないで唱えよう')+'</span>'
+ if(done)return marks+'<span>'+{dawn:'夜が明けた！',score:'合唱がそろった！',tale:'星座が完成した！'}[r.kind]+'　最後の一押し！</span>'
+ if(r.kind==='tale')return marks+'<span>あと'+Math.max(1,2-r.casts)+'回唱えると、'+r.plan.tales[r.step][1]+'が来るよ</span>'
+ const q=r.kind==='dawn'?r.plan.cues[r.step]:r.plan.scores[r.step]
+ const notes=r.kind==='score'?'<span class="ruleNotes" role="img" aria-label="'+r.at+' / '+q[0].length+'">'+q[0].map((_,i)=>'<i>'+(i<r.at?'♪':'・')+'</i>').join('')+'</span>':''
+ return marks+notes+button('hearRule','<b lang="en">'+q[1]+'</b>'+(r.miss?'<small>'+q[2]+'</small>':''),'ruleLine','title="英語を聞く"')
+}
+function paintRule(now=false){
+ const f=fight,show=!!f?.rule&&!f.lesson&&f.hp>0&&!menu&&!casting?.sent
+ if(ruleStrip.hidden===show)ruleStrip.hidden=!show
+ if(!show||!now&&clockNow-ruleSeen<240)return
+ if(!now)ruleRest(f)
+ if(!f.hp)return
+ ruleSeen=clockNow
+ const html=ruleHtml(f)
+ if(html!==ruleText){ruleText=html;ruleStrip.innerHTML=html}
+ const base=game.getBoundingClientRect(),area=ruleStrip.getBoundingClientRect()
+ // Only the panels that share its columns push the strip down.
+ const under=['#party','#enemy','#battleClock'].map(s=>$(s)?.getBoundingClientRect()).filter(b=>b?.height&&b.right>area.left+4&&b.left<area.right-4).map(b=>b.bottom-base.top)
+ ruleStrip.style.top=Math.round(Math.max(8,...under)+6)+'px'
+}
+// Night gives way to morning, and the constellation grows one star at a time.
+function paintRuleSky(f){
+ const r=f.rule,{w,h}=view,part=r.step/ruleGoal(f)
+ if(r.kind==='dawn'){
+  const g=ctx.createLinearGradient(0,0,0,h*.62)
+  g.addColorStop(0,part<1?'rgba(6,8,34,'+(.62*(1-part))+')':'rgba(255,196,110,.34)');g.addColorStop(1,'rgba(255,176,96,'+.3*part+')')
+  ctx.save();ctx.fillStyle=g;ctx.fillRect(0,0,w,h*.62);ctx.restore()
+ }
+ if(r.kind==='tale'){
+  const at=i=>[470+i*165,215+[0,-42,22,-30,8][i]]
+  ctx.save();ctx.strokeStyle='#ffe9a8';ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1.2,S(4));ctx.beginPath()
+  for(let i=0;i<r.step;i++){const [x,y]=at(i);if(i)ctx.lineTo(X(x),Y(y));else ctx.moveTo(X(x),Y(y))}
+  ctx.stroke();ctx.restore()
+  for(let i=0;i<5;i++){const [x,y]=at(i),on=i<r.step;if(on)glow(x,y,80,'#ffe28a',.7);star(x,y,on?31:15,on?'#fffbd0':'#b9b3dd',on?1:.5)}
+ }
+}
+function ruleAction(cmd,i){
+ if(cmd==='kingReply')replyKing(i)
+ else if(cmd==='hearKing'||cmd==='hearRule')hearRule()
+ else return false
+ return true
 }
 
 // One entry per island, in story order. The first two pages are in second-lap.js.
@@ -13183,7 +13391,7 @@ function dispatch(act){
  if(locked||!act)return
  const [cmd,k]=act.split('-'),i=+k
  if(onTitle&&!['arena','start','explore','help','gear','toggle','pace','close','versions','records','openbook','daily','retrySave','keepSave','takeSave'].includes(cmd))return
- if(casting&&!menu&&!['pad','key','erase','back','example','say','slow','select','run','drink','dual','focus','ether','counter','pause','palette'].includes(cmd))return
+ if(casting&&!menu&&!['pad','key','erase','back','example','say','slow','select','run','drink','dual','focus','ether','counter','pause','palette','hearRule'].includes(cmd))return
  if(timed()&&!menu){const current=casting;tickBattle();if(locked||current!==casting)return}
  snd('tap')
  if(episodeAction(cmd,i)||lapAction(cmd,i,k,act)||depthAction(cmd,i,k,act)||sagaAction(cmd,i,k,act))return
