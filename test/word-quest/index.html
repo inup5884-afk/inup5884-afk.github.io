@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.12.0">
+<meta name="version" content="4.13.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -1883,6 +1883,27 @@ b.gold,.gold{color:var(--gold)}
 .mailChoices button:disabled{opacity:.42}
 .mailScout{display:flex;align-items:center;justify-content:center;gap:1rem;text-align:left;line-height:1.6;margin:.8rem 0}
 .mailScout img{height:4.7rem;width:5.2rem;object-fit:contain;filter:drop-shadow(0 .25rem .22rem #0509169c)}
+.mailTalk{display:grid;grid-template-columns:5.4rem minmax(0,1fr);align-items:center;gap:.6rem}
+.mailTalk>img{width:100%;height:5.6rem;object-fit:contain;filter:drop-shadow(0 .25rem .22rem #0509169c)}
+.twinMail{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem;margin:.6rem 0}
+.twinLetter{text-shadow:none;display:grid;gap:.25rem;padding:.7rem .6rem;border:2px solid #b99354;border-radius:.5rem;color:#322944;background:linear-gradient(135deg,#fffdf2,#fff0cd);text-align:center}
+.twinLetter strong{font:700 1.22rem/1.32 var(--latin)}
+.twinLetter small{font-weight:700;color:#8c4a2c}
+.twinLetter em{font-style:normal;font-size:.95rem;color:#665133}
+.mailSteps{display:flex;justify-content:center;gap:0;margin:.5rem 0}
+.mailSteps i{width:1rem;height:1rem;border-radius:50%;border:2px solid #d8b070;background:#152843;margin:0 .55rem;position:relative}
+.mailSteps i+i:before{content:"";position:absolute;right:calc(100% + 2px);top:50%;width:1.1rem;height:2px;background:#d8b070}
+.mailSteps .on{background:#ffd978}
+.mailSteps .here{background:#6fd8ff}
+.mailLines{margin:.4rem 0;padding:.5rem .8rem .5rem 2.2rem;border-radius:.5rem;color:#322944;background:#fff6db;text-shadow:none;text-align:left;font:700 1.08rem/1.35 var(--latin)}
+.mailLines:empty{display:none}
+.mailLines small{display:block;font:600 .88rem/1.4 "Yu Gothic UI",sans-serif;color:#665133}
+.mailTruth{margin:.6rem 0;color:#ffe6a1;font-weight:700}
+.mailFlaw{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.6rem 0}
+.mailFlaw button{min-height:48px;padding:.4rem .7rem;border:2px solid #b99354;border-radius:.45rem;color:#322944;background:linear-gradient(#fffdf2,#fff0cd);text-shadow:none;font:700 1.35rem/1.2 var(--latin)}
+#chaseTime{height:.5rem;margin:0 auto .3rem;max-width:22rem;border-radius:1rem;background:#0a1631;border:1px solid #d8b070;overflow:hidden}
+#chaseTime i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#6fd8ff,#ffe07e)}
+#chaseTime.late i{background:#ff7a4d}
 .mailScout b{color:var(--trim)}
 .mailScout small{display:block}
 .postSeal{display:inline-grid;flex:none;place-items:center;background:radial-gradient(#da5644,#88253f);border:.21rem double #ffdda0;border-radius:50%;width:2.3rem;height:2.3rem;color:#fff0ab;transform:rotate(-12deg);box-shadow:0 .15rem .2rem #101b33}
@@ -3185,6 +3206,8 @@ async function send(){
  }
  if(id==='singSoft'||id==='singLoud')return finishSong(id)
  if(id.startsWith('trailText'))return solveTrail(id)
+ if(id.startsWith('chase'))return chaseHit()
+ if(id.startsWith('heart'))return finishTalk()
  if(id==='united')return uniteKnights()
  if(id==='courier'){locked=false;game.classList.remove('busy');complete(id);talkToResident(id);return}
  let t=goal(),end=goalPos(t)
@@ -3207,6 +3230,7 @@ async function send(){
 }
 function weak(){return vulnerability(fight)}
 function battle(id,pre){
+ if(mailMeeting(id))return
  stopWalk();let m=id.startsWith('roam')?roamingStats(id):lap&&scenes[state.zone].some(e=>e[0]===id)?lapFoe(id,monsters[id]):monsters[id]
  fight={id,m,hp:m[1],turn:0,burn:0,stun:0,charge:0,shield:id==='dragon',half:false,haste:id==='knight',cool:0}
  if(patrolCount()===7)fight.charge=1
@@ -3287,6 +3311,7 @@ function finishRound(){
  const event=bossEvent(f)
  if(event)startCast(event)
  else startCast('attack',weak())
+ offerAlly(f)
 }
 function victory(){
  hover=''
@@ -3541,7 +3566,7 @@ function viewSize(){
   ox=clamp(w*.5-s*(hero.x+clamp((focus.x-hero.x)*.44,-105,105)),w-fieldSize.w*s,0)
   oy=clamp(h*(casting?.43:.57)-s*hero.y,h-fieldSize.h*s,0)
   // Compose the party above the actual typing panel, including wraps on small screens.
-  if(casting?.id.startsWith('verse')){
+  if(/^(verse|chase|heart)/.test(casting?.id)){
    const feet=Math.max(hero.y,ally.y,focus.y)
    oy=Math.min(oy,$('#cast').offsetTop-16-s*feet)
   }
@@ -3844,6 +3869,7 @@ function paintFight(){
   if(f.stun)popupText(x,y-260,id==='knight'?'行動停止':'Z z z …','#dce7ff',28)
   ctx.restore()
  }
+ if(f.helper)paintHelper(f)
  drawActor(1,291,494,184,false,1)
  drawActor(0,490,539,209,false,1)
 }
@@ -3884,6 +3910,7 @@ function render(now){
  if(onTitle){requestAnimationFrame(render);return}
  if(menu==='dressing')paintDressing(now)
  if(timed())tickBattle()
+ if(meeting)tickChase(dt)
  if(!reduce.matches&&!menu)time+=dt
  // Use small movement steps at low frame rates, then follow the updated position.
  const slices=Math.max(1,Math.ceil(dt*48))
@@ -6040,7 +6067,7 @@ function liveAfterCast(f,impact){
   if(pair){pair.disabled=!!f.cool;pair.textContent=f.cool?'あと'+f.cool+'回':'連携魔法'}
   feedback();focusWord()
  }
- drawStats()
+ drawStats();offerAlly(f)
 }
 function liveReversal(f,line){
  const who=state.hp[0]?0:1,barrier=who?385:598,y=who?398:431
@@ -9418,7 +9445,7 @@ function paintIsland(z){
   // Extend the last strip of paving behind the keyboard when the camera pans down.
   ctx.drawImage(backdrop,0,backdrop.height*.94,backdrop.width,backdrop.height*.06,ox,base-1,s*fieldSize.w,h-base+1)
  }
- if(route)paintMailSky(route)
+ if(route){paintMailSky(route);paintProgress(route)}
  else if(lap)lapSky(z)
  const glints=['#ffe89a','#fff3bd','#ff7737','#e8ffff','#ff662d','#ffd3ef','#9ebdf3','#ffe591']
  if(!route&&!reduce.matches)for(let i=0;i<38;i++){
@@ -10824,11 +10851,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.12.0'
+const gameVersion='4.13.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'journal','消印の手紙と番人の大技','第11〜50話の全話に、英語で変わる仕掛けと番人の大技を追加。聞き取りや語順の問題も登場！　消印の手紙を40枚集めて、明日の自分に手紙を書こう。クリアした話も「この話をもう一度遊ぶ」で楽しめます。')+
+ panel('versions','バージョン情報',row(gameVersion,'map','話ごとに変わる旅','第11〜50話の進み方が8種類に。逃げる相手を追いかけたり、英語の返事で心を開いたり、旅の仲間に合図を出して一緒に戦ったり。手紙を届けるたびに、ランタンや星座が少しずつ光ります。途中の話もそのまま続けられます。')+
+ row('4.12.0','journal','消印の手紙と番人の大技','第11〜50話の全話に、英語で変わる仕掛けと番人の大技を追加。聞き取りや語順の問題も登場！　消印の手紙を40枚集めて、明日の自分に手紙を書こう。クリアした話も「この話をもう一度遊ぶ」で楽しめます。')+
  row('4.11.0','letter','全50話の冒険と2周目','第10章の結末か飛空艇の地図から第11話へ。手紙を読み、英語で返事を書いて星の王に会いに行こう。「冒険の書」の2周目にはシロの日記10枚と色違いの敵26体が登場！')+
  row('4.10.0','owl','ルゥの耳だめし','ルゥが仲間になると、英単語を聞いて書き取る練習ができます。「魔法書」から始めよう。')+
  row('4.9.0','meadow','言葉で変わる原野','集めた単語が景色に現れます。FLOWER で花が咲き、DUCK でアヒルが泳ぎだします。景色が変わる言葉は12語です。')+
@@ -11669,11 +11697,11 @@ function replayingMail(e){
  return !!e&&!!r&&r.n===state.episode&&r.n===e.n&&Number.isInteger(r.step)&&r.step>=0&&r.step<4&&done('sent'+e.n)
 }
 function mailStep(e,i){
- return replayingMail(e)?state.mailReplay.step>i:done(episodeKeys(e)[i])
+ return replayingMail(e)?state.mailReplay.step>mailFlow(e).indexOf(i):done(episodeKeys(e)[i])
 }
 function advanceMailReplay(id){
  const r=state.mailReplay,e=episodes[r.n]
- if(!replayingMail(e)||episodeKeys(e)[r.step]!==id)return
+ if(!replayingMail(e)||episodeKeys(e)[mailFlow(e)[r.step]]!==id)return
  r.step++
  if(r.step===4)delete state.mailReplay
 }
@@ -11705,9 +11733,11 @@ const mailViews=[
 const mailBackground=e=>'field'+mailViews[e.part][e.index]
 function episodeGoal(e){
  const [read,verse,foe,sent]=episodeKeys(e)
+ const [fx,fy]=wardenSpot(e),warden={id:foe,label:wardenGoal(e),x:fx,y:fy}
+ if(ambushed(e))return warden
  if(!mailStep(e,0))return mailLocation(e,read,'手紙を読もう',0)
  if(!mailStep(e,1))return mailLocation(e,verse,e.scene.goal,1)
- if(!mailStep(e,2))return mailLocation(e,foe,e.foe+'を倒そう',2)
+ if(!mailStep(e,2))return warden
  return mailLocation(e,sent,mailStep(e,3)?'旅の続きを選ぼう':e.boss?'最後の一文を組み立てよう':'ピピに手紙を渡そう',3)
 }
 function episodeActors(add,e,g){
@@ -11718,7 +11748,8 @@ function episodeActors(add,e,g){
   add(verse,mailStep(e,1)?e.scene.after:e.scene.before,...pos[1],140,e.scene.goal,'mailMagic')
   if(!mailStamped(e))add('lostMail','letter',...pos[4],104,'消印の手紙','post')
  }
- if(g.id===foe)add(foe,foe,g.x,g.y,monsterWidth(foe),e.foe,'mob')
+ if(g.id===foe)add(foe,foe,...wardenNow(e),monsterWidth(foe),e.foe,'mob')
+ for(const {n,at} of mailCompanions(e))add('mailPal'+n,mailPals[n][0],...at,128,mailPals[n][1],'npc')
  if(g.id===sent)add(sent,'pipi',g.x,g.y,137,'ピピに届ける','bird')
 }
 function paintMailMagic(a){
@@ -11782,6 +11813,8 @@ function prepareMailFight(f){
  const e=episodes[f.id.slice(6)]
  f.trait=e.boss?[3,0,2,1][e.part]:(e.n+1)%4
  if(mailStamped(e))f.guard=true
+ if(e.shape==='ambush')f.turn=2
+ if(e.shape==='ally')f.helper=e
 }
 function mailPhase(f){
  const e=episodes[f.id.slice(6)]
@@ -11806,12 +11839,13 @@ function mailSealFloor(f){
 function mailInteract(k){
  const e=activeEpisode()
  if(!e||k==='camp')return false
- if(k==='readMail'+e.n)readMail(e)
+ if(k.startsWith('mailPal'))greetPal(k.slice(7))
+ else if(k==='readMail'+e.n)readMail(e)
  else if(k==='lostMail'&&mailStep(e,0))stampLetter(e)
  else if(k==='verse'+e.n&&mailStep(e,0)){
   if(mailStep(e,1))toast(e.scene.effect)
   else startCast(k)
- }else if(k==='sent'+e.n&&mailStep(e,2)){
+ }else if(k==='sent'+e.n&&mailStep(e,1)&&mailStep(e,2)){
   if(mailStep(e,3))mailEnd(e)
   else if(e.boss)arrange(volumes[e.part].words,-e.n)
   else deliverMail(e)
@@ -11819,7 +11853,7 @@ function mailInteract(k){
  return true
 }
 function deliverMail(e){
- if(!e||activeEpisode()!==e||!mailStep(e,2)||mailStep(e,3))return
+ if(!e||activeEpisode()!==e||!mailStep(e,1)||!mailStep(e,2)||mailStep(e,3))return
  recharge();complete('sent'+e.n);snd('win');emote(0,'cheer');emote(1,'cheer')
  mailEnd(e)
 }
@@ -11863,7 +11897,7 @@ function episodeMap(part){
  const stops=list.map(e=>{
   const open=episodeOpen(e.n),won=done('sent'+e.n)
   const mark=mailStamped(e)?'<b class="postSeal" aria-label="消印獲得">✓</b>':won?img('letter'):!open?lockIcon:e.mid||e.boss?img(e.id):''
-  const type=e.boss?'決戦　':e.mid?'中ボス　':''
+  const type=e.boss?'決戦　':e.mid?'中ボス　':shapeLabel(e)
   return button('tripMail-'+e.n,img(mailBackground(e))+'<span><strong>'+e.n+'　'+e.title+'</strong><small>'+(replayingMail(e)?'再挑戦　'+episodeGoal(e).label:won?e.word+'　'+(mailStamped(e)?'消印あり':'消印を探す'):type+(open?episodeGoal(e).label:'第'+(e.n-1)+'話のあと'))+'</small></span>'+mark,'line'+(next===e?' activeStop':''),open?'':'disabled')
  }).join('')
  const found=list.filter(e=>done('sent'+e.n)).length
@@ -11879,14 +11913,16 @@ function departMail(n){
  if(mailStep(e,3))return mailEnd(e)
  if(activeEpisode()!==e)region(e.zone,false,n)
  else closePanel()
- readMail(e)
+ if(ambushed(e))ambushMail(e)
+ else readMail(e)
 }
 function replayMail(n){
  const e=episodes[n]
  if(!episodeOpen(n)||!done('sent'+n)||menu!=='mailEnd')return
  state.mailReplay={n,step:0}
- region(e.zone,false,n)
- readMail(e)
+ meeting=null;region(e.zone,false,n)
+ if(ambushed(e))ambushMail(e)
+ else readMail(e)
 }
 function mailBonus(part){
  const [who,body]=mailReplies[part]
@@ -11916,13 +11952,14 @@ function counterBook(e,practice=false){
 function readMail(e){
  const solved=mailStep(e,0),mode=e.mode
  mailQuiz=null
+ if(!solved&&e.shape==='twin')return twinMail(e)
  const line=e.line+mailMark(e),story='<p class="mailStory">'+e.intro+'</p>'
  if(solved){
   const foe=monsters[e.id],goal=episodeGoal(e),open=!mailStep(e,2)
   const scout=open?'<div class="mailScout">'+img(e.id)+'<span><b>'+(e.boss?'決戦　':e.mid?'中ボス　':'')+e.foe+'</b><small>弱点　'+foe[3].map(i=>jp[i]).join(' → ')+'　／　'+e.scene.move+'</small></span></div>':''
-  const side=mailStamped(e)?note(open?'消印の加護で最初の一撃を防げるよ。':'この場所の消印を集めたよ。'):button('findMail',open?'消印を探す　初撃を防ぐ':'消印を探す　60 G','miniTab')
-  return mailPanel('mailQuiz',e,mailEnglish(line,e.ja)+note(e.tip)+scout+
-   buttons(button('go',goal.label+'  〉','ok'))+buttons(mailSound(e.n)+side)+(open?counterBook(e):'')+'<details class="mailReview"><summary>手紙を読み返す</summary>'+story+'</details>')
+  const side=mailStamped(e)?note(open&&!plansPeace(e)?'消印の加護で最初の一撃を防げるよ。':'この場所の消印を集めたよ。'):button('findMail',open&&!plansPeace(e)?'消印を探す　初撃を防ぐ':'消印を探す　60 G','miniTab')
+  return mailPanel('mailQuiz',e,mailEnglish(line,e.ja)+note(e.tip)+scout+(open&&e.shape&&mailShapes[e.shape][1]?note('<b class="gold">'+shapeLabel(e)+'</b>'+mailShapes[e.shape][1]):'')+
+   buttons(button('go',goal.label+'  〉','ok'))+buttons(mailSound(e.n)+side)+(open&&!plansPeace(e)?counterBook(e):'')+'<details class="mailReview"><summary>手紙を読み返す</summary>'+story+'</details>')
  }
  const order=mode==='order',listen=mode==='listen'
  const items=order?e.line.split(' '):e.options
@@ -12040,9 +12077,470 @@ function episodeAction(cmd,i){
    state.done.tomorrowMail=i+1;save();snd('win');tomorrowLetter()
   }
   break
- default:return false
+ default:return shapeAction(cmd,i)
  }
  return true
+}
+
+// How episodes 21-50 are met. Shapes and helpers live in mail-shapes.js.
+// Every first reply, first path and first line below is the right one. The screen shuffles or marks them.
+const bigMove='いきなり大技が来る！　「英文で反撃」を使おう。'
+const laterMeetings={
+ // The train across the night
+ 21:{shape:'talk',open:'改札の上で、大砲をかついだ兎が耳をぴんと立てた。',
+  asks:[['How many tickets do you need?','切符は何枚いる？',['Three, please.','At three o’clock.','This is my ticket.'],'How many は「いくつ」。数で答えよう。'],
+   ['Where are you going?','どこまで行くの？',['To the last station.','By night train.','With Echo.'],'Where は「どこ」。行き先を答えよう。']],
+  end:['Have a nice trip.','「よい旅を」','兎は切符を三枚とも受け取り、改札の上で敬礼した。']},
+ 22:{shape:'ambush',at:[640,970],open:'食堂車の扉を開けたとたん、煤だらけの獅子がかまどから飛び出した！',warn:bigMove},
+ 23:{shape:'twin',letters:[['逆針の騎士','The fast clock is right.','速い時計が正しい。'],['ユキ','The slow clock is right.','遅い時計が正しい。']],truth:1,
+  clue:['We are leaving at six. The slow clock says six now.','列車は六時に出発する。遅い時計は今、六時を指している。'],
+  miss:'ソルが速い時計を見ると、もう八時。列車はまだ動きだしたばかりだ。'},
+ 24:{shape:'route',open:'飛竜の羽音がこだまして、どちらが前かもわからない。壁に英語の案内がある。',
+  turns:[['Take the longest tunnel.','いちばん長いトンネルを通って。',['左　3 km','中央　9 km','右　5 km'],1],
+   ['Turn right at the lamp.','ランプのところで右に曲がって。',['ランプで左へ','かぎの印で右へ','ランプで右へ'],2],
+   ['Go straight and do not stop.','まっすぐ進んで、止まらないで。',['まっすぐ進む','曲がる','ここで止まる'],0]],
+  end:['You found the way out.','「出口を見つけたね」','飛竜は岩から降りて、列車の前を照らしながら飛んだ。']},
+ 25:{shape:'ally',open:'向かいの列車から、幼いミナが身を乗り出した。「手伝う！　英語で言って！」',orders:[
+  ['villager0','ミナ',['Close the iron gate!','鉄の門を閉めて！'],['Pass us some water!','水を渡して！'],['Throw the heavy rope!','重いロープを投げつけて！']],
+  ['villager0','ミナ',['Pull us behind the wall!','壁のうしろに引き寄せて！'],['Let us rest for a while!','少し休ませて！'],['Hit it with the flag!','旗でたたいて！']]]},
+ 26:{shape:'chase',open:'魔女が鏡から鏡へ飛び移る。人と物と場所の言葉が入れかわっている！',spots:[[1715,980],[960,900],[2120,850]],
+  words:[['I do not see ','ANYTHING','ANYONE','「誰も見えない」。人を表す言葉は？'],
+   ['She did not say ','ANYONE','ANYTHING','「彼女は何も言わなかった」。物やことを表す言葉は？'],
+   ['I cannot find her ','ANYTHING','ANYWHERE','「彼女がどこにも見つからない」。場所を表す言葉は？']],
+  end:['Look into my mirror.','「わたしの鏡をのぞいて」','魔女は逃げるのをやめて、手鏡をノエに渡した。']},
+ 27:{shape:'route',open:'線路の先で、虎が落ちてくる星をねらっている。レバーを正しく倒して進もう。',
+  turns:[['Turn left before the bridge.','橋の手前で左に曲がって。',['橋を渡ってから左へ','橋の手前で右へ','橋の手前で左へ'],2],
+   ['Go past the clock, then turn right.','時計を過ぎてから、右に曲がって。',['時計を過ぎて右へ','時計の手前で右へ','時計を過ぎて左へ'],0],
+   ['Do not pull the red lever. Pull the blue one.','赤いレバーは引かないで。青いほうを引いて。',['赤いレバー','青いレバー','両方のレバー'],1]],
+  end:['You turned just in time.','「ぎりぎり間に合ったね」','虎は星をくわえて、崩れた線路の穴をふさいでくれた。']},
+ 29:{shape:'talk',open:'雷鳥が通路に立ち、低い声でたずねた。乗客はまだ眠っている。',
+  asks:[['Why are you still awake?','どうしてまだ起きているの？',['Because we want to see the morning.','In the next car.','At midnight.'],'Why は「なぜ」。Because で理由を答えよう。'],
+   ['What will you do if the bell rings?','ベルが鳴ったら、どうするの？',['I will wave my hand.','It rang yesterday.','The bell is small.'],'これからすることは I will で答えよう。']],
+  end:['I will wake them softly.','「みんなを、そっと起こすよ」','雷鳥は翼をたたみ、雷のかわりに小さな羽音を立てた。']},
+ 30:{shape:'ally',open:'客車の窓が次々に開いた。「朝を迎えに行こう！」みんなが線路に降りてくる。',orders:[
+  ['owl','ルゥ',['Cover us with your wings!','翼でぼくらをおおって！'],['Sing us a gentle song!','やさしい歌を歌って！'],['Dive at the shadow!','影に向かって急降下して！']],
+  ['villager4','ガド',['Shut the heavy door!','重い扉を閉めて！'],['Bake us some warm bread!','温かいパンを焼いて！'],['Hit it with your hammer!','ハンマーでたたいて！']],
+  ['villager5','リラ',['Stop the attack with your song!','歌で攻撃を止めて！'],['Play something calm!','落ち着く曲を吹いて！'],['Blow your flute in its ear!','耳もとで笛を吹き鳴らして！']]]},
+ // The drowned score
+ 31:{shape:'song',open:'大公は台本を落として、幕を開ける順番を忘れてしまった。',
+  lines:[['First, the curtain opens.','まず、幕が開く。'],['Next, the music starts.','次に、音楽が始まる。'],['After the song, we clap.','歌のあとで、みんなが拍手する。'],['Finally, the lights go out.','最後に、灯りが消える。']],
+  end:['The show can begin.','「さあ、開演だ」','大公は台本を拾い、客席のいちばん前に座った。']},
+ 32:{shape:'chase',open:'針を持った蜂が泡のまわりを逃げ回る。息の言葉がこんがらがっている！',spots:[[2145,940],[1480,860],[760,830]],
+  words:[['It is hard to ','BREATH','BREATHE','「息をするのが難しい」。「息をする」は最後に e がつくよ'],
+   ['I can hold my ','BREATHE','BREATH','「息を止められる」。my のあとは名詞の「息」だよ'],
+   ['That wasp can ','SWIMS','SWIM','「あの蜂は泳げる」。can のあとは動詞の原形だよ']],
+  end:['I will not pop it.','「もう割らないよ」','蜂は針をしまい、泡のふちにそっと止まった。']},
+ 33:{shape:'ambush',at:[720,820],open:'金庫の扉が内側から開いた。真珠を抱えた竜が、いきなり尾を振り下ろす！',warn:bigMove},
+ 34:{shape:'twin',letters:[['貝殻の兵士','The red shell is hers.','赤い貝が彼女のもの。'],['リラ','The white shell is hers.','白い貝が彼女のもの。']],truth:1,
+  clue:['Her shell has a small crack. The red one has no cracks.','彼女の貝には小さなひびがある。赤い貝にはひびがない。'],
+  miss:'赤い貝を耳に当てたけれど、何も聞こえない。ひびがあるのはどっち？'},
+ 35:{shape:'ally',open:'「歌いながらなら、一緒に戦えるよ」メルが海藻の束をほどいた。',orders:[
+  ['villager2','メル',['Hide us in the seaweed!','海藻の中にかくして！'],['Give us some clean air!','きれいな空気をちょうだい！'],['Tie up its tail!','しっぽを縛りあげて！']],
+  ['villager2','メル',['Block the way with a big leaf!','大きな葉で道をふさいで！'],['Let us catch our breath!','ひと息つかせて！'],['Cut through the roots!','根を断ち切って！']]]},
+ 36:{shape:'route',open:'白い泡で前が見えない。巨人の波をよけて、子鯨を群れまで送ろう。',
+  turns:[['Swim between the two rocks.','二つの岩の間を泳いで。',['岩の上を越える','岩と岩の間','岩の左側'],1],
+   ['Stay away from the red light.','赤い光から離れていて。',['赤い光から離れる','赤い光に近づく','赤い光の下で待つ'],0],
+   ['Follow the biggest whale.','いちばん大きな鯨についていって。',['いちばん小さな鯨','いちばん速い鯨','いちばん大きな鯨'],2]],
+  end:['The baby is home.','「子鯨が帰ってきた」','巨人は波を静め、群れの歌に合わせて手をたたいた。']},
+ 37:{shape:'song',open:'梟は一拍も待てずに、楽譜の行を飛ばしてしまう。',
+  lines:[['First, breathe in.','一番目に、息を吸う。'],['Second, sing one line.','二番目に、一行歌う。'],['Third, rest for one beat.','三番目に、一拍休む。'],['Last, sing the final word.','最後に、結びの言葉を歌う。']],
+  end:['I can wait now.','「もう、待てるよ」','梟は時計を外して、ゆっくりひと息ついた。']},
+ 39:{shape:'talk',open:'獅子は声を返すのをこわがっている。「ひとりで歌いきれなかったら、嵐になる」',
+  asks:[['Who sings first?','誰が最初に歌うの？',['You do. I will sing next.','In a low voice.','We sang last night.'],'Who は「誰」。歌う人を答えよう。'],
+   ['What if I get tired?','ぼくが疲れたら？',['Then I will sing for you.','You were not tired.','It is a long song.'],'「そのときは」と、これからすることを答えよう。']],
+  end:['It is your turn.','「次は、きみの番だよ」','獅子は吠えるのをやめて、次の歌い手に場所をゆずった。']},
+ 40:{shape:'ally',open:'千人の歌声が海の底まで届いた。「合図をちょうだい。みんなで合わせるから！」',orders:[
+  ['villager5','リラ',['Quiet the waves around us!','ぼくらのまわりの波を静めて！'],['Sing us a lullaby!','子守歌を歌って！'],['Hit it with your highest note!','いちばん高い音をぶつけて！']],
+  ['villager0','ミナ',['Turn the ship to cover us!','船の向きを変えて守って！'],['Share your fresh water!','真水を分けて！'],['Fire the cannon!','大砲を撃って！']],
+  ['villager6','ノエ',['Use your big book as a shield!','大きな本を盾にして！'],['Read us a happy story!','楽しい話を読んで！'],['Throw the heaviest book!','いちばん重い本を投げて！']]]},
+ // Where the stars go home
+ 41:{shape:'proof',open:'虎の影が、ソルの思い出を一語ずつ書きかえている。',
+  flaws:[['The river was hot.','川は冷たかった。','hot','cold'],['I felt brave.','ぼくはこわかった。','brave','afraid'],['Nobody helped me.','セレナが助けてくれた。','Nobody','Serena']],
+  end:['That is how it was.','「そう、そのとおりだった」','虎の影が薄れ、川岸に立つ小さなソルが見えた。']},
+ 42:{shape:'chase',open:'狐が薄い氷の上を走りだした。昨日の話が、今の形のままになっている！',spots:[[1860,970],[1040,960],[2220,900]],
+  words:[['The water was cold, but I ','TRY','TRIED','「水は冷たかったけれど、挑戦した」。y を i に替えて ed だよ'],
+   ['My foot slipped, and I ','FALL','FELL','「足がすべって、転んだ」。fall の過去形は？'],
+   ['That night, the river ','FREEZE','FROZE','「その夜、川が凍った」。freeze の過去形は？']],
+  end:['Try once more.','「もう一度、やってごらん」','狐は氷の上で立ち止まり、小さなソルに足場を教えた。']},
+ 43:{shape:'twin',letters:[['星図の魔女','Sol named this star.','ソルがこの星に名前をつけた。'],['ノエ','Serena named this star.','セレナがこの星に名前をつけた。']],truth:1,
+  clue:['The name on the star map is in small letters. Sol always writes big letters.','星図の名前は小さな字で書いてある。ソルはいつも大きな字を書く。'],
+  miss:'ソルが首を横に振った。「ぼくの字は、もっと大きいよ」'},
+ 44:{shape:'talk',open:'番狼は杖の前に伏せて、セレナの傷をじっと見ている。',
+  asks:[['Does it hurt?','痛むの？',['Yes, a little.','Yes, it is white.','No, it is mine.'],'Does it hurt? は「痛む？」。どのくらい痛むか答えよう。'],
+   ['Shall I help you?','手伝おうか？',['Yes, please.','Yes, I was.','You are welcome.'],'「手伝おうか？」にお願いするときの言葉は？'],
+   ['What should I do?','どうすればいい？',['Hold the staff with me.','It was heavy.','Ten minutes ago.'],'してほしいことを、動詞から始めて伝えよう。']],
+  end:['Thank you for asking me.','「頼ってくれて、ありがとう」','番狼は杖から離れ、セレナのとなりに座った。']},
+ 45:{shape:'ambush',at:[660,1000],open:'倒れた木が起き上がった。森の王が、帰り道を根でふさぐ！',warn:bigMove+'　体力が半分になると、弱点が変わるよ。'},
+ 46:{shape:'route',open:'番竜が砂時計をひっくり返す前に、ピピと星の道を渡ろう。',
+  turns:[['Fly over the clouds.','雲の上を飛んで。',['雲の上','雲の下','雲の中'],0],
+   ['Go around the moon, not through it.','月の中を通らずに、まわりを回って。',['月を通り抜ける','月で止まる','月のまわりを回る'],2],
+   ['Land next to the post office.','郵便局のとなりに降りて。',['郵便局の屋根','郵便局のとなり','郵便局のうしろ'],1]],
+  end:['The mail is on time.','「郵便は時間どおりだね」','番竜は砂時計を横に倒し、郵便袋を通してくれた。']},
+ 47:{shape:'proof',open:'句点喰いが通ったあとの文は、どれも一語ずつおかしい。',
+  flaws:[['We heard three bells.','ぼくらは鈴をふたつ聞いた。','three','two'],['Rin lost her name.','リンは自分の名前を見つけた。','lost','found'],['The story never ended.','物語はついに終わった。','never','finally']],
+  end:['I am still hungry.','「まだ、おなかがすいてるんだ」','句点喰いは直った文をうらやましそうに見て、空の裂け目へ帰っていった。']},
+ 48:{shape:'song',open:'司書がページをばらまいた。順番を戻さないと、物語が最初に戻ってしまう。',
+  lines:[['Once upon a time, two children lived by a river.','昔、川のそばに二人の子どもがいました。'],['One day, they found an empty book.','ある日、二人は白紙の本を見つけました。'],['After that, they wrote in it every night.','それから毎晩、その本に書きました。'],['In the end, it became this story.','そして最後に、この物語になりました。']],
+  end:['I know the ending now.','「結末がわかったよ」','司書はしおりを抜いて、最後のページを開いた。']},
+ 50:{shape:'ally',open:'扉の前に、旅で出会ったみんながいた。「最後の一行は、みんなで書こう」',orders:[
+  ['villager7','シロ',['Draw a wall around us!','ぼくらのまわりに壁を描いて！'],['Write us a kind letter!','やさしい手紙を書いて！'],['Draw a falling star!','流れ星を描いて落として！']],
+  ['pipi','ピピ',['Carry us out of the way!','ぼくらを運んでよけて！'],['Deliver some medicine!','薬を届けて！'],['Drop the mailbag on it!','郵便袋を落として！']],
+  ['villager0','ミナ',['Protect our friends!','仲間を守って！'],['Bring everyone some tea!','みんなにお茶を配って！'],['Charge with all your strength!','全力で突撃して！']]]}
+}
+const laterPals={
+ 21:['villager1','ラシ','This is my seat.','ここがぼくの席だよ'],22:['villager4','ガド','The soup is hot now.','スープが熱くなったぞ'],23:['villager3','ユキ','We are on time.','時間どおりだね'],
+ 24:['owl','ルゥ','I can see a light.','灯りが見えるぞ'],25:['villager0','ミナ','I waved at myself!','自分に手を振っちゃった！'],26:['villager6','ノエ','We found the driver.','運転士が見つかったよ'],
+ 27:['pipi','ピピ','That was close!','危なかったね！'],28:['villager2','メル','The dream tree is tall.','夢の木、大きいでしょ'],29:['villager5','リラ','The windows are open.','窓が開いたよ'],
+ 31:['villager5','リラ','The shells can hear us.','貝たちに聞こえてるよ'],32:['villager0','ミナ','I love this bubble.','この泡、気に入っちゃった'],33:['villager6','ノエ','Every pearl has a voice.','どの真珠にも声があるの'],
+ 34:['pipi','ピピ','The white one was right.','白が正解だったね'],35:['villager2','メル','The seaweed is asleep.','海藻が眠ったよ'],36:['villager3','ユキ','Bless you, little whale!','お大事に、小さな鯨さん！'],
+ 37:['villager5','リラ','A rest is music, too.','休符も音楽なの'],38:['villager4','ガド','That was heavy!','重かったな！'],39:['villager5','リラ','We take turns now.','今は順番に歌ってるの'],
+ 41:['villager7','シロ','I know that voice.','あの声、知ってるよ'],42:['owl','ルゥ','You tried again.','もう一度、挑んだのだな'],43:['villager6','ノエ','This star is yours.','この星は、きみのだよ'],
+ 44:['villager3','ユキ','It is okay to ask.','頼ってもいいんだよ'],45:['villager2','メル','The tree remembers us.','木がぼくらを覚えてる'],46:['pipi','ピピ','My bag is light now.','かばんが軽くなったよ'],
+ 47:['villager7','シロ','Can you hear the bells?','鈴の音が聞こえる？'],48:['villager6','ノエ','I finished the book.','本を読み終えたよ'],49:['villager4','ガド','Have some more soup.','スープをもう一杯どうだ']}
+
+// Eight ways to meet the guardian of a stop, so that neighbouring letters never play alike.
+// Saves keep the same four facts for every stop: readMail, verse, warden and sent.
+// A shape changes only their order (flow), or what earns the warden's mark.
+const mailShapes={
+ chase:['追いかけっこ','まちがったつづりを直しながら追いかけよう。','を追いかけよう'],
+ talk:['説得','戦わずに、英語で話しかけてみよう。','と話そう'],
+ ambush:['待ち伏せ','','を止めよう'],
+ ally:['共闘','仲間が一緒に戦ってくれるよ。英語で合図を出そう。','を倒そう'],
+ twin:['二通の手紙','','を倒そう'],
+ route:['道案内','英語の案内を読んで、正しい道を選ぼう。','の待つ先へ進もう'],
+ song:['ことばの順番','順番を表す言葉を手がかりに、文を並べよう。','に聞かせよう'],
+ proof:['まちがい探し','すりかえられた言葉を見つけて、文を元に戻そう。','の文を直そう']
+}
+const plansPeace=e=>['chase','talk','route','song','proof'].includes(e.shape)
+// The rounds of a meeting that is solved on a page. The guardian's own sentence is written at the end.
+const meetingRounds=e=>e.plan.asks||e.plan.turns||e.plan.lines||e.plan.flaws
+const mailMeetings={
+ 12:{shape:'chase',open:'反響の梟が、聞こえた言葉をちがうつづりで返しながら逃げていく！',spots:[[2010,850],[1540,780],[890,930]],
+  words:[['I can hear a voice over ','HEAR','HERE','「こっちで声が聞こえる」。場所を表す「ここ」のつづりは？'],
+   ['The owl is hard to ','HERE','HEAR','「梟の声は聞き取りにくい」。「聞く」のつづりは？'],
+   ['That is a song we ','NO','KNOW','「それは、ぼくらの知っている歌」。「知っている」のつづりは？']],
+  end:['I hear you now.','「今度は、きみの声が聞こえるよ」','梟は逃げるのをやめて、同じ言葉を正しいつづりで返した。']},
+ 13:{shape:'talk',open:'蛇は名札をくわえたまま、草のかげからこちらを見ている。',
+  asks:[['Who are you?','あなたは誰？',['I am Sol.','It is on the table.','Yes, I can.'],'Who は「誰」。名前で答えよう。'],
+   ['Can I have your name?','きみの名前をもらってもいい？',['No, but I can help you.','No, it is raining.','Yes, it was yesterday.'],'名前はあげられない。でも、手伝うことはできるよ。']],
+  end:['Thank you. My name is Nel.','「ありがとう。わたしの名前はネル」','蛇は、借りていた名札をひとつずつ持ち主に返した。最後に、自分の名前を思い出した。']},
+ 14:{shape:'ambush',at:[640,985],open:'橋のたもとに着いたとたん、鉄の兵士が板を振り上げた！',warn:'いきなり大技が来る！　「英文で反撃」を使おう。'},
+ 15:{shape:'ally',open:'「わたしも戦うよ！」ユキが雪を踏みしめて隣に立った。',orders:[
+  ['villager3','ユキ',['Build a snow wall!','雪の壁を作って！'],['Share your hot tea!','温かいお茶を分けて！'],['Throw a big snowball!','大きな雪玉を投げて！']],
+  ['villager3','ユキ',['Stand in front of us!','ぼくらの前に立って！'],['Keep us warm!','ぼくらを温めて！'],['Push it down the hill!','坂の下へ押して！']]]},
+ 16:{shape:'twin',letters:[['見張り番','The key is on the boat.','鍵は舟の上にある。'],['ガド','The key is under the boat.','鍵は舟の下にある。']],truth:1,
+  clue:['I looked on the boat. There was only a bucket.','舟の上を見た。バケツしかなかった。'],
+  miss:'ソルが舟の上を探した。バケツしかない。手がかりの on をもう一度見てみよう。'},
+ 17:{shape:'chase',open:'影絵の幕から毒茸が飛び出した！　せりふの形がくずれている。',spots:[[1750,875],[860,900],[2210,840]],
+  words:[['Look! The king is ','SING','SINGING','「見て！　王様が歌っている」。今していることは ing の形だよ'],
+   ['The shadow is ','RUN','RUNNING','「影が走っている」。run は n を重ねて ing をつけるよ'],
+   ['Wait! We are ','COME','COMING','「待って！　今行くよ」。come は e を取って ing をつけるよ']],
+  end:['I was only dancing.','「踊っていただけなのに」','毒茸は幕の前でおじぎをした。逃げ足だと思ったのは、踊りのステップだった。']},
+ 18:{shape:'talk',open:'蜂の針は、はてなの形。質問に答えるまで通してくれないらしい。',
+  asks:[['Where are you from?','どこから来たの？',['From a village by the river.','At seven o’clock.','With my friend.'],'Where は「どこ」。場所で答えよう。'],
+   ['When did you leave home?','いつ家を出たの？',['On a snowy morning.','In my bag.','By train.'],'When は「いつ」。時を表す言葉を探そう。'],
+   ['Why are you here?','どうしてここにいるの？',['To find the sender.','Near the door.','Two days ago.'],'Why は「なぜ」。目的や理由で答えよう。']],
+  end:['Good answers. Now ask me one.','「いい答えだ。今度はきみが質問して」','蜂は針をしまい、空の額の前まで案内してくれた。']},
+ 19:{shape:'twin',letters:[['門番','The bell stopped because it broke.','鐘はこわれたから止まった。'],['時計職人','The bell stopped because someone held it.','誰かが押さえていたから、鐘は止まった。']],truth:1,
+  clue:['The bell is not broken. There are paw prints on it.','鐘はこわれていない。肉球の跡がついている。'],
+  miss:'セレナが鐘をたたくと、きれいな音がした。not broken は「こわれていない」だね。'},
+ 20:{shape:'ally',open:'「返事なら、わたしたちも手伝う！」旅で出会ったみんなが、塔の下に集まってきた。',orders:[
+  ['villager4','ガド',['Hold up your shield!','盾をかかげて！'],['Give us some soup!','スープを分けて！'],['Swing your hammer!','ハンマーを振って！']],
+  ['villager2','メル',['Grow a wall of trees!','木の壁を育てて！'],['Bring us fresh water!','きれいな水を持ってきて！'],['Shake the big tree!','大きな木を揺らして！']],
+  ['villager1','ラシ',['Hide us under your cloak!','マントの下にかくして！'],['Find us a place to rest!','休める場所を探して！'],['Throw your bag at it!','かばんを投げつけて！']]]},
+ ...laterMeetings
+}
+// Residents whose letter arrived come along. Tap one to hear a short line of English.
+const mailPals={11:['villager0','ミナ','I got a reply!','返事が来たよ！'],12:['owl','ルゥ','I can hear you well.','よく聞こえるぞ'],13:['villager1','ラシ','My name is Rashi.','ぼくの名前はラシ'],
+ 14:['villager2','メル','The bridge is open.','橋が通れるよ'],15:['villager3','ユキ','It will be sunny tomorrow.','明日は晴れるよ'],16:['villager4','ガド','I found my light.','灯りが見つかったぞ'],
+ 17:['villager5','リラ','I am singing again.','また歌ってるの'],18:['villager6','ノエ','Ask me anything.','何でも聞いてね'],19:['villager7','シロ','The bells are ringing.','鐘が鳴ってるよ'],...laterPals}
+for(const [n,plan] of Object.entries(mailMeetings)){
+ const e=episodes[n];e.plan=plan;e.shape=plan.shape
+ if(plan.shape==='ambush')e.flow=[2,0,1,3]
+ plan.words?.forEach((w,i)=>{sentences['chase'+n+'_'+i]=Object.assign([...w,i<plan.words.length-1?'つづりが直った！　もう一息！':'追いついた！'],{quiet:true})})
+ if(plansPeace(e)&&!plan.words){const line=e.scene.counter.slice();line[4]='気持ちが伝わった！';sentences['heart'+n]=line}
+}
+const mailFlow=e=>e.flow||[0,1,2,3]
+const shapeLabel=e=>e.shape?mailShapes[e.shape][0]+'　':''
+const wardenGoal=e=>e.foe+(e.shape?mailShapes[e.shape][2]:'を倒そう')
+// A chase or a conversation lasts for one visit. Leaving the page simply starts it over.
+let meeting=null
+function meetingOf(e){
+ if(meeting?.n!==e.n)meeting={n:e.n,step:0,spot:0,moved:-9999,left:0,from:null}
+ return meeting
+}
+const chaseSpot=(e,i)=>e.plan.spots[i%e.plan.spots.length]
+function wardenSpot(e){
+ if(e.shape==='chase')return chaseSpot(e,meeting?.n===e.n?meeting.spot:0) // The map asks about every stop. Only look.
+ return e.plan?.at||mailPath(e)[2]
+}
+function wardenNow(e){
+ const to=wardenSpot(e)
+ if(e.shape!=='chase'||meeting?.n!==e.n||!meeting.from||reduce.matches)return to
+ const t=clamp((clockNow-meeting.moved)/900,0,1),q=t*t*(3-2*t)
+ return [meeting.from[0]+(to[0]-meeting.from[0])*q,meeting.from[1]+(to[1]-meeting.from[1])*q-90*Math.sin(q*Math.PI)]
+}
+// battle() asks here first. A guardian that will not fight answers in its own way.
+function mailMeeting(id){
+ const e=id.startsWith('warden')?episodes[id.slice(6)]:null
+ if(!e||!plansPeace(e))return false
+ stopWalk();meetingOf(e)
+ if(e.shape==='chase')startChase(e)
+ else if(meeting.step<meetingRounds(e).length)meetPage(e)
+ else startCast('heart'+e.n)
+ return true
+}
+// Chase ----------------------------------------------------------------------------------
+const chaseLimit=e=>pace()?({8:26,5:17,3:12}[pace()]+(mailStamped(e)?6:0)):0
+function startChase(e){
+ meeting.left=meeting.left?Math.max(meeting.left,Math.min(5,chaseLimit(e))):chaseLimit(e) // Coming back never starts at zero.
+ startCast('chase'+e.n+'_'+meeting.step)
+ tickChase(0)
+ if(!meeting.told){meeting.told=true;toast(e.plan.open,3200)}
+}
+function tickChase(dt){
+ if(!casting?.id.startsWith('chase')||menu||locked||document.hidden)return
+ const e=activeEpisode(),total=e?chaseLimit(e):0
+ if(!total||!meeting)return
+ meeting.left-=dt
+ let el=$('#chaseTime')
+ if(!el){
+  $('#heading').insertAdjacentHTML('afterbegin','<div id="chaseTime" aria-hidden="true"><i></i></div>');el=$('#chaseTime')
+ }
+ const rest=clamp(meeting.left/total,0,1)
+ el.firstChild.style.transform='scaleX('+rest+')';el.classList.toggle('late',rest<.3)
+ if(meeting.left<=0){
+  closeCast();snd('move');fleeMail(e);toast(e.foe+'は先へ逃げた！　まだ追いつけるよ。',1800)
+ }
+}
+function fleeMail(e){
+ const m=meeting
+ m.from=chaseSpot(e,m.spot);m.spot++;m.moved=performance.now();m.left=0
+ setTimeout(()=>{if(meeting===m&&!menu&&!casting&&!locked&&activeEpisode()===e&&goal().id===e.id)approach(goal())},reduce.matches?150:760)
+}
+function chaseHit(){
+ const e=activeEpisode()
+ locked=false;game.classList.remove('busy')
+ if(!e||meeting?.n!==e.n)return
+ meeting.step++;snd('good');emote(1,'cheer')
+ if(meeting.step>=e.plan.words.length)return meetWarden(e)
+ toast('つづりが直った！　'+meeting.step+' / '+e.plan.words.length+'　'+e.foe+'を追おう！',1700)
+ fleeMail(e)
+}
+// A page of three or four rounds ---------------------------------------------------------
+const meetPage=(e,tip='')=>e.shape==='talk'?talkMail(e,tip):puzzleMail(e,tip)
+function nextRound(e,tip=''){
+ snd('good');meeting.step++
+ if(meeting.step<meetingRounds(e).length)return meetPage(e,tip)
+ closePanel();startCast('heart'+e.n)
+}
+const mailSteps=(k,n)=>'<div class="mailSteps" aria-label="'+k+' / '+n+'">'+Array.from({length:n},(_,i)=>'<i class="'+(i<k?'on':i===k?'here':'')+'"></i>').join('')+'</div>'
+function puzzleMail(e,tip=''){
+ const rounds=meetingRounds(e),k=meeting.step,open=k||tip?'':'<p class="mailStory">'+e.plan.open+'</p>'
+ let body='',hint='',listen=button('hearRound','英語を聞く','miniTab')
+ if(e.shape==='route'){
+  const [en,ja,paths]=rounds[k]
+  body=mailEnglish(en,tip?ja:'')+'<div class="shiroPicks">'+paths.map((s,i)=>button('meetPick-'+i,s)).join('')+'</div>'
+  hint='案内のとおりの道を選ぼう。'
+ }else if(e.shape==='song'){
+  meeting.order??=mailShuffle(rounds)
+  body='<ol class="mailLines" lang="en">'+rounds.slice(0,k).map(([en,ja])=>'<li>'+en+'<small lang="ja">'+ja+'</small></li>').join('')+'</ol>'+
+   '<div class="shiroPicks">'+meeting.order.filter(i=>i>=k).map(i=>button('meetPick-'+i,rounds[i][0],'btn','lang="en"')).join('')+'</div>'
+  hint=(k+1)+'番目の文を選ぼう。';listen=k?listen:''
+ }else{
+  const [en,ja]=rounds[k]
+  body='<p class="mailTruth">ほんとうは「'+ja.replace('。','')+'」</p><div class="mailFlaw" lang="en">'+en.replace('.','').split(' ').map((w,i)=>button('meetPick-'+i,w)).join('')+'</div>'
+  hint='すりかえられた言葉をひとつ選ぼう。'
+ }
+ mailPanel('puzzleMail',e,open+'<div class="mailLesson">'+mailShapes[e.shape][0]+'</div>'+mailSteps(k,rounds.length)+body+
+  '<div class="note" id="puzzleTip" role="status">'+(tip||hint)+'</div>'+buttons(listen+button('close','歩いてみる','miniTab')),e.id)
+}
+function answerPuzzle(i){
+ const e=activeEpisode()
+ if(menu!=='puzzleMail'||!e||meeting?.n!==e.n||!Number.isInteger(i))return
+ const k=meeting.step,round=meetingRounds(e)[k]
+ const miss=tip=>{snd('bad');puzzleMail(e,tip)}
+ if(e.shape==='route'){
+  if(i!==round[3])return miss('同じ分かれ道に戻ってきた。日本語も見て、もう一度選ぼう。')
+  return nextRound(e)
+ }
+ if(e.shape==='song'){
+  if(i<k)return
+  if(i!==k)return miss('その文はまだ先だよ。'+['始まりを表す言葉を探そう。','次に続く文はどれ？','その次に起こることは？','結びの文が残っているよ。'][k])
+  speak(round[0]);return nextRound(e)
+ }
+ const word=round[0].replace('.','').split(' ')[i]
+ if(!word)return
+ if(word!==round[2])return miss('「'+word+'」は合っているよ。日本語とちがう意味の言葉はどれ？')
+ nextRound(e,'直った！　'+round[2]+' → '+round[3])
+}
+function hearRound(){
+ if(menu!=='puzzleMail'||!meeting)return
+ const e=activeEpisode(),r=meetingRounds(e)
+ speak(e.shape==='song'?r.slice(0,meeting.step).map(a=>a[0]).join(' '):r[meeting.step][0],true)
+}
+// Conversation -----------------------------------------------------------------------------
+function talkMail(e,tip=''){
+ const round=meeting.step,[line,ja,replies,hint]=e.plan.asks[round]
+ mailPanel('talkMail',e,(round?'':'<p class="mailStory">'+e.plan.open+'</p>')+
+  '<div class="mailLesson">心の距離　'+'♥'.repeat(round)+'♡'.repeat(e.plan.asks.length+1-round)+'</div>'+
+  '<div class="mailTalk">'+img(e.id)+mailEnglish(line,tip?ja:'')+'</div>'+
+  '<div class="shiroPicks">'+mailShuffle(replies).map(i=>button('talkMail-'+i,replies[i],'btn','lang="en"')).join('')+'</div>'+
+  '<div class="note" id="talkTip" role="status">'+(tip||'ぴったりの返事を選ぼう。')+'</div>'+
+  buttons(button('hearTalk','英語を聞く','miniTab')+button('close','歩いてみる','miniTab')))
+}
+function answerTalk(i){
+ const e=activeEpisode()
+ if(menu!=='talkMail'||!e||meeting?.n!==e.n||!e.plan.asks[meeting.step]?.[2][i])return
+ if(i){snd('bad');talkMail(e,e.plan.asks[meeting.step][3]);return}
+ nextRound(e)
+}
+function finishTalk(){
+ const e=activeEpisode()
+ locked=false;game.classList.remove('busy')
+ if(e&&meeting?.n===e.n)meetWarden(e)
+}
+// Peaceful meetings earn what the battle would have earned.
+function meetWarden(e){
+ const m=monsters[e.id],old=level(),[line,ja,after]=e.plan.end
+ meeting=null;beforeSpoils=prizeNames();grantLoot(e.id)
+ state.gold+=m[6];state.xp+=m[5];if(old!==level())recharge()
+ complete(e.id);emote(0,'cheer');emote(1,'cheer');snd('win')
+ mailPanel('result',e,'<div class="mailTalk">'+img(e.id)+mailEnglish(line,ja)+'</div><p class="mailStory">'+after+'</p>'+
+  '<div class="spoils">＋'+m[5]+' EXP　'+img('coin')+' ＋'+m[6]+' G</div>'+lootMessage(e.id).replace(/　・　討伐.*体目/,'')+prizeNote(beforeSpoils)+
+  (old!==level()?'<div class="heroic">LEVEL UP　'+old+' → '+level()+'</div>':'')+xpReport(old)+
+  '<div class="nextGoal">'+diamond+goal().label+'</div>'+buttons(button('close','冒険を続ける','ok')))
+}
+// Ambush ------------------------------------------------------------------------------------
+const ambushed=e=>e.shape==='ambush'&&!mailStep(e,2)
+function ambushMail(e){
+ mailPanel('ambush',e,'<div class="mailLesson">待ち伏せだ！</div><div class="mailScout">'+img(e.id)+'<span><b>'+e.foe+'</b><small>弱点　'+monsters[e.id][3].map(i=>jp[i]).join(' → ')+'　／　'+e.scene.move+'</small></span></div>'+
+  '<p class="mailStory">'+e.plan.open+'</p>'+note(e.plan.warn)+buttons(button('ambush','迎え撃つ','ok')+button('close','いったん離れる')),e.id)
+}
+// Two letters ---------------------------------------------------------------------------------
+function twinMail(e,tip=''){
+ const {letters,clue}=e.plan
+ mailPanel('twinMail',e,'<p class="mailStory">'+e.intro+'</p><div class="mailLesson">二通の手紙　本当なのはどっち？</div>'+
+  '<div class="twinMail">'+letters.map(([who,en,ja],i)=>button('twinMail-'+i,'<small>'+who+'の手紙</small><strong lang="en">'+en+'</strong>'+(tip?'<em>'+ja+'</em>':''),'twinLetter')).join('')+'</div>'+
+  '<div class="mailLesson">手がかりのメモ</div>'+mailEnglish(clue[0],tip?clue[1]:'')+
+  '<div class="note" id="twinTip" role="status">'+(tip||'メモと合うほうの手紙を選ぼう。')+'</div>'+buttons(button('hearClue','メモを聞く','miniTab')+button('close','歩いてみる','miniTab')))
+}
+function answerTwin(i){
+ const e=activeEpisode()
+ if(menu!=='twinMail'||!e||e.shape!=='twin'||mailStep(e,0)||!e.plan.letters[i])return
+ if(i!==e.plan.truth){snd('bad');return twinMail(e,e.plan.miss)}
+ snd('good');complete('readMail'+e.n);emote(0,'smile');readMail(e)
+}
+// Helpers in battle ------------------------------------------------------------------------------
+// A cue is offered after the second move, then after every fourth. The battle clock waits.
+function offerAlly(f){
+ const e=f.helper
+ if(!e||fight!==f||!f.hp||menu)return
+ f.moves=(f.moves||0)+1
+ if(casting?.id!=='attack'||f.moves<(f.nextCue||2))return
+ f.nextCue=f.moves+4;f.cue=f.cue||0
+ const [who,name,...orders]=e.plan.orders[f.cue%e.plan.orders.length]
+ panel('orderAlly',name+'に合図を出そう','<div class="tale">'+img(who)+'<p>'+(f.cue?'「次はどうする？」':e.plan.open)+'</p></div>'+note('英語の意味で、助け方が変わるよ。')+
+  '<div class="shiroPicks">'+mailShuffle(orders).map(i=>button('orderAlly-'+i,orders[i][0],'btn','lang="en"')).join('')+'</div>')
+}
+function orderAlly(i){
+ const f=fight,e=f?.helper,order=e?.plan.orders[f.cue%e.plan.orders.length]
+ if(menu!=='orderAlly'||!order?.[i+2])return
+ const [who,name]=order,[en,ja]=order[i+2]
+ closePanel();f.cue++;f.helperAt=performance.now();f.helperArt=who
+ speak(en)
+ if(i===0){f.guard=true;guardEffect(420,300,'守りの合図！');toast(name+'「'+ja+'」　次の一撃を完全に防ぐよ',2300)}
+ else if(i===1){heal(Math.round(maxHp(0)*.4));spellBurst(5,399,430);popup(420,315,'HP 回復！','#90ffbf');snd('heal');toast(name+'「'+ja+'」　2人のHPが回復した',2300)}
+ else{
+  const n=Math.min(f.hp-1,Math.round(power()*1.2))
+  f.hp-=n;f.hit=performance.now();spark(1125,420,'#ffca68');snd('hit');popup(1115,300,name+'の援護 −'+n,'#ffd0ff',36)
+  toast(name+'「'+ja+'」　敵にダメージ！',2300)
+ }
+ drawStats();save()
+}
+function paintHelper(f){
+ const e=f.helper
+ if(!e)return
+ const who=f.helperArt||e.plan.orders[0][0],t=reduce.matches?1:clamp((clockNow-(f.helperAt||-9999))/520,0,1)
+ shade(395,452,110);draw(who,395,452-60*Math.sin(t*Math.PI),118)
+}
+// Each part wakes up in its own way ------------------------------------------------------------------------------
+const palSpots=[[470,655],[1160,665],[1660,660],[2130,655],[2380,900],[560,1110],[1290,1110],[1760,1110]]
+function mailCompanions(e){
+ const here=[...mailPath(e),...(e.plan?.spots||[]),...(e.plan?.at?[e.plan.at]:[])]
+ const free=palSpots.filter(([x,y])=>here.every(([u,v])=>Math.hypot(x-u,y-v)>185))
+ const from=Object.keys(mailPals).map(Number).filter(n=>n<e.n&&Math.floor((n-11)/10)===e.part&&done('sent'+n)&&mailPals[n][0]!==e.who).reverse()
+  .filter((n,i,a)=>a.findIndex(m=>mailPals[m][0]===mailPals[n][0])===i)
+ return from.slice(0,e.boss?5:3).slice(0,free.length).map((n,i)=>({n,at:free[i]}))
+}
+function greetPal(n){
+ const [,who,en,ja]=mailPals[n]
+ speak(en,true);snd('good');toast(who+'「'+en+'」　'+ja,2600)
+}
+// One light for each letter delivered: lanterns, signals, pearls, then a constellation.
+const paintProgress=e=>[paintLanterns,paintSignals,paintPearls,paintStars][e.part](mailVolume(e.part).filter(a=>done('sent'+a.n)).length)
+function paintSignals(lit){
+ const at=i=>[190+i*247,556]
+ ctx.save();ctx.strokeStyle='#8b93ad';ctx.lineWidth=Math.max(1.2,S(4))
+ for(const dy of [30,42]){ctx.beginPath();ctx.moveTo(X(60),Y(556+dy));ctx.lineTo(X(2540),Y(556+dy));ctx.stroke()}
+ ctx.fillStyle='#252b47'
+ for(let i=0;i<10;i++){const [x,y]=at(i);ctx.fillRect(X(x)-S(4),Y(y)-S(84),S(8),S(116));ctx.beginPath();ctx.arc(X(x),Y(y)-S(94),S(19),0,tau);ctx.fill()}
+ ctx.restore()
+ for(let i=0;i<10;i++){
+  const [x,y]=at(i),on=i<lit,c=on?'#5dffa8':'#c2394b'
+  glow(x,y-94*view.s/view.sy,on?88:42,c,on?.8:.4)
+  ctx.save();ctx.fillStyle=c;ctx.globalAlpha=on?1:.6;ctx.beginPath();ctx.arc(X(x),Y(y)-S(94),S(11),0,tau);ctx.fill();ctx.restore()
+ }
+}
+function paintPearls(lit){
+ for(let i=0;i<10;i++){
+  const on=i<lit,x=190+i*247,y=500+42*Math.sin(i*2.3)+(reduce.matches?0:10*Math.sin(time*1.1+i)),r=S(on?25:17)
+  if(on)glow(x,y,112,'#a5fff2',.66)
+  ctx.save();ctx.globalAlpha=on?1:.42;ctx.beginPath();ctx.arc(X(x),Y(y),r,0,tau)
+  const g=ctx.createRadialGradient(X(x)-r*.35,Y(y)-r*.35,r*.1,X(x),Y(y),r)
+  g.addColorStop(0,'#fff');g.addColorStop(1,on?'#ffb7e2':'#3d6f8f');ctx.fillStyle=g;ctx.fill()
+  ctx.strokeStyle='#e6ffff';ctx.lineWidth=1.2;ctx.stroke();ctx.restore()
+ }
+}
+function paintStars(lit){
+ const at=i=>[190+i*247,430+[0,-46,14,-60,-18,38,-34,20,-52,-6][i]]
+ ctx.save();ctx.strokeStyle='#ffe9a8';ctx.globalAlpha=.75;ctx.lineWidth=Math.max(1.2,S(4));ctx.beginPath()
+ for(let i=0;i<lit;i++){const [x,y]=at(i);if(i)ctx.lineTo(X(x),Y(y));else ctx.moveTo(X(x),Y(y))}
+ ctx.stroke();ctx.restore()
+ for(let i=0;i<10;i++){
+  const [x,y]=at(i),on=i<lit
+  if(on)glow(x,y,105,'#ffe28a',.7)
+  star(x,y,on?40+(reduce.matches?0:4*Math.sin(time*2+i)):20,on?'#fffbd0':'#b9b3dd',on?1:.5)
+ }
+}
+// The string hangs behind the walkway in world space.
+function paintLanterns(lit){
+ const at=i=>[190+i*247,452+34*Math.sin(i*2.1)]
+ ctx.save();ctx.strokeStyle='#49382d';ctx.lineWidth=Math.max(1.3,S(4));ctx.beginPath()
+ for(let i=0;i<9;i++){
+  const [x,y]=at(i),[u,v]=at(i+1)
+  ctx.moveTo(X(x),Y(y));ctx.quadraticCurveTo(X((x+u)/2),Y((y+v)/2+62),X(u),Y(v))
+ }
+ ctx.stroke();ctx.restore()
+ for(let i=0;i<10;i++){
+  const [x,y]=at(i),on=i<lit
+  if(on)glow(x,y+45,118+(reduce.matches?0:9*Math.sin(time*2+i)),'#ffb84a',.72)
+  draw('lamp',x,y+88,56,0,reduce.matches?0:.05*Math.sin(time*1.3+i),on?1:.42)
+ }
+}
+function shapeAction(cmd,i){
+ const e=activeEpisode()
+ switch(cmd){
+ case 'talkMail':answerTalk(i);return true
+ case 'hearTalk':if(menu==='talkMail'&&meeting)speak(e.plan.asks[meeting.step][0],true);return true
+ case 'meetPick':answerPuzzle(i);return true
+ case 'hearRound':hearRound();return true
+ case 'twinMail':answerTwin(i);return true
+ case 'hearClue':if(menu==='twinMail')speak(e.plan.clue[0],true);return true
+ case 'ambush':if(menu==='ambush'){closePanel();battle(e.id)}return true
+ case 'orderAlly':orderAlly(i);return true
+ }
+ return false
 }
 
 // One entry per island, in story order. The first two pages are in second-lap.js.
@@ -12295,7 +12793,7 @@ function tuneLap(){
  for(const [step,label] of lapSteps)step[1]=lap?lapLooks[step[0]][0]+(step[0]==='knight'?'を止めよう':'を倒そう'):label
  for(const id in lapCounters)sentences[reversalId(id)]=reversals[id]=lap?lapCounters[id]:lapBase.reversals[id]
 }
-const wholeLine=()=>!!casting?.sent?.whole&&casting.id!=='practice'
+const wholeLine=()=>!!(casting?.sent?.whole||casting?.sent?.quiet)&&casting.id!=='practice'
 // A finished first journey, from either of its slots. The one with more experience is used.
 function lapSource(){
  return [false,true].map(readAdventure).filter(s=>s.done.finale).sort((a,b)=>b.xp-a.xp)[0]||null
