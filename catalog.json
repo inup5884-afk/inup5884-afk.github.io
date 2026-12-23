@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 75,
+  "generation": 76,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -117,10 +117,10 @@
       "revision": "3c2bab8e4ac4cb02e326fbdf"
     },
     "walk": {
-      "version": "0.4.30",
-      "day": "2026-12-21",
-      "updated": 1797858792000,
-      "revision": "802a3cd0aa07f0270e056030"
+      "version": "0.4.43",
+      "day": "2026-12-23",
+      "updated": 1798014731000,
+      "revision": "e69f347f754d2e69bd52e8df"
     }
   }
 }
