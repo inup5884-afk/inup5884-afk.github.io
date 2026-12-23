@@ -12,6 +12,8 @@ function variantFor(path,index){
  function rewrite(p,uid,line){
    const part=line.split('|'),words=text(part.at(-1));
    const next={...p,uid,line:words,who:part.length>1?part[0]:p.who};
+   // An added sentence keeps the original line's voice and pause.
+   if(words.startsWith(p.line+'\n'))next.inkSource=p;
    if(next.accent&&!words.includes(next.accent.slice(next.accent.indexOf(' ')+1)))delete next.accent;
    return next
  }
@@ -37,6 +39,56 @@ function variantFor(path,index){
    for(const [i,line] of Object.entries(lines))pages[i]=line?rewrite(pages[i],'via:'+edge+':'+i,line):{...pages[i],place};
    returnsByEdge.set(edge,{...n,pages})
  }
+
+ // 1-3: keep the memory with the reader even after the paths meet again.
+ // A reader who went straight to the mystery never saw this memory.
+ function recall(left,right,rows){
+   for(const [id,i,a,b] of rows){
+     const line=nodes[id].pages[i].line+'／';
+     after(id,[left],{[i]:line+a});
+     after(id,[right],{[i]:line+b})
+   }
+ }
+ recall('armA','runA',[
+   ['middleA',3,'今度は、陽菜のおでこの下まで写ってる。','背中じゃなくて、二人の顔が隣り合った。'],
+   ['postponeA',0,'あの腕一本ぶんの隙間も、もう埋まった。','去年は三秒で、あの子のほうへ走れたのに。'],
+   ['placeA',5,'腕一本ぶん、空けなくてもよさそうだ。','明日は、ぶつからない速さで行こう。'],
+   ['lapA',1,'陽菜が私の腕を持ち上げて、その下をくぐった。','「今度は、ぶつからないでね」と陽菜。'],
+   ['swapA',3,'腕を伸ばしても、もう誰の肩にも届かない。','走っても、背中しか写らない。'],
+   ['greetA',0,'手を伸ばすと、腕一本ぶんの先に、律。','駆け寄って、また、おでこをぶつけかけた。'],
+   ['truthA',12,'隣に、腕一本ぶんの場所を空けて。','今度は、陽菜とぶつからずに肩を並べた。']
+ ]);
+ recall('breathB','noteB',[
+   ['tapsB',2,'ドアを開ける音に、私の鼻の音が混じった。','花音が机に、指で大きな「ラ」を書いた。'],
+   ['patternB',1,'今度は息継ぎの場所まで決めた。','また私が、間違った音を教えてる。'],
+   ['loanB',1,'一度も、鼻を鳴らさずに。','「ラ」も「ソ」も、間違えずに。'],
+   ['rewindB',4,'息を吸ったら、花音も吸った。','「好き」のところで、ラの音まで声が跳ねた。'],
+   ['skyB',2,'花音と一緒に、すうっと息を吸った。','もう、次の音を教えるのはやめた。']
+ ]);
+ recall('fingerC','circleC',[
+   ['factsC',2,'親指で隠しても、まだ余る。','今度は最後に丸をつけずにおいた。'],
+   ['rushC',1,'親指の白い星は、とっくに消えてた。','最後の一文字に、丸をつけたかっただけなのに。'],
+   ['fourthPersonC',1,'あの日の白い星を、爪の上に探した。','噂の最後に丸をつける人は、いない。'],
+   ['unplugC',0,'私の親指もそっと添えた。','二本の腕で、大きな丸を作ってみた。'],
+   ['tape',7,'爪の星が消えたあとも、願い事は一つだった。','「待ってます」の「す」に、丸をつけた。'],
+   ['ownvoice',12,'録音機を持つ私の親指に、しずくの指が並んだ。','まだ、どの音にも丸をつけたくなかった。']
+ ]);
+ after('glassA',['timerA'],{2:'陽菜|「ねえ、美月。これ、動画じゃないよ」'});
+ without('thirdB',['duetB'],{5:'私の声が「いいよ」と答えた。／颯太くんに頼んで、花音を呼んできてもらった。'});
+ without('unplugC',['foldC'],{1:'「その手の中に、何がいるの？」／「うさぎです。お別れの曲、あの子に選んだんです」'});
+ // The original routes also remember the way the first question was asked.
+ recall('askPhoto','herTurn',[
+   ['sun',12,'今日は自分で聞くって、陽菜と約束したから。','陽菜にも聞いてほしい。今度は一通に収めよう。'],
+   ['moon',11,'写真の端にいた肩が、すぐ横にある。','写真は消した。明日はこの目で見てこよう。'],
+   ['fin10019',5,'今度は、端っこの肩まで、ちゃんと二人ぶん。','今度の一枚は、消さずに二人で持ってる。']
+ ]);
+ recall('harmonyB','danceB',[
+   ['talk',14,'あの六秒の低いパートを、鼻歌で歌いながら。','ラッコまで、右に二回跳ねてる気がした。'],
+   ['breakB',1,'誰も歌わない六秒が、こんなに長い。','足だけが、右、右、左、と動いた。']
+ ]);
+ recall('farewell','earpiece',[
+   ['tear',7,'うさぎの話まで、人の話にしてしまう前に。','聞こえなかった言葉を、勝手に埋める前に。']
+ ]);
 
  // 1
  desc('box',{...why.box,pencil:'律に相談したので、言葉の由来を尋ねられる。'});

@@ -1,6 +1,13 @@
 // One or two touches of colour at the word where the voice changes.
 // Each phrase is scoped to a scene. Repeated words elsewhere stay unmarked.
 const voiceScore={
+ frameA:'ache 一回だけ、美月のこと嫌いになったよ',
+ timerA:'regret 画面の外に追い出してた|brave わたしも真ん中がいい',
+ middleA:'joy 採用',glassA:'chill 動画じゃないよ',greetA:'warm 俺からもやる',
+ restB:'lonely 私のために',duetB:'hesitate ちょっと、やきもち焼いた|ache あの子が最初に聞いた',
+ patternB:'uneasy やっと、いつもの二人',thirdB:'chill 私の声で',skyB:'quiet 最後の休符',
+ foldC:'uneasy 斜めの筋が一本',cornerC:'regret 紙を折ろうとしてた|warm 平らなままで',
+ fourC:'chill 白い指',latchC:'ache もう一人の誰かがいてほしかった',letterC:'quiet 一行だった',
  open:'hesitate 好きでもない子|flutter 『明日も話したい』|uneasy ……湊？|shy ちょっと恥ずい|flutter 明日も話したい。|brave ……よし|quiet ……そこか|joy 座高',
  pencil:'brave 好きなやつにしか|joy やった|flutter 好きかも|lonely ……そっか|warm ひざを曲げている',
  basket:'shy みづ……|joy 二人で吹き出した|brave 美月から手紙ほしい|shy 呼んだわ、名前|flutter 小声で「湊」',
@@ -115,6 +122,7 @@ const voiceInk=(()=>{
  }
  const margin={page2:cue('chill 昨日の私'),page3:cue('uneasy 九秒目')};
  function score(p){
+   if(p.inkSource)p=p.inkSource;
    if(p.accent&&!pages.has(p))add(p,cue(p.accent));
    return pages.get(p)||(margin[p.ink]?[margin[p.ink]]:[])}
  // Partition the original text without changing its characters, spacing or line breaks.

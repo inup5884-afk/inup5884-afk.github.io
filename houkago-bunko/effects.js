@@ -157,7 +157,18 @@ const effects=(()=>{
  define('doorbell','玄関のチャイム',2.16,()=>{metal(0,784,1,.68);metal(.47,622,1.57,.74)});
  define('keys','鍵を回す音',.79,()=>{for(let i of [0,.044,.126,.23])metal(i,1900+random()*440,.23,.34);hit(.325,680,.6);hit(.423,255,.53)});
  define('door','扉のノブ',.7,()=>door(0));
- define('knock','三度のノック',1.1,()=>{for(let t of [0,.24,.56]){hit(t,230,.89,.24);wave(t,.22,121,.097,5,.002)}});
+ // The recording in book 3 repeats the exact same three knocks.
+ function doorTest(){
+   for(const t of [0,.24,.56]){hit(t,230,.89,.24);wave(t,.22,121,.097,5,.002)}
+ }
+ define('knock','三度のノック',1.1,doorTest);
+ define('returnKnock','扉を閉めたときの音',1.7,()=>{doorTest();hit(1.13,730,.62,.1);metal(1.14,1430,.26,.26)});
+ define('pairTap','机を指で二回',.78,()=>{hit(0,384,.58,.14);hit(.33,412,.62,.14)});
+ define('pairClap','二回の拍手',.8,()=>{clap(0,.8);clap(.33,.82)});
+ define('sixNotes','録音機に残った六秒',6,()=>{
+   [330,392,494,440,392,330].forEach((f,i)=>note(.12+i*.88,f,.91,.42));
+   air(4.98,.58,740,2310,.057,.065,1.4)
+ });
  define('glass','窓を軽くたたく音',.87,()=>{for(let t of [0,.25]){hit(t,457,.45);metal(t,1183,.22,.28)}});
  define('chair','椅子が床をこする音',.82,()=>{air(0,.51,150,1200,.21,.066,1.01);wave(.05,.39,256,.029,.72,.08,176,25);hit(.435,167,.5)});
  define('foot','廊下の足音',1.62,()=>steps(4));
