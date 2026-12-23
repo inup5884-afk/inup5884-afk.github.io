@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.15.0">
+<meta name="version" content="4.16.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -1976,6 +1976,7 @@ b.gold,.gold{color:var(--gold)}
 .ruleNotes i{font-style:normal;font-weight:700;color:#9fe8ff;margin:0 .1rem}
 #bossRule .ruleLine{border:0;padding:.1rem .3rem;background:none;color:inherit;text-align:center;font-size:inherit}
 .ruleLine small{display:block;font-size:.92em;color:#dfe7f5}
+@media(orientation:portrait) and (max-height:600px){#bossRule{padding:.12rem .5rem;gap:0 .5rem;font-size:12px;line-height:1.25}}
 
 .patrolPin{position:absolute;transform:translate(-50%,-50%);width:11%;max-width:4.2rem;aspect-ratio:1;border:1px solid #ffa66e;border-radius:50%;background:#4c1b2fde;box-shadow:0 2px 3px #0007}
 .patrolPin img:first-child{width:100%;height:100%;object-fit:contain}
@@ -2660,6 +2661,37 @@ b.gold,.gold{color:var(--gold)}
 }
 /* The smallest phones have no room for the combination row above the keyboard. Its spells stay outlined below. */
 @media(max-width:370px){#game.typing #reactions{display:none}#game.typing #counter{min-height:33px}}
+
+/* The game's own QWERTY pad. Three full rows; a key is never narrower than on a phone keyboard. */
+#game #cast .keys.qwerty{display:flex;flex-direction:column;gap:5px;margin-top:.36rem;padding:0 1px}
+#game #cast .keys.qwerty>div{display:flex;gap:4px;justify-content:center}
+#game #cast .keys.qwerty>.inset{padding:0 5%}
+#game #cast .keys.qwerty button{flex:1 1 0;width:auto;min-width:0;height:44px;padding:0;font-size:1.35rem;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#game #cast .keys.qwerty .wideKey{flex:1.5 1 0;font-size:1rem}
+#game #cast .keys.qwerty button.pressed,#game #cast .keys.qwerty button:active{background:#e8c67c;color:#1c2036}
+@media(min-width:900px) and (min-height:541px){#game #cast .keys.qwerty{max-width:34rem;margin-inline:auto}#game #cast .keys.qwerty button{height:38px}}
+@media(orientation:portrait) and (max-width:600px) and (max-height:700px){#game #cast .keys.qwerty button{height:38px}#game #cast .keys.qwerty{gap:4px}}
+@media(orientation:portrait) and (max-width:600px) and (max-height:600px){#game #cast .keys.qwerty button{height:34px}#game #cast .keys.qwerty{gap:3px;margin-top:.2rem}}
+#game.typing #cast .keys.qwerty button{height:30px}
+#game.typing #cast .keys.qwerty{gap:3px;margin-top:3px}
+@media(orientation:landscape) and (max-height:540px) and (min-width:560px){
+ #game .caster:has(.qwerty){grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
+ #game .caster:has(.qwerty)>:not(#pad,.hot,#reactions,.cross){grid-column:1}
+ #game .caster:has(.qwerty)>#pad{grid-column:2;grid-row:1/span 4;align-self:center}
+ #game .caster:has(.qwerty)>.extra{flex-wrap:nowrap;gap:2px}
+ #game .caster:has(.qwerty) .itemLabel{display:none}
+ #game .caster:has(.qwerty)>.extra button{min-width:32px;padding:1px 4px;white-space:nowrap}
+ #game .caster:has(.qwerty):has(#prompt) #feedback{grid-column:1}
+ #game #cast .keys.qwerty{gap:3px;margin:0}
+ #game #cast .keys.qwerty button{height:32px;font-size:15px}
+ #game #cast .keys.qwerty .wideKey{font-size:12px}
+}
+.tierStars{font-style:normal;color:#ffd978;letter-spacing:-.05em}
+.newSpells{display:flex;flex-wrap:wrap;gap:.3rem .8rem;justify-content:center;align-items:center;margin:.5rem 0;padding:.45rem .6rem;border:1px solid #d8b070;border-radius:.6rem;background:#1b2b4e}
+.newSpells strong{width:100%;color:#ffe6a1;text-align:center}
+.newSpells span{display:flex;align-items:center;gap:.3rem}
+.newSpells img{width:1.7rem;height:1.7rem;object-fit:contain}
+.line.dim{opacity:.62}
 </style>
 </head>
 <body>
@@ -3243,7 +3275,7 @@ async function send(){
   if(id.startsWith('tale')&&taleWritten(fight))return
   if(sent){if(id.startsWith('tale')){}else if(id.startsWith('phase')||id.startsWith('echo')||id==='lastBond'){bossShift(fight,id)}else if(id==='curse')fight.shield=false;else if(id==='slow'){fight.haste=false;fight.stun=1}else fight.stun=2
    spark(1135,366,'#ffd776');drawStats();if(!fight.rule||!id.startsWith('tale')||!ruleDone(fight))toast(sent[4],1300);await sleep(640);locked=false;startCast('attack',weak());return}
-  await strike(index,linked,plan.who);return
+  await strike(index,linked,plan.who,result.tier);return
  }
  if(id==='singSoft'||id==='singLoud')return finishSong(id)
  if(id.startsWith('trailText'))return solveTrail(id)
@@ -3282,10 +3314,10 @@ function battle(id,pre){
  initBattleClock(fight)
  snd('move');drawStats();emote(1,'surprise')
  startCast(fight.haste?'slow':fight.shield?'curse':'attack',pre??weak())
- introRule(fight)
+ introRule(fight);if(!fight.rule)warnUnready(id)
 }
-function spellDamage(f,i,linked,bonus,chainBoost=0,who=null){
-  const impact=previewImpact(f,i,linked,who,chainBoost)
+function spellDamage(f,i,linked,bonus,chainBoost=0,who=null,tier=0){
+  const impact=previewImpact(f,i,linked,who,chainBoost,tier)
   const {dmg}=impact
   resolveElements(f,i,impact)
   if(i===4)heal(11)
@@ -3303,7 +3335,7 @@ function spellDamage(f,i,linked,bonus,chainBoost=0,who=null){
   f.hp=Math.max(0,f.hp-dmg)
   return dmg
 }
-async function strike(i,linked,partner){
+async function strike(i,linked,partner,tier=0){
  let f=fight,bonus=hitsWeak(f,i)
  let healSpell=i===5
  let other=1-partner
@@ -3315,9 +3347,9 @@ async function strike(i,linked,partner){
  await sleep(435)
  let dmg=0
  if(healSpell){
-  heal(38+level()*5);spellBurst(i,399,430);popup(420,315,'HP 回復！','#90ffbf')
+  heal(Math.round((38+level()*5)*tierPower[tier]));spellBurst(i,399,430);popup(420,315,'HP 回復！','#90ffbf')
  }else{
-  dmg=spellDamage(f,i,linked,bonus,0,partner)
+  dmg=spellDamage(f,i,linked,bonus,0,partner,tier)
   f.hit=performance.now();f.spell=i;spellBurst(i,f.id==='slime'?1198:1128,410,linked);snd('hit')
   popup(1115,283,(bonus?'弱点！ ':'耐性 ')+'−'+dmg,bonus?'#ffdf62':'#fff')
  }
@@ -3371,7 +3403,7 @@ function victory(){
  },520)
 }
 function leaveFight(){restPatrol(fight?.id,false);hover='';if(timed())fx.length=0;fight=null;locked=false;closeCast();recharge();hud();save()}
-function defeat(){const lost=trailMeta[fight.id],{missed,discoveries}=fight;leaveFight();snd('bad');panel('result','もう一度、立ち上がろう',img('HEAL','titleIcon')+'<p>2人のHPとMPが全回復したよ。敵の大技の前に氷で攻撃力を下げたり、回復薬を使ったりしてみよう。</p>'+buttons((lost?button('trail-'+lost.j,'分岐の旅へ','ok'):'')+button('close','フィールドへ戻る',lost?'btn':'ok')));offerRetry(missed);earnedReactions(discoveries)}
+function defeat(){const lost=trailMeta[fight.id],{missed,discoveries}=fight;leaveFight();snd('bad');panel('result','もう一度、立ち上がろう',img('HEAL','titleIcon')+'<p>2人のHPとMPが全回復したよ。敵の大技の前に氷で攻撃力を下げたり、回復薬を使ったりしてみよう。</p>'+defeatTips()+buttons((lost?button('trail-'+lost.j,'分岐の旅へ','ok'):'')+button('close','フィールドへ戻る',lost?'btn':'ok')));offerRetry(missed);earnedReactions(discoveries)}
 function drink(){if(!injured())return toast('HPは満タンだよ');if(!state.pots)return toast('回復薬がないよ');state.pots--;heal(45);snd('heal');drawStats();save();toast('回復薬で2人のHPが45回復！');if(fight){$('#num').textContent=state.pots;feedback();focusWord()}else bag()}
 
 // Shared between the spell menu, direct typing and touch input.
@@ -3389,8 +3421,8 @@ function initMana(){
  if(!Number.isInteger(state.ethers)||state.ethers<0)state.ethers=2
 }
 function recharge(){heal(1000);restoreMp()}
-function spellPlan(i,linked=false){
- const cost=(linked?linkCosts:mpCosts)[i]
+function spellPlan(i,linked=false,tier=0){
+ const cost=(linked?linkCosts:mpCosts)[i]+tierCost[tier]
  const preferred=giftedCaster(i)
  if(linked){
   const error=state.hp.some(h=>h<=0)?'連携には2人必要だよ。'+openName('HEAL','回復の魔法')+' か回復薬で復活しよう。':
@@ -3452,12 +3484,10 @@ async function channelMana(){
  if(id==='meditate')game.classList.remove('busy')
  else startCast(id,i,'',dual)
 }
-function supplyKeys(suggested){
+function supplyKeys(){
  const el=$('#word')
  if(!el||!casting)return
- const key=suggested||castText(casting),n=Math.max(practice?.ear?10:8,new Set(key).size)
- const pool=[...new Set((key+(practice?.ear?earDecoys(key):'AERONWSX')).split(''))].slice(0,n).sort()
- $('#pad').innerHTML='<div class="keys'+(pool.length>8?' longKeys':'')+'">'+pool.map(s=>button('key-'+s,s===' '?'␣':s,'')).join('')+button('erase','⌫','','aria-label="1文字消す"')+'</div>'
+ if(!$('#pad .qwerty'))$('#pad').innerHTML=padHtml()
 }
 
 const buttons=s=>'<div class="buttons">'+s+'</div>'
@@ -3549,7 +3579,7 @@ function buy(k){
 }
 function book(){
  const row=(w,k,desc,trans,act)=>button(act,img(k)+'<span><strong>'+w+'　<small>'+trans+'</small></strong><small>'+desc+'</small></span><b class="gold">'+recallStars(w)+(state.words[w]?state.words[w]+'回':state.training?.[w]?'練習済み':'0回')+'</b>','line','title="発音を聞く"')
- panel('book','言葉の魔法書','<div class="studyCall">'+dailyLink()+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(knowsDuo()?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
+ panel('book','言葉の魔法書','<div class="studyCall">'+dailyLink()+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+highBook()+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(knowsDuo()?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
 }
 function settings(){
  const choices={sound:'効果音',music:'冒険の音楽',voice:'成功時の英語読み上げ',example:'英語のお手本',fade:'覚えた単語のお手本を隠す',pad:'文字パネルで入力'}
@@ -4107,7 +4137,7 @@ const duo=[
  ['FIRE BLAST','blast','炎の爆発','炎で通常の2.5倍の威力'],
  ['ICE SHIELD','iceguard','氷の盾','攻撃して、敵の一撃を完全に防ぐ'],
  ['WIND DANCE','tempest','風の舞','追撃を発動し、2人のHPを22回復']]
-const castText=c=>c.id==='practice'?practice.question.word:c.sent?c.sent[2]:c.focus?'FOCUS':c.dual?duo[c.i][0]:words[c.i]
+const castText=c=>c.id==='practice'?practice.question.word:c.sent?c.sent[2]:c.focus?'FOCUS':c.dual?duo[c.i][0]:spellWord(c.i,tierNow(c.i))
 const knowsDuo=()=>lap||done('mail')
 const canLink=()=>fight&&knowsDuo()&&fight.cool===0&&!casting?.sent
 const hasSide=()=>slots.has(sideKey)||storedText(sideKey)!==null
@@ -4291,7 +4321,7 @@ function inspectCast(input){
  let target=castText(c),text=typed
  const options = sent ? [sent[2]] : review ? [target] :
   id==='meditate'?['FOCUS']:fight?
-   [...(c.dual?[]:words),...(canLink()?duo.map(d=>d[0]):[]),'FOCUS'] :
+   [...(c.dual?[]:fight.lesson?words:castable()),...(canLink()?duo.map(d=>d[0]):[]),'FOCUS'] :
    [id==='heal'?'HEAL':words[goal().spell-1],'FOCUS']
  if(sent){
   const full=(sent[0]+sent[2]).toUpperCase()
@@ -4313,9 +4343,10 @@ function inspectCast(input){
  const focus=!sent&&target==='FOCUS'&&!review
  const d=!sent?duo.findIndex(x=>x[0]===target):-1
  const linked=d>=0
- const index=sent?11:focus?1:linked?d:words.indexOf(target)
+ const spell=sent||linked||focus?null:spellOf(target),tier=spell?.tier||0
+ const index=sent?11:focus?1:linked?d:spell?spell.i:-1
  let error='',resource=false
- const plan=sent||review||focus?null:spellPlan(index,linked)
+ const plan=sent||review||focus?null:spellPlan(index,linked,tier)
  if(!typed)error='英字を入力してから発動しよう'
  else if(!ok){
   if(!fight&&!review&&!sent&&words.includes(typed)&&id!=='meditate')error=focus?'集中のつづりを確かめよう':'ここでは「'+jp[index]+'」の魔法を使おう'
@@ -4331,7 +4362,7 @@ function inspectCast(input){
   else if(plan?.error)error=plan.error
   resource=!!error
  }
- return {text,typed,target,word:ok?text:'',prefix,mismatch,plan,linked,index,focus,error,resource,ready:ok&&!error,review}
+ return {tier,text,typed,target,word:ok?text:'',prefix,mismatch,plan,linked,index,focus,error,resource,ready:ok&&!error,review}
 }
 function commonPrefix(a,b){
  let n=0
@@ -4356,7 +4387,7 @@ function feedback(){
  const c=casting,{id,sent}=c,el=$('#feedback'),input=$('#word')
  const r=inspectCast(input.value),{target,prefix,ready,mismatch,linked,index,focus,plan,review}=r
  const hint=review?practice.hint:prefs.example
- const label=sent?'':review?practice.question.jp:focus?'集中':linked?duo[index][2]:jp[index]
+ const label=sent?'':review?practice.question.jp:focus?'集中':linked?duo[index][2]:spellMeaning(index,r.tier)
  const blocked=r.resource||!!plan?.error
  const invalid=mismatch||blocked
  const form=$('#entry')
@@ -4394,7 +4425,7 @@ function feedback(){
   el.innerHTML=(sent&&!sent.whole&&target===sent[2]?sent[1]+'　→　':'')+spellGuide(r)+(label&&!review?'　'+label:'')
  }else el.textContent=(review?'英語で書いてみよう':sent?.whole?'過去の文を英語で書こう':sent?'新しい単語を英語で書こう':focus?'集中を英語で書こう':label+'の魔法を英語で書こう')+'　'+prefix+' / '+target.length
  if(prefs.pad){
-  if(c.keyTarget!==target&&!sent)supplyKeys(target)
+  if(c.keyTarget!==target&&!sent)supplyKeys()
   c.keyTarget=target
  }
  guideControls(r,hint)
@@ -4565,13 +4596,13 @@ let practice=null
 function rememberMiss(r){
  if(!fight||fight.lesson||r.resource||!r.typed)return
  const sent=casting.sent,word=sent?sent[2]:r.target
- const spell=words.indexOf(word),pair=duo.find(d=>d[0]===word)
- if(!sent&&spell<0&&!pair&&word!=='FOCUS')return
+ const spell=spellOf(word),pair=duo.find(d=>d[0]===word)
+ if(!sent&&!spell&&!pair&&word!=='FOCUS')return
  const list=fight.missed??=[]
  let q=list.find(x=>x.word===word)
  if(!q){
-  const icon=sent?'scroll':pair?pair[1]:word==='FOCUS'?'ether':word
-  const meaning=sent?sent[3]:pair?pair[2]:word==='FOCUS'?'集中する':jp[spell]
+  const icon=sent?'scroll':pair?pair[1]:word==='FOCUS'?'ether':words[spell.i]
+  const meaning=sent?sent[3]:pair?pair[2]:word==='FOCUS'?'集中する':spellMeaning(spell.i,spell.tier)
   q={word,icon,jp:meaning,sent,errors:0,spots:[]}
   list.push(q)
  }
@@ -4616,6 +4647,7 @@ function returnToResult(p){
 }
 function newPractice(){
  const pool=words.map((word,i)=>({word,jp:jp[i],icon:word})).concat(fieldWords.filter(collected).map(q=>({...q})))
+ highWords().filter(q=>state.words[q.word]).forEach(({word,jp,icon})=>pool.push({word,jp,icon}))
  pool.push({word:'FOCUS',jp:'集中する',icon:'ether'})
  if(knowsDuo())duo.forEach(([word,icon,jp])=>pool.push({word,icon,jp}))
  knownSentences().forEach(([,sent])=>{
@@ -6032,7 +6064,7 @@ function laterInFight(f,ms,fn){
 // The next typing field is live before a projectile reaches the enemy.
 function liveCast(r){
  const f=fight,c=f.clock,weakIndex=weak()
- const {word,index:i,linked,plan,focus}=r
+ const {word,index:i,linked,plan,focus,tier=0}=r
  const counter=casting.counter
  if(plan)spendMana(plan)
  countWord(word)
@@ -6057,9 +6089,9 @@ function liveCast(r){
   shoot(i,end,427,who?300:493,410,linked?duo[i][1]:null)
   fx[fx.length-1].len=300
   let amount=0
-  if(healSpell)heal(38+level()*5)
+  if(healSpell)heal(Math.round((38+level()*5)*tierPower[tier]))
   else{
-   amount=spellDamage(f,i,linked,bonus,chainBoost,who)
+   amount=spellDamage(f,i,linked,bonus,chainBoost,who,tier)
    if(i===1&&!linked){
     if(c.left<=1000&&!f.guard&&!f.stun){
      f.guard=true
@@ -9983,7 +10015,7 @@ function reactionOf(f,i){
 }
 function spellCharge(i,linked){return i===2?(linked?4:2):1}
 function chaseDamage(){return 11+level()*3}
-function previewImpact(f,i,link,who,chain=0){
+function previewImpact(f,i,link,who,chain=0,tier=0){
  const bonus=hitsWeak(f,i)
  const attack=power(who,i)
  const reaction=reactionOf(f,i)
@@ -9992,7 +10024,7 @@ function previewImpact(f,i,link,who,chain=0){
  const dot=(i===0||f.burn?5:0)+(reaction!=='起爆'&&(f.toxin||i===9)?Math.round(attack*.23):0)
  const linked=link?[2.5,1.35,1.68][i]:1
  const affinity=bonus?1.6:.65
- const dmg=Math.max(1,Math.round(attack*base*affinity*res*linked*(1+chain/100)*ruleScale(f,i,link))+dot)
+ const dmg=Math.max(1,Math.round(attack*base*affinity*res*linked*(1+chain/100)*(link?1:tierPower[tier])*ruleScale(f,i,link,tier))+dot)
  const chase=i!==5&&f.hp>dmg&&state.hp[1-who]>0&&f.charge+spellCharge(i,link)>=3?chaseDamage():0
  return {bonus,dmg,reaction,affinity,chase}
 }
@@ -10074,9 +10106,9 @@ function showSkills(i){
 function spellInfo(i,linked,who,word){
  const f=fight
  if(i===5)return '<b class="gold">回復</b>　2人を回復・復活'
- const {bonus,dmg,reaction,affinity,chase}=previewImpact(f,i,linked,who,comboPercent(f,word))
+ const {bonus,dmg,reaction,affinity,chase}=previewImpact(f,i,linked,who,comboPercent(f,word),linked?0:spellOf(word)?.tier||0)
  const tip=linked?duo[i][2]:reaction||['炎上','氷の守り','追撃','光','吸収','','水濡れ','雷撃','龍破','毒','爆発'][i]
- return '<span class="affinity '+(bonus?'super':'resist')+'">'+(bonus?'弱点':'耐性')+' ×'+affinity+'</span> <b>'+tip+' −'+dmg+'</b> '+followGauge(chase)
+ return '<span class="affinity '+(bonus?'super':'resist')+'">'+(bonus?'弱点':'耐性')+' ×'+affinity+'</span> <b>'+tip+' −'+dmg+'</b> '+(!linked&&topTier(i)?'<i class="tierStars" aria-label="魔法の段階">'+'★'.repeat(1+(spellOf(word)?.tier||0))+'</i> ':'')+followGauge(chase)
 }
 function elementGuide(){
  const line=i=>'<div class="line">'+img(words[i])+'<span><strong>'+words[i]+'　'+jp[i]+'　MP '+mpCosts[i]+'</strong><small>'+usage[i]+'</small></span></div>'
@@ -10110,15 +10142,97 @@ function specialBurst(i,t,p,col){
  }
 }
 
+// Longer words for the same eleven elements, learned by level. A longer word is stronger and costs more MP.
+// The basic word never goes away: it can be typed at any time, and the panel falls back to it when MP is short.
+const highSpells={
+ 0:[['FLAME','炎',5],['INFERNO','燃えさかる炎',18]],
+ 1:[['FROST','霜',6],['BLIZZARD','猛吹雪',20]],
+ 2:[['TORNADO','竜巻',7],['HURRICANE','ハリケーン',23]],
+ 3:[['BRIGHT','明るい',10],['SUNSHINE','日の光',26]],
+ 4:[['NATURE','自然',12],['EVERGREEN','常緑',29]],
+ 5:[['RECOVER','元気を取り戻す',8],['TREATMENT','手当て',21]],
+ 6:[['SPLASH','水しぶき',9],['WATERFALL','滝',22]],
+ 7:[['LIGHTNING','稲妻',11],['THUNDERBOLT','落雷',25]],
+ 8:[['SERPENT','大蛇',15],['LEVIATHAN','海の巨獣',32]],
+ 9:[['POISONOUS','毒のある',14]],
+ 10:[['EXPLODE','爆発する',13],['EXPLOSION','大爆発',28]]
+}
+const tierPower=[1,1.3,1.65],tierCost=[0,2,5]
+const spellWord=(i,t=0)=>t?highSpells[i][t-1][0]:words[i]
+const spellMeaning=(i,t=0)=>t?highSpells[i][t-1][1]:jp[i]
+const topTier=i=>highSpells[i].filter(([,,lv])=>level()>=lv).length
+const highWords=()=>elements.concat(support).flatMap(i=>highSpells[i].map(([word,ja,lv],k)=>({word,jp:ja,lv,i,tier:k+1,icon:words[i]})))
+// Any spell word, basic or advanced, as its element and tier. Unknown words give null.
+function spellOf(word){
+ const i=words.indexOf(word)
+ if(i>=0)return {i,tier:0}
+ return highWords().find(q=>q.word===word)||null
+}
+const castable=()=>words.concat(highWords().filter(q=>q.lv<=level()).map(q=>q.word))
+// The word the panel suggests: the strongest one, unless the player stepped down or MP is short.
+function tierNow(i){
+ if(!fight||fight.lesson)return 0
+ let t=Math.min(fight.tiers?.[i]??9,topTier(i))
+ while(t&&spellPlan(i,false,t).error)t--
+ return t
+}
+// Tapping the chosen element again moves through the words it has: strongest, weaker, basic, strongest.
+function stepTier(i){
+ if(!fight||fight.lesson||!topTier(i))return
+ const t=tierNow(i)
+ fight.tiers??={}
+ fight.tiers[i]=t?t-1:topTier(i)
+}
+const newSpells=(from,to)=>highWords().filter(q=>q.lv>from&&q.lv<=to).sort((a,b)=>a.lv-b.lv)
+function spellNews(old){
+ const list=newSpells(old,level())
+ return list.length?'<div class="newSpells"><strong>上級魔法を覚えた！</strong>'+list.map(q=>'<span>'+img(q.icon)+'<b lang="en">'+q.word+'</b>'+q.jp+'</span>').join('')+'</div>':''
+}
+function highBook(){
+ return '<h3>上級魔法</h3>'+note('長い単語ほど強い魔法です。レベルが上がると覚えます。戦闘中に同じ属性をもう一度押すと、短い単語に切り替わります。')+'<div class="grid">'+highWords().map(q=>q.lv<=level()?
+  button('listen-'+q.word,img(q.icon)+'<span><strong>'+q.word+'　<small>'+q.jp+'　MP '+(mpCosts[q.i]+tierCost[q.tier])+'</small></strong><small>'+jp[q.i]+'の'+(q.tier>1?'最上級':'上級')+'魔法。威力 ×'+tierPower[q.tier]+'</small></span><b class="gold">'+recallStars(q.word)+(state.words[q.word]||0)+'回</b>','line','title="発音を聞く"'):
+  '<div class="line dim">'+img(q.icon)+'<span><strong>？？？　<small>'+jp[q.i]+'の'+(q.tier>1?'最上級':'上級')+'魔法</small></strong><small>Lv. '+q.lv+' で覚える</small></span></div>').join('')+'</div>'
+}
+
+// Chapters 1-10 were won without buying anything. From the cave on, foes now expect equipment.
+// Measured with the game's own formulas: without equipment a fast typist stops at the bosses from chapter 2,
+// with the shop's equipment and training a slow one (0.6 s a letter) still wins every fight.
+const storyFoe=/^(bat|ghost|wolf|crab|griffin|titan|scout\d)$/,storyBoss=/^(dragon|knight|lord\d)$/
+// The second journey already scales with the party. It starts from the numbers before this change.
+const plainFoe={}
+for(const [id,m] of Object.entries(monsters)){
+ plainFoe[id]=m.slice()
+ const boss=storyBoss.test(id)
+ if(!boss&&!storyFoe.test(id))continue
+ m[1]=Math.round(m[1]*(id==='lord5'||id==='lord7'?1.05:boss?1.4:1.55))
+ m[2]=Math.round(m[2]*(boss?1.25:1.35))
+}
+const bareArms=()=>!state.items.includes('staff')&&!state.items.includes('sword')&&![0,1].some(i=>wear(i,0))
+const bareMail=()=>!has('shield')&&![0,1].some(i=>wear(i,1))
+// What to prepare next. Empty when the party has a weapon, armour and no spare growth points.
+function readyTips(){
+ const lack=[bareArms()?'武器':'',bareMail()?'防具':''].filter(Boolean).join('と'),points=availablePoints()
+ return {lack,points,text:[lack?lack+'をまだ持っていないよ。':'',points?'成長ポイントが '+points+' 残っているよ。':''].join('')}
+}
+function warnUnready(id){
+ if(!storyFoe.test(id)&&!storyBoss.test(id)||level()<4)return
+ const tip=readyTips()
+ if(tip.lack)toast('強敵だ！　'+tip.lack+'を店でそろえると楽になるよ',2300)
+}
+function defeatTips(){
+ const {lack,points,text}=readyTips()
+ return text?'<div class="newSpells"><strong>もっと強くなれる！</strong><span>'+text+'</span></div>'+buttons((lack?button('shop','店で装備をそろえる','btn'):'')+(points?button('growth','成長ポイントを使う','btn'):'')):''
+}
+
 // A prize is a reusable pattern. Equipping it on one hero never unequips the other.
 const arms=[
- ['旅立ちの杖','staff',0,-1],['紅蓮の剣','blade0',7,0],['潮騒の杖','staff',6,6],['氷花の杖','blade1',6,1],
- ['雷鳴の王笏','blade3',8,7],['天龍の槍','blade2',9,8],['月蝕の毒槍','blade2',6,9],['破星の剣','blade0',8,10],
- ['黎明の王笏','blade3',16,-1]
+ ['旅立ちの杖','staff',0,-1],['紅蓮の剣','blade0',15,0],['潮騒の杖','staff',14,6],['氷花の杖','blade1',14,1],
+ ['雷鳴の王笏','blade3',17,7],['天龍の槍','blade2',18,8],['月蝕の毒槍','blade2',14,9],['破星の剣','blade0',17,10],
+ ['黎明の王笏','blade3',30,-1]
 ]
 const mailGear=[
- ['旅の制服','shield',0,0,0],['赤獅子の鎧','coat0',6,24,0],['星詠みの法衣','coat1',2,8,18],
- ['森番の外套','coat2',4,20,10],['極夜の翼鎧','coat3',8,35,14]
+ ['旅の制服','shield',0,0,0],['赤獅子の鎧','coat0',11,24,0],['星詠みの法衣','coat1',6,8,18],
+ ['森番の外套','coat2',9,20,10],['極夜の翼鎧','coat3',20,35,14]
 ]
 const fabric=[
  ['学院の紺','journal','#584363'],['珊瑚の赤','FIRE','#e22d4e'],['若草の緑','GROW','#109e64'],['氷河の青','ICE','#138df5'],
@@ -10900,11 +11014,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.15.0'
+const gameVersion='4.16.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'shield','四つの決戦','第20・30・40・50話のボスが、それぞれ違う戦いに。こだまの王に返事をしたり、乗客の英語を読んで夜を明かしたり、楽譜の順に魔法を歌ったり。最後の物語は、旅の仲間といっしょに書こう。')+
+ panel('versions','バージョン情報',row(gameVersion,'book','上級魔法と大文字パッド','レベルが上がると、FIRE が FLAME、INFERNO へ。長い単語ほど強い魔法になり、全部で21語覚えます。スマホには大文字だけの入力パッドが登場。第1〜10章の敵は手ごわくなり、武器と防具の効果も上がりました。強敵の前には店へ寄ろう。')+
+ row('4.15.0','shield','四つの決戦','第20・30・40・50話のボスが、それぞれ違う戦いに。こだまの王に返事をしたり、乗客の英語を読んで夜を明かしたり、楽譜の順に魔法を歌ったり。最後の物語は、旅の仲間といっしょに書こう。')+
  row('4.14.0','letter','今日の3つの言葉','タイトルか魔法書の「今日の言葉」から、1日1回、3つの言葉を英語で書こう。前に間違えた言葉から先に届き、覚えた言葉は日をあけてまた届きます。スタンプは休んでも減りません。')+
  row('4.13.0','map','話ごとに変わる旅','第11〜50話の進み方が8種類に。逃げる相手を追いかけたり、英語の返事で心を開いたり、旅の仲間に合図を出して一緒に戦ったり。手紙を届けるたびに、ランタンや星座が少しずつ光ります。途中の話もそのまま続けられます。')+
  row('4.12.0','journal','消印の手紙と番人の大技','第11〜50話の全話に、英語で変わる仕掛けと番人の大技を追加。聞き取りや語順の問題も登場！　消印の手紙を40枚集めて、明日の自分に手紙を書こう。クリアした話も「この話をもう一度遊ぶ」で楽しめます。')+
@@ -10944,7 +11059,7 @@ function growthLink(){
  return button('growth',img('GROW')+'成長'+(availablePoints()?' ＋'+availablePoints():''),'miniTab growLink','title="レベル・成長ポイント　L"')
 }
 function xpReport(old){
- return xpGauge()+(level()>old?button('growth','成長ポイント ＋'+(level()-old)+'　振り分ける 〉','miniTab growLink'):'')
+ return spellNews(old)+xpGauge()+(level()>old?button('growth','成長ポイント ＋'+(level()-old)+'　振り分ける 〉','miniTab growLink'):'')
 }
 // Distribute only unspent points. Skip capped ranks without losing a point.
 const trainingStyles=[
@@ -11144,8 +11259,8 @@ function makeRoadSigns(){
 // Town goods are separate from the 22 collectible prizes.
 const shopStart=[arms.length,mailGear.length]
 const priceTags=[[15,65,160,380],[24,75,165,400]]
-arms.push(['銅の剣','blade0',4,-1],['波紋の杖','blade1',5,6],['雷鳥の槍','blade2',9,7],['聖騎士の剣','blade0',13,8])
-mailGear.push(['鋼の胸当て','coat0',3,10,0],['旅人のマント','coat2',3,12,8],['白銀の法衣','coat1',5,15,16],['太陽の翼鎧','coat3',7,30,8])
+arms.push(['銅の剣','blade0',8,-1],['波紋の杖','blade1',12,6],['雷鳥の槍','blade2',20,7],['聖騎士の剣','blade0',29,8])
+mailGear.push(['鋼の胸当て','coat0',7,10,0],['旅人のマント','coat2',8,12,8],['白銀の法衣','coat1',13,15,16],['太陽の翼鎧','coat3',19,30,8])
 const shopCost=(k,i)=>priceTags[k]?.[i-shopStart[k]]
 const goodsOwned=(k,i)=>!!state.purchased?.[k+'_'+i]
 const garmentTint=(k,i)=>k===0?({6:'hue-rotate(145deg)',7:'hue-rotate(30deg)',9:'sepia(.7)',10:'hue-rotate(-20deg)',11:'hue-rotate(-65deg)',12:'hue-rotate(206deg) brightness(1.3)'}[i]||'none'):({5:'grayscale(.87) brightness(1.28)',6:'hue-rotate(84deg)',7:'saturate(.24) brightness(1.3)',8:'sepia(.9) saturate(2.4) brightness(1.24)'}[i]||'none')
@@ -12611,24 +12726,24 @@ for(const [n,plan] of Object.entries(bossPlans)){
 }
 const ruleGoal=f=>{const p=f.rule.plan;return (p.asks||p.cues||p.scores||p.tales).length}
 const ruleDone=f=>f.rule.step>=ruleGoal(f)
-const wordOf=(i,linked)=>linked?duo[i][0]:words[i]
+const wordOf=(i,linked,tier)=>linked?duo[i][0]:spellWord(i,tier)
 function prepareRule(f,e){f.rule={plan:e.plan,kind:e.shape,step:0,at:0,casts:0,last:'',miss:0}}
 function introRule(f){
  if(!f?.rule||f.lesson||menu)return
  panel('bossIntro',mailShapes[f.rule.kind][0],'<div class="tale">'+img(f.id)+'<p>'+f.rule.plan.open+'</p></div>'+note(f.rule.plan.how)+buttons(button('close','戦いを始める','ok')))
 }
 // Before the rule is finished, magic alone is weaker. A repeated word almost disappears in the echo.
-function ruleScale(f,i,linked){
+function ruleScale(f,i,linked,tier=0){
  const r=f.rule
  if(!r)return 1
- if(r.kind==='reply')return wordOf(i,linked)===r.last?.25:1
+ if(r.kind==='reply')return wordOf(i,linked,tier)===r.last?.25:1
  return ruleDone(f)||r.kind==='tale'?1:.75
 }
 // The word that moves the rule on now, or null when any word will do. Also used by the tests.
 function ruleWord(f){
  const r=f?.rule
  if(!r)return null
- if(r.kind==='reply')return words[weak()]===r.last?words[elements.find(i=>words[i]!==r.last)]:null
+ if(r.kind==='reply')return [words[weak()],spellWord(weak(),tierNow(weak()))].includes(r.last)?words[elements.find(i=>i!==weak())]:null
  if(ruleDone(f))return null
  if(r.kind==='dawn')return r.plan.cues[r.step][0]
  if(r.kind==='score'){return r.plan.scores[r.step][0][r.at]}
@@ -12636,10 +12751,13 @@ function ruleWord(f){
 }
 // Called after every committed move, in both clock modes.
 function ruleBeat(f){
- const r=f.rule,said=f.said;f.said=null
+ const r=f.rule,full=f.said,high=full&&spellOf(full)
+ // An advanced word counts as its element. Only the echo compares the exact words.
+ const said=high&&r.kind!=='reply'?words[high.i]:full
+ f.said=null
  if(fight!==f||!f.hp)return
  // Counters, seals and healing neither help nor disturb the rule, unless the line asks for them.
- const spell=words.includes(said)&&said!=='HEAL'||duo.some(d=>d[0]===said),rest=said==='FOCUS'
+ const spell=!!high&&high.i!==5||duo.some(d=>d[0]===said),rest=said==='FOCUS'
  if(r.kind==='reply'){
   if(spell){
    if(said===r.last)toast('こだまが「'+said+'」を飲みこんだ！　ちがう言葉を唱えよう',1700)
@@ -13052,7 +13170,8 @@ function lapSave(){
  return Object.assign(s,{zone:0,reach:0,town:0,inVale:false,lap:true,combo:0})
 }
 // Hits needed and damage taken stay as they were for a party of the enemy's own level.
-function lapFoe(id,m){
+function lapFoe(id){
+ const m=plainFoe[id]
  const lv=level(),own=17+3*m[4]+(m[4]>3?6:0),mine=Math.max(power(0),power(1)),boss=lapBosses[id]
  const share=m[2]/(54+9*(m[4]-1)),life=(maxHp(0)+maxHp(1))/2,guard=(defense(0)+defense(1))/2
  const exp=Math.min(136,16+lv*3)*(boss?3:1)
@@ -13223,6 +13342,7 @@ function dailyPool(){
   if(/^[A-Z]{3,}$/.test(w)&&!dailyUnclear.includes(w))add({word:w,jp,icon:'scroll',gap:[before,after],line:before+(before?word.toLowerCase():w[0]+w.slice(1).toLowerCase())+after})
  }
  words.forEach((word,i)=>{if(state.words[word]||state.fail[word])add({word,jp:jp[i],icon:word})})
+ highWords().filter(q=>state.words[q.word]||state.fail[q.word]).forEach(({word,jp,icon})=>add({word,jp,icon}))
  fieldWords.filter(collected).forEach(({word,jp,icon})=>add({word,jp,icon}))
  if(state.words.FOCUS)add({word:'FOCUS',jp:'集中する',icon:'ether'})
  if(knowsDuo())duo.forEach(([word,icon,jp])=>{if(state.words[word]||state.fail[word])add({word,jp,icon})})
@@ -13331,6 +13451,33 @@ function hearDaily(i){
 }
 const dailyLink=()=>!dailyReady()?'':button('daily',(dailyDone()?'':'<i class="dailyDot" aria-hidden="true"></i>')+img('letter')+'今日の言葉'+(dailyDone()?' ✓':''),'dailyLink')
 
+// The game's own keyboard: capital letters only, in the usual QWERTY order. It never opens the phone's keyboard,
+// so there is no prediction, no conversion and no change of layout.
+const padRows=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']
+function padHtml(){
+ const key=s=>button('key-'+s,s,'')
+ return '<div class="keys qwerty">'+
+  '<div>'+[...padRows[0]].map(key).join('')+'</div>'+
+  '<div class="inset">'+[...padRows[1]].map(key).join('')+'</div>'+
+  '<div>'+button('key- ','空白','wideKey','aria-label="空白"')+[...padRows[2]].map(key).join('')+button('erase','⌫','wideKey','aria-label="1文字消す"')+'</div></div>'
+}
+// Phones that kept the old setting move to the new pad once. Afterwards the player's own choice stays.
+if(touchFirst()&&!prefs.qwerty)prefs.pad=true
+prefs.qwerty=1
+// Two thumbs overlap when typing fast, and a click would drop every second letter. Act when the finger lands.
+game.addEventListener('pointerdown',e=>{
+ const b=e.pointerType==='touch'&&e.target.closest?.('#pad [data-act]')
+ if(!b||b.disabled||menu||locked)return
+ e.preventDefault();b.touched=true
+ b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),110)
+ dispatch(b.dataset.act)
+})
+// The click that belongs to the same finger is already done, however long the key was held.
+game.addEventListener('click',e=>{
+ const b=e.target.closest?.('#pad [data-act]')
+ if(b?.touched){b.touched=false;e.stopImmediatePropagation();e.preventDefault()}
+},true)
+
 function canTravel(x){return inVale||state.zone!==0||done('river')||x<985}
 function approach(t,spell){
  if(!t||locked||casting||menu)return
@@ -13423,7 +13570,7 @@ function dispatch(act){
  case 'near':chooseNearest();break
  case 'spell':useSpell(i);break
  case 'palette':if(fight&&!casting.dual&&!casting.sent)selectSpell(support.includes(casting.i)?weak():5);break
- case 'select':selectSpell(i);break
+ case 'select':if(casting&&!casting.sent&&!casting.dual&&!casting.focus&&casting.i===i&&!$('#word').value)stepTier(i);selectSpell(i);break
  case 'dual':if(canLink())startCast('attack',casting.dual?weak():Math.min(2,weak()),'',!casting.dual);break
  case 'counter':toggleCounter();break
  case 'lessons':lessons();break
