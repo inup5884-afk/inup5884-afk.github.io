@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 72,
+  "generation": 73,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -21,10 +21,10 @@
       "revision": "2f919c28186bf53d382331c5"
     },
     "beat": {
-      "version": null,
-      "day": "2026-12-22",
-      "updated": 1797928799000,
-      "revision": "658879ccc1096877384d3c00"
+      "version": "1.0.0",
+      "day": "2026-12-23",
+      "updated": 1797998667000,
+      "revision": "70264a133455b3c7ef2d77c1"
     },
     "bell": {
       "version": "1.0.0",
