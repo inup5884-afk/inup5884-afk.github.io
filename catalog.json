@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 68,
+  "generation": 69,
   "apps": [
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -39,10 +39,10 @@
       "revision": "f2493d2b7e872d481b69d200"
     },
     "books": {
-      "version": "1.31.0",
-      "day": "2026-12-22",
-      "updated": 1797943741000,
-      "revision": "8869c39e0d7c0bca3afafe86"
+      "version": "1.32.0",
+      "day": "2026-12-23",
+      "updated": 1797989760000,
+      "revision": "60777d1e8b26109b4a8a86b0"
     },
     "dash": {
       "version": "0.23.0",
