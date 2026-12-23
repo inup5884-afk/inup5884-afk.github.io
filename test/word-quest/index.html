@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="version" content="4.13.0">
+<meta name="version" content="4.14.0">
 <meta name="theme-color" content="#16243a">
 <link rel="preload" as="image" type="image/webp" href="art/title.webp?v=273ec759">
 <link rel="preload" as="image" type="image/webp" href="art/logo.webp?v=3df2b2a9">
@@ -1937,6 +1937,32 @@ b.gold,.gold{color:var(--gold)}
  .mailPaper .mailChoices button{min-height:40px}
  .mailPaper .note{margin:.25rem 0}
 }
+/* Three words a day */
+.dailyLink{position:relative}
+.dailyDot{position:absolute;top:-.3em;right:0;width:.8em;height:.8em;border-radius:50%;background:#ff5d6c;border:2px solid #fff3d2}
+.studyCall .dailyLink{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:46px;margin:0 0 .6rem;border:1px solid #ffdb7a;border-radius:.5rem;color:#fff3cf;background:#3a2a5c;font-weight:700}
+.studyCall .dailyLink img{width:1.7rem;height:1.7rem;object-fit:contain}
+.dailyTop{display:grid;grid-template-columns:4rem 1fr;align-items:center;gap:.5rem}
+.dailyTop>img{width:4rem;height:4rem;object-fit:contain}
+.dailySay{padding:.55rem .8rem;border-radius:.6rem;color:#322944;background:#fff6db;text-shadow:none;text-align:center}
+.dailySay strong{display:block;font:700 1.2rem/1.3 var(--latin)}
+.dailySay small{font-size:.92rem;color:#665133}
+.dailyCards{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0}
+.dailyCards div{display:grid;justify-items:center;gap:.3rem;padding:.7rem .3rem;border:1px solid #b99354;border-radius:.5rem;background:#152843;text-align:center}
+.dailyCards b{font:700 1.5rem/1 var(--latin);color:#ffe6a1}
+.dailyCards small{font-size:.86rem;line-height:1.35}
+.dailyCards .done{background:#24513f}
+.dailyLine{margin:.25rem 0;font:700 1.25rem/1.4 var(--latin)}
+.dailyLine em{font-style:normal;color:#ffe07f;letter-spacing:.06em}
+#heading .dailyLine+small{display:block;font-size:.92rem;line-height:1.4}
+.line b small{display:block;font-size:.8rem;color:#dfe7f5}
+.dailyMonth{margin:.8rem auto;max-width:25rem}
+.dailyMonth h3{margin:.2rem 0 .4rem;text-align:center}
+.dailyDays{display:grid;grid-template-columns:repeat(7,1fr);gap:.2rem;text-align:center;font-size:.86rem}
+.dailyDays span{display:grid;place-items:center;width:1.65rem;height:1.65rem;margin:auto;border-radius:50%}
+.dailyDays .week{height:1.2rem;color:#cdb98b}
+.dailyDays .today{outline:2px solid #6fd8ff}
+.dailyDays .on{color:#fff7df;background:#b93a4c;font-weight:700}
 
 .patrolPin{position:absolute;transform:translate(-50%,-50%);width:11%;max-width:4.2rem;aspect-ratio:1;border:1px solid #ffa66e;border-radius:50%;background:#4c1b2fde;box-shadow:0 2px 3px #0007}
 .patrolPin img:first-child{width:100%;height:100%;object-fit:contain}
@@ -2766,7 +2792,7 @@ b.gold,.gold{color:var(--gold)}
 // Checks one stored adventure. Pure: storage, backups and messages live in game.js and title.js.
 const guardNums = ['xp', 'gold', 'pots', 'best', 'combo', 'casts']
 const guardObjs = ['done', 'words', 'fail']
-const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall', 'heard', 'shades']
+const guardOptObjs = ['valePos', 'fieldPos', 'townPos', 'hunts', 'study', 'training', 'purchased', 'roadRest', 'valeWords', 'postcards', 'choices', 'recall', 'heard', 'shades', 'daily']
 const guardOptArrs = ['ranks', 'forge', 'reactions', 'fish', 'look', 'kit', 'savedLooks']
 const guardOptNums = ['ore', 'ethers', 'caught', 'toNext', 'restSteps', 'quietLeft']
 
@@ -3507,7 +3533,7 @@ function buy(k){
 }
 function book(){
  const row=(w,k,desc,trans,act)=>button(act,img(k)+'<span><strong>'+w+'　<small>'+trans+'</small></strong><small>'+desc+'</small></span><b class="gold">'+recallStars(w)+(state.words[w]?state.words[w]+'回':state.training?.[w]?'練習済み':'0回')+'</b>','line','title="発音を聞く"')
- panel('book','言葉の魔法書','<div class="studyCall">'+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(knowsDuo()?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
+ panel('book','言葉の魔法書','<div class="studyCall">'+dailyLink()+note('単語を押すと発音が聞けるよ。<br>右の数字は冒険で使った回数。★は思い出して書けた印で、増えるほどお手本が隠れるよ。')+'<div class="modes">'+button('attributes','七属性')+button('practice','3問復習','ok')+earButton()+button('lessons',img('shield')+' 反撃の練習')+'</div></div>'+'<h3>魔法の英単語</h3><div class="grid">'+words.map((w,i)=>row(w,w,usage[i],jp[i]+'　MP '+mpCosts[i],'listen-'+w)).join('')+'</div>'+row('FOCUS','book','2人のMPを16回復。戦闘では次の一撃を半減。','集中　MP 0','listen-FOCUS')+(knowsDuo()?'<h3>連携魔法</h3>'+duo.map((d,j)=>row(d[0],d[1],d[3],d[2]+'　各MP '+linkCosts[j],'duovoice-'+j)).join(''):'')+fieldBook()+'<h3>世界を変える英文</h3>'+(Object.values(sentences).some(s=>learned(s))?'':note('冒険で書き換えた英文がここに残るよ。'))+''+knownSentences().map(([k,s])=>row(s[2],'scroll',s[0]+s[1]+' → '+s[2]+'.','', 'read-'+k)).join('')+note('連続正解の最高記録　'+state.best+' 回')+buttons(button('close','フィールドに戻る','ok')),true)
 }
 function settings(){
  const choices={sound:'効果音',music:'冒険の音楽',voice:'成功時の英語読み上げ',example:'英語のお手本',fade:'覚えた単語のお手本を隠す',pad:'文字パネルで入力'}
@@ -4597,6 +4623,7 @@ function askPractice(){
 function reviewHeading(){
  const {index,question:q}=practice
  if(practice.ear)return earHeading()
+ if(practice.daily)return dailyHeading()
  if(practice.field)return img('scroll')+' <b class="gold">ことば探し</b>　「'+q.jp+'」を英語で書こう'
  return '<b class="gold">'+(practice.result?'戦闘の復習 ':'復習 ')+(index+1)+' / '+practice.items.length+'</b>　'+(q.sent?'':img(q.icon)+' ')+q.jp
 }
@@ -4624,15 +4651,17 @@ async function checkPractice(r){
  // Hearing a word is not remembering it from its meaning: only a miss reaches the review.
  if(!p.ear||!q.clean)state.study[q.word]={count:(prev?.count||0)+1,again:!q.clean,fixed:q.clean?(state.fail[q.word]||0):(prev?.fixed||0)}
  if(q.clean&&!p.ear)growWord(q.word)
+ if(p.daily)markDaily(q)
  save()
  $('#word').readOnly=true
  $('#feedback').textContent='正解！　'+q.word+(p.ear?'　'+q.jp:'')
- snd('good');speak(q.sent?q.sent[0]+q.word:q.word);emote(p.index%2,'cheer')
- await sleep(p.ear?1100:620)
+ snd('good');speak(q.line||(q.sent?q.sent[0]+q.word:q.word));emote(p.index%2,'cheer')
+ await sleep(p.ear||q.line?1100:620)
  locked=false
  if(++p.index<p.items.length){askPractice();return}
  if(p.result)return returnToResult(p)
  if(p.ear)return finishEar(p)
+ if(p.daily)return finishDaily()
  const rows=p.items.map(q=>'<div class="line">'+img(q.icon)+'<span><strong>'+(q.sent?q.sent[0]+q.word+'.':q.word)+'</strong><small>'+q.jp+'</small></span><b class="gold">'+(q.clean?'一発正解':'練習済み')+'</b></div>').join('')
  closeCast()
  panel('practiceResult','復習クリア！',note('お手本なしで一発正解　'+p.items.filter(q=>q.clean).length+' / 3')+rows+buttons(button('book','魔法書')+button('practice','もう3問')+button('close','冒険に戻る','ok')))
@@ -5060,7 +5089,7 @@ function showTitle(){
  '<div class="titleButtons">'+button('start','<span>'+primary+'</span>'+(hasRecord?'<small>'+slotName()+'　'+current+'　Lv. '+level()+'</small>':'<small>全50話</small>'),'begin')+
  button('arena',img('sword')+'<span>魔法決闘場</span><small>VS</small>','explore duelGate')+
  button('explore',img('map')+'<span>'+second+'</span>','explore')+
- '<div class="titleOptions">'+button('records',img('journal')+'冒険の書','')+button('help',img('book')+'遊び方','')+button('gear',img('gear')+'設定','')+'</div></div></div>'+versionBadge(true)
+ '<div class="titleOptions">'+button('records',img('journal')+'冒険の書','')+button('help',img('book')+'遊び方','')+button('gear',img('gear')+'設定','')+dailyLink()+'</div></div></div>'+versionBadge(true)
  $('#title').hidden=false;$('#hud').inert=true
  $('#title [data-act=start]').focus({preventScroll:true})
 }
@@ -10851,11 +10880,12 @@ function restPatrol(id,victorious){
  state.roadRest??={}
  state.roadRest[id]=victorious?1350:455
 }
-const gameVersion='4.13.0'
+const gameVersion='4.14.0'
 const versionBadge=(title=false)=>button('versions','Ver. '+gameVersion+(title?'':'　更新履歴')+'  〉',title?'versionTag':'versionLink','aria-label="バージョン '+gameVersion+' の更新履歴"')
 function versionLog(){
  const row=(v,k,t,s)=>'<div class="line">'+img(k)+'<span><strong>'+v+'　'+t+'</strong><small>'+s+'</small></span></div>'
- panel('versions','バージョン情報',row(gameVersion,'map','話ごとに変わる旅','第11〜50話の進み方が8種類に。逃げる相手を追いかけたり、英語の返事で心を開いたり、旅の仲間に合図を出して一緒に戦ったり。手紙を届けるたびに、ランタンや星座が少しずつ光ります。途中の話もそのまま続けられます。')+
+ panel('versions','バージョン情報',row(gameVersion,'letter','今日の3つの言葉','タイトルか魔法書の「今日の言葉」から、1日1回、3つの言葉を英語で書こう。前に間違えた言葉から先に届き、覚えた言葉は日をあけてまた届きます。スタンプは休んでも減りません。')+
+ row('4.13.0','map','話ごとに変わる旅','第11〜50話の進み方が8種類に。逃げる相手を追いかけたり、英語の返事で心を開いたり、旅の仲間に合図を出して一緒に戦ったり。手紙を届けるたびに、ランタンや星座が少しずつ光ります。途中の話もそのまま続けられます。')+
  row('4.12.0','journal','消印の手紙と番人の大技','第11〜50話の全話に、英語で変わる仕掛けと番人の大技を追加。聞き取りや語順の問題も登場！　消印の手紙を40枚集めて、明日の自分に手紙を書こう。クリアした話も「この話をもう一度遊ぶ」で楽しめます。')+
  row('4.11.0','letter','全50話の冒険と2周目','第10章の結末か飛空艇の地図から第11話へ。手紙を読み、英語で返事を書いて星の王に会いに行こう。「冒険の書」の2周目にはシロの日記10枚と色違いの敵26体が登場！')+
  row('4.10.0','owl','ルゥの耳だめし','ルゥが仲間になると、英単語を聞いて書き取る練習ができます。「魔法書」から始めよう。')+
@@ -11982,6 +12012,7 @@ function answerMail(e,i){
  if(!e||menu!=='mailQuiz'||q?.e!==e||mailStep(e,0)||!q.items[i]||i<q.step)return
  const order=e.mode==='order'
  if(order?i!==q.step:q.items[i]!==e.answer){
+  noteSlip(e.answer)
   snd('bad');$('#mailTip').textContent=order?'次は「'+q.items[q.step]+'」。'+e.tip:e.tip
   if(e.mode==='listen')$('#mailLine').textContent=e.ask+mailMark(e)
   return
@@ -12366,11 +12397,13 @@ function answerPuzzle(i){
  }
  if(e.shape==='song'){
   if(i<k)return
+  if(i!==k)noteSlip(round[0].split(/[ ,]/)[0])
   if(i!==k)return miss('その文はまだ先だよ。'+['始まりを表す言葉を探そう。','次に続く文はどれ？','その次に起こることは？','結びの文が残っているよ。'][k])
   speak(round[0]);return nextRound(e)
  }
  const word=round[0].replace('.','').split(' ')[i]
  if(!word)return
+ if(word!==round[2])noteSlip(round[3])
  if(word!==round[2])return miss('「'+word+'」は合っているよ。日本語とちがう意味の言葉はどれ？')
  nextRound(e,'直った！　'+round[2]+' → '+round[3])
 }
@@ -12392,7 +12425,7 @@ function talkMail(e,tip=''){
 function answerTalk(i){
  const e=activeEpisode()
  if(menu!=='talkMail'||!e||meeting?.n!==e.n||!e.plan.asks[meeting.step]?.[2][i])return
- if(i){snd('bad');talkMail(e,e.plan.asks[meeting.step][3]);return}
+ if(i){noteSlip(e.plan.asks[meeting.step][0].split(' ')[0]);snd('bad');talkMail(e,e.plan.asks[meeting.step][3]);return}
  nextRound(e)
 }
 function finishTalk(){
@@ -12941,6 +12974,155 @@ function lapEnding(n){
 }
 tuneLap()
 
+// Three words a day, brought by Pipi. Words missed before come first. A word answered without help
+// comes back after 1, 3, 7, 14, then 30 days; a missed one comes back the next day.
+// Days off cost nothing: stamps only add up. Everything lives in state.daily of the current book.
+const dailySize=3,dailyGaps=[1,3,7,14,30],dailyPrize=20,dailyBonus=80
+// COLD and CLEAR would fit the same blanks, and a name is not a word to learn.
+const dailyUnclear=['COOL','CLEAN','SERENA']
+const dailySay=(en,ja)=>'<div class="dailySay"><strong lang="en">'+en+'</strong><small>'+ja+'</small></div>'
+const dailyClock=()=>new Date()
+const dayText=(d=dailyClock())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
+const dayNumber=(t=dayText())=>{const [y,m,d]=t.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)}
+const dailyLines=[
+ ['Good to see you!','会えてうれしいよ！'],['Three words a day is enough.','1日3つで、じゅうぶんだよ'],['You remembered it!','思い出せたね！'],
+ ['Take your time.','ゆっくりでいいよ'],['See you tomorrow!','また明日ね！'],['Mistakes help you learn.','間違えると、覚えられるんだ'],['My bag is lighter now.','かばんが軽くなったよ']]
+// A damaged or missing part of the record is simply started again.
+function dailyRecord(){
+ const d=guardIsPlain(state.daily)?state.daily:state.daily={}
+ if(!guardIsPlain(d.cards))d.cards={}
+ if(!guardIsPlain(d.marks))d.marks={}
+ const list=(v,ok)=>Array.isArray(v)&&v.length<=dailySize&&v.every(ok)
+ if(!list(d.why,n=>[0,1,2].includes(n))||d.why.length!==dailySize)d.why=null
+ if(!list(d.ids,w=>typeof w==='string')||!list(d.clean,n=>n===0||n===1)||!/^\d{4}-\d\d-\d\d$/.test(d.day)){d.day='';d.ids=[];d.clean=[]}
+ return d
+}
+const dailyMarks=month=>{const n=state.daily?.marks?.[month];return Number.isSafeInteger(n)&&n>0?n:0}
+const dailyStamps=()=>Object.keys(state.daily?.marks||{}).reduce((sum,m)=>sum+dailyMarks(m).toString(2).replace(/0/g,'').length,0)
+const dailyDone=()=>{const d=state.daily&&dailyRecord();return !!d&&d.day===dayText()&&d.ids.length===dailySize&&d.clean.length===dailySize}
+// Menu questions have no typed answer, so their misses are counted under the word that was needed.
+function noteSlip(text){
+ const w=normal(text||'').replace(/[^A-Z]/g,'')
+ if(w.length<3)return
+ state.fail[w]=(state.fail[w]||0)+1;save()
+}
+const pendingSlips=w=>Math.max(0,(state.fail[w]||0)-(state.study?.[w]?.fixed||0))
+// Every word this book has already met, once each. Nothing from a later episode is given away.
+function dailyPool(){
+ const pool=new Map(),add=q=>{if(!pool.has(q.word))pool.set(q.word,q)}
+ const gap=(before,word,after,jp)=>{
+  const w=word.toUpperCase()
+  if(/^[A-Z]{3,}$/.test(w)&&!dailyUnclear.includes(w))add({word:w,jp,icon:'scroll',gap:[before,after],line:before+(before?word.toLowerCase():w[0]+w.slice(1).toLowerCase())+after})
+ }
+ words.forEach((word,i)=>{if(state.words[word]||state.fail[word])add({word,jp:jp[i],icon:word})})
+ fieldWords.filter(collected).forEach(({word,jp,icon})=>add({word,jp,icon}))
+ if(state.words.FOCUS)add({word:'FOCUS',jp:'集中する',icon:'ether'})
+ if(knowsDuo())duo.forEach(([word,icon,jp])=>{if(state.words[word]||state.fail[word])add({word,jp,icon})})
+ for(const e of Object.values(episodes)){
+  if(done('readMail'+e.n)){const [a,b]=e.ask.split('____');gap(a,e.answer,b+mailMark(e),e.ja)}
+  if(!done(e.id)||!e.plan)continue
+  e.plan.words?.forEach(([a,,w,ja])=>gap(a,w,'.',ja))
+  e.plan.flaws?.forEach(([en,ja,bad,w])=>{const [a,b]=en.split(bad);gap(a,w,b,ja)})
+  for(const [en,ja] of [...(e.plan.asks||[]),...(e.plan.lines||[])]){const w=en.match(/^[A-Za-z]+/)[0];gap('',w,en.slice(w.length),ja)}
+ }
+ knownSentences().forEach(([,s])=>{if(!s.whole&&!s.quiet)gap(s[0],s[2],s.mark||'.',s[3])})
+ return pool
+}
+const dailyReady=()=>hasRecord&&dailyPool().size>=dailySize
+// At most two old mistakes, so that another word always gets its turn.
+function dailyPick(){
+ const {cards}=dailyRecord(),today=dayNumber()
+ const due=w=>Array.isArray(cards[w])&&Number.isFinite(cards[w][1])?cards[w][1]:null
+ const all=[...dailyPool().keys()].map(w=>({w,miss:pendingSlips(w),due:due(w),r:Math.random()}))
+ const missed=all.filter(q=>q.miss).sort((a,b)=>b.miss-a.miss||a.r-b.r)
+ const back=all.filter(q=>q.due!==null&&q.due<=today).sort((a,b)=>a.due-b.due||a.r-b.r)
+ const fresh=all.filter(q=>q.due===null).sort((a,b)=>recallScore(a.w)-recallScore(b.w)||a.r-b.r)
+ const later=all.filter(q=>q.due>today).sort((a,b)=>a.due-b.due||a.r-b.r)
+ const got=[]
+ for(const q of [...missed.slice(0,2),...back,...fresh,...missed,...later])if(got.length<dailySize&&!got.includes(q.w))got.push(q.w)
+ return got
+}
+function dailyLetter(){
+ const d=dailyRecord(),pool=dailyPool(),today=dayText()
+ if(d.day!==today||d.ids.length!==dailySize)Object.assign(d,{day:today,ids:dailyPick(),clean:[],why:null})
+ // A word this book no longer knows is swapped. Finished answers stay.
+ const gone=(w,i)=>i>=d.clean.length&&!pool.has(w)
+ if(d.ids.some(gone)){
+  const spare=[...dailyPick(),...pool.keys()].filter(w=>!d.ids.includes(w))
+  d.ids=d.ids.map((w,i)=>gone(w,i)?spare.shift():w);d.why=null
+ }
+ d.why??=d.ids.map(w=>pendingSlips(w)?0:d.cards[w]?1:2)
+ return d
+}
+function openDaily(){
+ if(onTitle)startJourney()
+ if(onTitle||fight||locked||casting)return
+ if(!dailyReady())return toast('魔法の言葉を3つ使うと、ピピの手紙が届くよ')
+ if(dailyDone())return dailyEnd()
+ const d=dailyLetter(),n=d.clean.length
+ save()
+ const why=['前に間違えた言葉','久しぶりの言葉','初めて復習する言葉']
+ panel('daily','今日の3つの言葉','<div class="dailyTop">'+img('pipi')+dailySay('Three words for you!','今日の言葉を3つ届けに来たよ！')+'</div>'+
+  '<div class="dailyCards">'+d.ids.map((_,i)=>'<div class="'+(i<n?'done':'')+'"><b>'+(i<n?'✓':i+1)+'</b><small>'+(why[d.why[i]]||why[2])+'</small></div>').join('')+'</div>'+
+  note('意味を見て、英語で書こう。間違えた言葉は、明日また届くよ。')+
+  buttons(button('close','あとで')+button('dailyGo',n?'続きから':'手紙を開く','ok')))
+}
+function startDaily(){
+ if(menu!=='daily'||dailyDone())return
+ const d=dailyLetter(),pool=dailyPool()
+ closePanel()
+ practice={daily:true,items:d.ids.map(w=>({...pool.get(w),slipped:pendingSlips(w)>0})),index:d.clean.length}
+ askPractice()
+}
+function dailyHeading(){
+ const {index,question:q}=practice,top='<b class="gold">今日の言葉 '+(index+1)+' / '+dailySize+'</b>　'
+ if(!q.gap)return top+img(q.icon)+' '+q.jp
+ return top+'<div class="dailyLine" lang="en">'+q.gap[0]+'<em>'+q.word[0]+'＿'.repeat(q.word.length-1)+'</em>'+q.gap[1]+'</div><small>'+q.jp+'</small>'
+}
+// Called once for each finished answer, before the save. The third answer also earns the stamp.
+function markDaily(q){
+ // Days are counted from the letter's own date, even when it is finished after midnight.
+ const d=dailyRecord(),today=dayNumber(d.day),old=d.cards[q.word],early=q.clean&&!q.slipped&&Array.isArray(old)&&old[1]>today
+ // A word that only filled an empty place, before its day, keeps its place in the plan.
+ if(!early){
+  const box=q.clean?Math.min(dailyGaps.length,(Number(old?.[0])||0)+1):0
+  d.cards[q.word]=[box,today+dailyGaps[Math.max(0,box-1)]]
+ }
+ d.clean.push(q.clean?1:0)
+ if(d.clean.length!==dailySize)return
+ const month=d.day.slice(0,7),bit=1<<Number(d.day.slice(8))-1
+ d.paid=0
+ if(dailyMarks(month)&bit)return
+ d.marks[month]=dailyMarks(month)|bit
+ d.paid=dailyPrize+(dailyStamps()%7?0:dailyBonus)
+ state.gold+=d.paid
+}
+function finishDaily(){
+ closeCast();drawStats();snd('win');emote(0,'cheer');emote(1,'cheer')
+ dailyEnd(true)
+}
+function dailyCalendar(day){
+ const [y,m,d]=day.split('-').map(Number),bits=dailyMarks(day.slice(0,7)),first=new Date(y,m-1,1).getDay(),last=new Date(y,m,0).getDate()
+ return '<div class="dailyMonth"><h3>'+m+'月のスタンプ</h3><div class="dailyDays">'+[...'日月火水木金土'].map(s=>'<span class="week">'+s+'</span>').join('')+'<span></span>'.repeat(first)+
+  Array.from({length:last},(_,i)=>{const on=bits>>i&1;return '<span class="'+(on?'on':'')+(i+1===d?' today':'')+'"'+(on?' aria-label="'+(i+1)+'日　スタンプあり"':'')+'>'+(i+1)+'</span>'}).join('')+'</div></div>'
+}
+function dailyEnd(fresh=false){
+ const d=dailyRecord(),pool=dailyPool(),total=dailyStamps(),[en,ja]=dailyLines[Math.max(0,total-1)%dailyLines.length],left=7-total%7
+ const rows=d.ids.map((w,i)=>{
+  const q=pool.get(w),days=(d.cards[w]?.[1]??0)-dayNumber(d.day)
+  return button('dailyHear-'+i,img(q?.icon||'scroll')+'<span><strong>'+w+'</strong><small>'+(q?.gap?q.line+'<br>':'')+(q?.jp||'')+'</small></span><b class="gold">'+(d.clean[i]?'一発正解':'練習済み')+'<small>'+(days>1?days+'日後にまた':'明日また')+'</small></b>','line','title="発音を聞く"')
+ }).join('')
+ panel('dailyEnd','今日の言葉　届きました！','<div class="dailyTop">'+img('pipi')+dailySay(en,ja)+'</div>'+
+  (fresh&&d.paid?'<div class="spoils">'+img('coin')+' ＋'+d.paid+' G'+(d.paid>dailyPrize?'　7日分のごほうび！':'')+'</div>':'')+rows+dailyCalendar(d.day)+
+  note('集めたスタンプ　<b class="gold">'+total+'</b>　／　あと'+left+'個でごほうび<br>お休みしても、スタンプは減らないよ。')+
+  buttons(button('practice','もう少し練習')+button('close','冒険に戻る','ok')))
+}
+function hearDaily(i){
+ const w=state.daily?.ids?.[i],q=menu==='dailyEnd'&&dailyPool().get(w)
+ if(q)speak(q.line||q.word,true)
+}
+const dailyLink=()=>!dailyReady()?'':button('daily',(dailyDone()?'':'<i class="dailyDot" aria-hidden="true"></i>')+img('letter')+'今日の言葉'+(dailyDone()?' ✓':''),'dailyLink')
+
 function canTravel(x){return inVale||state.zone!==0||done('river')||x<985}
 function approach(t,spell){
  if(!t||locked||casting||menu)return
@@ -13000,7 +13182,7 @@ document.addEventListener('pointerdown',audioInit)
 function dispatch(act){
  if(locked||!act)return
  const [cmd,k]=act.split('-'),i=+k
- if(onTitle&&!['arena','start','explore','help','gear','toggle','pace','close','versions','records','openbook','retrySave','keepSave','takeSave'].includes(cmd))return
+ if(onTitle&&!['arena','start','explore','help','gear','toggle','pace','close','versions','records','openbook','daily','retrySave','keepSave','takeSave'].includes(cmd))return
  if(casting&&!menu&&!['pad','key','erase','back','example','say','slow','select','run','drink','dual','focus','ether','counter','pause','palette'].includes(cmd))return
  if(timed()&&!menu){const current=casting;tickBattle();if(locked||current!==casting)return}
  snd('tap')
@@ -13042,6 +13224,9 @@ function dispatch(act){
  case 'pin':selectArea(i);break
  case 'find':findItem(k);break
  case 'practice':newPractice();break
+ case 'daily':openDaily();break
+ case 'dailyGo':startDaily();break
+ case 'dailyHear':hearDaily(i);break
  case 'ear':startEar();break
  case 'slow':if(practice?.ear)sayEar(true);focusWord();break
  case 'retrywords':startBattleReview();break
