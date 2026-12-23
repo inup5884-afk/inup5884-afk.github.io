@@ -18,7 +18,7 @@
     study: ['2.11.9', '2026-12-21T07:14:18+09:00'],
     twins: [null, '2026-12-19T22:26:45+09:00'],
     types: ['2.16.6', '2026-12-21T03:56:01+09:00'],
-    walk: ['0.4.30', '2026-12-21T22:13:12+09:00'],
+    walk: ['0.4.43', '2026-12-23T17:32:10+09:00'],
   };
   const direct = {study:'version.json',dash:'version.json',books:'README.md',mystery:'README.md',types:'index.html'};
   const releases = Array.from(document.querySelectorAll('a[data-app]'), link => {
