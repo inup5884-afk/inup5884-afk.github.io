@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#100d29">
-<meta name="hidamari:version" content="1.0.0">
-<title>地下探検隊　ベルジャンプ！</title>
+<meta name="hidamari:version" content="1.0.1">
+<title>ベルジャンプ！</title>
 <style>@font-face{font-family:Dela;src:url(dela-gothic-one.woff2)}
 @font-face{font-family:Dot;src:url(dotgothic16.woff2)}
 :root{--ink:#150f34;--rim:#7359a3;--paper:#fff5d6;--yellow:#ffe36e;--pink:#ff9cac;--u:1px;--jp:Dela,"Meiryo",sans-serif;--pixel:Dot,"Meiryo",sans-serif;--charge:100%}
@@ -715,17 +715,17 @@ body:not(.portrait) #dialog:has(.crew){font-size:.91em}
 </style>
 </head>
 <body>
-<main id="frame" aria-label="地下探検隊　ベルジャンプ！">
+<main id="frame" aria-label="ベルジャンプ！">
  <div id="mirrorFrame" hidden>
   <div id="mirrorTimer"><strong>くるりんミラー</strong><canvas id="mirrorDial" width="300" height="300" aria-hidden="true"></canvas><span id="mirrorTime" role="timer"></span></div>
   <canvas id="mirrorHero" width="360" height="396" aria-hidden="true"></canvas>
  </div>
- <canvas id="scene" aria-label="地下探検隊の冒険" width="1536" height="912"></canvas>
+ <canvas id="scene" aria-label="ベルジャンプ！のプレイ画面" width="1536" height="912"></canvas>
  <section id="titleScreen">
   <div id="best"><i class="icon" data-art="crown"></i>BEST <b id="hiscore">000000</b></div>
   <button id="album" class="topOption"><canvas id="chestMark" width="96" height="96"></canvas>お宝図鑑 <b id="relicCount">0/5</b></button>
   <button id="screenMode" class="topOption"><i aria-hidden="true"></i><span>縦画面</span></button>
-  <h1><span>地下探検隊 ベルジャンプ！</span><canvas id="logo" width="360" height="132"></canvas></h1>
+  <h1><span>ベルジャンプ！</span><canvas id="logo" width="360" height="132"></canvas></h1>
   <div id="cast">
    <button id="serena" class="hero" aria-label="セレナを選ぶ" aria-pressed="true"><canvas width="400" height="400" class="chibi"></canvas><span class="name">セレナ</span></button>
    <button id="sol" class="hero" aria-label="ソルを選ぶ" aria-pressed="false"><canvas width="400" height="400" class="chibi"></canvas><span class="name">ソル</span></button>
@@ -962,18 +962,13 @@ function star(c,x,y,s,color='#ffe58a',shine=true){
 function logo(){
  $('logo').width=1080;$('logo').height=396;const c=$('logo').getContext('2d');c.scale(3,3);c.clearRect(0,0,360,132);c.imageSmoothingEnabled=false;
  for(const side of [-1,1]){
-  c.save();c.translate(180,0);c.scale(side,1);
+  c.save();c.translate(180,7);c.scale(side,1);
   stamp(c,['...............kk','..........kkkkkfk','......kkkkfffffc.','...kkkffffffffck.','..kfffffffffcfk..','.kffffffccccfk...','kffccccffffffk...','kffffffffffck....','kffcccccccck.....','kffffffffck......','.kfcccccck.......','..kfffcck........','...kkkck.........','......k..........'],{k:'#28184d',f:'#fffaf0',c:'#bbceff'},8,7,2);
-  for(let j=0;j<21;j++){let x=R(93-Math.min(j,20-j)*.85);rect(c,47,40+j,x-47,1,'#291343');rect(c,47,41+j,x-50,1,j===0||j===19?'#ffbb65':j<9?'#d44556':'#b22a4d')}
-  rect(c,49,49,15,8,'#781945');rect(c,56,54,8,6,'#651c43');
   star(c,55,23,3);star(c,68,15,1,'#fff8c9');
   c.restore()
  }
- stamp(c,glyphs.bell,P,157,0,3);
- const rows=[[114,34,132,25,'#291039'],[116,33,128,27,'#291039'],[115,35,130,22,'#ffcb6f'],[117,36,126,21,'#801b42'],[117,36,126,17,'#e3415a'],[117,36,126,2,'#ff8281'],[117,50,126,5,'#bd244e'],[117,55,126,1,'#ff9c55']];
- rows.forEach(r=>rect(c,...r));
- c.textAlign='center';c.textBaseline='middle';c.font='14px Dela';c.fillStyle='#811945';c.fillText('地下探検隊',180,47);c.fillStyle='#fff8d6';c.fillText('地下探検隊',180,45);
- star(c,132,45,3,'#ffd25c');star(c,228,45,3,'#ffd25c');
+ stamp(c,glyphs.bell,P,157,7,3);
+ c.textAlign='center';c.textBaseline='middle';
  // Hand-fitted lettering with stepped, overlapping extrusion and enamel highlights.
  let chars=['ベ','ル','ジ','ャ','ン','プ','!'], widths=[51,49,50,40,49,51,24], xs=[],x=12;
  for(let i=0;i<7;i++){xs.push(x+widths[i]/2);x+=widths[i]+2}
@@ -3315,7 +3310,7 @@ function viewMenu(){
  }
 }
 function showAlbum(selected=0){
- dialog('album','<div class="eyebrow">地下探検隊　◆　'+$('relicCount').textContent+' ◆</div><h2 id="heading">'+(collection===31?'お宝コンプリート！':'お宝図鑑')+'</h2>'+
+ dialog('album','<div class="eyebrow">ベルジャンプ！　◆　'+$('relicCount').textContent+' ◆</div><h2 id="heading">'+(collection===31?'お宝コンプリート！':'お宝図鑑')+'</h2>'+
  '<p>金のカギを拾って、５階の宝箱を開けよう！</p>'+
  '<div id="relics">'+themes.map((v,i)=>'<button aria-label="B'+(i+1)+' '+worlds[i]+'" data-zone="'+i+'"><canvas width="156" height="156"></canvas><span>B'+(i+1)+'</span></button>').join('')+'</div>'+
  '<div id="placeCard"><strong id="zoneName"></strong><p id="zoneInfo"></p><p id="zoneRelic"></p></div>'+
@@ -6944,7 +6939,7 @@ function checkInvite(){
 }
 
 async function init(){
- await Promise.all([document.fonts.load('18px Dela','地下探検隊スタート！ベルジャンプ!'),document.fonts.load('12px Dot','0123鈴')]);
+ await Promise.all([document.fonts.load('18px Dela','スタート！ベルジャンプ!'),document.fonts.load('12px Dot','0123鈴')]);
  icons();logo();resize();$('load').hidden=true;requestAnimationFrame(loop)
 }
 function resize(){
