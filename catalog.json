@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 93,
+  "generation": 94,
   "apps": [
     {
       "id": "auto_a9a8b65833ab5b82f823",
@@ -97,10 +97,10 @@
       "revision": "a1bf9bb9ca2ec12f368a2c17"
     },
     "quest": {
-      "version": "4.17.0",
+      "version": "4.17.1",
       "day": "2026-12-24",
-      "updated": 1798108664000,
-      "revision": "e5e52ab0f980aad303ca1823"
+      "updated": 1798114397000,
+      "revision": "e29827f10dabc1c9297f272c"
     },
     "quiz": {
       "version": "2.9.1",
