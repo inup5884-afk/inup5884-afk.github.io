@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 89,
+  "generation": 90,
   "apps": [
     {
       "id": "auto_a9a8b65833ab5b82f823",
@@ -92,9 +92,9 @@
     },
     "night": {
       "version": "1.0.0",
-      "day": "2026-12-20",
-      "updated": 1797777992000,
-      "revision": "75f9895f562300a8027e4438"
+      "day": "2026-12-24",
+      "updated": 1798109874000,
+      "revision": "a1bf9bb9ca2ec12f368a2c17"
     },
     "quest": {
       "version": "4.17.0",
