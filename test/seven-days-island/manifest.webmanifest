@@ -1,0 +1,11 @@
+{
+  "name": "記憶をなくした僕と、7日間の島",
+  "short_name": "7日間の島",
+  "description": "あなたの思考と、本当の欲求を知る物語",
+  "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+  "background_color": "#0d2350", "theme_color": "#0d2350",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
