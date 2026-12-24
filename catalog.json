@@ -1,7 +1,17 @@
 {
   "schema": 1,
-  "generation": 86,
+  "generation": 87,
   "apps": [
+    {
+      "id": "auto_a9a8b65833ab5b82f823",
+      "path": "/test/seven-days-island/",
+      "title": "記憶をなくした僕と、7日間の島",
+      "category": "play",
+      "description": "選んだ道から、本当の自分が見えてくる",
+      "icon": "/test/seven-days-island/icon-192.png",
+      "version": "1.0.0",
+      "day": "2026-12-24"
+    },
     {
       "id": "auto_874f9289edf1ce3ca98d",
       "path": "/cat-run-play/",
@@ -19,6 +29,12 @@
       "day": "2026-12-21",
       "updated": 1797804536000,
       "revision": "2f919c28186bf53d382331c5"
+    },
+    "auto_a9a8b65833ab5b82f823": {
+      "version": "1.0.0",
+      "day": "2026-12-24",
+      "updated": 1798108556000,
+      "revision": "7167c58699fbff94a7ff1ef6"
     },
     "beat": {
       "version": "1.0.0",
