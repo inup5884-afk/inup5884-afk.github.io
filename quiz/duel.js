@@ -80,6 +80,9 @@
   const normalize = text => text.normalize('NFKC').toLowerCase().trim();
 
   const wide = window.matchMedia?.('(min-width: 42rem)');
+  const tall = window.matchMedia?.('(min-height: 47rem)');
+  const pageSize = () => wide?.matches || tall?.matches ? 12 : 8;
+  let shownSize = pageSize();
   let page = 0;
   function showPacks(requestedPage = 0) {
     const query = normalize(search.value);
@@ -92,7 +95,7 @@
     const rows = shelf ? files.map(file=>catalog.find(row=>row.file===file)).filter(Boolean) : catalog.filter(row => query
       ? query.split(/\s+/).every(word => normalize(row.subject + ' ' + row.title).includes(word))
       : row.subject === activeSubject);
-    const size = wide?.matches ? 12 : 8;
+    const size = shownSize = pageSize();
     const count = Math.ceil(rows.length / size);
     page = Math.max(0, Math.min(requestedPage, count - 1));
     byId('pages').hidden = count <= 1;
@@ -198,7 +201,8 @@
   }
 
   function sourceLink(target,question) {
-    if(!question.source)return;
+    // Study packs keep a provenance object here; only news items carry an article URL.
+    if(typeof question.source!=='string'||!question.source.startsWith('https://'))return;
     const link=document.createElement('a');
     link.className='news-source';
     link.href=question.source;
@@ -396,7 +400,7 @@
     });
     byId('verdict').textContent = correct ? '○ 正解！' : `× 正解は「${expected.display}」`;
     show.reveal(correct,answers);
-    hub.hostComment(correct,answers.length);
+    hub.hostComment(correct,answers.length,!!question.explanation);
     if(race)hub.buzz.reveal(answers);
     byId('explanation').textContent = [question.author?'出題者　'+question.author:'',question.explanation].filter(Boolean).join('　');
     sourceLink(byId('explanation'),question);
@@ -548,9 +552,8 @@
   search.addEventListener('input', () => { shelf='';showPacks(); });
   byId('prev-page').onclick = () => showPacks(page - 1);
   byId('next-page').onclick = () => showPacks(page + 1);
-  wide?.addEventListener('change', () => {
-    const first = page * (wide.matches ? 8 : 12);
-    showPacks(Math.floor(first / (wide.matches ? 12 : 8)));
+  for (const query of [wide, tall]) query?.addEventListener('change', () => {
+    if (pageSize() !== shownSize) showPacks(Math.floor(page * shownSize / pageSize()));
   });
 
   byId('another').addEventListener('click', hub.another);

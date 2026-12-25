@@ -116,6 +116,9 @@ body { margin: 0; }
   padding: clamp(0.8rem, 2.8vw, 1.8rem);
 }
 h1, p { margin: 0; }
+/* Break Japanese between phrases so a lone character never drops to the last line. */
+.duel { word-break: auto-phrase; overflow-wrap: break-word; }
+:is(p, li, small, .question) { text-wrap: pretty; }
 .result-card { max-width: 46rem; margin-inline: auto; text-align: center; }
 .result-card h1 { color: var(--gold); font-size: clamp(1.55rem, 5vw, 3.1rem); }
 #load-status:not(:empty) { margin-top: 0.7rem; }
@@ -1182,4 +1185,36 @@ html:has(#lookback[open]) {overflow:hidden}
   .status-rule strong {font-size:.95rem}
   .status-rule p {font-size:.86rem}
   .status-page .skill-cell {padding:.56rem .25rem}
+}
+
+/* Tall phones: share the spare height instead of leaving it empty below the content.
+   Flexible rows only grow into free space, so busy screens keep their natural height. */
+@media (max-width:40rem) and (min-height:600px) {
+  .duel:is([data-screen=title],[data-screen=hub],[data-screen=question]) {display:flex;flex-direction:column}
+  #title-screen,#hub-screen,#question-screen {flex:1 0 auto;display:flex;flex-direction:column;width:100%}
+  .duel>* {flex-shrink:0}
+  /* Auto side margins would otherwise shrink these to their contents. */
+  .stage,#home-resume,#helps,#buzz-board,#buzz-controls,#hub-content {width:100%}
+
+  .mode-grid {flex:1 0 auto;width:100%;max-height:7.5rem;margin:0 auto}
+  .home-nav {flex:3 0 auto;width:100%;max-height:15rem;grid-auto-rows:1fr}
+  .version {margin-top:auto;padding-top:.7rem}
+
+  #hub-content:has(>.tiles>.story-link,>.genre-grid) {flex:1 0 auto;display:flex;flex-direction:column;gap:.8rem}
+  #hub-content:has(>.tiles>.story-link,>.genre-grid)>* {margin-block:0;width:100%}
+  #hub-content:has(>.tiles>.story-link)>.tiles {flex:2 0 auto;max-height:11rem}
+  #hub-content>.genre-grid {flex:1 0 auto;max-height:42rem;grid-auto-rows:1fr}
+
+  #question-screen .actions {margin-top:auto;padding-top:.9rem}
+  #buzz-controls {margin-top:auto}
+}
+/* Enlarge the quiz itself only when answers and explanations still fit. */
+@media (max-width:40rem) and (min-height:720px) {
+  [data-screen=question] .portrait {height:clamp(6.6rem,min(46vw,21svh),15rem)}
+  #question {display:grid;align-content:center;min-height:14svh}
+  #question:has(.question-figure) {display:block;min-height:0}
+  .choice {min-height:max(3.1rem,9svh);font-size:1.08rem}
+  #question-screen .actions button {min-height:3.4rem;border-radius:2rem}
+  #question-screen :is(#confirm,#next) {flex:1 1 auto;font-size:1.12rem}
+  #buzz-button {min-height:max(4.6rem,22svh);width:min(96%,24rem);font-size:1.7rem}
 }

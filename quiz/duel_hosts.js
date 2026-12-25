@@ -33,10 +33,10 @@ window.createQuizHosts=({getPlayer,node,button,page,panel,home,profiles,save,stu
     $('host-final').hidden=slot.hidden||pose!=='result';
     if(!$('host-final').hidden)$('host-final').textContent=h.name+'「'+h.lines[3]+'」';
   }
-  function comment(correct,count){
+  function comment(correct,count,explained=true){
     const h=current(),line=$('host-comment');
     line.hidden=$('presenter').hidden||(count!==1&&count%5!==0);
-    if(!line.hidden)line.textContent=h.name+'「'+h.lines[correct?1:2]+'」';
+    if(!line.hidden)line.textContent=h.name+'「'+(!correct&&!explained&&h.missWithoutNote||h.lines[correct?1:2])+'」';
   }
   function open(id=current().id,back=home){
     page('出題役を選ぶ',back);

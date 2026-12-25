@@ -71,6 +71,7 @@
   // Rui is always available. Only the four unlockable hosts count as prizes.
   const hosts=[
     {id:'mcRui',name:'ルイ',age:22,role:'星空の司会者',accent:'#ffcf71',
+      missWithoutNote:'惜しい！ 次の問題で取り返そう！',
       lines:['ようこそ！ 今日の挑戦者は君だね。','その通り、見事な答えです！','惜しい！ 解説にヒントがあるよ。','最後までお見事！ 大きな拍手を！']},
     {id:'mcHina',name:'ヒナ',age:15,role:'放送部のエース',accent:'#ff9f9a',
       goal:'ひとりで勉強を20問完走',target:1,progress:p=>p.rounds||0,
