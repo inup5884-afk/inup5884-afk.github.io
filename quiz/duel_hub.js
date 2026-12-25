@@ -33,6 +33,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
   const buzz=window.createBuzzMatch({mode:()=>mode,player:()=>player,panel,page,node,button,find,modes,
     select:()=>mode==='study'?openCatalog():genres(),friend:goBack=>online.entry(goBack)});
   const online=window.createOnlineMatch({panel,page,node,button,find,player:()=>player,save,catalog:()=>catalog,deal});
+  const daily=window.createQuizDaily({panel,page,node,button,home,player:()=>player,players,save,named});
   const adventure=window.createAdventure({buzz,mode:()=>mode,player:()=>player,catalog:()=>catalog,
     panel,node,button,page,modes,launch,find,save});
   const life=window.createQuizLife({parent:()=>gate,panel,node,button,page,home,getPlayer:()=>player,players,save,find,shop,
@@ -145,6 +146,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
     const total=player?.journey.days[L.day()]?.total||0;
     $('study-today').textContent=!player?'勉強で景品を集める':total>=20?'✓ 今日の20問 達成！':'今日の目標　20問';
     homeResume();
+    daily.fill($('daily'));
     $('greeting').hidden=!player;
     if(player)$('greeting').textContent=find(player.eq.キャラ).name+'「'+life.greeting(player)+'」 ›';
     const eq=player?.eq||{};
@@ -332,7 +334,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
       ladder.append(node('summary','賞金表 ・ 全問正解の特典'));
       for(const [n,rank,c] of rewards)ladder.append(node('p',n+'問'+(n===20?'':'〜')+'　'+rank+'　🪙 '+fmt(c)));
       panel.append(ladder);
-    }else panel.append(studioLink(modes),node('p','フリープレイで時事・ニュースや画像クイズにも挑戦！'));
+    }else panel.append(daily.entry(modes),studioLink(modes),node('p','フリープレイで時事・ニュースや画像クイズにも挑戦！'));
   }
   function genres(){
     page(buzz.active()?'早押し対決 ・ '+buzz.actor().name:'雑学4択',buzz.active()?()=>buzz.menu():modes);
@@ -713,6 +715,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
   $('profile').onclick=()=>profiles(home);
   $('start').onclick=named(()=>{mode='study';modes();});
   $('quiz-mode').onclick=named(()=>{mode='quiz';modes();});
+  $('daily').onclick=daily.start;
   $('shop').onclick=named(()=>shop(false));
   $('collection').onclick=named(()=>shop(true));
   $('storage-warning').hidden=saved;
@@ -720,9 +723,11 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
   hosts.stage('ready');
   // An invitation link opens the room entry with its number filled in.
   function arrive(){
-    const invited=/^#join=(\d{6})$/.exec(window.location?.hash||'');
-    if(!invited)return;
+    const hash=window.location?.hash||'';
+    const invited=/^#join=(\d{6})$/.exec(hash);
+    if(!invited&&hash!=='#daily')return;
     window.history.replaceState(null,'',window.location.pathname+window.location.search);
+    if(!invited){daily.start();return}
     named(()=>online.open(family,invited[1]))();
   }
   return {arrive,buzz,checkpoint,restore,portrait,finish,practiceFinished,modes,home,rival,turn,team:()=>partner?[player,partner]:null,

@@ -1407,3 +1407,52 @@ summary {min-height:2.75rem;box-sizing:border-box;align-content:center}
 .buzz-skill b {color:var(--gold);letter-spacing:.06em}
 .buzz-lineup .buzz-card>small {text-shadow:0 0 .3rem #14102e,0 0 .3rem #14102e}
 .buzz-line {padding-top:.6rem;gap:.4rem}
+
+/* Five questions a day */
+.daily-entry {display:flex;align-items:center;gap:.5rem;width:100%;max-width:39rem;margin:.7rem auto 0;padding:.5rem .9rem;border:1px solid #ffd987;border-radius:1rem;background:linear-gradient(112deg,#7a3b1f,#7c2f5c 60%,#40287a);text-align:left}
+.daily-entry span {font-size:1.35rem;line-height:1}
+.daily-entry strong {font-size:1.02rem;color:#ffe9b3;white-space:nowrap}
+.daily-entry small {margin-left:auto;font-size:.8rem;color:#fff7dd;text-align:right}
+.daily-entry.played {background:linear-gradient(112deg,#1d4a4c,#27285c);border-color:#7fe3cf}
+#hub-content .daily-entry {margin:1rem auto;max-width:none}
+/* On the title screen it shares a row with one unfinished round, or sits above two. */
+.home-today {display:flex;flex-wrap:wrap;gap:.6rem;width:100%;max-width:39rem;margin:.7rem auto -.55rem}
+.home-today>*,.home-today #home-resume {flex:1 1 9rem;min-width:0;margin:0}
+.home-today #home-resume:has(button+button) {flex-basis:100%}
+.home-today:has(#home-resume:not([hidden])>button:only-child) .daily-entry {display:grid;grid-template-columns:auto 1fr;gap:0 .5rem;padding:.35rem .7rem}
+.home-today:has(#home-resume:not([hidden])>button:only-child) .daily-entry span {grid-row:1/3}
+.home-today:has(#home-resume:not([hidden])>button:only-child) .daily-entry small {margin:0;text-align:left}
+.daily-top {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;max-width:34rem;margin:0 auto;padding:.5rem .9rem 0;border-radius:1rem;background:linear-gradient(105deg,#3b2c78,#1f4b74);overflow:hidden}
+.daily-face svg {display:block;width:6.4rem;height:6.4rem}
+.daily-top small {display:block}
+.daily-track {display:flex;gap:.35rem;margin:.4rem 0;padding:0;list-style:none}
+.daily-track li {display:grid;place-items:center;width:2rem;min-width:0;aspect-ratio:1;border-radius:50%;border:2px solid #8f80cf;background:#1b1540;font-weight:900;font-size:.95rem;line-height:1}
+.daily-track [data-state=now] {border-color:var(--gold);color:var(--gold)}
+.daily-track [data-state=right] {background:#b9f2d0;border-color:#5ece8c;color:#14513a}
+.daily-track [data-state=wrong] {background:#ffd0d0;border-color:#ff918a;color:#7d1f2c}
+.daily-top .daily-note {margin:0 0 .5rem;font-weight:800;color:var(--gold);text-align:left}
+.duel[data-daily=ask] #hub-content>.question {margin:.8rem auto}
+.duel[data-daily=ask] .feedback {margin-top:.8rem}
+.duel[data-daily=ask] .feedback p {margin:.3rem 0 0}
+.duel[data-daily=ask] #hub-content .choice:disabled {opacity:1}
+.daily-score {display:grid;justify-items:center;max-width:34rem;margin:0 auto;padding:.1rem .8rem .5rem;border:1px solid #ffd67e;border-radius:1rem;background:linear-gradient(118deg,#162852,#211842 50%,#4f2142);text-align:center}
+.daily-score .daily-face svg {width:9rem;height:8rem}
+.daily-score>strong {font-size:2.2rem;line-height:1.2;color:var(--gold)}
+.daily-score p {margin:.1rem 0}
+.daily-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;max-width:34rem;margin:.7rem auto}
+.daily-week div {display:grid;justify-items:center;padding:.4rem 0;border-radius:.7rem;background:#1b1540}
+.daily-week small {font-size:.72rem;white-space:nowrap}
+.daily-week b {font-size:1.15rem;line-height:1.3}
+.daily-week [data-score=some] {background:#2a4a7d}
+.daily-week [data-score=full] {background:#8a5a18;color:#fff3c9}
+.daily-family {max-width:34rem;margin:1rem auto;padding:.7rem .9rem;border-radius:1rem;background:#1b1540}
+.daily-family p {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .8rem;margin:.4rem 0 0}
+.daily-status:empty {display:none}
+.daily-hint {display:block;text-align:center;font-size:.8rem}
+@media (max-width:40rem) and (min-height:600px) {
+  .duel[data-screen=hub][data-daily=ask] #hub-content {flex:1 0 auto;display:flex;flex-direction:column}
+  .duel[data-daily=ask] #hub-content>* {width:100%}
+  .duel[data-daily=ask] #hub-content>.question {flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;max-height:14rem}
+  .duel[data-daily=ask] .choices {flex:2 0 auto;max-height:17rem;grid-auto-rows:1fr}
+  .duel[data-daily=ask] #hub-content>.online-main {margin-top:auto;margin-bottom:.4rem}
+}

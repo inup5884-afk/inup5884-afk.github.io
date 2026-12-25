@@ -13,8 +13,8 @@ window.createQuizTrail=({screen,back,arrive,view=window})=>{
   if(history?.pushState)view.addEventListener('popstate',()=>{
     const ours=popping;
     popping=false;
-    // Opening an invitation in a tab that already shows the title is not a step back.
-    if(/^#join=\d{6}$/.test(view.location.hash)){
+    // Opening an invitation or a shared result in a tab that already shows the title is not a step back.
+    if(/^#(join=\d{6}|daily)$/.test(view.location.hash)){
       if(screen()==='title')arrive();
     }else if(!ours&&!inside()&&screen()!=='title')back();
     sync();

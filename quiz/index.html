@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#181333">
   <title>クイズ対決 | ひだまり学習ラボ</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="duel.css?v=2.12.0">
+  <link rel="stylesheet" href="duel.css?v=2.13.0">
   <script defer src="duel_audio.js"></script>
   <script defer src="duel_art.js"></script>
   <script defer src="duel_prizes.js?v=2.9.2"></script>
@@ -19,9 +19,10 @@
   <script defer src="duel_story.js"></script>
   <script defer src="duel_sagas.js"></script>
   <script defer src="duel_scenery.js"></script>
-  <script defer src="duel_buzzer.js?v=2.12.0"></script>
-  <script defer src="duel_online.js?v=2.12.0"></script>
-  <script defer src="duel_trail.js"></script>
+  <script defer src="duel_buzzer.js?v=2.13.0"></script>
+  <script defer src="duel_online.js?v=2.13.0"></script>
+  <script defer src="duel_daily.js?v=2.13.0"></script>
+  <script defer src="duel_trail.js?v=2.13.0"></script>
   <script defer src="duel_encounters.js"></script>
   <script defer src="duel_adventure.js"></script>
   <script defer src="duel_learning.js"></script>
@@ -33,8 +34,8 @@
   <script defer src="duel_studio.js"></script>
   <script defer src="duel_parent.js"></script>
   <script defer src="duel_hosts.js?v=2.9.2"></script>
-  <script defer src="duel_hub.js?v=2.12.0"></script>
-  <script defer src="duel.js?v=2.12.0"></script>
+  <script defer src="duel_hub.js?v=2.13.0"></script>
+  <script defer src="duel.js?v=2.13.0"></script>
 </head>
 <body>
   <main class="duel" data-screen="title">
@@ -84,7 +85,10 @@
           <small>雑学と画像で遊ぶ</small>
         </button>
       </div>
-      <nav id="home-resume" aria-label="途中の対決" hidden></nav>
+      <div class="home-today">
+        <button id="daily" type="button" class="daily-entry"></button>
+        <nav id="home-resume" aria-label="途中の対決" hidden></nav>
+      </div>
       <div class="home-nav">
         <button id="journal"><span>📅</span>学習ノート</button>
         <button id="room"><span>🏡</span>マイルーム</button>
@@ -93,7 +97,7 @@
         <button id="collection"><span>📖</span>図鑑</button>
         <button id="parents"><span>📊</span>保護者向け</button>
       </div>
-      <small class="version">ひだまりクイズ対決　Ver. 2.12.0</small>
+      <small class="version">ひだまりクイズ対決　Ver. 2.13.0</small>
     </section>
     <section id="hub-screen" hidden>
       <div class="catalog-heading">
