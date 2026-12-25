@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="hidamari:listing" content="off">
+<meta name="theme-color" content="#17294a">
+<title>猫レース ｜ 港町のねこ散歩から CAT RUN 3D へ</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#17294a;color:#fff8ea;font:700 15px/1.4 "Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif}
+body{display:flex;flex-direction:column}
+nav{flex:none;display:flex;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:#17294a}
+button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.6}
+button:focus-visible{outline:3px solid #ffd54a;outline-offset:-4px;border-radius:14px}
+svg{width:20px;height:20px;fill:none;stroke:#ffd54a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+output{flex:1;padding-right:14px;text-align:right;font-size:13px;color:#ffd54a}
+main{position:relative;flex:1;min-height:0;min-width:0}
+p{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:20px;text-align:center}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* 横向きは高さが足りないので、帯を左へ立てる。 */
+@media (orientation:landscape) and (max-height:560px){
+ body{flex-direction:row}
+ nav{flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ button{flex:1;flex-direction:column;justify-content:center;width:44px;padding:0}
+ output{flex:none;width:44px;padding:0 0 10px;text-align:center;font-size:12px}
+ output span{display:none}
+ button span{writing-mode:vertical-rl;letter-spacing:.12em}
+}
+</style>
+</head>
+<body>
+<nav><button id="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg><span>町へ戻る</span></button><output id="got"></output></nav>
+<main><p id="wait" role="status">レース場へ、いどう中……</p></main>
+<script>
+// 港町のねこ散歩と CAT RUN 3D のあいだの、はさみ込みのページ。CAT RUN には手を加えない。
+const home = document.getElementById("home"), wait = document.getElementById("wait"), race = document.createElement("iframe");
+race.title = "CAT RUN 3D にゃんこグランプリ";
+race.allow = "fullscreen; autoplay";
+const slow = setTimeout(() => { wait.textContent = navigator.onLine ? "もう少し、かかりそう。このまま待っていてね。" : "通信が切れているみたい。上の「町へ戻る」で、帰れるよ。"; }, 12000);
+race.onload = () => { clearTimeout(slow); wait.hidden = true; race.focus(); try { watch(race.contentDocument); } catch {} };
+race.src = "../cat-run-play/";
+document.querySelector("main").append(race);
+// ゴールの画面を読んで、町の受付でもらう景品のもとにする。読めなくても、レースはそのまま遊べる。
+const RUNS = "neko.race.runs", titles = ["商店街", "山コース", "港町", "雪の里"], got = document.getElementById("got");
+let count = 0;
+function watch(doc) {
+  const results = doc.getElementById("results"), shade = doc.getElementById("shade"), seen = new WeakSet();
+  if (!results || !shade) return;
+  new MutationObserver(() => {
+    const table = doc.getElementById("standings"), mine = table?.querySelector(".mine");
+    if (!mine || seen.has(table) || !shade.classList.contains("finish")) return;
+    seen.add(table);
+    const [f, r, k] = [...doc.querySelectorAll("#runStats b")].map((b) => parseInt(b.textContent) || 0),
+      record = doc.getElementById("record")?.textContent ?? "",
+      story = f === undefined;
+    const run = { c: story ? -1 : titles.findIndex((t) => record.startsWith(t)), p: parseInt(mine.querySelector("b")?.textContent) || 0, f: f ?? 0, r: r ?? 0, k: k ?? 0, d: table.textContent.includes("ゴースト") ? 1 : 0, s: story ? 1 : 0 };
+    try {
+      let all = JSON.parse(localStorage.getItem(RUNS) || "[]");
+      if (!Array.isArray(all)) all = [];
+      localStorage.setItem(RUNS, JSON.stringify([...all, run].slice(-30)));
+      got.innerHTML = "<span>猫レースの受付に、景品がとどいたよ　</span>★" + ++count;
+    } catch {}
+  }).observe(results, { childList: true });
+}
+home.onclick = () => {
+  // 次の3Dを開く前に、レースの描画メモリを返す。
+  try { for (const c of race.contentDocument.querySelectorAll("canvas")) c.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext(); } catch {}
+  race.onload = null;
+  race.remove();
+  location.replace("./");
+};
+addEventListener("pageshow", (e) => e.persisted && location.reload());
+</script>
+</body>
+</html>
