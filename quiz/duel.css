@@ -1187,6 +1187,9 @@ html:has(#lookback[open]) {overflow:hidden}
   .status-page .skill-cell {padding:.56rem .25rem}
 }
 
+.greeter {display:none}
+.player-tile small {display:block;margin-top:.25rem;font-weight:500;font-size:clamp(.76rem,3.5vw,.9rem);white-space:nowrap}
+
 /* Tall phones: share the spare height instead of leaving it empty below the content.
    Flexible rows only grow into free space, so busy screens keep their natural height. */
 @media (max-width:40rem) and (min-height:600px) {
@@ -1205,6 +1208,23 @@ html:has(#lookback[open]) {overflow:hidden}
   #hub-content:has(>.tiles>.story-link)>.tiles {flex:2 0 auto;max-height:11rem}
   #hub-content>.genre-grid {flex:1 0 auto;max-height:42rem;grid-auto-rows:1fr}
 
+  /* Player select: the form stays high, clear of the on-screen keyboard. */
+  #hub-screen:has(.greeter) {margin-bottom:calc(-1*clamp(.8rem,2.6vw,1.9rem))}
+  #hub-content:has(>.greeter) {flex:1 0 auto;display:flex;flex-direction:column;gap:1rem}
+  #hub-content:has(>.greeter)>* {margin-block:0;width:100%}
+  #hub-content:has(>.greeter)>.tiles:empty,#hub-content:has(>.greeter)>.gold:empty {display:none}
+  #hub-content:has(>.greeter)>.tiles button {min-height:4.6rem;font-size:1.1rem}
+  #hub-content:has(>.greeter) .new-name :is(input,button) {min-height:3.6rem;font-size:1.1rem}
+  #hub-content>.greeter {display:block;flex:1 1 0;min-height:0;height:0;max-height:26rem;margin-top:auto;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 2rem #9b6bff88)}
+
+  #hub-content:has(>.family-tree) {flex:1 0 auto;display:flex;flex-direction:column;gap:.9rem}
+  #hub-content:has(>.family-tree)>* {margin-block:0;width:100%}
+  #hub-content>.family-tree {flex:1 0 auto;max-height:24rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem}
+  #hub-content>.family-tree>span {font-size:clamp(4rem,15svh,8rem);line-height:1.1}
+  #hub-content:has(>.family-tree)>button,#hub-content:has(>.family-tree)>.tiles button {min-height:4rem;font-size:1.05rem}
+  #hub-content:has(>.greeter,>.family-tree)>.tiles>:only-child {grid-column:1/-1}
+  .pin-box :is(input,button) {min-height:3.6rem;font-size:1.1rem}
+
   #question-screen .actions {margin-top:auto;padding-top:.9rem}
   #buzz-controls {margin-top:auto}
 }
@@ -1217,4 +1237,68 @@ html:has(#lookback[open]) {overflow:hidden}
   #question-screen .actions button {min-height:3.4rem;border-radius:2rem}
   #question-screen :is(#confirm,#next) {flex:1 1 auto;font-size:1.12rem}
   #buzz-button {min-height:max(4.6rem,22svh);width:min(96%,24rem);font-size:1.7rem}
+}
+
+/* Buzzer match on two phones */
+#hub-content>.online-entry {background:linear-gradient(105deg,#1c5f7c,#3a2c7d);border-color:#8fe6ff}
+.online-doors button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:8.5rem;background:linear-gradient(150deg,#266a8b,#332a72);border-color:#8fe6ff}
+.online-doors button+button {background:linear-gradient(150deg,#8a3d63,#3a2568);border-color:#ffb8d6}
+.online-doors span {font-size:2.2rem;line-height:1.2}
+.online-doors small {font-weight:500}
+.online-problem {background:#5b1f3fcc;border:1px solid #ff9dbb;border-radius:1rem;padding:.75rem}
+#hub-content .online-main {display:block;width:min(100%,26rem);min-height:3.6rem;margin:1rem auto;font-size:1.12rem}
+.online-field {display:grid;gap:.6rem;max-width:26rem;margin:1rem auto;text-align:left}
+.online-topic {width:100%;min-width:0;min-height:3.4rem;padding:.5rem .8rem;border-radius:.9rem;border:1px solid #9f8bff;background:#241b4c;color:white;font:inherit}
+.online-room {display:grid;gap:.4rem;padding:1.4rem 1rem;border:2px solid #8fe6ff;border-radius:1.3rem;background:radial-gradient(circle at 50% 0,#245f7e,#17123b 75%)}
+.online-room p {margin:0}
+.online-code {font:900 clamp(2.8rem,15vw,4.4rem)/1.15 system-ui;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.online-join {display:grid;gap:.7rem;max-width:26rem;margin:1rem auto}
+.online-join input {min-width:0;width:100%;box-sizing:border-box;min-height:4.4rem;text-align:center;font:900 2.2rem/1 system-ui;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.online-join p {min-height:3em;margin:0}
+.online-versus {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.5rem;max-width:34rem;margin:1rem auto}
+.online-versus i {font:italic 900 1.8rem/1 system-ui;color:#ffe081;white-space:nowrap}
+.online-face {margin:0;min-width:0}
+.online-face svg {display:block;width:100%;height:clamp(8rem,24svh,15rem)}
+.online-face figcaption {padding:.35rem .5rem;border:1px solid #8fe6ff;border-radius:1rem;background:#1d3b72;font-weight:800;overflow-wrap:anywhere}
+.online-face:last-child figcaption {background:#6b2145;border-color:#ffb8d6}
+.online-faces {display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:.35rem;border-radius:1rem;background:linear-gradient(102deg,#234479,#151635 48%,#622341);padding:.3rem .4rem 0;overflow:hidden}
+.online-faces>i {font-style:normal;font-size:.8rem;color:#ffe081}
+.online-portrait svg {display:block;width:clamp(3.6rem,18vw,6.5rem);height:clamp(3.6rem,18vw,6.5rem)}
+.online-player {display:grid;justify-items:center;min-width:0;font-weight:800;font-size:.82rem;color:#a2f5ff}
+.online-portrait~.online-player:nth-child(4) {color:#ffbeda}
+.online-player b {font:900 2rem/1.1 system-ui;color:white;font-variant-numeric:tabular-nums}
+.online-player span {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.online-player:nth-child(4) b {order:-1}
+.online-player:nth-child(2) b {order:-1}
+.online-note {margin:.5rem 0;min-height:1.6em;font-weight:800;color:var(--gold)}
+[data-online-phase=mine] .online-note {color:#abffdf}
+[data-online=match] progress {display:block;width:100%;height:.5rem;accent-color:#ffb148}
+.online-question {margin:.6rem 0;padding:.9rem;min-height:6.5rem;display:block;font-size:clamp(1.1rem,3vw,1.8rem);line-height:1.5}
+[data-online=match] .choice {touch-action:manipulation;min-height:max(4rem,11svh);font-size:1.08rem}
+[data-online=match] .feedback p {margin:.3rem 0 0}
+.online-buzz {display:block;width:min(96%,24rem);min-height:max(5rem,22svh);margin:1rem auto;border:3px solid #ffe8a7;border-radius:2.7rem;background:linear-gradient(170deg,#ff9473,#ce244b 58%,#b21a4b);color:white;font-size:1.7rem;font-weight:900;letter-spacing:.06em;box-shadow:0 .38rem #7a1843,0 .48rem #ffc980,0 .5rem 1.6rem #fd385954;touch-action:manipulation}
+.online-buzz:disabled {opacity:.6;filter:saturate(.5)}
+@media (max-width:40rem) and (min-height:600px) {
+  .duel[data-online=match] #hub-content {flex:1 0 auto;display:flex;flex-direction:column}
+  .duel[data-online=match] #hub-content>* {width:100%}
+  .duel[data-online=match] #hub-screen {margin-block:.4rem 0}
+  #hub-content .online-buzz,.duel[data-online=match] #hub-content>.online-main {margin-top:auto;margin-bottom:.4rem}
+}
+[data-online-phase=reveal] .online-faces~.choices .choice[data-state] {opacity:1}
+/* Answers must fit without scrolling while the clock runs. */
+@media (max-width:40rem) and (max-height:599px) {
+  .duel[data-online=match] #hub-screen {margin-block:0}
+  [data-online=match] .online-portrait svg {width:2.7rem;height:2.7rem}
+  [data-online=match] .online-player b {font-size:1.5rem}
+  [data-online=match] .online-note {margin:.25rem 0;font-size:.88rem}
+  [data-online=match] .online-question {min-height:0;margin:.35rem 0;padding:.5rem;font-size:1.02rem;line-height:1.4}
+  [data-online=match] .choice {min-height:3.1rem;padding:.35rem .45rem;font-size:.92rem;line-height:1.3}
+}
+@media (max-width:40rem) and (min-height:600px) and (max-height:819px) {
+  .duel[data-online=match][data-online-long] #hub-screen {margin-block:0}
+  [data-online=match][data-online-long] .online-portrait svg {width:2.7rem;height:2.7rem}
+  [data-online=match][data-online-long] .online-player b {font-size:1.5rem}
+  [data-online=match][data-online-long] .online-note {margin:.25rem 0;font-size:.88rem}
+  [data-online=match][data-online-long] .online-question {min-height:0;margin:.35rem 0;padding:.5rem;font-size:1.02rem;line-height:1.4}
+  [data-online=match][data-online-long] .choice {min-height:3.1rem;padding:.35rem .45rem;font-size:.92rem;line-height:1.3}
 }

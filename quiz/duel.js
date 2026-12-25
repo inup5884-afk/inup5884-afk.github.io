@@ -28,7 +28,7 @@
   let loading = false;
   const portraits = document.querySelectorAll('.player [data-pose]');
 
-  const hub=window.createQuizHub({setScreen,openCatalog,react,launch(file,entry){
+  const hub=window.createQuizHub({setScreen,openCatalog,react,deal:dealOnline,launch(file,entry){
     currentFile=file;
     void beginRound(entry);
   }});
@@ -233,6 +233,18 @@
       const quizPrompt=item.prompt.replace(/^次の[3３三](?=県のうち|つの政令指定都市のうち)/,'次の4');
       return {...item,quizPrompt,choices:[...item.choices,extra]};
     }).filter(item=>item.choices.length===4 && canUseQuestion(item));
+  }
+
+  // Plain text questions for a match on two phones: no figures, and the answer as an index.
+  async function dealOnline(file,size) {
+    const study=catalog.some(row=>row.file===file);
+    const items=study?studyRound(fourChoices((await readJson(`packs/${file}`)).items,file),file):
+      fourChoices(window.quizDeck.deal(file,shuffle),file);
+    return items.filter(q=>!q.picture).slice(0,size).map(q=>{
+      const options=shuffle(q.choices);
+      return {prompt:q.quizPrompt??q.prompt,choices:options.map(c=>c.display),
+        answer:options.findIndex(c=>c.value===q.answer),note:q.explanation||''};
+    });
   }
 
   async function beginRound(entry) {
@@ -600,4 +612,5 @@
     }
   }
   void loadCatalog();
+  hub.arrive();
 })();

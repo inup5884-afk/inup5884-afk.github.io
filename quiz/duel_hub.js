@@ -1,4 +1,4 @@
-window.createQuizHub = ({setScreen,openCatalog,launch,react}) => {
+window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
   const $ = id=>document.getElementById(id);
   const root=document.querySelector('.duel');
   const {items,rarities}=window.quizPrizes;
@@ -32,6 +32,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react}) => {
   };
   const buzz=window.createBuzzMatch({mode:()=>mode,player:()=>player,panel,page,node,button,find,modes,
     select:()=>mode==='study'?openCatalog():genres()});
+  const online=window.createOnlineMatch({panel,page,node,button,find,player:()=>player,save,catalog:()=>catalog,deal});
   const adventure=window.createAdventure({buzz,mode:()=>mode,player:()=>player,catalog:()=>catalog,
     panel,node,button,page,modes,launch,find,save});
   const life=window.createQuizLife({parent:()=>gate,panel,node,button,page,home,getPlayer:()=>player,players,save,find,shop,
@@ -208,7 +209,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react}) => {
       after(p);
     };
     for(const p of players)if(!adding||p!==player){
-      const tile=button(p.name+'　🪙 '+fmt(p.coins),()=>select(p));
+      const tile=button(p.name+'　🪙 '+fmt(p.coins),()=>select(p),'player-tile');
       if(!adding)for(const [key,name] of Object.entries(modeNames)){
         const entry=p.journey?.paused?.[key];
         if(entry)tile.append(node('small',name+'　'+continueLabel(entry)));
@@ -238,6 +239,10 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react}) => {
       select(p);
     };
     panel.append(list,form,message,node('small','記録はこのブラウザだけに保存されます。家族が見られるので本名は使わないでね。'));
+    const greeter=node('img','','greeter');
+    greeter.src='home/sol-ready.webp';
+    greeter.alt='';
+    panel.append(greeter);
   }
   function named(fn){return ()=>player?fn():profiles(fn);}
   function prizeGoals(){
@@ -399,7 +404,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react}) => {
     const icon=node('span',total>=100?'🌳':total>=40?'🌲':total>=10?'🌿':'🌱');
     tree.append(icon,node('strong','ひだまりの木　今週 '+total+'問正解'),
       node('small',total>=100?'みんなの力で大きな木になったよ！':'家族であと'+([10,40,100].find(x=>x>total)-total)+'問正解すると成長！'));
-    panel.append(tree,studioLink(family),button('週間ランキング',()=>life.ranking(family),'ranking-link'),
+    panel.append(tree,online.entry(family),studioLink(family),button('週間ランキング',()=>life.ranking(family),'ranking-link'),
       node('p',player.name+' と同じ端末で交代して遊ぶ人を選ぼう。'));
     const list=node('div','','tiles');
     for(const other of players)if(other!==player)list.append(button(other.name,()=>pair(other),'partner'));
@@ -713,7 +718,14 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react}) => {
   $('storage-warning').hidden=saved;
   sync();
   hosts.stage('ready');
-  return {buzz,checkpoint,restore,portrait,finish,practiceFinished,modes,home,rival,turn,team:()=>partner?[player,partner]:null,
+  // An invitation link opens the room entry with its number filled in.
+  function arrive(){
+    const invited=/^#join=(\d{6})$/.exec(window.location?.hash||'');
+    if(!invited)return;
+    window.history.replaceState(null,'',window.location.pathname+window.location.search);
+    named(()=>online.open(family,invited[1]))();
+  }
+  return {arrive,buzz,checkpoint,restore,portrait,finish,practiceFinished,modes,home,rival,turn,team:()=>partner?[player,partner]:null,
     host:hosts.current,hostComment:hosts.comment,
     versus:()=>style==='vs',isReview:()=>reviewing,catalog:data=>{catalog=data;homeResume();},
     favorites,toggleFavorite,recent,
