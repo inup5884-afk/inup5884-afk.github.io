@@ -2,6 +2,13 @@
 // Presses are compared by the time each phone measured from its own first letter, not by arrival.
 (() => {
   const FIRST=8000,STEAL=10000,GRACE=3000,PAUSE=12000,THINK=10000;
+  // Chat sends only the number of a phrase, so no free text can reach the other phone.
+  const PHRASES=['よろしく！','まけないぞ','ナイス！','すごい！','ドキドキ…','くやしい！','ドンマイ！','ありがとう','たのしい！','またね！',
+    '😆','😭','😱','🔥','👍','👏','🎉','❤️'];
+  const EMOJI=10;
+  // Anyone may play as any character in a match on two phones. Each borrowed one brings an outfit.
+  const CAST={cat:1,girl:6,luna:10,iris:2,michelle:5,rio:4,celine:8,noir:7,shion:3,etoile:10,fiona:5,arca:6,
+    leo:1,kyle:8,yuto:3,haru:5,ryu:7,aqua:2,gai:4,sora:10,ren:6,yulios:8};
   const readTime=text=>Math.max(1000,Math.min(6500,Array.from(text).length*92));
 
   // Pure state machine. send(side,message) delivers to a player; later(ms,fn) returns a cancel function.
@@ -107,6 +114,8 @@
           {t:'reveal',n,answer:m.answer,winner:count(m.winner,1)?m.winner:-1,steal:!!m.steal,scores:[...m.scores],note:text(m.note,600),last:!!m.last}:null;
       case 'end':
         return pair(m.scores)&&pair(m.firsts)&&pair(m.steals)?{t:'end',scores:[...m.scores],firsts:[...m.firsts],steals:[...m.steals]}:null;
+      case 'say':
+        return count(m.i,PHRASES.length-1)?{t:'say',i:m.i}:null;
       case 'again': case 'ping': case 'bye': case 'full':
         return {t:m.t};
     }
@@ -254,7 +263,7 @@
     return ()=>{over=true;document.removeEventListener('visibilitychange',ask);lock?.release().catch(()=>{})};
   }
   const local=()=>['127.0.0.1','localhost'].includes(location.hostname)&&new URLSearchParams(location.search).get('online')==='local';
-  window.quizOnline={referee,clean,readTime,roomCode,peerLink,stayAwake,connect:o=>local()?localLink(o):peerLink(o)};
+  window.quizOnline={referee,clean,phrases:PHRASES,emoji:EMOJI,cast:CAST,readTime,roomCode,peerLink,stayAwake,connect:o=>local()?localLink(o):peerLink(o)};
 })();
 
 window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal})=>{
@@ -271,9 +280,11 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     full:'この部屋はもう対戦中です。',
     version:'2台のクイズの版が違います。両方とも再読み込みしてね。'
   };
-  let link=null,side=0,rival=null,judge=null,game=null,topic='ミックス',back=null,beat=null,heard=0,again=[false,false],sleep=null;
+  let link=null,side=0,rival=null,judge=null,game=null,topic='ミックス',back=null,beat=null,heard=0,heardChat=0,faces=false,again=[false,false],sleep=null;
+  const guest=()=>{const id=player().journey.onlineCast;return typeof id==='string'&&Object.hasOwn(O.cast,id)?id:''};
   const mine=()=>{
-    const eq=player().eq;
+    const eq=player().eq,id=guest();
+    if(id)return {キャラ:id,衣装:'wear'+O.cast[id],小物:'',服の色:''};
     return {キャラ:eq.キャラ,衣装:eq.衣装,小物:eq.小物||'',服の色:eq.服の色||''};
   };
   const own=(look,kind)=>{const item=typeof look[kind]==='string'&&find(look[kind]);return item&&item.kind===kind?item.id:''};
@@ -290,7 +301,6 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     link=judge=game=rival=beat=null;
     again=[false,false];
     delete root.dataset.online;
-    root.removeAttribute('data-online-long');
   }
   // Leaving a running match ends it for both players, so ask first.
   function leave(){
@@ -307,6 +317,7 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     const over=game?.over;
     close();
     if(over&&reason==='lost'){
+      panel.querySelector('.online-chat')?.remove();
       panel.querySelector('.online-again')?.replaceWith(node('p','相手が部屋を出ました。','gold'));
       $('hub-back').onclick=()=>menu();
       return;
@@ -346,6 +357,7 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     }
     if(!rival)return;
     if(m.t==='again')return rematch(1-side);
+    if(m.t==='say')return listen(m.i);
     if(side===0)judge?.receive(1,m);
     else show(m);
   }
@@ -368,9 +380,39 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     for(const line of ['全'+ROUND+'問。わかったら早押し！ 8秒以内に4択で答えよう。','正解で1点。まちがえると、相手に答えるチャンス！',
       '押した速さは、それぞれのスマホに問題が出てからの時間で比べます。'])rules.append(node('li',line));
     const record=player().journey.online;
-    panel.append(row,rules);
+    panel.append(castCard(()=>menu()),row,rules);
     if(record)panel.append(node('p',record.games+'戦 '+record.wins+'勝 '+record.draws+'分け','gold'));
     panel.append(node('small','相手にはニックネームとキャラの見た目が表示されます。知らない人に番号を教えないでね。'));
+  }
+  // Borrowing changes only the look in these matches, never the player's own characters or outfits.
+  function castCard(goBack){
+    const card=button('',()=>casting(goBack),'online-cast');
+    const words=node('span','');
+    words.append(node('small','対戦で使うキャラ'),node('strong',find(mine().キャラ).name),node('small','全'+Object.keys(O.cast).length+'人から選ぶ　›'));
+    card.append(picture(mine(),'ready'),words);
+    return card;
+  }
+  function casting(goBack){
+    screen('対戦キャラを選ぼう',goBack);
+    panel.append(node('p','買っていないキャラも、対戦のあいだは無料で使えます。'));
+    const grid=node('div','','cast-grid');
+    const eq=player().eq,now=guest();
+    const add=(id,look,name,tag)=>{
+      const b=button('',()=>{
+        if(id)player().journey.onlineCast=id;
+        else delete player().journey.onlineCast;
+        save();
+        window.duelAudio?.play('selected');
+        goBack();
+      },'cast-pick');
+      b.setAttribute('aria-pressed',String(id===now));
+      b.append(picture(look,'ready'),node('strong',name));
+      if(tag)b.append(node('small',tag));
+      grid.append(b);
+    };
+    add('',{キャラ:eq.キャラ,衣装:eq.衣装,小物:eq.小物||'',服の色:eq.服の色||''},find(eq.キャラ).name,'いつもの姿');
+    for(const [id,wear] of Object.entries(O.cast))add(id,{キャラ:id,衣装:'wear'+wear},find(id).name);
+    panel.append(grid);
   }
   function create(){
     screen('部屋を作る',()=>menu());
@@ -443,7 +485,9 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
       connect(value,false,stage=>{state.textContent=stage==='absent'?'まだ部屋が見つかりません。番号を確かめてね。相手がクイズの画面に戻ると、つながります…':
         stage==='slow'?'つながりにくいようです。もう一度ためしています…':'つないでいます…'});
     };
-    panel.append(form);
+    const card=castCard(()=>join(input.value));
+    form.addEventListener('submit',()=>{card.hidden=!!link});
+    panel.append(form,card);
     if(!code)input.focus();
   }
   function versus(){
@@ -456,6 +500,46 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
       const go=button('対戦スタート',()=>{go.disabled=true;void deals()},'primary online-main');
       panel.append(go);
     }else panel.append(node('p','相手がスタートを押すと始まります。'));
+    panel.append(chat([0,1,4,8]));
+  }
+  // Ready-made phrases below the game: the latest one from each player, then the buttons.
+  function chat(picks){
+    const box=node('section','','online-chat'),lane=node('div','','chat-lane'),
+      words=node('div','','chat-keys chat-words'),marks=node('div','','chat-keys chat-emoji');
+    box.setAttribute('aria-label','定型文チャット');
+    marks.setAttribute('aria-label','絵文字');
+    marks.setAttribute('role','group');
+    // Short phones show one set at a time; taller ones show both and hide this switch.
+    const swap=button('',()=>{faces=!faces;turn()},'chat-swap');
+    const turn=()=>{box.dataset.set=faces?'emoji':'words';swap.textContent=faces?'文字にする':'絵文字にする'};
+    turn();
+    const mine=node('span','','chat-me'),foe=node('span','','chat-foe');
+    for(const spot of [mine,foe])spot.setAttribute('aria-live','polite');
+    lane.append(mine,swap,foe);
+    const keys=[...picks,...O.phrases.keys()].filter((i,at)=>at<picks.length||i>=O.emoji).map(i=>button(O.phrases[i],()=>{
+      if(!link||!rival)return;
+      link.send({t:'say',i});
+      bubble('.chat-me',i);
+      for(const b of keys)b.disabled=true;
+      setTimeout(()=>{for(const b of keys)b.disabled=false},1200);
+    }));
+    words.append(...keys.slice(0,picks.length));
+    marks.append(...keys.slice(picks.length));
+    box.append(lane,words,marks);
+    return box;
+  }
+  function bubble(who,i){
+    const spot=panel.querySelector(who);
+    if(!spot)return;
+    const words=node('b',O.phrases[i],i>=O.emoji?'chat-face':'');
+    spot.replaceChildren(words);
+    setTimeout(()=>words.remove(),5000);
+  }
+  function listen(i){
+    // A faulty or altered phone cannot flood the screen.
+    if(Date.now()-heardChat<700)return;
+    heardChat=Date.now();
+    bubble('.chat-foe',i);
   }
   function face(look,name,tag){
     const f=node('figure','','online-face');
@@ -502,8 +586,8 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     el.left=node('div','','online-portrait');
     el.right=node('div','','online-portrait');
     el.faces.append(el.left,left,el.count,right,el.right);
-    panel.append(el.faces,el.note,el.clock,el.question,el.choices,el.answer,el.press,el.next);
-    game={el,n:-1,phase:'',timer:setInterval(tick,40),over:false};
+    panel.append(el.faces,el.note,el.clock,el.question,el.choices,el.answer,el.press,el.next,chat([0,1,2,3,4,5,6,7]));
+    game={el,log:[],n:-1,phase:'',timer:setInterval(tick,40),over:false};
   }
   function pose(me,foe){
     game.el.left.replaceChildren(picture(mine(),me));
@@ -554,13 +638,11 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
     if(m.t==='q'){
       if(!game||game.over||!panel.contains(game.el.faces)){clearInterval(game?.timer);board()}
       const {el}=game;
-      Object.assign(game,{n:m.n,read:m.read,limit:m.limit,check:null,picked:-1});
+      Object.assign(game,{asked:m,n:m.n,read:m.read,limit:m.limit,check:null,picked:-1});
       again=[false,false];
       el.count.textContent=(m.n+1)+'/'+m.total;
       points(m.scores);
       prompt(m.prompt);
-      // Long questions and answers use the compact layout, so all four stay in view.
-      root.toggleAttribute('data-online-long',m.prompt.length>70||m.choices.some(c=>c.length>16));
       el.choices.replaceChildren(...m.choices.map((choice,i)=>{
         const b=button('',()=>choose(i),'choice');
         b.append(node('span','ABCD'[i],'letter'),node('span',choice));
@@ -598,6 +680,7 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
       window.duelAudio?.play(me?'buzz':'rival-buzz');
     }else if(m.t==='reveal'){
       const won=m.winner===side,lost=m.winner===1-side;
+      game.log.push({prompt:game.asked.prompt,answer:game.asked.choices[m.answer],picked:game.asked.choices[game.picked],note:m.note,won,lost});
       phase('reveal');
       draw(1);
       points(m.scores);
@@ -680,8 +763,22 @@ window.createOnlineMatch=({panel,page,node,button,find,player,save,catalog,deal}
       link?.send({t:'again'});
       rematch(side);
     },'primary online-main online-again');
-    panel.append(faces,banner,once,button('部屋を出る',leave,'online-main'));
+    panel.append(faces,banner,once,button('部屋を出る',leave,'online-main'),chat([2,3,5,6,7,8,9,1]),lookBack(game.log));
     window.duelAudio?.play(result==='loss'?'incorrect':'result');
+  }
+  function lookBack(log){
+    const box=node('details','','online-review');
+    const list=node('ol','');
+    for(const q of log){
+      const row=node('li','');
+      row.dataset.point=q.won?'me':q.lost?'foe':'none';
+      row.append(node('p',q.prompt.replace(/[【】]/g,'')),node('strong','正解　'+q.answer),
+        node('small',(q.won?'あなたに1点':q.lost?rival.name+'に1点':'両者得点なし')+(q.picked&&q.picked!==q.answer?'　あなたの答え：'+q.picked:'')));
+      if(q.note)row.append(node('small',q.note));
+      list.append(row);
+    }
+    box.append(node('summary','全'+log.length+'問をふりかえる'),list);
+    return box;
   }
   function rematch(who){
     if(!game?.over)return;

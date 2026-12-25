@@ -211,7 +211,7 @@ mark { background: transparent; color: var(--gold); font-weight: 900; text-decor
 }
 .show-logo, #title-screen, #notice { text-align: center; }
 .show-logo { margin: clamp(1rem, 5svh, 4rem) auto 0; color: var(--gold); }
-.show-logo p { font: 800 clamp(.68rem, 2vw, .96rem) system-ui; letter-spacing: .18em; }
+.show-logo p { font: 800 clamp(.75rem, 2vw, .96rem) system-ui; letter-spacing: .18em; }
 #title {
   font-size: clamp(2.9rem, 12vw, 6rem);
   line-height: 1.35;
@@ -330,7 +330,7 @@ mark { background: transparent; color: var(--gold); font-weight: 900; text-decor
 .mode-grid {margin:auto;max-width:39rem}
 .mode-grid #start,#quiz-mode {width:100%;margin:0;padding:.8rem .15rem;font-size:clamp(1.04rem,4.8vw,1.52rem);font-weight:900;color:#301b32;border-radius:1rem}
 #quiz-mode {background:linear-gradient(#b3f5ff,#77b3ff);border:2px solid #cbf7ff;box-shadow:0 .28rem #485cb6,0 .4rem 2rem #3975fd4a}
-.mode-grid small {display:block;font-weight:700;font-size:clamp(.68rem,2.65vw,.84rem)}
+.mode-grid small {display:block;font-weight:700;font-size:clamp(.75rem,2.65vw,.84rem)}
 .mode-grid span {display:flex;align-items:center;justify-content:center;gap:.3em}
 .mode-grid svg {width:1.16em;height:1.16em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 .mode-grid button {position:relative;isolation:isolate}
@@ -1080,7 +1080,7 @@ html:has(#lookback[open]) {overflow:hidden}
 .mc-option {min-width:0;font-size:clamp(.74rem,3.6vw,1rem);padding:.35rem .06rem .42rem;line-height:1.5;background:linear-gradient(#363464,#211b42);border:1px solid #aa98d273}
 .mc-option .mc-art {width:100%;max-width:6.4rem;margin:auto}
 .mc-option b,.mc-option small {display:block}
-#hub-content .mc-option small {font-size:clamp(.62rem,2.8vw,.8rem)}
+#hub-content .mc-option small {font-size:clamp(.72rem,2.8vw,.8rem)}
 .mc-option[aria-pressed=true] {border-color:var(--host-light);box-shadow:inset 0 0 0 1px var(--host-light),0 2px 14px #ab88ff40}
 #hub-content .mc-option[data-active=true] small {font-weight:800;color:#94ffe1}
 .mc-preview {display:grid;grid-template-columns:54% 46%;align-items:end;isolation:isolate;overflow:hidden;position:relative;border-radius:1.15rem;border:1px solid var(--host-light);background:radial-gradient(ellipse at 24% 66%,color-mix(in srgb,var(--host-light) 58%,#231c4b),transparent 57%),linear-gradient(128deg,#343078,#171431 74%);padding-top:.8rem}
@@ -1278,7 +1278,7 @@ html:has(#lookback[open]) {overflow:hidden}
 [data-online=match] .feedback p {margin:.3rem 0 0}
 .online-buzz {display:block;width:min(96%,24rem);min-height:max(5rem,22svh);margin:1rem auto;border:3px solid #ffe8a7;border-radius:2.7rem;background:linear-gradient(170deg,#ff9473,#ce244b 58%,#b21a4b);color:white;font-size:1.7rem;font-weight:900;letter-spacing:.06em;box-shadow:0 .38rem #7a1843,0 .48rem #ffc980,0 .5rem 1.6rem #fd385954;touch-action:manipulation}
 .online-buzz:disabled {opacity:.6;filter:saturate(.5)}
-@media (max-width:40rem) and (min-height:600px) {
+@media (max-width:40rem) {
   .duel[data-online=match] #hub-content {flex:1 0 auto;display:flex;flex-direction:column}
   .duel[data-online=match] #hub-content>* {width:100%}
   .duel[data-online=match] #hub-screen {margin-block:.4rem 0}
@@ -1294,11 +1294,105 @@ html:has(#lookback[open]) {overflow:hidden}
   [data-online=match] .online-question {min-height:0;margin:.35rem 0;padding:.5rem;font-size:1.02rem;line-height:1.4}
   [data-online=match] .choice {min-height:3.1rem;padding:.35rem .45rem;font-size:.92rem;line-height:1.3}
 }
-@media (max-width:40rem) and (min-height:600px) and (max-height:819px) {
-  .duel[data-online=match][data-online-long] #hub-screen {margin-block:0}
-  [data-online=match][data-online-long] .online-portrait svg {width:2.7rem;height:2.7rem}
-  [data-online=match][data-online-long] .online-player b {font-size:1.5rem}
-  [data-online=match][data-online-long] .online-note {margin:.25rem 0;font-size:.88rem}
-  [data-online=match][data-online-long] .online-question {min-height:0;margin:.35rem 0;padding:.5rem;font-size:1.02rem;line-height:1.4}
-  [data-online=match][data-online-long] .choice {min-height:3.1rem;padding:.35rem .45rem;font-size:.92rem;line-height:1.3}
+@media (max-width:40rem) and (min-height:600px) and (max-height:899px) {
+  .duel[data-online=match] #hub-screen {margin-block:0}
+  [data-online=match] .online-portrait svg {width:2.7rem;height:2.7rem}
+  [data-online=match] .online-player b {font-size:1.5rem}
+  [data-online=match] .online-note {margin:.25rem 0;font-size:.88rem}
+  [data-online=match] .online-question {min-height:0;margin:.35rem 0;padding:.5rem;font-size:1.02rem;line-height:1.4}
+  [data-online=match] .choice {min-height:3.1rem;padding:.35rem .45rem;font-size:.92rem;line-height:1.3}
 }
+
+/* Leaving a round, and comfortable touch areas for the small header controls */
+#leave {min-height:2.25rem;padding:.25rem .65rem;font-size:.88rem;white-space:nowrap}
+#sound,#leave,#lab-link {position:relative}
+#sound::after,#leave::after,#lab-link::after {content:'';position:absolute;inset:-.4rem -.2rem}
+#lab-link::after {inset:-.65rem -.3rem}
+summary {min-height:2.75rem;box-sizing:border-box;align-content:center}
+#hub-content>.online-review {max-width:34rem;margin:1rem auto;padding:.2rem .9rem;border:1px solid #9f8bff;border-radius:1rem;background:#1b1540;text-align:left}
+.online-review summary {cursor:pointer;color:var(--gold);font-weight:800;text-align:center}
+.online-review ol {margin:0;padding:0 0 .4rem 1.6rem}
+.online-review li {padding:.7rem 0;border-top:1px solid #a387ce45}
+.online-review li::marker {font-weight:800;color:#ffe081}
+.online-review p {margin:0 0 .25rem;text-align:left}
+.online-review small {display:block}
+.online-review [data-point=me] small:first-of-type {color:#abffdf}
+.online-review [data-point=foe] small:first-of-type {color:#ffbeda}
+
+/* Ready-made chat phrases in the space below a match on two phones */
+#hub-content>.online-chat {box-sizing:border-box;width:100%;max-width:34rem;margin:.9rem auto 0;padding:.4rem .5rem .5rem;border:1px solid #6d5bb8;border-radius:1rem;background:#15103acc}
+.chat-lane {display:flex;justify-content:space-between;gap:.5rem;min-height:1.9rem;margin-bottom:.35rem}
+.chat-lane b {display:block;padding:.2rem .7rem;border-radius:.9rem .9rem .9rem .2rem;background:#2f6fb8;color:white;font-size:.95rem;line-height:1.5rem;animation:chat-pop .2s ease-out}
+.chat-lane .chat-foe b {border-radius:.9rem .9rem .2rem .9rem;background:#a83767}
+.chat-keys {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+#hub-content .chat-keys button {min-width:0;min-height:2.75rem;margin:0;padding:.2rem 0;border-radius:.8rem;font-size:clamp(.75rem,3.5vw,.95rem);white-space:nowrap;touch-action:manipulation}
+@keyframes chat-pop {from {opacity:0;transform:translateY(.4rem)}}
+@media (prefers-reduced-motion:reduce) {.chat-lane b {animation:none}}
+@media (max-width:40rem) {
+  .duel[data-online=match] #hub-content>.online-chat {margin-top:auto;margin-bottom:.2rem}
+  .duel[data-online=match] #hub-content>.online-buzz:not([hidden])~.online-chat,
+  .duel[data-online=match] #hub-content>.online-main:not([hidden])~.online-chat {margin-top:.9rem}
+}
+/* The match gives its whole height to the game: the back button moves into the top row. */
+@media (max-width:40rem) {
+  .duel[data-online=match] #lab-link {display:none}
+  .duel[data-online=match] .top {padding-right:6rem;min-height:2.75rem}
+  .duel[data-online=match] #hub-back {position:absolute;top:max(.8rem,env(safe-area-inset-top));right:.8rem;margin:0;min-height:2.75rem;z-index:2}
+  .duel[data-online=match] #hub-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:22rem) {
+  #hub-content>.online-chat {padding-inline:.3rem}
+  .chat-keys {gap:.25rem}
+  #hub-content .chat-keys button {font-size:.72rem;letter-spacing:0}
+}
+@media (max-width:40rem) and (max-height:699px) {
+  [data-online=match] .chat-keys button {min-height:2.5rem!important}
+  [data-online=match] .chat-lane {min-height:1.6rem;margin-bottom:.25rem}
+  [data-online=match] .chat-lane b {padding-block:0}
+  .duel[data-online=match] #hub-content>.online-main {min-height:3rem;margin-block:.5rem .3rem}
+}
+@media (max-width:40rem) {
+  .duel[data-online=match] #hub-content {gap:0}
+  .duel[data-online=match] #hub-content>.online-note {margin-block:.4rem}
+  .duel[data-online=match] #hub-content>.online-question {margin-block:0 .6rem}
+  .duel[data-online=match] #hub-content>.choices {margin-block:0}
+  .duel[data-online=match] #hub-content>.feedback {margin-block:.6rem .5rem;padding-block:.5rem}
+}
+/* Taller phones give the spare height to the characters, question and answers. */
+@media (max-width:40rem) and (min-height:640px) and (max-height:899px) {
+  .duel[data-online=match] .online-portrait svg {width:clamp(2.7rem,calc(16svh - 3.7rem),5rem);height:clamp(2.7rem,calc(16svh - 3.7rem),5rem)}
+  .duel[data-online=match] .choice {min-height:8svh;font-size:clamp(.92rem,2.2svh,1.08rem)}
+  .duel[data-online=match] .online-question {font-size:clamp(1.02rem,2.6svh,1.3rem)}
+}
+@media (max-width:40rem) and (max-height:599px) {
+  #hub-content .online-buzz {min-height:max(4.4rem,15svh)}
+}
+@media (max-width:26rem) {.show-logo p {letter-spacing:.07em;white-space:nowrap}}
+
+/* Emoji keys share the chat space; short screens switch between the two sets. */
+.chat-lane {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.chat-me {justify-self:start}
+.chat-foe {grid-column:3;justify-self:end}
+.chat-lane .chat-face {font-size:1.4rem;padding-inline:.8rem}
+.chat-emoji {grid-template-columns:repeat(8,minmax(0,1fr));margin-top:.35rem}
+#hub-content .chat-emoji button {font-size:1.35rem;line-height:1}
+#hub-content .chat-swap {display:none;position:relative;min-height:1.6rem;margin:0;padding:0 .6rem;border-radius:.8rem;font-size:.75rem;white-space:nowrap}
+.chat-swap::after {content:'';position:absolute;inset:-.6rem 0 -.2rem}
+@media (max-width:40rem) and (max-height:799px) {
+  #hub-content .chat-swap {display:block}
+  .online-chat[data-set=words] .chat-emoji,.online-chat[data-set=emoji] .chat-words {display:none}
+  .chat-emoji {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
+  .chat-lane .chat-face {line-height:1.6rem;font-size:1.2rem}
+}
+
+/* Choosing who appears in a match on two phones */
+#hub-content .online-cast {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;width:100%;max-width:26rem;margin:1rem auto;padding:.3rem .9rem 0;overflow:hidden;text-align:left;background:linear-gradient(105deg,#3b2c78,#1f4b74);border-color:#ffe081}
+.online-cast svg {display:block;width:5.4rem;height:5rem}
+.online-cast span,.online-cast small,.online-cast strong {display:block}
+.online-cast strong {font-size:1.2rem;color:#ffe081}
+.cast-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.45rem}
+#hub-content .cast-pick {display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;margin:0;padding:.3rem 0 .35rem;border-radius:.9rem;background:radial-gradient(ellipse at 50% 100%,#51429c,#1d1747 75%)}
+#hub-content .cast-pick[aria-pressed=true] {border:2px solid #ffe081;background:radial-gradient(ellipse at 50% 100%,#a5672f,#2c1d4d 75%)}
+.cast-pick svg {display:block;width:100%;height:4.8rem}
+.cast-pick strong {font-size:.8rem;white-space:nowrap}
+.cast-pick small {font-size:.72rem}

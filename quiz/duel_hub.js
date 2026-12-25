@@ -31,7 +31,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
     return b;
   };
   const buzz=window.createBuzzMatch({mode:()=>mode,player:()=>player,panel,page,node,button,find,modes,
-    select:()=>mode==='study'?openCatalog():genres()});
+    select:()=>mode==='study'?openCatalog():genres(),friend:goBack=>online.entry(goBack)});
   const online=window.createOnlineMatch({panel,page,node,button,find,player:()=>player,save,catalog:()=>catalog,deal});
   const adventure=window.createAdventure({buzz,mode:()=>mode,player:()=>player,catalog:()=>catalog,
     panel,node,button,page,modes,launch,find,save});

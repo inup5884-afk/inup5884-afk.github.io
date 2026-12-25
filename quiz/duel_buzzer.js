@@ -46,7 +46,7 @@
   window.quizSprint={rivals,plan,outcome,tally,splits,log};
 })();
 
-window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select})=>{
+window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,friend})=>{
   const R=window.quizSprint;
   const $=id=>document.getElementById(id);
   const root=document.querySelector('.duel');
@@ -116,7 +116,7 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select})=
       rules.append(node('li',line));
     }
     panel.append(node('p','全20問　対戦相手を選ぼう'),lineup,speech,go,
-      tip,rules,
+      tip,friend(()=>menu()),rules,
       node('small',mode()==='study'?'後攻でも正解は学習記録と賞金に反映されます。':'雑学は対戦記録だけ。景品とコインは勉強モードへ。'));
   }
   function stop(){

@@ -34,8 +34,14 @@
   }});
 
   const show=window.createQuizShow(hub);
+  const trail=window.createQuizTrail({screen:()=>root.dataset.screen,arrive:()=>hub.arrive(),back(){
+    const album=byId('lookback');
+    if(album.open)album.close();
+    else ({question:leave,catalog:hub.catalogBack,hub:()=>byId('hub-back').click(),result:hub.another})[root.dataset.screen]?.();
+  }});
   const lookback=window.quizLookback.create({retry:index=>startPractice(index)});
   let pending=false;
+  let kept=false;
   function react(event,silent=false) {
     const result=event==='result'&&hub.buzz.active()?window.quizSprint.tally(answers).result:null;
     if(!silent)window.duelAudio?.play(result==='loss'?'incorrect':event);
@@ -69,6 +75,8 @@
     byId('profile').hidden = screen !== 'title';
     byId('counter').hidden = screen !== 'question';
     byId('lab-link').hidden = screen === 'question';
+    byId('leave').hidden = screen !== 'question';
+    trail.sync();
   }
 
   const search = byId('search');
@@ -279,6 +287,7 @@
       if(!round.length||(!custom&&round.length!==ROUND_SIZE))throw new Error('問題が足りません');
       root.inert=false;
       answers = restored?.answers||[];
+      kept=!!restored;
       if(restored)show.restore(restored.used);
       practice=null;
       unresolved=[];
@@ -421,8 +430,8 @@
     next.textContent = answers.length === round.length ? (practice?'本番の結果に戻る':'結果を見る') : '次の問題へ';
     next.hidden = false;
     if(!practice){
-      const saved=hub.checkpoint(currentFile,byId('result-pack').textContent,round,answers,show.used());
-      byId('save-break').hidden=!saved||answers.length===round.length;
+      kept=hub.checkpoint(currentFile,byId('result-pack').textContent,round,answers,show.used());
+      byId('save-break').hidden=!kept||answers.length===round.length;
     }
     paintProgress();
     next.focus();
@@ -458,6 +467,20 @@
     setScreen('question');
     showQuestion();
   }
+
+  // Stop at any moment. A solo round continues later from its last answer; other rounds ask first.
+  function leave(){
+    if(root.dataset.screen!=='question'||pending)return;
+    if(practice)return finishPractice();
+    if(answers.length&&!kept&&!window.confirm('ここでやめますか？ この対決の答えは記録されません。'))return;
+    const resume=kept&&answers.length>0;
+    show.reset();
+    delete root.dataset.judgement;
+    if(!resume)return hub.another();
+    hub.modes();
+    document.querySelector('.resume-game')?.focus({preventScroll:true});
+  }
+  byId('leave').onclick=leave;
 
   function finishPractice(){
     hub.practiceFinished(answers,currentFile);
@@ -578,11 +601,7 @@
     else showResults();
   });
   byId('replay').addEventListener('click',()=>beginRound());
-  byId('save-break').onclick=()=>{
-    if(byId('save-break').hidden||next.hidden||root.dataset.screen!=='question')return;
-    hub.modes();
-    document.querySelector('.resume-game')?.focus({preventScroll:true});
-  };
+  byId('save-break').onclick=leave;
   byId('back').addEventListener('click', () => {
     status.textContent = '';
     hub.home();
