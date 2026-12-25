@@ -8,6 +8,22 @@
     {id:'shion',standIn:'luna',speed:'はやい',accuracy:.9,delay:600,wear:9,
       line:'一瞬の差で決まるよ。指の準備はいい？',win:'こんなに速い人がいたんだ。もう一回！',lose:'速さには自信あり。今度は全問正解を競おうよ。'}
   ];
+  // More opponents. The three rivals above also open the hidden routes; these do not.
+  const guests=[
+    {id:'aqua',speed:'ゆっくり',accuracy:.34,delay:3500,wear:2,
+      line:'深呼吸してから始めよう。まちがえても、また浮かんでくればいいよ。',win:'すいすい進むね。見ていて気持ちよかった！',lose:'今日は波に乗れたみたい。もう一回、泳いでみる？'},
+    {id:'fiona',speed:'ゆっくり',accuracy:.82,delay:4800,wear:5,
+      line:'急がなくていいの。最後まで読めば、答えは見つかるよ。',win:'読み終わる前に押すなんて、すごい！',lose:'ゆっくりでも、ちゃんと届いたよ。'},
+    {id:'kyle',speed:'ふつう',accuracy:.56,delay:1500,wear:8,
+      line:'ひらめいたら押す。考えるのは、そのあとかな。',win:'きれいに決めたね。拍手を送るよ。',lose:'今夜はひらめきが味方してくれたよ。'},
+    {id:'celine',speed:'ふつう',accuracy:.86,delay:2700,wear:8,
+      line:'答えが見えてから押すことにしているの。見落としはないよ。',win:'私より先に見つけるなんて。きらきらしてる！',lose:'あわてなければ、答えは逃げないよ。'},
+    {id:'gai',speed:'はやい',accuracy:.45,delay:300,wear:4,
+      line:'まず押す！　答えは押してから考えるぞ！',win:'くっそー、押すのは早かったのに！',lose:'勢いで勝ったぞ！　次も全力で来い！'},
+    {id:'ryu',speed:'はやい',accuracy:.95,delay:900,wear:7,
+      line:'一問も落とすつもりはない。本気で来てほしい。',win:'見事だ。その一押し、覚えておく。',lose:'まだ先がある。また挑んでくれ。'}
+  ].map(r=>({standIn:'luna',...r}));
+  const grade=r=>({speed:r.delay>=3500?1:r.delay>=1200?2:3,accuracy:r.accuracy<.6?1:r.accuracy<.8?2:3});
   function plan(level,size,picture,random=Math.random){
     const read=Math.max(1000,Math.min(6500,size*92))+(picture?900:0);
     const wait=Math.round(level.delay*(.8+.4*random()));
@@ -43,7 +59,7 @@
     record.last=score.result;
     return score;
   }
-  window.quizSprint={rivals,plan,outcome,tally,splits,log};
+  window.quizSprint={rivals,guests,grade,plan,outcome,tally,splits,log};
 })();
 
 window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,friend})=>{
@@ -57,9 +73,12 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,fr
   const seconds=ms=>ms<5?'0.01秒未満':(ms/1000).toFixed(2)+'秒';
   let npc=null,round=null,raf=0;
   let menuBack=modes;
-  const roster=()=>R.rivals.map(r=>({...r,slot:r.id,...find(r.id===player().eq.キャラ?r.standIn:r.id)}));
+  const cards=list=>list.map(r=>({...r,slot:r.id,...find(r.id===player().eq.キャラ?r.standIn:r.id)}));
+  const roster=()=>cards(R.rivals);
+  // One row for each speed, starting with the rival who opens hidden routes.
+  const everyone=()=>cards(R.rivals.flatMap(r=>[r,...R.guests.filter(g=>g.speed===r.speed)]));
   function contestant(id){
-    const preset=roster().find(c=>c.slot===id);
+    const preset=everyone().find(c=>c.slot===id);
     if(preset)return preset;
     const actor=find(id===player().eq.キャラ?(id==='luna'?'girl':'luna'):id);
     return {...R.rivals[1],...actor,slot:id};
@@ -75,8 +94,9 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,fr
     reset();
     menuBack=back;
     page('早押し対決',back);
-    const cast=roster();
-    let pick=cast.find(c=>c.slot===selected)||cast[1];
+    const cast=everyone();
+    const beaten=slot=>player().journey.sprints?.[mode()]?.[slot]?.wins>0;
+    let pick=cast.find(c=>c.slot===selected)||cast.find(c=>c.slot===R.rivals[1].id);
     const lineup=node('div','','buzz-lineup');
     const speech=node('div','','buzz-line');
     const tip=node('p','','race-story-tip');
@@ -89,9 +109,20 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,fr
       for(const b of lineup.children)b.setAttribute('aria-pressed',String(b.dataset.npc===actor.id));
       const record=player().journey.sprints?.[mode()]?.[actor.slot];
       const volumes=window.quizRoutes.books[mode()].worlds.flatMap((w,i)=>w.side.rival===actor.slot?[i+1]:[]);
+      tip.hidden=!volumes.length;
       tip.textContent=(record?.wins?'✓ 勝利済み　':'勝つと先行解放　')+'第'+volumes.join('・')+'巻の隠しルート';
+      const stars=R.grade(actor);
+      const skill=node('span','','buzz-skill');
+      for(const [label,n] of [['速さ',stars.speed],['正確さ',stars.accuracy]]){
+        const cell=node('span',label+' ');
+        const mark=node('b','★'.repeat(n)+'☆'.repeat(3-n));
+        mark.setAttribute('role','img');
+        mark.setAttribute('aria-label','3段階の'+n);
+        cell.append(mark);
+        skill.append(cell);
+      }
       const text=record?.last==='win'?'前は負けたけど、今日はどうかな？':actor.line;
-      speech.replaceChildren(node('strong',actor.name+'「'+text+'」'),node('small',
+      speech.replaceChildren(skill,node('strong',actor.name+'「'+text+'」'),node('small',
         record?record.games+'戦 '+record.wins+'勝 '+record.draws+'分け　ベスト '+record.best+'点':'まだ対戦していません'));
       if(record?.fastest!=null)speech.append(node('small','正解した最速の先押し　'+seconds(record.fastest)));
       go.textContent=mode()==='study'?'教材を選ぶ　›':'ジャンルを選ぶ　›';
@@ -99,7 +130,7 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,fr
     for(const r of cast){
       const card=button('',()=>change(r),'buzz-card');
       card.dataset.npc=r.id;
-      const win=player().journey.sprints?.[mode()]?.[r.slot]?.wins>0;
+      const win=beaten(r.slot);
       card.append(node('small',r.speed),window.quizPortrait(r.id,r.wear,'','ready'),node('strong',r.name));
       if(win){
         const badge=node('span','✓','rival-won');
@@ -115,7 +146,7 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,fr
       '両方正解なら先押しに1点。先押しが外せば後攻にチャンス！']){
       rules.append(node('li',line));
     }
-    panel.append(node('p','全20問　対戦相手を選ぼう'),lineup,speech,go,
+    panel.append(node('p','全20問　勝った相手 '+cast.filter(c=>beaten(c.slot)).length+' / '+cast.length+'人'),lineup,speech,go,
       tip,friend(()=>menu()),rules,
       node('small',mode()==='study'?'後攻でも正解は学習記録と賞金に反映されます。':'雑学は対戦記録だけ。景品とコインは勉強モードへ。'));
   }
@@ -355,5 +386,5 @@ window.createBuzzMatch=({mode,player,panel,page,node,button,find,modes,select,fr
     const outcome=R.tally(answers).result;
     pose(outcome==='loss'?'correct':outcome==='win'?'incorrect':'ready');
   }
-  return {entry,menu,contestant,roster,stage,active:()=>!!npc,actor:()=>npc,reset,begin,answer,key,reveal,clear,finish,resultPose};
+  return {entry,menu,contestant,roster,everyone,stage,active:()=>!!npc,actor:()=>npc,reset,begin,answer,key,reveal,clear,finish,resultPose};
 };

@@ -95,7 +95,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
       const data=chapterData(i);
       if((data[4]||data[1])!==file||(slot&&slot!==rivals[mode][i]))return false;
       chapter=i;
-    }else if(slot&&!buzz.roster().some(r=>r.slot===slot))return false;
+    }else if(slot&&!buzz.everyone().some(r=>r.slot===slot))return false;
     if(slot)buzz.stage(slot);
     return true;
   }
