@@ -178,6 +178,7 @@ window.createQuizHub = ({setScreen,openCatalog,launch,react,deal}) => {
     window.speechSynthesis?.cancel();
     setScreen('hub');
     react('title');
+    delete root.dataset.daily;
     panel.replaceChildren();
     $('hub-title').textContent=title;
     $('hub-back').onclick=back;

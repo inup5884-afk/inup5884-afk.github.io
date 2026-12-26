@@ -1456,3 +1456,18 @@ summary {min-height:2.75rem;box-sizing:border-box;align-content:center}
   .duel[data-daily=ask] .choices {flex:2 0 auto;max-height:17rem;grid-auto-rows:1fr}
   .duel[data-daily=ask] #hub-content>.online-main {margin-top:auto;margin-bottom:.4rem}
 }
+
+.answer-note {white-space:pre-line}
+/* Tablets held upright: larger text and answers instead of an empty lower half. */
+@media (min-width:44rem) and (min-height:56rem) and (orientation:portrait) {
+  html:has(.duel:is([data-screen=question],[data-screen=hub][data-daily])),
+  html:has(.duel[data-screen=hub] #hub-content>.genre-grid),
+  html:has(.duel[data-screen=hub] #hub-content>.tiles>.story-link) {font-size:clamp(100%,1.8vh,130%)}
+  :is([data-screen=question],[data-daily=ask]) .choice {min-height:max(4.5rem,8.5vh);font-size:1.15rem}
+  [data-screen=question] #question,[data-daily=ask] #hub-content>.question {display:grid;align-content:center;min-height:13vh}
+  [data-screen=question] #question:has(.question-figure),[data-daily=ask] #hub-content>.question:has(.question-figure) {display:block}
+  .duel[data-daily] #hub-content>:is(.daily-top,.daily-score,.daily-week,.daily-family,.online-review) {max-width:none}
+  #buzz-button {min-height:26vh;width:min(88%,32rem);font-size:2.2rem}
+  #hub-content .genre-grid .genre {min-height:13.5vh}
+  #hub-content>.tiles>:is(.story-link,.free-link) {min-height:13vh}
+}

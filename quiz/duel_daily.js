@@ -163,7 +163,9 @@ window.createQuizDaily=({panel,page,node,button,home,player,players,save,named,t
       dots.replaceWith(marks);
       note.textContent=ok?'正解！':'ざんねん！';
       reply.append(node('strong','正解は「'+q.answer+'」'));
+      const about=window.quizDeck.about(q,value);
       if(q.explanation)reply.append(node('p',q.explanation));
+      if(about)reply.append(node('p',about,'answer-note'));
       source(reply,q);
       reply.hidden=next.hidden=false;
       window.duelAudio?.play(ok?'correct':'incorrect');
@@ -225,7 +227,9 @@ window.createQuizDaily=({panel,page,node,button,home,player,players,save,named,t
         row.dataset.point=log.marks[i]?'me':'foe';
         row.append(prompt(node('p',''),q),node('strong','正解　'+q.answer),
           node('small',log.marks[i]?'○ 正解':'× あなたの答え：'+log.picks[i]));
+        const about=window.quizDeck.about(q,log.picks[i]);
         if(q.explanation)row.append(node('small',q.explanation));
+        if(about)row.append(node('small',about,'answer-note'));
         source(row,q);
         list.append(row);
       });

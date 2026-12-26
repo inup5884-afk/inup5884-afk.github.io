@@ -2,7 +2,8 @@
 (() => {
   function add(genre, sets){
     sets.forEach(([forward,backward,entries],set)=>{
-      const pairs=entries.split(' ').map(s=>s.replaceAll('_',' ').split('/'));
+      // Units such as m/s contain a slash themselves, so only the last one separates the pair.
+      const pairs=entries.split(' ').map(s=>s.replaceAll('_',' ').split(/\/(?=[^/]*$)/));
       for(const direction of [0,1]){
         const rows=pairs.map(pair=>[pair[direction],pair[1-direction]].join('='));
         window.quizTrivia[genre].push([direction?backward:forward,rows.join('|'),{

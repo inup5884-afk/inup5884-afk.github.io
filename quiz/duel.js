@@ -423,7 +423,7 @@
     show.reveal(correct,answers);
     hub.hostComment(correct,answers.length,!!question.explanation);
     if(race)hub.buzz.reveal(answers);
-    byId('explanation').textContent = [question.author?'出題者　'+question.author:'',question.explanation].filter(Boolean).join('　');
+    byId('explanation').textContent = [question.author?'出題者　'+question.author:'',question.explanation,window.quizDeck.about(question,chosen.value)].filter(Boolean).join('\n');
     sourceLink(byId('explanation'),question);
     byId('feedback').hidden = false;
     confirm.hidden = true;
@@ -553,9 +553,11 @@
           (race.point==='none'?'両者得点なし':(race.point==='player'?'あなた':other)+'に1点');
         row.append(info);
       }
-      if (question.explanation) {
+      const note=[question.explanation,window.quizDeck.about(question,chosen.value)].filter(Boolean).join('\n');
+      if (note) {
         const explanation = document.createElement('p');
-        explanation.textContent = question.explanation;
+        explanation.className = 'answer-note';
+        explanation.textContent = note;
         row.append(explanation);
       }
       sourceLink(row,question);
