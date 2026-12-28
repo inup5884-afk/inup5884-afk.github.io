@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 125,
+  "generation": 126,
   "apps": [
     {
       "id": "auto_a9a8b65833ab5b82f823",
@@ -9,8 +9,8 @@
       "category": "play",
       "description": "選んだ道から、本当の自分が見えてくる",
       "icon": "/test/seven-days-island/icon-192.png",
-      "version": "1.4.0",
-      "day": "2026-12-26"
+      "version": "1.5.0",
+      "day": "2026-12-28"
     },
     {
       "id": "auto_874f9289edf1ce3ca98d",
@@ -31,10 +31,10 @@
       "revision": "2f919c28186bf53d382331c5"
     },
     "auto_a9a8b65833ab5b82f823": {
-      "version": "1.4.0",
-      "day": "2026-12-26",
-      "updated": 1798282011000,
-      "revision": "ede7c3449671f3c934581e6a"
+      "version": "1.5.0",
+      "day": "2026-12-28",
+      "updated": 1798428883000,
+      "revision": "fff4d5986f96a3f8b3ca6e54"
     },
     "beat": {
       "version": "1.0.0",
