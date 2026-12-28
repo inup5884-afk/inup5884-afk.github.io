@@ -384,3 +384,11 @@ Honda CIVIC SiR (E-EF9) front.jpg — Tokumeigakarinoaoshima (CC BY-SA 4.0)
 https://commons.wikimedia.org/wiki/File:Honda_CIVIC_SiR_(E-EF9)_front.jpg
 Honda CIVIC SiR (E-EF9) rear.jpg — Tokumeigakarinoaoshima (CC BY-SA 4.0)
 https://commons.wikimedia.org/wiki/File:Honda_CIVIC_SiR_(E-EF9)_rear.jpg
+
+IMPORT car bodies / cars/*
+Mint free 3D models (CC0 1.0), converted for this game
+TAMAKI 2000 — https://mint.gg/free-3d-models/1970s-japanese-coupe
+KUSABI 84 — https://mint.gg/free-3d-models/1980s-wedge-sports-car
+ASAGIRI GT — https://mint.gg/free-3d-models/gt-race-car
+KUROGANE R — https://mint.gg/free-3d-models/track-only-hypercar
+YAKO 29 — https://mint.gg/free-3d-models/cyberpunk-sports-car
