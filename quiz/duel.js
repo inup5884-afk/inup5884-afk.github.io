@@ -341,7 +341,9 @@
     react('question');
     selected = null;
     currentChoices = shuffle(question.choices);
-    byId('counter').textContent = `第${answers.length + 1}問 / 全${round.length}問`;
+    const total=document.createElement('span');
+    total.textContent=` / 全${round.length}問`;
+    byId('counter').replaceChildren(`第${answers.length + 1}問`,total);
     byId('feedback').hidden = true;
     next.hidden = true;
     confirm.hidden = false;

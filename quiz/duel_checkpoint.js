@@ -32,7 +32,11 @@ window.quizCheckpoint=(()=>{
         const choices=[q.answer,...indices.map(i=>list[i])].map(value=>({value,display:value}));
         q={...q,choices};
       }
-      check(signature(q)===stamp);
+      if(signature(q)!==stamp){
+        // Saved before this question received its own fourth choice.
+        q={...q,choices:q.choices.map(c=>c.value==='__extra__'?{...c,display:'どれにも当てはまらない'}:c)};
+        check(signature(q)===stamp);
+      }
       return q;
     });
     const answers=history.map(([me,cpu,first,letter,ms],i)=>{

@@ -1471,3 +1471,30 @@ summary {min-height:2.75rem;box-sizing:border-box;align-content:center}
   #hub-content .genre-grid .genre {min-height:13.5vh}
   #hub-content>.tiles>:is(.story-link,.free-link) {min-height:13vh}
 }
+
+/* Phones: one header row, so the game gets the height a second row used to take. */
+@media (max-width:40rem) {
+  .duel[data-screen=question] .top {flex-wrap:nowrap;gap:.5rem}
+  .duel[data-screen=question] .brand {display:none}
+  .duel[data-screen=question] #sound {flex:none;white-space:nowrap}
+  .duel[data-screen=question] #counter {flex:1 1 auto;min-width:0;display:flex;justify-content:center;white-space:pre}
+  .duel[data-screen=question] #counter::before {content:attr(data-name);min-width:0;margin-right:.6em;overflow:hidden;text-overflow:ellipsis}
+  .duel[data-screen=question] #leave {flex:none}
+  .duel[data-screen=title] .top:has(a:not(:empty)) {flex-wrap:nowrap}
+  .duel[data-screen=title] .top:has(a:not(:empty)) .brand {display:none}
+  .duel[data-screen=title] #lab-link {order:-1;margin-right:auto;white-space:nowrap;font-size:.88rem}
+  .duel[data-screen=title] .top:has(a:not(:empty)) #profile {max-width:none}
+  #result-screen .actions {display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  #result-screen .actions button {width:100%;margin:0}
+  #result-screen .actions #replay {grid-column:1/-1}
+}
+@media (max-width:23rem) {.duel[data-screen=question] #counter span {display:none}}
+/* Eight seconds to answer: keep all four choices on screen, with the pass button below them. */
+@media (max-width:40rem) {
+  [data-buzz=first] #question-screen {display:flex;flex-direction:column}
+  [data-buzz=first] #question-screen>* {width:100%}
+  [data-buzz=first] #buzz-controls {order:1;margin-top:.8rem}
+}
+@media (max-width:40rem) and (max-height:44rem) {
+  [data-buzz] .portrait {height:5rem}
+}
