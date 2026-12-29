@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.21.0</title>
-    <link rel="preload" as="script" href="data/walk-23f326a909.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.22.0</title>
+    <link rel="preload" as="script" href="data/walk-fd8e0631fb.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -1297,22 +1297,31 @@
     font-size: 14px;
   }
   .bookLinks {
-    grid-template-columns: repeat(3, auto);
+    grid-template-columns: 7fr 5fr 7fr;
     justify-content: space-between;
     gap: 4px;
   }
   #panel[data-kind="book"] .bookLinks button:not(#close) {
-    gap: 6px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap: 2px;
     padding: 0;
-    min-height: 42px;
+    min-height: 46px;
     font-size: 13px;
+    line-height:1.35;
   }
   .bookLinks svg:last-child {
     display: none;
   }
   .bookLinks button svg:first-child {
     max-width: 18px;
+    height:18px;
   }
+}
+@media (max-width: 365px) {
+  .bookLinks .bookExtra{display:none}
+  .bookLinks{grid-template-columns:repeat(3,1fr)}
 }
 #panel #close:focus-visible {
   outline: 2px solid #57887f;
@@ -1964,6 +1973,18 @@
 .huntMemory small {display:block;font-size:13px;line-height:1.5}
 .huntMemory small span:first-child {color:#126861}
 .huntMemory small span:last-child {color:#99430a}
+.huntPaths {grid-column:1/-1;text-align:center}
+.huntPaths > div {display:flex;gap:5px;justify-content:center;margin:6px auto}
+#panel .huntPaths button[data-route] {padding:5px 8px; min-height:38px; font-size:14px; flex:1 1 0; max-width:114px}
+.huntPaths em {font-style:normal; white-space:nowrap}
+#panel .huntMemory .huntPaths svg {width:min(100%,365px);max-width:none;margin:0 auto 6px}
+.huntPaths[data-route="real"] .trial, .huntPaths[data-route="trial"] .real {display:none}
+@media (min-width:510px) and (max-height:540px) and (orientation:landscape) {
+  .huntPaths {display:grid;grid-template-columns:1fr minmax(216px,1fr);column-gap:9px;align-items:center}
+  .huntPaths > div {width:100%}
+  #panel .huntMemory .huntPaths svg {grid-column:1;grid-row:1/6; max-height:44dvh;margin:0 auto}
+  #panel .huntMemory .huntPaths small {font-size:12px;line-height:1.4}
+}
 @media (max-width:460px) {
   .huntMemory {grid-template-columns:100%;text-align:center}
   #panel .huntMemory svg {max-width:240px;justify-self:center}
@@ -1989,6 +2010,9 @@ body[data-controls] #modal:not([hidden]) #panel:is([data-kind="menu"],[data-kind
   border-radius: 1em;
 }
 body[data-controls="pad"] { --input-help: "右手のボタン　下で決定　右で戻る" }
+body[data-controls="pad"] #panel[data-kind="tailor"]:has(.stSew) { --input-help: "十字キー・左スティックで針を動かす" }
+body[data-controls="keys"] #panel[data-kind="tailor"]:has(.stSew) { --input-help: "← → で針を動かす　Escで戻る" }
+body[data-controls="touch"] #panel[data-kind="tailor"]:has(.stSew) { --input-help: "布をなぞるか、左右のボタンを長押し" }
 body[data-controls="keys"] { --input-help: "Tabで選択　Enterで決定　Escで戻る" }
 body[data-controls="touch"] { --input-help: "タップで決定　×で戻る" }
 body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻る" }
@@ -2940,6 +2964,19 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
 #cameraTop {
   top: var(--top);
 }
+#finder.padExposure #cameraTop { visibility:hidden }
+#finder #padExposure {
+  position:absolute; top:var(--top); left:50%; transform:translateX(-50%);
+  max-width:96vw; width:max-content; padding:8px 12px; border-radius:20px;
+  background:var(--dark); color:var(--gold); font-size:13px; font-weight:bold;
+  text-align:center; line-height:1.4;
+}
+body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
+  content:"上で設定"; display:block; font-size:11px; line-height:1;
+}
+@media (max-height:480px) and (orientation:landscape) {
+  #finder #padExposure { top:4px; font-size:12px; width:min(286px,70vw); padding:8px 4px }
+}
 #finder #endFinder {
   font-size: 22px;
   width: 38px;
@@ -3690,7 +3727,7 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
 #panel .album .albumGrid button{position:relative;display:block;margin:0;padding:5px 5px 7px;border-radius:5px;background:#fffdf6;color:#6d4a36;box-shadow:0 2px 6px #5b3a2233}
 .album .albumGrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
 .album .albumGrid small{display:block;margin-top:5px;font-size:10.5px;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.album .albumGrid i{position:absolute;top:9px;right:9px;min-width:22px;border-radius:11px;background:#d8623f;color:#fff;font-size:11px;font-style:normal;line-height:22px;text-align:center}
+.album .albumGrid i{position:absolute;top:9px;right:9px;min-width:22px;padding:0 5px;border-radius:11px;background:#a4472d;color:#fff;font-size:11px;font-style:normal;line-height:22px;text-align:center}
 #panel .album .sharedPrint img{height:auto;max-height:46dvh}
 
 #loc[data-hour]::before {
@@ -4187,7 +4224,7 @@ body[data-controls="pad"] #angling[data-stage=bite]::after { content:"右の下�
 body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-pull=loose])::after { content:"右の下を長押しで巻く" }
 body[data-controls="pad"] #angling[data-pull=run][data-stage=fight]:has(#rodL.best:not([hidden]))::after { content:"左スティックを左へ" }
 body[data-controls="pad"] #angling[data-pull=run][data-stage=fight]:has(#rodR.best:not([hidden]))::after { content:"左スティックを右へ" }
-body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikName):focus {
+body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikName,#miseName):focus {
   outline: 3px solid #14655d!important;
   outline-offset: -4px!important;
   box-shadow: inset 0 0 0 5px #fff5bd!important;
@@ -4320,9 +4357,9 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
-@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-6a4f965adf.woff2) format("woff2")}
-@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-de6bcb7170.woff2) format("woff2")}
-@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-5d00a53c16.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-84aaadae04.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-f91ff64b0c.woff2) format("woff2")}
+@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-8b9e955ae7.woff2) format("woff2")}
 :root{
   --ink:#54392f;--soft:#80604f;--paper:#fffdf7;--teal:#2f7f86;--border:#fff;
   --line:#6b483a;
@@ -5070,6 +5107,14 @@ body.rpg #interact{display:none!important}
 @media (prefers-reduced-motion:reduce){.rpgBattle.shake .sheet,.rpgBattle .cmds .glow,.rpgBattle .tag em .r{animation:none}}
 /* たんけん手帳とお店 */
 #panel[data-kind=rpg]{--a:#d9b48a;--b:#f8ead6;--edge:#b98a5c;--cloth:repeating-linear-gradient(45deg,#fff3 0 8px,#fff0 8px 16px)}
+#panel .dreamTrail {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:#473b63;color:#fff7e3;border-radius:17px 19px 14px 20px;
+  padding:10px 11px 4px;gap:2px 6px;line-height:1.5
+}
+#panel .dreamTrail span{font-size:13px;color:#ffe49a;white-space:nowrap}
+#panel .dreamTrail svg{display:block;width:100%;height:auto}
+#panel[data-kind=rpg] .dreamTrail + button.strong:not(#close){--f:#ffd986;--g:#c59550}
 #panel .rpgHead{margin:2px 0 10px;text-align:center;font-size:15px;font-weight:700}
 #panel .rpgTabs{display:flex;gap:7px;margin:0 0 14px}
 #panel .rpgTabs button{flex:1 1 auto;min-width:0;min-height:44px;padding:5px 2px;font-size:13px;white-space:nowrap}
@@ -5110,7 +5155,12 @@ body.fukai #bookBtn .count{display:none}
 #panel .dreamPair small{font-size:12px}
 #panel .dreamPair button.strong{margin-top:auto}
 #panel .dreamPair button.lampStep:not(#close){display:block;padding:4px 0;font-size:13px;line-height:1.3;box-shadow:none;border:1px solid #ab9280}
-#panel .dreamTargets.guardTrial{grid-template-columns:repeat(3,1fr)}
+#panel .dreamTargets.guardTrial{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+#panel .guardTiming{width:100%;margin:0 0 12px;border-collapse:collapse;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+#panel .guardTiming caption{text-align:left;font-weight:700;margin:0 0 6px}
+#panel .guardTiming th,#panel .guardTiming td{padding:5px 4px;border-bottom:1px solid var(--milk2)}
+#panel .guardTiming th:first-child{text-align:left}
+#panel .guardTiming .recorded{background:#66518b;color:white}
 #panel .dreamPair button.lampStep[aria-pressed=true]:not(#close){background:#ffe2a1;border-color:#a36a22;color:#503413}
 #panel .dreamPair .lampStep small{display:block;font-size:11px}
 
@@ -5131,6 +5181,17 @@ body.fukai #bookBtn .count{display:none}
   .rpgBattle .threeStars .tag{width:min(128px,calc(17.3vw - 10px))}
   .rpgBattle .threeStars .tag b{font-size:clamp(10px,1.7vw,12px)}
 }
+@media (max-width:360px),(max-height:560px) and (orientation:landscape) and (max-width:640px){
+  .rpgBattle .threeStars .tag b{padding-inline:1px;letter-spacing:-.05em;line-height:1.3}
+  .rpgBattle .threeStars .tag b span{min-width:1.3em;margin:0 1px 0 0}
+  .rpgBattle .threeStars .tag em{gap:2px}
+  .rpgBattle .threeStars .tag em small{padding-inline:1px;letter-spacing:-.03em}
+  .rpgBattle .threeStars .tag em .p{padding-inline:1px;gap:1px}
+  .rpgBattle .threeStars .tag em s{width:5px;height:5px}
+  .rpgBattle .threeStars~.sheet .who b{font-size:12px}
+  .rpgBattle .threeStars~.sheet .who b small{margin-left:3px}
+  .rpgBattle .threeStars~.sheet .who b .up{padding-inline:2px}
+}
 .rpgBattle .battleModes:not([hidden]){display:grid;width:92px;gap:7px;grid-template-rows:43px 44px}
 .rpgBattle .battleModes button{height:100%;min-height:0;padding:0 2px;border:0;line-height:1.25;font-size:11px;font-weight:700;pointer-events:auto;border-radius:14px}
 .rpgBattle .battleModes button b{font-size:13px;margin:0}
@@ -5145,7 +5206,7 @@ body.fukai #bookBtn .count{display:none}
 @media (max-height:500px){.rpgBattle .cmds.practice{grid-template-columns:repeat(3,1fr);gap:6px}.rpgBattle .cmds.practice button{font-size:12px;min-height:40px;padding:3px}.rpgBattle .cmds.practice .back:nth-child(5){grid-column:auto}}
 @media (max-height:610px){
   .rpgBattle .threeStars~.sheet .cmds.practice{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:0}
-  .rpgBattle .threeStars~.sheet .cmds.practice button{font-size:clamp(11px,2vw,13px);min-height:43px;padding:3px 1px}
+  .rpgBattle .threeStars~.sheet .cmds.practice button{font-size:clamp(11px,1.9vw,13px);min-height:43px;padding:3px 1px;letter-spacing:-.03em;text-wrap:balance}
   .rpgBattle .threeStars~.sheet .cmds.practice .back:nth-child(5){grid-column:auto}
   .rpgBattle .threeStars~.sheet:has(.practice) .say{height:auto;min-height:70px;font-size:12px;padding:10px 12px}
   .rpgBattle .threeStars~.sheet:has(.practice) .who>div{padding:3px 8px;gap:0 4px}
@@ -5367,6 +5428,8 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 .fd .fdFish>span{font-size:12px}
 .fd .fdOwn{display:grid;grid-template-columns:3.2em 44px 1fr;align-items:center;gap:4px;font-size:12px;margin:4px 9px;text-align:left}
 .fd .fdOwn>span{text-align:right;font-variant-numeric:tabular-nums}
+.fd .fdOwn>span small,.fd .fdCasts{display:block;color:#255954;font-size:12px;font-variant-numeric:tabular-nums}
+.fd .fdCasts{margin-top:6px;text-align:center}
 .fd .fdOwn+.fdFish{margin-top:10px!important}
 #panel .fd :is(.fdTabs,.fdBars) button:focus-visible,#panel .fd .fdFish:focus-visible{outline:3px solid #0f736c!important;outline-offset:0}
 @media(max-width:405px){
@@ -5477,6 +5540,7 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 
 .ikGoal{background:#e1f4eb;border-radius:13px;padding:9px 14px;margin:8px 0}
 .ikGoal small{display:block}
+#panel .ikGoal button[data-go="target-lock"]{display:block;text-align:center;line-height:1.45}
 #inkCard canvas{display:block;max-width:100%;height:auto;border:6px double #72502e;border-radius:6px}
 #fullSave{display:block;text-align:center;padding:12px;border-radius:18px;background:#1f6c64;color:white;text-decoration:none}
 @media(max-height:385px) and (orientation:landscape){
@@ -5831,7 +5895,7 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
     <div id="loading" class="cover">
       <div>
         <svg><use href="#paw" /></svg><b>港町のねこ散歩</b>
-        <span class="version" title="ビルド 4e79cf8c">v1.21.0</span>
+        <span class="version" title="ビルド edc8e55c">v1.22.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status">海辺の町へ、むかっているよ…</div>
       </div>
@@ -6098,6 +6162,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-</script><script src="data/walk-23f326a909.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-fd8e0631fb.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>

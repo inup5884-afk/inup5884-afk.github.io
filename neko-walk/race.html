@@ -61,9 +61,13 @@ function watch(doc) {
     try {
       let all = JSON.parse(localStorage.getItem(RUNS) || "[]");
       if (!Array.isArray(all)) all = [];
-      localStorage.setItem(RUNS, JSON.stringify([...all, run].slice(-30)));
+      // 同じ成績でも別の走りとして、受付で一度ずつ受け取れる。
+      const uid = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      localStorage.setItem(RUNS, JSON.stringify([...all, { ...run, uid }].slice(-30)));
       got.innerHTML = "<span>猫レースの受付に、景品がとどいたよ　</span>★" + ++count;
-    } catch {}
+    } catch {
+      got.textContent = "今回の結果を残せませんでした。空き容量を確かめてね。";
+    }
   }).observe(results, { childList: true });
 }
 home.onclick = () => {
