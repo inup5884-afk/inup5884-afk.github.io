@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generation": 135,
+  "generation": 136,
   "apps": [
     {
       "id": "auto_a9a8b65833ab5b82f823",
@@ -92,9 +92,9 @@
     },
     "night": {
       "version": "1.0.0",
-      "day": "2026-12-28",
-      "updated": 1798445457000,
-      "revision": "be8525e0f34050f931db01cb"
+      "day": "2026-12-29",
+      "updated": 1798517481000,
+      "revision": "6855d78b144b0a79df758a9a"
     },
     "quest": {
       "version": "4.17.1",
@@ -133,10 +133,10 @@
       "revision": "3c2bab8e4ac4cb02e326fbdf"
     },
     "walk": {
-      "version": "1.18.0",
+      "version": "1.19.0",
       "day": "2026-12-29",
-      "updated": 1798512270000,
-      "revision": "8180eb39bd55b9429915a9f5"
+      "updated": 1798517416000,
+      "revision": "f60005e76647eb07b5587219"
     }
   }
 }
