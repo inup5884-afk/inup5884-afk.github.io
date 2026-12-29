@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.20.0</title>
-    <link rel="preload" as="script" href="data/walk-aa5f186842.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.21.0</title>
+    <link rel="preload" as="script" href="data/walk-23f326a909.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -4167,6 +4167,38 @@ body.moyo #hud #oheya button.strong{background:#ffdc8e}
 #panel .moyo-list small{display:block;font-size:10.5px;opacity:.8;margin-top:2px}
 @media(max-height:480px){body.moyo #oheya{left:auto;right:10px;transform:none;width:min(330px,46vw)}}
 
+/* 物理パッドでは仮想ボタンだけを隠す。釣りの張り・残り距離や狩りの合図は残す。 */
+body[data-controls="pad"] #hud > .bottom,
+body[data-controls="pad"] #hud #interact::before,
+body[data-controls="pad"] #pounce:not(.caught) #leap,
+body[data-controls="pad"] #pounce #letGo,
+body[data-controls="pad"] #angling .buttons,
+body[data-controls="pad"] #hud kbd { display:none }
+body[data-controls="pad"] #hud #interact {
+  left:50%; right:auto; bottom:var(--bot); transform:translateX(-50%);
+  width:max-content; max-width:88vw; min-height:0; padding:7px 14px; font-size:14px;
+  border:0; outline:0; box-shadow:none; background:#163b40e8; color:#fffdf4;
+  pointer-events:none;
+}
+body[data-controls="pad"] #angling::after { display:block; font-size:13px; font-weight:bold }
+body[data-controls="pad"] #angling[data-stage=aim]::after { content:"右の下ボタンで投げる" }
+body[data-controls="pad"] #angling[data-stage=aim]:has(#changeSpot:not([hidden]))::after { content:"右の下で投げる　左肩で場所を変える" }
+body[data-controls="pad"] #angling[data-stage=bite]::after { content:"右の下で引きあげる！" }
+body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-pull=loose])::after { content:"右の下を長押しで巻く" }
+body[data-controls="pad"] #angling[data-pull=run][data-stage=fight]:has(#rodL.best:not([hidden]))::after { content:"左スティックを左へ" }
+body[data-controls="pad"] #angling[data-pull=run][data-stage=fight]:has(#rodR.best:not([hidden]))::after { content:"左スティックを右へ" }
+body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikName):focus {
+  outline: 3px solid #14655d!important;
+  outline-offset: -4px!important;
+  box-shadow: inset 0 0 0 5px #fff5bd!important;
+}
+#hud #huntReview .stepTip {grid-column:1/-1;text-align:center}
+#hud #huntReview.relocating > :is(svg,div,b) {display:none}
+#hud #huntReview.relocating:not([hidden]) {top:22%;bottom:auto}
+@media (min-width:365px) and (max-width:500px) and (min-height:740px) and (orientation:portrait) {
+  #panel .tailor .mirror:has(.mirrorGait):not(.comparing) {grid-template-columns:minmax(0,1fr) 140px}
+}
+
 #festaBar{justify-self:center;margin:0 auto 7px;display:grid;justify-items:center;gap:3px;min-width:190px;max-width:min(330px,84vw);padding:9px 17px 10px;border-radius:17px;background:#fffaeaf2;color:#2c4b4d;box-shadow:0 3px 14px #1d3b4030;font-size:13px;line-height:1.5;text-align:center;pointer-events:none}
 #festaBar[hidden],.festaBeat[hidden]{display:none}
 #festaBar b{font-size:12px;color:#b04a34}
@@ -4288,9 +4320,9 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
-@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-8fdbd3da82.woff2) format("woff2")}
-@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-12dc902af1.woff2) format("woff2")}
-@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-503ec597f9.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-6a4f965adf.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-de6bcb7170.woff2) format("woff2")}
+@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-5d00a53c16.woff2) format("woff2")}
 :root{
   --ink:#54392f;--soft:#80604f;--paper:#fffdf7;--teal:#2f7f86;--border:#fff;
   --line:#6b483a;
@@ -4928,6 +4960,24 @@ body.pad-nav #panel :is(button,a,summary):focus,body.pad-nav .rpgBattle .cmds bu
  .suStatus b{font-size:16px}
 }
 
+/* 案内を優先。称号は短く一列にし、詳しい文面は「最近のお知らせ」に残す。 */
+body #nazoBadge:not([hidden]) {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  top:calc(115px + env(safe-area-inset-top)); gap:1px 6px; padding:6px 14px;
+  border-radius:22px; max-width:min(90vw,360px); line-height:1.4;
+}
+body #nazoBadge b {font-size:15px}
+body #nazoBadge span {font-weight:bold}
+@media(orientation:landscape) {
+  body #nazoBadge:not([hidden]) {top:auto;bottom:calc(24px + env(safe-area-inset-bottom)); max-width:45vw}
+}
+@media(orientation:landscape) and (max-height:520px) {
+  body #nazoBadge:not([hidden]) {bottom:calc(9px + env(safe-area-inset-bottom));max-width:41vw;padding:5px 10px}
+  body #nazoBadge b,body #nazoBadge span {font-size:12px}
+}
+.walkNotes .bubble {overflow-wrap:anywhere;text-align:left}
+.walkNotes small {color:#356e68}
+
 /* 地下のうでくらべ */
 .rpgBattle{position:fixed;inset:0;z-index:3;pointer-events:none;color:var(--ink);font-family:var(--maru)}
 .rpgBattle[hidden]{display:none}
@@ -5072,6 +5122,15 @@ body.fukai #bookBtn .count{display:none}
 :is(.rpgBattle,#panel .rpgPath) [data-element=dark]{--gem:#d8c5f0}
 :is(.rpgBattle,#panel .rpgPath) [data-element=light]{--gem:#ffe485}
 .rpgBattle .tag b span{display:inline-block;margin:0 4px 0 -6px;min-width:1.55em;background:var(--gem);border-radius:60%;box-shadow:inset 0 0 0 1px #68452c66}
+/* 三つ星の番人の長いゲージでお供の名前を画面外に押し出さない。 */
+.rpgBattle .threeStars .tag{width:min(135px,calc(33.3vw - 11px));min-width:0;padding-inline:0;box-sizing:border-box}
+.rpgBattle .threeStars .tag i,.rpgBattle .threeStars .tag em{width:100%;max-width:100%;box-sizing:border-box}
+.rpgBattle .threeStars .tag b{font-size:clamp(10px,2.9vw,12px);padding-inline:3px;max-width:100%;box-sizing:border-box;white-space:normal}
+.rpgBattle .threeStars .tag b span{margin:0 2px 0 0}
+@media (max-height:560px) and (orientation:landscape){
+  .rpgBattle .threeStars .tag{width:min(128px,calc(17.3vw - 10px))}
+  .rpgBattle .threeStars .tag b{font-size:clamp(10px,1.7vw,12px)}
+}
 .rpgBattle .battleModes:not([hidden]){display:grid;width:92px;gap:7px;grid-template-rows:43px 44px}
 .rpgBattle .battleModes button{height:100%;min-height:0;padding:0 2px;border:0;line-height:1.25;font-size:11px;font-weight:700;pointer-events:auto;border-radius:14px}
 .rpgBattle .battleModes button b{font-size:13px;margin:0}
@@ -5084,6 +5143,13 @@ body.fukai #bookBtn .count{display:none}
 .rpgBattle .cmds.practice .back{grid-column:auto}
 .rpgBattle .cmds.practice .back:nth-child(5){grid-column:1/-1}
 @media (max-height:500px){.rpgBattle .cmds.practice{grid-template-columns:repeat(3,1fr);gap:6px}.rpgBattle .cmds.practice button{font-size:12px;min-height:40px;padding:3px}.rpgBattle .cmds.practice .back:nth-child(5){grid-column:auto}}
+@media (max-height:610px){
+  .rpgBattle .threeStars~.sheet .cmds.practice{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:0}
+  .rpgBattle .threeStars~.sheet .cmds.practice button{font-size:clamp(11px,2vw,13px);min-height:43px;padding:3px 1px}
+  .rpgBattle .threeStars~.sheet .cmds.practice .back:nth-child(5){grid-column:auto}
+  .rpgBattle .threeStars~.sheet:has(.practice) .say{height:auto;min-height:70px;font-size:12px;padding:10px 12px}
+  .rpgBattle .threeStars~.sheet:has(.practice) .who>div{padding:3px 8px;gap:0 4px}
+}
 .rpgBattle .elementMode,.rpgBattle .cmds.elements button,.rpgBattle .cmds.practice [data-element]{--f:var(--gem);background:var(--gem);box-shadow:0 0 0 2.5px var(--line),0 4px 0 #93674f}
 .rpgBattle .elementMode{font-size:13px!important}
 .rpgBattle .elementMode kbd{font:inherit;font-size:10px}
@@ -5299,6 +5365,9 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #panel .fd .fdFish:not(#close){box-sizing:border-box;width:100%;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;text-align:left;min-height:43px;color:var(--ink);background:#fff9eb;border:1px solid #d5bc9f;box-shadow:none;outline:0;border-radius:12px;padding:8px 11px;margin:0}
 #panel .fd button.fdFish:not(#close){background:#f1fcf8;border-color:#9ac5b9}
 .fd .fdFish>span{font-size:12px}
+.fd .fdOwn{display:grid;grid-template-columns:3.2em 44px 1fr;align-items:center;gap:4px;font-size:12px;margin:4px 9px;text-align:left}
+.fd .fdOwn>span{text-align:right;font-variant-numeric:tabular-nums}
+.fd .fdOwn+.fdFish{margin-top:10px!important}
 #panel .fd :is(.fdTabs,.fdBars) button:focus-visible,#panel .fd .fdFish:focus-visible{outline:3px solid #0f736c!important;outline-offset:0}
 @media(max-width:405px){
  .fd .fdBars .biteMeter i{width:4px;height:9px}
@@ -5420,6 +5489,11 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 
 .ikJournal{display:grid;gap:5px;text-align:center;background:#e1f3ee;border-radius:15px;padding:12px;margin:8px 0;color:#205659}
 .ikJournal img{width:100%;max-height:212px;object-fit:contain;border-radius:10px}
+.ikMoveNames{display:block;padding:2px 8px 8px;color:#205659;overflow-wrap:anywhere}
+.ikCompare{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(120px,20vh);width:clamp(92px,27vw,170px);background:#fffbef;color:#234b4a;font-size:12px;box-shadow:var(--shade);border-radius:10px;padding:6px;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+.ikCompare img,.ikCompare strong{display:block;width:100%}
+.ikCompare img{aspect-ratio:1;max-height:19vh;object-fit:cover;border-radius:6px}
+@media(orientation:landscape) and (max-height:490px){.ikCompare{width:112px;top:108px;font-size:10px}.ikCompare img{max-height:14vh}}
 .ikKeys{display:none}body[data-controls="pad"] .ikKeys{display:block}
 
 #panel .mirror .mirrorModes {
@@ -5757,7 +5831,7 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
     <div id="loading" class="cover">
       <div>
         <svg><use href="#paw" /></svg><b>港町のねこ散歩</b>
-        <span class="version" title="ビルド c26f20a9">v1.20.0</span>
+        <span class="version" title="ビルド 4e79cf8c">v1.21.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status">海辺の町へ、むかっているよ…</div>
       </div>
@@ -6024,6 +6098,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-</script><script src="data/walk-aa5f186842.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-23f326a909.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>
