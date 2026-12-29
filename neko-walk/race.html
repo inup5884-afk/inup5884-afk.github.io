@@ -63,8 +63,9 @@ function watch(doc) {
       if (!Array.isArray(all)) all = [];
       // 同じ成績でも別の走りとして、受付で一度ずつ受け取れる。
       const uid = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-      localStorage.setItem(RUNS, JSON.stringify([...all, { ...run, uid }].slice(-30)));
-      got.innerHTML = "<span>猫レースの受付に、景品がとどいたよ　</span>★" + ++count;
+      localStorage.setItem(RUNS, JSON.stringify([...all, { ...run, uid }]));
+      count++;
+      got.textContent = all.length>=24 ? "未受取 "+(all.length+1)+"走　町の受付で景品を受け取ろう" : "猫レースの受付に、景品がとどいたよ　★"+count;
     } catch {
       got.textContent = "今回の結果を残せませんでした。空き容量を確かめてね。";
     }

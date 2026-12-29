@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.22.0</title>
-    <link rel="preload" as="script" href="data/walk-fd8e0631fb.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.23.0</title>
+    <link rel="preload" as="script" href="data/walk-6470da456b.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -1975,14 +1975,16 @@
 .huntMemory small span:last-child {color:#99430a}
 .huntPaths {grid-column:1/-1;text-align:center}
 .huntPaths > div {display:flex;gap:5px;justify-content:center;margin:6px auto}
-#panel .huntPaths button[data-route] {padding:5px 8px; min-height:38px; font-size:14px; flex:1 1 0; max-width:114px}
+#panel .huntPaths button:is([data-route],[data-step]) {padding:5px 4px; min-height:38px; font-size:14px; flex:1 1 0; max-width:114px}
+.huntPaths .trailTime {min-height:2.9em;text-wrap:balance}
+.huntPaths .trailTime em {display:inline-block}
 .huntPaths em {font-style:normal; white-space:nowrap}
 #panel .huntMemory .huntPaths svg {width:min(100%,365px);max-width:none;margin:0 auto 6px}
 .huntPaths[data-route="real"] .trial, .huntPaths[data-route="trial"] .real {display:none}
 @media (min-width:510px) and (max-height:540px) and (orientation:landscape) {
   .huntPaths {display:grid;grid-template-columns:1fr minmax(216px,1fr);column-gap:9px;align-items:center}
   .huntPaths > div {width:100%}
-  #panel .huntMemory .huntPaths svg {grid-column:1;grid-row:1/6; max-height:44dvh;margin:0 auto}
+  #panel .huntMemory .huntPaths svg {grid-column:1;grid-row:1/7; max-height:44dvh;margin:0 auto}
   #panel .huntMemory .huntPaths small {font-size:12px;line-height:1.4}
 }
 @media (max-width:460px) {
@@ -3000,13 +3002,20 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 #finderHint {
   animation: fadeHint 4s forwards;
 }
-#finder #replayGesture {
+#finder #poseActions {
   position:absolute;
   left:50%;
   transform:translateX(-50%);
   top:calc(var(--top) + 47px);
   width:max-content;
+  display:flex;
+  gap:5px;
+}
+#finder #poseActions[hidden] {display:none}
+#finder #poseActions button {
   min-height:36px;
+}
+#finder #replayGesture {
   background:#ffe5ac;
   color:#47372a;
 }
@@ -3025,14 +3034,18 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
     top:calc(var(--top) + 47px); display:flex; flex-direction:column;
     align-items:center; gap:5px; width:max-content; max-width:94vw;
   }
-  #finder #cameraAids :is(#kcBar,#replayGesture) {
+  #finder #cameraAids :is(#kcBar,#poseActions) {
     position:static; transform:none; width:max-content;
   }
 }
 @media (max-height:480px) and (orientation:landscape) {
-  #finder #replayGesture {top:44px;min-height:32px;font-size:12px}
-  #finder #kcBar:not([hidden]) ~ #replayGesture {
+  #finder #poseActions {top:44px}
+  #finder #poseActions button {min-height:32px;font-size:12px}
+  #finder #kcBar:not([hidden]) ~ #poseActions {
     top:4px; left:6px; transform:none; margin:0;
+    flex-direction:column;
+  }
+  #finder #kcBar:not([hidden]) ~ #poseActions button {
     padding:3px 6px; max-width:max(83px,50vw - 158px); font-size:11px; line-height:1.2;
   }
 }
@@ -4898,6 +4911,7 @@ body.pad-nav #panel :is(button,a,summary):focus,body.pad-nav .rpgBattle .cmds bu
 .stKeys{display:flex;gap:10px;justify-content:center;margin-top:8px}
 #panel .stKeys button:not(#close){flex:0 1 120px;min-height:46px;margin:0;touch-action:none;user-select:none;-webkit-user-select:none}
 #panel .stKeys button[aria-label]:not(#close){font-size:24px}
+@media(max-height:350px){#panel .stSew #stCloth{height:clamp(122px,100dvh - 168px,52dvh)}}
 .stDone{text-align:center}.stDone canvas{display:block;width:min(66vw,42dvh);margin:auto;border-radius:48% 48% 16px 16px}
 #panel .stStar{margin:6px 0;color:#eba02f;font-size:30px;letter-spacing:.12em}
 @media(max-height:520px){#stCloth{height:52dvh}.stSew p{display:none}.stDone{display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:center}.stDone canvas{grid-row:1/9;width:52dvh!important;height:52dvh!important}#panel .stStar{margin:0}}
@@ -5062,7 +5076,10 @@ body.rpg #interact{display:none!important}
 .rpgBattle .say{display:block;box-sizing:border-box;width:100%;height:94px;padding:10px 16px;border:2.5px solid var(--line);border-radius:21px 24px 20px 25px;outline:2px dashed var(--coral);outline-offset:-8px;background:var(--paper);box-shadow:var(--shade);font-size:15px;font-weight:700;line-height:1.6;text-align:left;white-space:pre-line;pointer-events:auto;overflow:hidden}
 .rpgBattle .say.long{height:auto;min-height:94px;font-size:13.5px;line-height:1.5}
 .rpgBattle .cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 8px;align-content:start;min-height:117px;padding:1px 2px 6px}
-.rpgBattle .cmds:is(.skills,.items,.call){grid-template-columns:1fr 1fr;max-height:min(238px,34vh);overflow:auto;pointer-events:auto}
+.rpgBattle .cmds:is(.skills,.items,.call){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:min(238px,34vh);gap:4px;pointer-events:auto}
+.rpgBattle .battleList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:9px 8px;overflow-y:auto;padding:3px 3px 7px;scroll-padding-block:5px 8px;overscroll-behavior:contain}
+.rpgBattle .cmds .battleList button{min-height:48px;font-size:clamp(12px,2.25vw,15.5px);padding:3px 2px;line-height:1.25;text-wrap:balance}
+.rpgBattle .cmds .battleList+.back{position:static}
 /* わざの説明や弱点の印からでも、一覧を指で送れるようにする。 */
 .rpgBattle .cmds:is(.skills,.items,.call),.rpgBattle .cmds:is(.skills,.items,.call) *{touch-action:pan-y}
 .rpgBattle .cmds button{display:block;--f:var(--milk);--g:var(--milk2);pointer-events:auto;min-height:49px;padding:5px 6px;border:0;border-radius:17px 20px 16px 19px;background:var(--f);outline:1.6px dashed #fffd;outline-offset:-5px;box-shadow:0 0 0 2.5px var(--line),0 5px 0 var(--g);font-size:15.5px;font-weight:700;line-height:1.35}
@@ -5096,7 +5113,16 @@ body.rpg #interact{display:none!important}
 @keyframes rpgGlow{to{filter:brightness(1.09);transform:translateY(-2px)}}
 .rpgBattle .cmds button:active{transform:translateY(4px)}
 .rpgBattle button:focus-visible{outline:3px solid #2b8fb5;outline-offset:2px}
-@media (max-height:560px) and (orientation:landscape){.rpgBattle .sheet{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(47vw,440px);gap:7px}.rpgBattle .say{height:84px;font-size:14px;line-height:1.5;padding:8px 14px}.rpgBattle .cmds:is(.skills,.items,.call){max-height:172px}}
+@media (max-height:560px) and (orientation:landscape){
+  .rpgBattle .sheet{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;width:min(47vw,440px);gap:7px}
+  .rpgBattle .say{height:84px;font-size:14px;line-height:1.5;padding:8px 14px}
+  .rpgBattle .cmds:is(.skills,.items,.call){height:min(172px,calc(100dvh - 154px - env(safe-area-inset-bottom) - env(safe-area-inset-top)))}
+  .rpgBattle .cmds .battleList button{min-height:46px}
+  .rpgBattle .sheet:has(.battleList) .who>div{padding:3px 8px;gap:0 4px}
+  .rpgBattle .sheet:has(.battleList) .say{height:56px;min-height:56px;font-size:12px;line-height:1.3;padding:6px 10px}
+}
+.rpgBattle .cmds:has(>.battleList:empty){height:auto;min-height:0;grid-template-rows:auto}
+.rpgBattle .battleList:empty{display:none}
 @media (max-width:350px){.rpgBattle .cmds button{font-size:14px}.rpgBattle .say{font-size:14px}}
 @media (orientation:landscape) and (max-width:680px) and (max-height:560px){
   .rpgBattle .ringMode{flex-basis:76px;font-size:11px}
@@ -5222,6 +5248,9 @@ body.fukai #bookBtn .count{display:none}
   .rpgBattle .sheet:has(.elements) .say{font-size:12px;line-height:1.3}
   .rpgBattle .cmds.elements small{font-size:10px}
 }
+
+/* 長い階段の選択画面でも、巻き戻すときに台紙全体を描き直さない。 */
+#panel[data-kind=rpg] #contents {isolation:isolate;contain:layout paint}
 
 /* 自分のお店の店番 */
 #mise{position:fixed;inset:0;z-index:3;pointer-events:none;color:var(--ink);font-family:var(--maru)}
@@ -5486,6 +5515,13 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 
 .tripTop{margin:0 0 12px}
 .tripTop small{display:block;margin-top:6px}
+#contents .walkCourse{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+#contents .walkCourse>*{margin:0;min-width:0;overflow-wrap:anywhere}
+#contents .walkCourse :is(h3,p,small,.strong){flex-basis:100%}
+#contents .walkCourse button{flex-grow:1;min-height:44px;padding:7px 10px;font-size:14px}
+#contents .walkCourse button[aria-pressed]{flex:1 0 46%}
+#contents .walkCourse [aria-pressed=true]{background:#ffecb8}
+#contents .walkCourse :disabled{opacity:.55}
 #contents .tripLine{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:stretch;margin:5px 0}
 #contents .tripLine>button{margin:0;min-width:0;overflow-wrap:anywhere}
 #contents .tripLine>button[aria-pressed]{font-size:21px;padding:2px 0;color:#966020}
@@ -5618,6 +5654,26 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
   align-self: center;
   width: 100%;
 }
+#panel .tailor .outfitShelf {
+  margin:0 0 9px; border:1px solid #dac19d; border-radius:14px;
+  background:#fff4dd; color:#5f4027; padding:0 8px;
+}
+#panel .outfitShelf summary {
+  cursor:pointer; padding:9px 1px; font-weight:bold; line-height:1.25; font-size:13px;
+}
+#panel .outfitShelf small {display:block; font-size:12px; margin:0; line-height:1.45}
+#panel .outfitShelf > div {display:flex; align-items:stretch; gap:7px; margin:9px 0 12px}
+#panel .outfitShelf button:not(#close) {
+  padding:6px; font-size:12px; line-height:1.4; min-height:38px; white-space:normal;
+}
+#panel .outfitShelf button[data-fit]:not(#close) {display:block; flex:1; text-align:left}
+#panel .outfitDyes {display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-top:4px; font-size:11px}
+#panel .outfitDyes i {
+  width:14px; height:14px; border:1px solid #70463175; border-radius:50%;
+  background:linear-gradient(120deg,var(--primary) 50%,var(--second) 50%);
+}
+#panel .outfitShelf button[data-put]:not(#close) {flex:none; min-width:54px}
+#panel .outfitShelf button[data-cancel] {width:100%; margin-bottom:10px}
 #panel .mirror .mirrorTools button:not(#close) {
   font-size: 13px;
   min-height: 32px;
@@ -5895,7 +5951,7 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
     <div id="loading" class="cover">
       <div>
         <svg><use href="#paw" /></svg><b>港町のねこ散歩</b>
-        <span class="version" title="ビルド edc8e55c">v1.22.0</span>
+        <span class="version" title="ビルド 8923353d">v1.23.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status">海辺の町へ、むかっているよ…</div>
       </div>
@@ -6162,6 +6218,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-</script><script src="data/walk-fd8e0631fb.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-6470da456b.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>
