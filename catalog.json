@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "generation": 149,
+  "generation": 150,
   "apps": [
     {
       "id": "auto_a9a8b65833ab5b82f823",
       "path": "/test/seven-days-island/",
       "title": "記憶をなくした僕と、7日間の島",
+      "game": true,
       "category": "play",
       "description": "選んだ道から、本当の自分が見えてくる",
       "icon": "/test/seven-days-island/icon-192.png",
@@ -16,6 +17,7 @@
       "id": "auto_874f9289edf1ce3ca98d",
       "path": "/cat-run-play/",
       "title": "CAT RUN 3D | にゃんこグランプリ",
+      "game": true,
       "category": "play",
       "description": "タップしてアプリを開こう",
       "icon": "",
@@ -133,10 +135,10 @@
       "revision": "3c2bab8e4ac4cb02e326fbdf"
     },
     "walk": {
-      "version": "1.25.1",
+      "version": "1.26.0",
       "day": "2026-12-30",
-      "updated": 1798611098000,
-      "revision": "fac9866d2237c3383e0659b5"
+      "updated": 1798616034000,
+      "revision": "8b9e7db9a468e71c48e4e754"
     }
   }
 }
