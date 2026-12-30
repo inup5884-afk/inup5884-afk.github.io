@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.23.0</title>
-    <link rel="preload" as="script" href="data/walk-6470da456b.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.24.0</title>
+    <link rel="preload" as="script" href="data/walk-3cd1292ec2.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -336,7 +336,31 @@
         margin: 0.7em auto 0;
         white-space: pre-line;
       }
+      /* 起動のきっぷに、手帳と同じ布・縁取り・名札を使う。 */
+      #loading .boarding {
+        width:min(340px,92vw);padding:12px;
+        background:repeating-linear-gradient(45deg,#fff3 0 8px,#fff0 8px 16px),#78c2ce;
+        border:3px solid var(--line);border-radius:30px 26px 32px 25px/26px 31px 25px 30px;
+        box-shadow:0 5px 0 #6b483a,0 16px 34px #3a231c55;
+      }
+      #loading .ticket {
+        padding:24px 14px;background:var(--paper);border-radius:20px 23px 19px 24px/23px 19px 24px 20px;
+        outline:2px dashed #78c2ce;outline-offset:-8px;box-shadow:0 0 0 2px #6b483a33;
+      }
+      #loading .boarding b.portTitle {margin:6px auto 0;width:fit-content;max-width:100%;font-size:clamp(17px,5.4vw,21px)}
+      #loading .boarding div.boardingPass {--a:#78c2ce;--b:#d7f4f1;margin:15px auto}
+      #loading .boardingPass svg{height:17px;width:17px;vertical-align:middle;margin:0}
+      #loading #track {background:#d9efee;box-shadow:inset 0 0 0 2px #92c7c7}
+      #loading #status {
+        width:fit-content;max-width:100%;margin-top:18px;padding:9px 14px;line-height:1.5;
+        border-radius:17px 20px 16px 19px/19px 16px 20px 17px;
+        background:#ffe3a1;outline:1.6px dashed #fffd;outline-offset:-5px;
+        box-shadow:0 0 0 2px #d1a15f,0 5px 0 #d1a15f;
+      }
+      @media(max-height:360px){#loading .ticket{padding:14px}#loading svg{width:32px;height:32px}}
+      /* 暗転は不透明な単色。背後の町をもう一度ぼかす必要はない。 */
       #fade {
+        backdrop-filter: none;
         background: #183e47;
         pointer-events: none;
         opacity: 0;
@@ -796,6 +820,10 @@
         }
       }
       /* さんぽ帳 */
+.tagLinks{min-width:0;margin-block:10px;padding:10px;border:2px solid var(--milk2);border-radius:16px}
+.tagLinks label{display:flex;gap:8px;align-items:center;min-height:44px}
+.tagLinks input{flex:none;width:19px;height:19px}
+.tagLinks img{display:block;max-width:100%;max-height:125px;margin:auto;border-radius:12px}
 #panel {
   display: flex;
   flex-direction: column;
@@ -1931,6 +1959,14 @@
 #panel[data-kind="tailor"] {
   width: min(685px, 96vw);
 }
+#panel #contents:has(#memoryRows > :nth-child(6)) {height:min(715px,82dvh)}
+#panel #memoryWord {border:1px solid #bca280; border-radius:12px; color:#54362c; background:#fffef9; padding:9px 10px; margin-bottom:7px}
+#panel #memoryWord:focus {outline:2px solid #24776c}
+#panel #memoryRows button:not([hidden]) {display:block; text-align:left; padding:9px 13px; overflow-wrap:anywhere}
+#panel #memoryRows small {display:block; margin-bottom:3px; font-size:12px}
+#panel #memoryRows span::before {content:"★ "; color:#976317}
+#panel .memoryFilters {display:flex; gap:5px}
+#panel .memoryFilters button:not(#close) {flex:1; min-height:38px; padding:5px 3px; font-size:13px}
 #hud #huntReview:not([hidden]) {
   position:fixed; left:50%; top:25%; translate:-50% 0;
   width:min(350px,calc(100vw - 22px)); box-sizing:border-box;
@@ -1975,7 +2011,8 @@
 .huntMemory small span:last-child {color:#99430a}
 .huntPaths {grid-column:1/-1;text-align:center}
 .huntPaths > div {display:flex;gap:5px;justify-content:center;margin:6px auto}
-#panel .huntPaths button:is([data-route],[data-step]) {padding:5px 4px; min-height:38px; font-size:14px; flex:1 1 0; max-width:114px}
+#panel .huntPaths button:is([data-route],[data-step],[data-anchor]) {padding:5px 4px; min-height:38px; font-size:14px; flex:1 1 0; max-width:114px}
+#panel .huntPaths button[data-anchor][aria-pressed=true] {color:white; background:#20685f}
 .huntPaths .trailTime {min-height:2.9em;text-wrap:balance}
 .huntPaths .trailTime em {display:inline-block}
 .huntPaths em {font-style:normal; white-space:nowrap}
@@ -1983,8 +2020,9 @@
 .huntPaths[data-route="real"] .trial, .huntPaths[data-route="trial"] .real {display:none}
 @media (min-width:510px) and (max-height:540px) and (orientation:landscape) {
   .huntPaths {display:grid;grid-template-columns:1fr minmax(216px,1fr);column-gap:9px;align-items:center}
-  .huntPaths > div {width:100%}
-  #panel .huntMemory .huntPaths svg {grid-column:1;grid-row:1/7; max-height:44dvh;margin:0 auto}
+  .huntPaths > div {width:100%; margin:3px auto}
+  #panel .huntPaths button:not(#close) {min-height:37px; padding:4px; font-size:13px; line-height:1.15}
+  #panel .huntMemory .huntPaths svg {grid-column:1;grid-row:1/8; max-height:44dvh;margin:0 auto}
   #panel .huntMemory .huntPaths small {font-size:12px;line-height:1.4}
 }
 @media (max-width:460px) {
@@ -3048,6 +3086,11 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
   #finder #kcBar:not([hidden]) ~ #poseActions button {
     padding:3px 6px; max-width:max(83px,50vw - 158px); font-size:11px; line-height:1.2;
   }
+  #finder #dials small {white-space:nowrap; letter-spacing:-.4px}
+}
+@media (max-height:480px) and (max-width:550px) and (orientation:landscape) {
+  #finder #kcBar:not([hidden]) ~ #poseActions button span {display:none}
+  #finder #kcBar:not([hidden]) ~ #poseActions button:enabled {white-space:nowrap; min-width:72px}
 }
 @keyframes fadeHint {
   0%,
@@ -3707,10 +3750,17 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 }
 
 #finder #proof #strip button {
+  position:relative;
   white-space: nowrap;
   padding: 3px 7px 3px 3px;
   gap: 4px;
 }
+#finder #strip button[data-kept]::after {
+  content:"✓"; position:absolute; top:-3px; left:-2px; width:16px; line-height:16px;
+  border-radius:50%; color:#fff; background:#17665c; box-shadow:0 0 0 1px #fff;
+}
+#finder #proof #addFrame {background:#f7d984; color:#3e311c; white-space:nowrap}
+#finder #proof #addFrame[aria-disabled=true] {background:#255853; color:#f7fffb}
 .scoreBox {
   white-space: nowrap;
   text-align: center;
@@ -4416,6 +4466,7 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
   scrollbar-color:var(--a) transparent
 }
 /* 名札。左右の耳つき。 */
+#loading .boarding .portTitle,
 #panel:not([data-kind=book]):not([data-kind=menu]) h2{
   position:relative;z-index:1;align-self:flex-start;flex:none;isolation:auto;
   max-width:calc(100% - 58px);
@@ -4425,6 +4476,7 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
   font:700 clamp(17px,4.9vw,20px)/1.4 var(--decol);letter-spacing:.04em;
   transform:rotate(-1.2deg)
 }
+#loading .portTitle::before,#loading .portTitle::after,
 #panel:not([data-kind=book]):not([data-kind=menu]) h2::before,
 #panel:not([data-kind=book]):not([data-kind=menu]) h2::after{
   content:"";position:absolute;top:-13px;width:21px;height:21px;box-sizing:border-box;
@@ -4432,8 +4484,8 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
   background:linear-gradient(135deg,#fffdf7 32%,#ffb9b3 33% 62%,#fffdf7 63%);
   clip-path:polygon(-20% -20%,120% -20%,120% 0,0 120%,-20% 120%)
 }
-#panel:not([data-kind=book]):not([data-kind=menu]) h2::before{left:15px;transform:rotate(38deg)}
-#panel:not([data-kind=book]):not([data-kind=menu]) h2::after{left:51px;transform:rotate(52deg)}
+#loading .portTitle::before,#panel:not([data-kind=book]):not([data-kind=menu]) h2::before{left:15px;transform:rotate(38deg)}
+#loading .portTitle::after,#panel:not([data-kind=book]):not([data-kind=menu]) h2::after{left:51px;transform:rotate(52deg)}
 #panel:not([data-kind=book]) #close,#panel:not([data-kind=book]) #close:hover{
   top:11px;right:12px;width:42px;height:42px;border:2.5px solid var(--line);border-radius:50%;
   background:var(--coral);color:var(--ink);box-shadow:0 3px 0 var(--line)
@@ -4462,7 +4514,7 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
 #panel small{color:var(--soft)}
 #panel .detail,#panel .bookhelp{color:var(--soft)}
 /* 見出しは、マスキングテープ */
-#panel:not([data-kind=book]) h3,#panel .shelfName{
+#loading .boarding .boardingPass,#panel:not([data-kind=book]) h3,#panel .shelfName{
   display:table;margin:22px 0 9px;padding:2px 15px 3px;color:var(--ink);
   font:700 14.5px/1.6 var(--maru);letter-spacing:.04em;border-radius:0;
   background:repeating-linear-gradient(-45deg,var(--b) 0 7px,color-mix(in srgb,var(--b),var(--a) 42%) 7px 14px);
@@ -5179,6 +5231,8 @@ body.fukai #bookBtn .count{display:none}
 #panel .dreamPair>div+div{background:#def1ee;color:#214e54}
 #panel .dreamPair span{display:flex;justify-content:space-between;padding:2px 8px;background:#ffffff9c;border-radius:8px;font-variant-numeric:tabular-nums}
 #panel .dreamPair small{font-size:12px}
+#panel .dreamTargets.tactics{grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .dreamPair span.dreamMove{display:block;padding:5px 3px;line-height:1.35;overflow-wrap:anywhere}
 #panel .dreamPair button.strong{margin-top:auto}
 #panel .dreamPair button.lampStep:not(#close){display:block;padding:4px 0;font-size:13px;line-height:1.3;box-shadow:none;border:1px solid #ab9280}
 #panel .dreamTargets.guardTrial{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
@@ -5522,6 +5576,8 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #contents .walkCourse button[aria-pressed]{flex:1 0 46%}
 #contents .walkCourse [aria-pressed=true]{background:#ffecb8}
 #contents .walkCourse :disabled{opacity:.55}
+#contents .walkCourse canvas{display:block;width:100%;height:auto;border-radius:8px}
+#contents .walkCourse select{width:100%;max-width:100%;font:inherit;font-size:16px;line-height:1.35;min-height:44px;padding:6px;border:2px solid var(--milk2);border-radius:12px;color:var(--ink);background:#fff}
 #contents .tripLine{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:stretch;margin:5px 0}
 #contents .tripLine>button{margin:0;min-width:0;overflow-wrap:anywhere}
 #contents .tripLine>button[aria-pressed]{font-size:21px;padding:2px 0;color:#966020}
@@ -5550,6 +5606,8 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 .ik .ikTag{text-align:left;overflow-wrap:anywhere}
 .ik .ikTag svg{width:24px;height:21px;vertical-align:middle}
 .ik .ikTag small{display:block;margin:3px 0 0 32px}
+#panel .ik .ikTag.ikEntry:not(#close){display:block;white-space:normal;text-align:left}
+#panel .ik .ikEntry small{font-size:12px;line-height:1.6;margin:5px 0 0 30px}
 #ikName{box-sizing:border-box;width:100%;padding:11px 14px;margin:5px 0;border:2px solid #709c9a;border-radius:14px;background:#fff;color:#493626;font:inherit;font-size:16px}
 .ik .ikTravel,.ik .ikRow,.ik .ikHead>div {display:flex;align-items:center;justify-content:space-between;gap:5px}
 .ik .ikTravel{background:#e6f6f0;text-align:left;padding:16px 13px;border-color:#8ebbac;color:#235958}
@@ -5673,6 +5731,10 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
   background:linear-gradient(120deg,var(--primary) 50%,var(--second) 50%);
 }
 #panel .outfitShelf button[data-put]:not(#close) {flex:none; min-width:54px}
+#panel .outfitShelf .outfitTools {display:grid; gap:5px; align-self:center}
+#panel .outfitShelf button:is([data-remove-fit],[data-restore-fit]):not(#close) {
+  flex:none; min-width:42px; background:#f0dfcb; color:#674129;
+}
 #panel .outfitShelf button[data-cancel] {width:100%; margin-bottom:10px}
 #panel .mirror .mirrorTools button:not(#close) {
   font-size: 13px;
@@ -5949,11 +6011,12 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
     <div id="flash"></div>
     <div class="cover" id="fade" hidden></div>
     <div id="loading" class="cover">
-      <div>
-        <svg><use href="#paw" /></svg><b>港町のねこ散歩</b>
-        <span class="version" title="ビルド 8923353d">v1.23.0</span>
+      <div class="boarding"><div class="ticket">
+        <b class="portTitle">港町のねこ散歩</b>
+        <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
+        <span class="version" title="ビルド 6f4f8530">v1.24.0</span>
         <div id="track" hidden><i id="bar"></i></div>
-        <div id="status">海辺の町へ、むかっているよ…</div>
+        <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
     </div>
     <script type="text/plain" id="licenses">three/LICENSE
@@ -6218,6 +6281,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-</script><script src="data/walk-6470da456b.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-3cd1292ec2.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>
