@@ -36,13 +36,16 @@
   <link rel="stylesheet" href="chat.css?v=2">
   <script defer src="home.js?v=13"></script>
   <script defer src="launcher.js?v=10"></script>
-  <script defer src="shelf.js?v=7"></script>
+  <link rel="stylesheet" href="share.css?v=1">
+  <script defer src="shelf.js?v=8"></script>
+  <script defer src="share.js?v=1"></script>
   <script defer src="versions.js?v=18"></script>
   <script defer src="catalog.js?v=9"></script>
   <script defer src="chat.js?v=2"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="qr-icon" viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h-3zm7 0v3m-7 4h3m4 0h.1"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
     <symbol id="game" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 10 .6 4-1.5 5.5-4 3L16 16H8l-2 2c-2.5 2.5-4.6 1-4-3C3 9 4 5 7 5Z"/><path d="M6 10.5h4M8 8.5v4M15.3 11.8h.1M18 9.3h.1"/></symbol>
     <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></symbol>
@@ -101,13 +104,19 @@
           <button type="button" id="refresh-updates"><svg aria-hidden="true"><use href="#refresh"/></svg>再読み込み</button>
         </div>
       </details>
-      <button type="button" id="chat-open" aria-haspopup="dialog" aria-controls="chat" hidden>
-        <svg aria-hidden="true"><use href="#speech"/></svg>
-        <strong>ご意見チャット</strong><span>匿名OK</span>
-        <small>バグ報告や「こうしてほしい」をみんなで共有</small>
-        <svg aria-hidden="true"><use href="#go"/></svg>
-      </button>
+      <div class="square-actions">
+        <button type="button" id="chat-open" aria-haspopup="dialog" aria-controls="chat" hidden>
+          <svg aria-hidden="true"><use href="#speech"/></svg>
+          <strong>ご意見チャット</strong><span>匿名OK</span>
+          <small>バグ報告や「こうしてほしい」をみんなで共有</small>
+          <svg aria-hidden="true"><use href="#go"/></svg>
+        </button>
+        <button type="button" id="qr-open" aria-haspopup="dialog" aria-controls="qr-dialog" hidden>
+          <svg aria-hidden="true"><use href="#qr-icon"/></svg>QRで渡す
+        </button>
+      </div>
       <p id="notice" hidden><svg aria-hidden="true"><use href="#info"/></svg><span>表示名・アプリ名・起動日時・利用時間を管理者に送信</span></p>
+      <div id="shared-list" hidden><span id="shared-title" role="status"></span><button type="button" id="shared-clear">すべて見る</button></div>
       <nav class="filters" aria-label="アプリの絞り込み" hidden>
         <button data-filter="all" aria-pressed="true"><svg aria-hidden="true"><use href="#squares"/></svg>すべて</button>
         <button data-filter="study" aria-pressed="false"><svg aria-hidden="true"><use href="#book"/></svg>勉強用</button>
@@ -307,6 +316,40 @@
         <button type="submit" id="chat-submit" class="chat-send">匿名で投稿</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <div class="dialog-top">
+      <h2 id="qr-title"><svg aria-hidden="true"><use href="#qr-icon"/></svg>QRで渡す</h2>
+      <button type="button" id="qr-close" aria-label="閉じる"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div id="qr-modes" role="group" aria-label="渡す一覧">
+        <button type="button" data-mode="games" aria-pressed="true">ゲーム一覧</button>
+        <button type="button" data-mode="all" aria-pressed="false">広場全体</button>
+        <button type="button" data-mode="pick" aria-pressed="false">選んで渡す</button>
+      </div>
+      <div id="qr-picker" hidden>
+        <div class="qr-shortcuts"><button type="button" id="qr-stars">★ お気に入りを選択</button><button type="button" id="qr-none">選択解除</button></div>
+        <div id="qr-choices" role="group" aria-label="アプリを選ぶ"></div>
+        <button id="qr-show" type="button" class="qr-primary"></button>
+      </div>
+      <div id="qr-result">
+        <div class="qr-card">
+          <div class="qr-brand"><span class="appicon brand" aria-hidden="true"></span>ひだまりアプリ広場</div>
+          <div id="qr-label"></div>
+          <img id="qr-image" alt="一覧を開くQRコード" hidden>
+          <p id="qr-wait" role="status"></p>
+          <button type="button" id="qr-edit" hidden>選び直す</button>
+        </div>
+        <div class="qr-controls">
+          <button type="button" id="qr-save" class="qr-primary"><svg aria-hidden="true"><use href="#share"/></svg><span>QR画像を保存</span></button>
+          <button type="button" id="qr-copy">リンクをコピー</button>
+        </div>
+        <input type="text" id="qr-link" aria-label="一覧のリンク" readonly hidden>
+        <p id="qr-feedback" role="status"></p>
+      </div>
+      <p class="qr-note">相手のカメラで読み取ると一覧が開きます。<br>プレイヤー名やセーブは含まれません。</p>
+    </div>
   </dialog>
   <dialog id="steps" aria-labelledby="install-title">
     <div class="dialog-top">

@@ -1,0 +1,78 @@
+.square-actions{display:flex;gap:10px;margin-top:10px}
+.square-actions #chat-open{flex:1;min-width:0;margin:0;flex-wrap:nowrap;gap:6px}
+#qr-open,#shared-list,#qr-title,.qr-brand,.qr-controls,.qr-controls button,.qr-shortcuts{display:flex;align-items:center;justify-content:center;gap:8px}
+#qr-open{min-height:46px;padding:8px 20px;white-space:nowrap;border-radius:17px;font-size:15px;background:linear-gradient(115deg,#e6efff,#f6f9ff);border:1px solid #b4cdec;box-shadow:0 3px 0 #97bccc38;color:#2f5486}
+#qr-open svg{width:22px;height:22px}
+#qr-open:hover{background:#dceaff}
+#shared-list{margin:14px 0 2px;padding:6px 8px 6px 14px;font-size:15px;justify-content:space-between;background:#e5f2ff;border-radius:17px;color:#244d80}
+#shared-clear{background:white;border-radius:12px;padding:9px 13px;color:#275286;white-space:nowrap}
+#qr-dialog{width:min(420px,94%);background:var(--paper);text-align:center}
+#qr-title{margin:0;font-size:21px;color:#2d476b}
+#qr-dialog .dialog-body{padding:8px clamp(12px,4vw,20px) 19px}
+#qr-dialog button{font-size:14px;min-height:44px}
+#qr-dialog button:disabled{opacity:.52;cursor:default}
+#qr-dialog button:active:not(:disabled),#qr-open:active{transform:translateY(1px)}
+#qr-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:17px;padding:4px;background:#f1eee6}
+#qr-modes button{border-radius:13px;line-height:1.25;color:#4e5770}
+#qr-modes [aria-pressed=true]{color:#fff;background:#326496;box-shadow:0 2px 0 #24466f}
+.qr-card{display:grid;justify-items:center;background:linear-gradient(170deg,#edf9ff,white 56%,#fff7e6);border:1px solid #d6e4ec;border-radius:22px;margin:14px 0;padding:16px 12px 12px}
+.qr-brand{color:#376084;font-size:13px}
+.qr-brand .brand{--size:28px}
+#qr-label{margin:6px 0 8px;line-height:1.35;font-size:20px;overflow-wrap:anywhere;max-width:100%}
+#qr-image{display:block;background:white;width:min(100%,258px,37vh);width:min(100%,258px,37dvh);aspect-ratio:1;border-radius:12px;box-shadow:0 1px 8px #39547216;image-rendering:pixelated}
+#qr-edit{color:#185d89;text-decoration:underline;text-underline-offset:3px}
+.qr-controls button,#qr-show,.qr-shortcuts button{flex:1;border:1px solid #b4cee1;background:#eef7ff;color:#245377;border-radius:14px;padding:8px 4px}
+#qr-dialog .qr-primary{border-color:#0d7365;background:#10766a;color:white;box-shadow:0 2px 0 #095c52}
+#qr-dialog p{margin:10px 0 0;font-size:13px;line-height:1.58}
+#qr-dialog p:empty{display:none}
+#qr-feedback{color:#0b685c}
+#qr-link{width:100%;margin-top:10px;font-size:16px;border:1px solid #cedbe6;border-radius:9px;padding:8px}
+.qr-shortcuts{margin:10px 0}
+#qr-stars{flex:1.6}
+#qr-choices{overflow:auto;text-align:left;max-height:40vh;max-height:40dvh;overscroll-behavior:contain;border:1px solid #e3e6ec;border-radius:15px}
+#qr-choices label{display:flex;gap:10px;align-items:center;flex-wrap:nowrap;justify-content:flex-start;min-height:54px;padding:7px 12px 7px 9px;font-size:14px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+#qr-choices label+label{border-top:1px dashed #e1e2df}
+#qr-choices label:has(:checked){background:#e6f8f1;color:#0f655a}
+#qr-choices input{margin:0 0 0 auto;width:21px;height:21px;accent-color:#10766a;flex:none}
+#qr-choices .appicon{--size:35px}
+#qr-show{width:100%;margin-top:12px}
+@media(max-width:840px){.square-actions #chat-open small{display:none}}
+@media(max-width:560px){.square-actions{margin-top:8px;gap:8px}#qr-open{padding:7px 13px;font-size:14px}}
+@media(max-width:414px){.square-actions #chat-open svg:last-child{display:none}}
+@media(max-width:380px){.square-actions #chat-open span{display:none}#qr-dialog button{font-size:13px}.qr-controls{gap:5px}.qr-controls svg{display:none}}
+@media(max-height:510px) and (min-width:530px){
+  #qr-dialog{width:min(640px,94%)}
+  #qr-dialog .dialog-top{min-height:46px;padding-block:4px}
+  #qr-dialog .dialog-body{padding:4px 14px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center}
+  #qr-result{display:contents}
+  .qr-card{grid-area:1/1/4/2;margin:0;padding:5px;gap:0}
+  #qr-modes,.qr-controls,.qr-note,#qr-feedback,#qr-link{grid-column:2}
+  #qr-dialog #qr-modes button{font-size:13px}
+  #qr-image{width:min(51dvh,206px)}
+  #qr-label{font-size:16px;margin:0 0 4px}
+  .qr-brand{display:none}
+  #qr-picker{grid-area:1/1/4/2}
+  #qr-dialog #qr-edit{min-height:30px}
+  #qr-dialog p{margin-top:0}
+  .qr-shortcuts{margin:0 0 5px}
+  #qr-show{margin-top:6px}
+  #qr-choices{max-height:32dvh}
+}
+
+@media(max-width:670px) and (orientation:landscape), (max-width:370px){
+  #qr-dialog .qr-controls svg{display:none}
+  #qr-dialog .qr-controls button{font-size:13px;padding-inline:2px}
+}
+@media(max-height:640px) and (orientation:portrait){
+  #qr-dialog .dialog-top{min-height:50px;padding-block:4px}
+  #qr-dialog .dialog-body{padding-block:4px 10px}
+  .qr-card{margin:7px 0;padding:8px}
+  .qr-brand{display:none}
+  #qr-label{font-size:17px;margin:0 0 5px}
+  #qr-dialog p{font-size:12px;margin-top:6px}
+}
+@media(max-height:360px) and (orientation:landscape){
+  #qr-dialog .dialog-body{gap:3px 10px}
+  #qr-dialog p{font-size:12px}
+  #qr-image{width:min(48dvh,196px)}
+}

@@ -8,7 +8,19 @@
   const note = document.querySelector('.star-note');
   const announce = document.getElementById('star-status');
   const changes = new Map();
-  let filter = 'all', key, saved;
+  let filter = 'all', key, saved, shared = null;
+  const banner = document.getElementById('shared-list');
+  const sharedTitle = document.getElementById('shared-title');
+  // 広場の「その他」には読み物や診断もあり、勉強用にもゲームがある。
+  const nonGames = new Set(['books', 'types', 'study']);
+  function incoming() {
+    const hash = location.hash;
+    shared = hash === '#games' ? 'games' :
+      /^#list=[a-z0-9_-]+(,[a-z0-9_-]+)*$/.test(hash) && hash.length <= 1500 ?
+        new Set(hash.slice(6).split(',')) : null;
+    if (shared) filter = 'all';
+  }
+  incoming();
 
   // The star and the launch link are siblings so a star can never start a session.
   const groups = [...document.querySelectorAll('main section')].map(section =>
@@ -52,14 +64,15 @@
   function render(anchor) {
     // Safari may leave focus on a previous control when a star is tapped.
     const tile = filter === 'stars' && anchor?.closest('.tile:not([hidden])');
-    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(!shared && tab.dataset.filter === filter));
     let total = 0;
     for (const {section, items, count} of groups) {
       const visible = [];
       for (const {card, star, id} of items) {
         const isSaved = saved.has(id);
         star.setAttribute('aria-pressed', String(isSaved));
-        card.hidden = filter === 'stars' && !isSaved;
+        card.hidden = shared === 'games' ? nonGames.has(id) :
+          shared ? !shared.has(id) : filter === 'stars' && !isSaved;
         card.classList.remove('wide', 'pair');
         if (!card.hidden) visible.push(card);
       }
@@ -80,7 +93,14 @@
       unpaired?.classList.add('wide');
       if (n % 3 === 2) visible.slice(-2).forEach(card => card.classList.add('pair'));
     }
-    empty.hidden = total > 0;
+    empty.hidden = total > 0 || !!shared;
+    banner.hidden = !shared;
+    if (shared) {
+      const title = shared === 'games' ? 'ゲーム一覧' : '届いたアプリ';
+      const partial = shared !== 'games' && total < shared.size;
+      sharedTitle.textContent = total ? title + '　' + total + (partial ? ' / ' + shared.size : '') + '本' :
+        'この一覧のアプリは現在見つかりません。';
+    }
     if (tile?.hidden) {
       // Find a neighbor after applying all changes, including removals in another tab.
       const cards = [...document.querySelectorAll('.grid .tile')];
@@ -95,6 +115,10 @@
   function select(value) {
     const bounds = bar.getBoundingClientRect();
     const pinned = bounds.top <= parseFloat(getComputedStyle(bar).top) + 1;
+    if (shared) {
+      shared = null;
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
     filter = value;
     render();
     // The sticky controls stay on screen even when the first row is far above it.
@@ -141,6 +165,8 @@
     render(document.activeElement);
     showNote();
   }
+  document.getElementById('shared-clear').onclick = () => { select('all'); tabs[0].focus(); };
+  window.addEventListener('hashchange', () => { incoming(); render(); });
   tabs.forEach(tab => tab.onclick = () => select(tab.dataset.filter));
   document.getElementById('browse').onclick = () => { select('all'); tabs[0].focus(); };
   document.addEventListener('hidamari:player', restore);
