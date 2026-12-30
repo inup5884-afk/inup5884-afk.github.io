@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.27.0</title>
-    <link rel="preload" as="script" href="data/walk-67b7766c7f.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.27.1</title>
+    <link rel="preload" as="script" href="data/walk-4d72919fb4.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -6049,43 +6049,86 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   .qrPair .qrTurns {grid-template-columns:1fr 1.65fr 1fr}
 }
 
-    #panel button.syncEntry {
-  background:#e3f3ec;
-  color:#174e53;
-  border-color:#68a596;
-  letter-spacing:.04em
-}
+    /* 船のきっぷと同じ紙。端末と同期先を左右で見比べる。 */
+#panel button.syncEntry {background:#e3f3ec;color:#174e53;border-color:#68a596;letter-spacing:.04em}
 #panel #syncBadge {color:#28675b;font-size:13px}
-#panel .syncPanel {color:#3f514d;text-align:left;overflow-wrap:anywhere}
-#panel .syncPanel h3 {margin:13px 0 5px;color:#235650}
-#panel .syncPanel p {line-height:1.65;margin:10px 0}
-#panel .syncPanel button {min-height:46px;line-height:1.4;white-space:normal}
-#panel .syncPanel .syncSmall {font-size:13px;color:#4a625d}
-.syncCard {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
-  align-items:center;
-  gap:5px;
-  padding:14px 15px;
-  border:1px solid #94c0b6;
-  border-radius:16px;
-  background:linear-gradient(115deg,#e2f3e8,#e1f4f6);
-  color:#204f50
+#panel .syncPanel {
+  --sea:#235958;--ink-soft:#455957;--tide:#daeee7;--thread:#9bc3ba;
+  color:var(--ink-soft);text-align:left;overflow-wrap:anywhere;letter-spacing:.015em
 }
-.syncCard span {font-size:13px;font-weight:bold;background:#fffaf0;border-radius:99px;padding:4px 9px}
-.syncCard small {grid-column:1/-1;font-size:13px}
-.syncToken {display:block;font-weight:bold;margin:14px 0 7px;color:#235650}
-.syncToken input {
+#panel .syncPanel p {line-height:1.55;margin:10px 0}
+#panel .syncPanel button:not(#close) {min-height:45px;line-height:1.35;white-space:normal;margin:9px 0 0;padding:8px 6px}
+#panel .syncPanel .syncSmall {font-size:13px;color:#495b58;line-height:1.55}
+#panel .syncPanel .syncNote,#panel .syncPanel .syncOlder {
+  padding:8px 11px;border-left:4px solid #d89c66;background:#fdf0db;
+  color:#684126;font-size:14px;line-height:1.5;border-radius:4px 13px 13px 4px
+}
+#panel .syncPanel .syncNote[role=status] {border-left-color:#599987;background:#e9f5ef;color:#234b46}
+#panel .syncPanel .syncHeadline {font-size:15px;font-weight:bold;margin:0 0 7px;color:var(--sea)}
+.syncCard {
+  min-width:0;position:relative;border:1px solid var(--thread);
+  padding:11px 12px;border-radius:16px;background:linear-gradient(110deg,#edf9f2,#e4f2f2);color:var(--sea)
+}
+.syncCard strong {display:block;font-size:13px;letter-spacing:.04em;margin-bottom:7px}
+.syncFace {display:flex;align-items:center;gap:8px;min-width:0}
+.syncFace>div {min-width:0}
+.syncFace b {font-size:16px;line-height:1.3;display:block}
+.syncFace small,.syncStamp,.syncTime {display:block;line-height:1.45;font-size:12px;color:var(--ink-soft)}
+#panel .syncFace .syncCat {display:block;width:49px;height:auto;flex:none;overflow:visible;filter:drop-shadow(0 2px 0 #50393419)}
+.syncNumbers {display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;line-height:1.45;
+  margin-top:8px;padding-top:6px;border-top:1px dashed var(--thread);font-size:13px}
+.syncNumbers b {font-size:16px}
+.syncStamp,.syncTime {margin-top:6px}
+.syncState {position:absolute;right:9px;top:10px;background:#fffdf6;border:1px solid var(--thread);border-radius:18px;padding:3px 8px;font-size:12px;font-weight:bold}
+.syncStart .syncFace {padding-right:68px}
+.syncComparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.syncComparison .syncCard {padding:10px}
+.syncComparison .syncCard+.syncCard {--thread:#bd9d7a;color:#734929;background:linear-gradient(120deg,#fff3dc,#fff6ec)}
+.syncComparison .syncNumbers {display:grid;gap:1px;font-size:13px}
+.syncComparison .syncNumbers b {font-size:18px}
+#panel .syncComparison .syncCat {width:35px}
+.syncComparison .syncFace {gap:5px}
+.syncComparison .syncFace b {font-size:15px}
+.syncToken {display:block;font-weight:bold;margin:9px 0 3px;color:var(--sea)}
+#panel .syncToken input {
   box-sizing:border-box;width:100%;min-height:46px;display:block;margin-top:6px;
   background:#fff;color:#1a4143;font-size:16px;line-height:1.4;border:2px solid #8bb7ac;
   padding:8px 12px;border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:manipulation
 }
 .syncHelp {line-height:1.65;font-size:14px}
-.syncHelp summary {cursor:pointer;color:#20625e;font-weight:bold;padding:10px 0}
+.syncHelp summary {cursor:pointer;color:#20625e;font-weight:bold;padding:11px 0;min-height:44px;box-sizing:border-box}
 .syncHelp ol {padding-left:23px}
 .syncHelp a {text-decoration:underline;color:#105b7a}
 #syncError {color:#9e4134}
 #syncError:empty {display:none}
+@media (max-width:359px) {
+  #panel:has(.syncPanel) #contents {padding-inline:13px}
+  .syncCard {padding:9px}
+  .syncComparison {gap:5px}
+  .syncComparison .syncCard {padding:7px}
+  #panel .syncComparison .syncCat {width:27px}
+  .syncComparison .syncFace {flex-wrap:wrap}
+  .syncComparison .syncFace b {font-size:14px}
+  .syncNumbers {column-gap:7px}
+  .syncStart .syncFace {padding-right:59px}
+  #panel .syncStart .syncCat {width:39px}
+}
+@media (min-width:525px) and (max-height:510px) {
+  #panel:has(.syncPanel) {width:min(700px,100%)}
+  #panel:has(.syncPanel) #contents {padding:14px 17px}
+  .syncStart {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  .syncCard {padding:8px 10px}
+  .syncNumbers {column-gap:8px;margin-top:5px;padding-top:4px}
+  #panel .syncStart .syncCat {width:39px}
+  #panel .syncActions button:first-child {margin-top:0}
+  #panel .syncPanel p {font-size:13px;margin:7px 0}
+  .syncComparison .syncNumbers {display:flex;flex-wrap:wrap;gap:3px 9px}
+  .syncComparison .syncNumbers b {font-size:15px}
+  .syncComparison .syncCard {padding:7px 11px}
+  .syncComparison strong {margin-bottom:2px}
+  .syncChoices {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+  #panel .syncChoices button:not(#close) {line-height:1.25; margin:1px 0 4px}
+}
 
 </style>
   </head>
@@ -6294,7 +6337,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 85d6b42b">v1.27.0</span>
+        <span class="version" title="ビルド b168e6a0">v1.27.1</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -6503,6 +6546,29 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
    limitations under the License.
 
 
+
+fflate/LICENSE
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 three/LICENSE
 The MIT License
@@ -6788,6 +6854,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-67b7766c7f.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-4d72919fb4.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>
