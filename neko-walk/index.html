@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ja">
-  <head>
+  <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-4UlM6WjguVrvhbYUli24zSwM0wV4UmCeSvvJOv9pUY4='; worker-src 'self' blob:">
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.26.1</title>
-    <link rel="preload" as="script" href="data/walk-1c1f570ed9.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.27.0</title>
+    <link rel="preload" as="script" href="data/walk-67b7766c7f.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -6049,7 +6049,45 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   .qrPair .qrTurns {grid-template-columns:1fr 1.65fr 1fr}
 }
 
-    </style>
+    #panel button.syncEntry {
+  background:#e3f3ec;
+  color:#174e53;
+  border-color:#68a596;
+  letter-spacing:.04em
+}
+#panel #syncBadge {color:#28675b;font-size:13px}
+#panel .syncPanel {color:#3f514d;text-align:left;overflow-wrap:anywhere}
+#panel .syncPanel h3 {margin:13px 0 5px;color:#235650}
+#panel .syncPanel p {line-height:1.65;margin:10px 0}
+#panel .syncPanel button {min-height:46px;line-height:1.4;white-space:normal}
+#panel .syncPanel .syncSmall {font-size:13px;color:#4a625d}
+.syncCard {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:5px;
+  padding:14px 15px;
+  border:1px solid #94c0b6;
+  border-radius:16px;
+  background:linear-gradient(115deg,#e2f3e8,#e1f4f6);
+  color:#204f50
+}
+.syncCard span {font-size:13px;font-weight:bold;background:#fffaf0;border-radius:99px;padding:4px 9px}
+.syncCard small {grid-column:1/-1;font-size:13px}
+.syncToken {display:block;font-weight:bold;margin:14px 0 7px;color:#235650}
+.syncToken input {
+  box-sizing:border-box;width:100%;min-height:46px;display:block;margin-top:6px;
+  background:#fff;color:#1a4143;font-size:16px;line-height:1.4;border:2px solid #8bb7ac;
+  padding:8px 12px;border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:manipulation
+}
+.syncHelp {line-height:1.65;font-size:14px}
+.syncHelp summary {cursor:pointer;color:#20625e;font-weight:bold;padding:10px 0}
+.syncHelp ol {padding-left:23px}
+.syncHelp a {text-decoration:underline;color:#105b7a}
+#syncError {color:#9e4134}
+#syncError:empty {display:none}
+
+</style>
   </head>
   <body>
     <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
@@ -6256,7 +6294,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 465821e6">v1.26.1</span>
+        <span class="version" title="ビルド 85d6b42b">v1.27.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -6750,6 +6788,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-1c1f570ed9.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-67b7766c7f.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>
