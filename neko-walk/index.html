@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.24.0</title>
-    <link rel="preload" as="script" href="data/walk-3cd1292ec2.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.25.0</title>
+    <link rel="preload" as="script" href="data/walk-a977f8a6a2.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -1995,6 +1995,13 @@
 }
 #hud #huntReview :is([data-retry],[data-later]) {grid-column:auto;padding:4px;font-size:13px}
 #hud #huntReview [data-later] {background:#f3e4c4;color:#5e442d}
+#hud #huntReview [data-rewind] {font-size:14px;padding:5px;background:#235f56}
+@media(max-height:410px) {
+  #hud #huntReview:has([data-rewind]):not([hidden]) {
+    top:auto; bottom:8px; max-height:calc(100dvh - 16px); overflow:auto; padding-top:24px;
+  }
+  #hud #huntReview:has([data-rewind]) [data-dismiss] {top:2px;right:4px}
+}
 #hud #huntReview b span:first-child, .huntMemory b span:first-child {color:#82478b}
 #hud #huntReview b span:last-child, .huntMemory b span:last-child {color:#126861}
 .huntMemory {
@@ -2015,9 +2022,14 @@
 #panel .huntPaths button[data-anchor][aria-pressed=true] {color:white; background:#20685f}
 .huntPaths .trailTime {min-height:2.9em;text-wrap:balance}
 .huntPaths .trailTime em {display:inline-block}
+.huntPaths .trailApproach {display:block; color:#6a3c21; font-size:15px;line-height:1.6}
+.huntPaths .trailApproach i {font-size:19px;display:inline-block;font-style:normal;line-height:1}
+.huntPaths .trailApproach .real {color:#82478b}
+.huntPaths .trailApproach .trial {color:#126861}
 .huntPaths em {font-style:normal; white-space:nowrap}
 #panel .huntMemory .huntPaths svg {width:min(100%,365px);max-width:none;margin:0 auto 6px}
 .huntPaths[data-route="real"] .trial, .huntPaths[data-route="trial"] .real {display:none}
+.huntPaths:not([data-route="both"]) .alertRing {display:none}
 @media (min-width:510px) and (max-height:540px) and (orientation:landscape) {
   .huntPaths {display:grid;grid-template-columns:1fr minmax(216px,1fr);column-gap:9px;align-items:center}
   .huntPaths > div {width:100%; margin:3px auto}
@@ -3761,6 +3773,48 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 }
 #finder #proof #addFrame {background:#f7d984; color:#3e311c; white-space:nowrap}
 #finder #proof #addFrame[aria-disabled=true] {background:#255853; color:#f7fffb}
+#finder #kcBar #kcFold {background:transparent; color:#4b352a; padding:2px 5px; font-weight:700}
+#finder #kcBar #kcGoals:not([hidden]) {display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:wrap}
+#finder #kcBar #kcGoals[hidden] {display:none}
+#proof #critique small {display:block; font-size:inherit; color:#fff7df; margin-top:1px}
+#proof #critique span {display:inline-block; margin-left:.7em;white-space:nowrap}
+#proof .scoreBox > small:first-child {display:block; color:white; font-size:11px;white-space:nowrap}
+#proof #proofImage {cursor:zoom-in}
+#finder #proof.inspecting {overflow:hidden}
+#finder #proof.inspecting > :not(.photoGlass,#strip) {display:none}
+#proof .photoGlass:not([hidden]) {display:flex;flex-direction:column;gap:6px;min-height:0;width:100%;flex:1}
+.photoGlass .glassView {min-height:0;flex:1;overflow:hidden;position:relative}
+#finder #proof .glassView #proofImage {
+  display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;
+  border:0;object-fit:contain;touch-action:none;cursor:grab;user-select:none;
+}
+#finder #proof .glassView #proofImage:active {cursor:grabbing}
+.photoGlass .glassKeys {display:flex;align-items:center;justify-content:center;gap:8px}
+.photoGlass output {min-width:45px;font-size:14px}
+#finder #proof .glassKeys button {font-size:14px;min-height:36px;min-width:42px}
+#finder #proof .glassKeys button:disabled {opacity:.55}
+@media(max-width:360px){.photoGlass .glassKeys {gap:4px}}
+@media (max-height:480px) and (orientation:landscape) {
+  #finder #cameraAids #kcBar {width:max-content;max-width:64vw;gap:2px;padding:2px 6px;top:calc(var(--top) + 43px)}
+  #finder #kcBar :is(#kcFold,button) {font-size:11.5px;min-height:28px;padding:2px 4px}
+  #finder #kcBar #kcGoals {font-size:11px}
+  #finder #kcBar #kcGoals span {padding:2px 4px}
+  #finder #cameraAids:has(#kcBar:not([hidden])) ~ #finderHint {
+    top:calc(var(--top) + 103px); font-size:11px; animation-duration:2s;
+  }
+  #finder #cameraAids:has(#kcFold[aria-expanded=false]) ~ #finderHint {display:none}
+  #finder #proof:not(.inspecting) {padding:3px 5px}
+}
+@media (max-height:375px) and (min-width:455px) and (orientation:landscape) {
+  #finder #proof:not(.inspecting):not([hidden]):has(#compare[hidden]) {
+    display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:auto auto auto auto auto;
+    place-items:center;align-content:safe center;gap:6px;
+  }
+  #finder #proof:not(.inspecting) #proofImage {grid-column:1;grid-row:1/4;max-height:56dvh;width:100%;height:auto;min-height:0}
+  #finder #proof #proofText,#finder #proof #critique,#finder #proof #reviewMark {grid-column:2;max-width:100%}
+  #finder #proof #strip {grid-row:4;grid-column:1/-1}
+  #finder #proof > div:last-child {grid-column:1/-1;grid-row:5}
+}
 .scoreBox {
   white-space: nowrap;
   text-align: center;
@@ -5073,6 +5127,7 @@ body #nazoBadge b {font-size:15px}
 body #nazoBadge span {font-weight:bold}
 @media(orientation:landscape) {
   body #nazoBadge:not([hidden]) {top:auto;bottom:calc(24px + env(safe-area-inset-bottom)); max-width:45vw}
+  body:has(#hud #interact:not([hidden])) #nazoBadge:not([hidden]) {bottom:calc(var(--bot) + 79px)}
 }
 @media(orientation:landscape) and (max-height:520px) {
   body #nazoBadge:not([hidden]) {bottom:calc(9px + env(safe-area-inset-bottom));max-width:41vw;padding:5px 10px}
@@ -5184,7 +5239,8 @@ body.rpg #interact{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){.rpgBattle.shake .sheet,.rpgBattle .cmds .glow,.rpgBattle .tag em .r{animation:none}}
 /* たんけん手帳とお店 */
-#panel[data-kind=rpg]{--a:#d9b48a;--b:#f8ead6;--edge:#b98a5c;--cloth:repeating-linear-gradient(45deg,#fff3 0 8px,#fff0 8px 16px)}
+/* 8px の斜め縞。大きな手帳一面のグラデーションを描かず、同じ模様を小さなタイルで繰り返す。 */
+#panel[data-kind=rpg]{--a:#d9b48a;--b:#f8ead6;--edge:#b98a5c;--cloth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3Cpath fill='white' fill-opacity='.2' d='M0 0H1L2 1V2ZM0 1L1 2H0Z'/%3E%3C/svg%3E") 0 0/22.627417px 22.627417px}
 #panel .dreamTrail {
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   background:#473b63;color:#fff7e3;border-radius:17px 19px 14px 20px;
@@ -5603,6 +5659,12 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 }
 
 /* ふたつの生け簀 */
+.ikWhere{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+#panel .ikWhere button:not(#close){display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0;min-width:0;font-size:14px}
+#panel .ikWhere button[aria-pressed=true]:not(#close){background:#216c67;color:#fff;border-color:#17504a}
+#panel .ikWhere button:not(#close) small{display:block;color:inherit;font-size:12px;font-variant-numeric:tabular-nums;opacity:1}
+#panel[data-kind=meal] .ik button[data-go^="ingredient:"]:not(#close){display:block;text-align:left;white-space:normal}
+#panel[data-kind=meal] .ik button[data-go^="ingredient:"] small{font-size:12px;line-height:1.5}
 .ik .ikTag{text-align:left;overflow-wrap:anywhere}
 .ik .ikTag svg{width:24px;height:21px;vertical-align:middle}
 .ik .ikTag small{display:block;margin:3px 0 0 32px}
@@ -5760,6 +5822,12 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
   border-bottom:1px solid #84573680;
 }
 #panel .mirror .mirrorTools [hidden] {display:none}
+#panel .mirror .mirrorControls [hidden],#panel .mirrorSamples canvas[hidden] {display:none}
+#panel .mirror .mirrorControls {min-width:0;min-height:0}
+#panel .mirror .mirrorControls :is(.mirrorSides,.posePairs) {gap:4px}
+#panel .mirror .mirrorControls :is(.mirrorSides,.posePairs) button:not(#close) {
+  padding:5px 2px;min-height:34px;line-height:1.2;font-size:12px;white-space:nowrap;
+}
 #panel .mirror div { margin-top: 5px }
 #panel .mirror #fitting { width: min(100%, max(92px, 100dvh - 319px)) }
 @media (max-width: 590px) and (orientation: portrait), (max-width: 460px) {
@@ -5777,12 +5845,16 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
     padding-bottom: 6px;
     border-bottom: 1px dashed #9c5e4670;
   }
-  #panel .mirror #fitting { grid-row: 1 / 4; width: min(100%,29dvh) }
+  #panel .mirror #fitting { width: min(100%,29dvh) }
+  #panel .tailor .mirror:not(.comparing) .mirrorSides {flex-wrap:wrap}
+  #panel .tailor .mirror:not(.comparing) .mirrorSides button {flex:1 1 27%}
   #panel .mirror .mirrorTools { flex-wrap:wrap }
   #panel .mirror .mirrorTools .comparePose:not(#close) {flex-basis:100%}
   #panel .tailor .mirror.comparing {grid-template-columns: minmax(0,1fr) 66px}
-  #panel .mirror.comparing .mirrorSamples, #panel .mirror.comparing .mirrorModes {grid-column:1/-1}
-  #panel .mirror.comparing .mirrorModes {grid-row:2}
+  #panel .mirror.comparing .mirrorSamples, #panel .mirror.comparing .mirrorControls {grid-column:1/-1}
+  #panel .mirror.comparing .mirrorControls {grid-row:2}
+  #panel .mirror.comparing .mirrorControls .mirrorTools button:not(#close) {flex:1 1 0}
+  #panel .mirror.comparing .mirrorControls div {margin-block:4px}
   #panel .mirror div { margin-top: 0; gap: 3px }
   #panel .mirror button:not(#close) { padding-inline: 2px; font-size: 13px }
   #panel .mirror .mirrorModes { padding: 2px; margin: 0 }
@@ -5792,19 +5864,74 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
   #panel .mirror .mirrorTools button:first-child:not(#close) {flex-basis:100%}
   #panel .mirror .mirrorTools .comparePose:not(#close) {flex-basis:0}
 }
-@media (orientation:landscape) and (max-height:540px) and (min-width:461px) {
+@media (orientation:landscape) and (max-height:540px) {
   #panel .tailor {
     display:grid;
     grid-template-columns:minmax(152px,.72fr) minmax(0,1fr);
     gap: 8px;
   }
   #panel .mirror #fitting { width:min(100%,max(82px,100dvh - 258px)) }
+  #panel .tailor .mirror,#panel .tailor .mirror.comparing {
+    display:grid;align-self:stretch;align-items:start;grid-template-columns:minmax(0,1fr);
+    height:100%;max-height:100%;margin:0;box-sizing:border-box;
+    grid-template-rows:auto minmax(0,1fr);gap:3px;min-height:0;overflow:hidden;padding:0 3px 4px;
+  }
+  #panel .mirror .mirrorControls {
+    overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;align-self:stretch;
+    padding:0 3px 8px;
+  }
+  #panel .mirror .mirrorSamples {width:min(100%,64dvh);margin:auto}
+  #panel .mirror .mirrorControls :is(.mirrorSides,.posePairs) {gap:3px;flex-wrap:wrap}
+  #panel .mirror .mirrorControls :is(.mirrorSides,.posePairs) button:not(#close) {
+    min-height:29px;font-size:11.5px;padding:2px;
+  }
+  #panel .mirror.comparing .mirrorControls {display:flex;flex-direction:column}
+  #panel .mirror.comparing .mirrorControls > div {flex:none;margin-block:3px}
+  #panel .mirror.comparing .mirrorTools {order:-1}
+  #panel .mirror.comparing .mirrorSides {order:1}
+  #panel .mirror .mirrorControls .mirrorTools {flex-wrap:wrap;gap:4px}
+  #panel .mirror.comparing .mirrorControls .mirrorTools button:not(#close) {flex:1 1 auto}
   #panel .mirror div, #panel .mirror .mirrorModes {margin-top:2px; padding:0}
   #panel .mirror div button:not(#close), #panel .mirror .mirrorModes button:not(#close),
   #panel .mirror .mirrorTools button:not(#close) { min-height:27px; font-size:12px; padding:1px 2px }
   body[data-controls] #modal:not([hidden]) #panel[data-kind=tailor]::after {content:none}
   #panel[data-kind=tailor] .tailorFoot { margin-top: 3px }
   #panel[data-kind=tailor] .tailorFoot button:not(#close) { min-height:32px; padding:3px 5px; font-size:13px }
+}
+
+#padKeys {color:#533a37;line-height:1.55;font-size:14px}
+#padKeys p {margin:8px 3px 10px}
+.padPairs,.padPresets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#padKeys button {font-size:14px;min-height:46px;line-height:1.35;margin:0;padding:6px 8px}
+#padKeys .padPairs button {display:flex;align-items:center;gap:7px;text-align:left;background:#fffcf5}
+#padKeys button b {flex:none;text-align:center;color:#fff9e6;background:#735248;border:2px solid #55372e;border-radius:16px;min-width:42px;padding:5px 4px;font-size:13px}
+#padKeys .padPresets button:first-child,#padKeys .padPairs button[aria-pressed=true] {background:#ffc2ac}
+#padKeys .padPairs button.pressed b {background:#197478}
+#padKeys .padPrompt {display:flex;align-items:center;gap:5px;justify-content:space-between;border:1.5px solid #c2d5c7;border-radius:14px;background:#edf8ee;color:#264f45;margin-bottom:9px;padding:9px 12px;position:sticky;top:0;z-index:3}
+#padKeys .padPrompt button {flex:none;min-height:40px}
+#padKeys .padPairs button {scroll-margin:106px 0 8px}
+@media (max-width:440px) {
+  #padKeys .padPairs button {flex-direction:column;justify-content:center;text-align:center;font-size:13px;padding:7px 2px;gap:4px}
+  #padKeys button b {padding:2px 6px}
+  #padKeys .padPresets {grid-template-columns:1.3fr 1fr}
+}
+body[data-controls="pad"] #angling[data-stage=aim]::after {content:var(--pad-ok) "で投げる"}
+body[data-controls="pad"] #angling[data-stage=aim]:has(#changeSpot:not([hidden]))::after {content:var(--pad-ok) "で投げる　" var(--pad-map) "で場所を変える"}
+body[data-controls="pad"] #angling[data-stage=bite]::after {content:var(--pad-ok) "で引きあげる！"}
+body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-pull=loose])::after {content:var(--pad-ok) "を長押しで巻く"}
+
+.qrMove {text-align:center;font-size:14px}
+.qrMove p {margin:8px 0;line-height:1.6}
+#qrStatus {font-weight:bold;color:#246158;overflow-wrap:anywhere}
+#qrPicture,#qrVideo {display:block;margin:5px auto 9px;width:min(100%,52dvh,440px);aspect-ratio:1;object-fit:cover;background:white;border-radius:12px;box-shadow:0 1px 4px #773c2633}
+#qrPicture {height:auto;image-rendering:pixelated}
+#qrPicture[hidden],#qrVideo[hidden],.qrTurns[hidden] {display:none}
+.qrTurns {display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:5px}
+.qrTurns button {min-height:44px;padding:6px 3px}
+@media (max-height:470px) and (orientation:landscape){
+  .qrMove:has(:is(#qrPicture,#qrVideo):not([hidden])) {display:flow-root}
+  #qrPicture,#qrVideo {float:left;width:min(47%,61dvh);margin-right:12px}
+  .qrMove .wide {width:100%;clear:both}
 }
 
     </style>
@@ -6014,12 +6141,217 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 6f4f8530">v1.24.0</span>
+        <span class="version" title="ビルド f45aaf0a">v1.25.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
     </div>
-    <script type="text/plain" id="licenses">three/LICENSE
+    <script type="text/plain" id="licenses">jsqr/LICENSE
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "{}"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright {yyyy} {name of copyright owner}
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+
+
+three/LICENSE
 The MIT License
 
 Copyright © 2010-2025 three.js authors
@@ -6281,6 +6613,28 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-</script><script src="data/walk-3cd1292ec2.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+
+
+qrcode-generator (MIT License)
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</script><script src="data/walk-a977f8a6a2.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>
