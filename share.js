@@ -58,7 +58,7 @@
     count();
   }
   // 四辺に4セルの白い余白を残し、画面でも保存画像でもセルの境を整数にそろえる。
-  function draw(make, url, title) {
+  function draw(make, url, title, names) {
     const code = make(0, 'M');
     code.addData(url, 'Byte');
     code.make();
@@ -77,7 +77,7 @@
     image.hidden = false;
     const card = document.createElement('canvas');
     card.width = side;
-    card.height = side + 150;
+    card.height = side + (names ? 194 : 150);
     const paint = card.getContext('2d');
     paint.fillStyle = '#fff';
     paint.fillRect(0,0,side,card.height);
@@ -89,6 +89,10 @@
     paint.fillStyle = '#233952';
     paint.font = '700 45px Maru, sans-serif';
     paint.fillText(title,side/2,116,side-64);
+    if (names) {
+      paint.font = '600 32px Maru, sans-serif';
+      paint.fillText(names, side/2, side+160, side-64);
+    }
     return new Promise(resolve => card.toBlob(resolve,'image/png'));
   }
   async function show(value, edit = false) {
@@ -106,7 +110,12 @@
     const hash = mode === 'games' ? '#games' : mode === 'pick' ? '#list=' + picked.map(idOf).join(',') : '';
     // 元のURLのクエリ、プレイヤー名、端末内の記録は一切引き継がない。
     link.value = 'https://inup5884-afk.github.io/' + hash;
+    const first = picked.slice(0,2).map(el=>el.querySelector('h3').textContent.trim());
+    const short = s => Array.from(s).length>13 ? Array.from(s).slice(0,12).join('')+'…' : s;
+    const names = mode === 'pick' && picked.length>1 ?
+      first.map(short).join('・') + (picked.length>2 ? ' ほか'+(picked.length-2)+'本' : '') : '';
     byId('qr-label').textContent = title;
+    byId('qr-titles').textContent = names;
     byId('qr-edit').hidden = mode !== 'pick';
     link.hidden = image.hidden = save.disabled = true;
     file = null;
@@ -115,11 +124,12 @@
     try {
       const {default:make} = await import('./media/qrcode-generator.js?v=1');
       if (token !== job) return;
-      const blob = await draw(make,link.value,title);
+      const blob = await draw(make,link.value,title,names);
       if (token !== job) return;
       wait.textContent = '';
       if (!blob) throw new Error();
-      file = new File([blob], 'ひだまり広場-' + mode + '.png', {type:'image/png'});
+      const label = mode === 'pick' ? (names || title).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_') : mode;
+      file = new File([blob], 'ひだまり広場-' + label + '.png', {type:'image/png'});
       shareFile = !!(navigator.share && navigator.canShare?.({files:[file]}));
       save.querySelector('span').textContent = shareFile ? '保存・共有' : 'QR画像を保存';
       save.disabled = false;
@@ -158,7 +168,16 @@
   open.hidden = false;
   open.onclick = () => {
     dialog.showModal();
-    show('games');
+    selected.clear();
+    const received = !byId('shared-list').hidden && location.hash.startsWith('#list=');
+    if (received) {
+      for (const item of apps()) if (!item.closest('.tile')?.hidden) selected.add(idOf(item));
+    }
+    if (received) {
+      show('pick',!selected.size);
+      if (selected.size && !byId('shared-info').hidden)
+        feedback.textContent = 'いま表示できる作品だけを渡します。';
+    } else show('games');
   };
   byId('qr-close').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {

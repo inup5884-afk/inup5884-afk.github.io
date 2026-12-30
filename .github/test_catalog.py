@@ -46,6 +46,15 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual((new['category'],new['icon']),('play',''))
         self.assertNotEqual(first['id'],new['id'])
 
+    def test_game_listing(self):
+        def entry(path, flag=''):
+            meta = f'<meta name="hidamari:game" content="{flag}">'
+            return c.parse(path, HEAD + meta, '2026-12-30')['game']
+        self.assertFalse(entry('/notebook/'))
+        self.assertTrue(entry('/learn/', 'true'))
+        self.assertTrue(entry('/cat-run-play/'))
+        self.assertFalse(entry('/cat-run-play/', 'false'))
+
     def test_visibility(self):
         for extra in ['<meta name="hidamari:listing" content="off">','<meta name="robots" content="noindex">',
                       '<input type=password>','<meta http-equiv="refresh" content="0;url=/elsewhere">']:

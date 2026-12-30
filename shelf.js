@@ -11,8 +11,61 @@
   let filter = 'all', key, saved, shared = null;
   const banner = document.getElementById('shared-list');
   const sharedTitle = document.getElementById('shared-title');
-  // 広場の「その他」には読み物や診断もあり、勉強用にもゲームがある。
-  const nonGames = new Set(['books', 'types', 'study']);
+  let catalogState = 'loading', selectionKey = '';
+  const status = document.getElementById('shared-info');
+  const retry = document.getElementById('shared-retry');
+  const chooser = document.getElementById('shared-stars');
+  const choices = document.getElementById('shared-choices');
+  const add = document.getElementById('shared-add');
+  const done = document.getElementById('shared-done');
+  function countChoices() {
+    const n = choices.querySelectorAll('input:checked').length;
+    add.disabled = !n;
+    add.textContent = n ? n + '本をお気に入りに追加' : '追加する作品を選んでね';
+  }
+  function offerStars() {
+    const list = shared ? groups.flatMap(g=>g.items).filter(v=>!v.card.hidden && !saved.has(v.id)) : [];
+    chooser.hidden = !list.length;
+    const stamp = JSON.stringify([key, location.hash, list.map(item=>[item.id,item.card.querySelector('h3').textContent])]);
+    if (selectionKey === stamp) return;
+    selectionKey = stamp;
+    done.textContent = '';
+    chooser.open = false;
+    choices.replaceChildren(...list.map(({id,card})=>{
+      const label = document.createElement('label'), check = document.createElement('input');
+      check.type = 'checkbox';
+      check.value = id;
+      check.checked = true;
+      label.append(check,card.querySelector('h3').textContent.trim());
+      return label;
+    }));
+    countChoices();
+  }
+  choices.onchange = countChoices;
+  add.onclick = () => {
+    if (!shared || !chooser.open || chooser.hidden) return;
+    const ids = [...choices.querySelectorAll('input:checked')].map(c=>c.value);
+    if (!ids.length) return;
+    if (!changes.has(key)) changes.set(key, new Map());
+    ids.forEach(id=>changes.get(key).set(id, true));
+    saved = syncStars(saved);
+    showNote();
+    render();
+    done.textContent = changes.has(key) ? 'この画面だけに反映しました。保存できない状態です。' :
+      ids.length + '本をお気に入りに追加しました。';
+    document.getElementById('shared-clear').focus({preventScroll:true});
+  };
+  retry.onclick = async () => {
+    catalogState = 'loading';
+    render();
+    if (!window.refreshHidamariCatalog) { location.reload(); return; }
+    try { await window.refreshHidamariCatalog(false,true); }
+    finally { if (catalogState === 'loading') { catalogState = 'missing'; render(); } }
+  };
+  document.addEventListener('hidamari:catalog-status', event => {
+    catalogState = event.detail;
+    if (shared) render();
+  });
   function incoming() {
     const hash = location.hash;
     shared = hash === '#games' ? 'games' :
@@ -58,7 +111,7 @@
     });
     link.replaceWith(card);
     card.append(link, star);
-    return {card, star, id};
+    return {card, star, id, game:link.dataset.game === "true"};
   }
 
   function render(anchor) {
@@ -68,10 +121,10 @@
     let total = 0;
     for (const {section, items, count} of groups) {
       const visible = [];
-      for (const {card, star, id} of items) {
+      for (const {card, star, id, game} of items) {
         const isSaved = saved.has(id);
         star.setAttribute('aria-pressed', String(isSaved));
-        card.hidden = shared === 'games' ? nonGames.has(id) :
+        card.hidden = shared === 'games' ? !game :
           shared ? !shared.has(id) : filter === 'stars' && !isSaved;
         card.classList.remove('wide', 'pair');
         if (!card.hidden) visible.push(card);
@@ -98,9 +151,18 @@
     if (shared) {
       const title = shared === 'games' ? 'ゲーム一覧' : '届いたアプリ';
       const partial = shared !== 'games' && total < shared.size;
+      const loading = catalogState === 'loading';
       sharedTitle.textContent = total ? title + '　' + total + (partial ? ' / ' + shared.size : '') + '本' :
-        'この一覧のアプリは現在見つかりません。';
+        loading ? '届いた一覧を確認中…' : 'この一覧のアプリは現在見つかりません。';
+      status.hidden = !partial;
+      if (partial) {
+        status.firstElementChild.textContent = loading ? '最新の一覧を読み込んでいます。' :
+          (shared.size-total) + '本を表示できません。' + (catalogState === 'current' ?
+            '公開が終了したか、リンクが古い可能性があります。' : '通信を確かめて再読み込みしてください。');
+        retry.hidden = loading;
+      }
     }
+    offerStars();
     if (tile?.hidden) {
       // Find a neighbor after applying all changes, including removals in another tab.
       const cards = [...document.querySelectorAll('.grid .tile')];

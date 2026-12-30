@@ -155,8 +155,12 @@ def parse(path, html, day):
                  ('パズル|puzzle','ひらめきでパズルを解こう')]
         desc = next((text for pat,text in hints if re.search(pat,title,re.I)),
                     'タップして学習を始めよう' if study else 'タップしてアプリを開こう')
+    # 「その他」には道具や読み物もある。広場で遊べる作品だけをゲームのQRに載せる。
+    game_tag = m.get('hidamari:game', '').strip().lower()
+    game = (game_tag in ('true', 'yes', '1') if game_tag else
+            mobile_game or category == 'game' or path in ('/test/seven-days-island/', '/cat-run-play/'))
     return dict(id='auto_' + sha256(path.encode()).hexdigest()[:20], path=path,
-                title=title, category='study' if study else 'play', description=desc,
+                title=title, game=game, category='study' if study else 'play', description=desc,
                 icon=icon, version=version, day=day)
 
 

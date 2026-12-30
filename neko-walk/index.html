@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.25.1</title>
-    <link rel="preload" as="script" href="data/walk-cf44714721.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.26.0</title>
+    <link rel="preload" as="script" href="data/walk-f02d857249.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -1996,6 +1996,13 @@
 #hud #huntReview :is([data-retry],[data-later]) {grid-column:auto;padding:4px;font-size:13px}
 #hud #huntReview [data-later] {background:#f3e4c4;color:#5e442d}
 #hud #huntReview [data-rewind] {font-size:14px;padding:5px;background:#235f56}
+#hud #huntReview [data-rewind]:not([data-rewind=""]) {grid-column:auto;background:#f0e9cf;color:#31463d;font-size:13px}
+#hud #huntReview .huntHint,#panel .huntMemory .huntHint {color:#79441d;font-weight:bold}
+#hud #huntReview:has([data-rewind]) {max-height:calc(100dvh - 24px);overflow:auto}
+#hud #huntReview:has([data-rewind]) [data-dismiss] {top:2px;right:3px}
+@media(max-height:610px) {
+  #hud #huntReview:has([data-rewind]):not([hidden]){top:auto;bottom:8px;padding-top:26px}
+}
 @media(max-height:410px) {
   #hud #huntReview:has([data-rewind]):not([hidden]) {
     top:auto; bottom:8px; max-height:calc(100dvh - 16px); overflow:auto; padding-top:24px;
@@ -3781,6 +3788,38 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 #proof .scoreBox > small:first-child {display:block; color:white; font-size:11px;white-space:nowrap}
 #proof #proofImage {cursor:zoom-in}
 #finder #proof.inspecting {overflow:hidden}
+#finder #proof #strip .takeIndex,
+#finder #proof.inspecting #strip .takeScore {display:none}
+#finder #proof.inspecting #strip .takeIndex {display:block}
+#finder #proof.inspecting #strip button {
+  min-width:0;
+  flex:1 1 0;
+  max-width:146px;
+  min-height:44px;
+  margin:2px 0;
+  padding:2px;
+  color:white;
+  background:#335558;
+  font-size:clamp(12px,3vw,14px);
+}
+#finder #proof.inspecting #strip button[aria-pressed=true] {
+  color:#392c23;background:#ffe2a1;
+  outline:2px solid #fff6d6;
+}
+#finder #proof.inspecting #strip img {
+  width:clamp(39px,13vw,88px);
+  height:clamp(37px,12dvh,54px);
+}
+#finder #strip button[data-pair]::before {
+  content:attr(data-pair);position:absolute;bottom:0;left:5px;
+  color:white;background:#703b4c;padding:0 4px;border-radius:5px;
+  font-size:11px;line-height:16px;
+}
+@media (max-width:400px) {
+  #finder #proof.inspecting #strip button {flex-direction:column;gap:0}
+  #finder #proof.inspecting #strip button[data-pair]::before {bottom:20px;left:50%;transform:translateX(-50%)}
+  #finder #proof.inspecting #strip img {width:min(20vw,72px)}
+}
 #finder #proof.inspecting > :not(.photoGlass,#strip) {display:none}
 #proof .photoGlass:not([hidden]) {display:flex;flex-direction:column;gap:6px;min-height:0;width:100%;flex:1}
 .photoGlass .glassView {min-height:0;flex:1;overflow:hidden;position:relative}
@@ -4474,9 +4513,9 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
-@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-84aaadae04.woff2) format("woff2")}
-@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-f91ff64b0c.woff2) format("woff2")}
-@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-8b9e955ae7.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-2f8010f8aa.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-6a8162d48c.woff2) format("woff2")}
+@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-7a47856a4d.woff2) format("woff2")}
 :root{
   --ink:#54392f;--soft:#80604f;--paper:#fffdf7;--teal:#2f7f86;--border:#fff;
   --line:#6b483a;
@@ -5117,6 +5156,8 @@ body.pad-nav #panel :is(button,a,summary):focus,body.pad-nav .rpgBattle .cmds bu
  .suStatus b{font-size:16px}
 }
 
+/* 短い表示の間だけ別レイヤーに保ち、称号の登場・停止で操作欄まで描き直さない。 */
+#interact:not([hidden]), #nazoBadge:not([hidden]) {will-change:transform}
 /* 案内を優先。称号は短く一列にし、詳しい文面は「最近のお知らせ」に残す。 */
 body #nazoBadge:not([hidden]) {
   display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
@@ -5898,6 +5939,29 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
   #panel[data-kind=tailor] .tailorFoot { margin-top: 3px }
   #panel[data-kind=tailor] .tailorFoot button:not(#close) { min-height:32px; padding:3px 5px; font-size:13px }
 }
+/* 短い横画面では「比較を終了」で着替えに戻る。猫と操作を横並びにし、同時に見せる。 */
+@media (orientation:landscape) and (max-height:540px) {
+  #panel .tailor:has(.mirror.comparing) {grid-template-columns:minmax(0,1fr)}
+  #panel .tailor:has(.mirror.comparing) .choices {display:none}
+  #panel .tailor .mirror.comparing {
+    grid-template-columns:minmax(0,1.12fr) minmax(198px,1fr);
+    grid-template-rows:minmax(0,1fr);align-items:center;gap:7px;
+  }
+  #panel .tailor .mirror.comparing .mirrorSamples {
+    grid-column:1;grid-row:1;box-sizing:border-box;width:min(100%,90dvh);
+    align-items:center;justify-content:center;
+  }
+  #panel .tailor .mirror.comparing .mirrorControls {
+    grid-column:2;grid-row:1;padding:0 1px;justify-content:safe center;overflow-y:auto;
+  }
+  #panel .tailor .mirror.comparing .mirrorControls > div {margin-block:2px}
+  #panel .tailor .mirror.comparing .mirrorControls .mirrorTools {order:2}
+  #panel .tailor .mirror.comparing .mirrorControls button:not(#close) {min-height:clamp(29px,10dvh,42px)}
+  #panel .tailor .mirror.comparing .mirrorControls :is(.mirrorSides,.posePairs) {flex-wrap:nowrap}
+  #panel .tailor .mirror.comparing .mirrorControls :is(.mirrorSides,.posePairs) button:not(#close) {
+    min-width:0;flex:auto;font-size:clamp(11px,2.05vw,14px);padding-inline:1px
+  }
+}
 
 #padKeys {color:#533a37;line-height:1.55;font-size:14px}
 #padKeys p {margin:8px 3px 10px}
@@ -5905,7 +5969,13 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #padKeys button {font-size:14px;min-height:46px;line-height:1.35;margin:0;padding:6px 8px}
 #padKeys .padPairs button {display:flex;align-items:center;gap:7px;text-align:left;background:#fffcf5}
 #padKeys button b {flex:none;text-align:center;color:#fff9e6;background:#735248;border:2px solid #55372e;border-radius:16px;min-width:42px;padding:5px 4px;font-size:13px}
-#padKeys .padPresets button:first-child,#padKeys .padPairs button[aria-pressed=true] {background:#ffc2ac}
+#padKeys .padPresets {grid-template-columns:repeat(3,minmax(0,1fr))}
+#padKeys .padCurrent {text-align:center;overflow-wrap:anywhere;font-weight:700;margin-bottom:7px}
+#padKeys .padPresets button {display:block;font-size:13px;min-height:54px;padding:4px 1px}
+#padKeys .padPresets button[aria-pressed=true],#padKeys .padPairs button[aria-pressed=true] {background:#ffc2ac;box-shadow:inset 0 0 0 2px #aa5c47}
+body.pad-nav #panel select:focus {outline:3px solid #157978;outline-offset:2px}
+body.pad-nav #panel select[data-pad-picking] {background-color:#fff2cd;outline:3px dashed #a45b33}
+#panel small.padSelectNote {display:block;color:#793d24;padding:3px 4px;font-weight:700;font-size:12px}
 #padKeys .padPairs button.pressed b {background:#197478}
 #padKeys .padPrompt {display:flex;align-items:center;gap:5px;justify-content:space-between;border:1.5px solid #c2d5c7;border-radius:14px;background:#edf8ee;color:#264f45;margin-bottom:9px;padding:9px 12px;position:sticky;top:0;z-index:3}
 #padKeys .padPrompt button {flex:none;min-height:40px}
@@ -5913,7 +5983,7 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 @media (max-width:440px) {
   #padKeys .padPairs button {flex-direction:column;justify-content:center;text-align:center;font-size:13px;padding:7px 2px;gap:4px}
   #padKeys button b {padding:2px 6px}
-  #padKeys .padPresets {grid-template-columns:1.3fr 1fr}
+  #padKeys .padPrompt {font-size:13px;padding:7px 9px}
 }
 body[data-controls="pad"] #angling[data-stage=aim]::after {content:var(--pad-ok) "で投げる"}
 body[data-controls="pad"] #angling[data-stage=aim]:has(#changeSpot:not([hidden]))::after {content:var(--pad-ok) "で投げる　" var(--pad-map) "で場所を変える"}
@@ -5929,9 +5999,14 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 .qrTurns {display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:5px}
 .qrTurns button {min-height:44px;padding:6px 3px}
 @media (max-height:470px) and (orientation:landscape){
-  .qrMove:has(:is(#qrPicture,#qrVideo):not([hidden])) {display:flow-root}
-  #qrPicture,#qrVideo {float:left;width:min(47%,61dvh);margin-right:12px}
-  .qrMove .wide {width:100%;clear:both}
+  .qrPair:has(:is(#qrPicture,#qrVideo):not([hidden])) {
+    display:grid;grid-template-columns:min(42%,max(120px,calc(100dvh - 150px))) minmax(0,1fr);
+    gap:6px 12px;align-items:center;align-content:start;
+  }
+  .qrPair :is(#qrPicture,#qrVideo) {grid-area:1 / 1 / 6;align-self:start;width:100%;margin:0;min-height:0;height:auto}
+  .qrPair #qrStatus {margin:0;line-height:1.35}
+  .qrPair button {font-size:13px;margin:0;line-height:1.25;min-width:0;padding:6px 2px}
+  .qrPair .qrTurns {grid-template-columns:1fr 1.65fr 1fr}
 }
 
     </style>
@@ -6141,7 +6216,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 01c9921f">v1.25.1</span>
+        <span class="version" title="ビルド f16bf163">v1.26.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -6635,6 +6710,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-cf44714721.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-f02d857249.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
   </body>
 </html>

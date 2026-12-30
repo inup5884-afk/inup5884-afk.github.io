@@ -24,6 +24,9 @@
   function makeCard(app) {
     const link = document.createElement('a');
     link.dataset.app = app.id;
+    // 旧カタログで game のない既存2作品にも対応。
+    link.dataset.game = String(app.game === true || (app.game === undefined &&
+      ['/test/seven-days-island/', '/cat-run-play/'].includes(app.path)));
     link.href = app.path;
     const icon = document.createElement('span');
     icon.className = 'appicon automatic';

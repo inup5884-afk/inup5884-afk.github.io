@@ -76,3 +76,23 @@
   #qr-dialog p{font-size:12px}
   #qr-image{width:min(48dvh,196px)}
 }
+
+#shared-list{flex-wrap:wrap;gap:6px;padding:9px 12px}
+#shared-list button,#shared-stars summary{min-height:42px;cursor:pointer}
+#shared-info,#shared-stars,#shared-done{width:100%;font-size:14px;line-height:1.6}
+#shared-done:empty,#qr-titles:empty{display:none}
+#shared-info{color:#844232}
+#shared-retry{margin-left:8px;color:#234d7d;text-decoration:underline}
+#shared-stars{background:#fffdf7;border-radius:12px}
+#shared-stars summary{padding:10px 9px;color:#85520f}
+#shared-stars p{font-size:13px;padding:0 10px;margin:0}
+#shared-choices{padding:6px 12px;max-height:min(40dvh,310px);overflow:auto;overscroll-behavior:contain}
+#shared-choices label{display:flex;align-items:center;min-height:44px;gap:8px;overflow-wrap:anywhere;cursor:pointer}
+#shared-choices input{width:21px;height:21px;flex-shrink:0;accent-color:#14685c}
+#shared-add{width:calc(100% - 20px);margin:4px 10px 10px;color:#fff;background:#176d65;border-radius:10px}
+#shared-add:disabled{opacity:.6}
+#qr-titles{font-size:13px;line-height:1.45;color:#305670;margin:0 0 6px;max-width:100%;overflow-wrap:anywhere}
+@media(max-height:470px) and (orientation:landscape){
+  #qr-titles{font-size:12px;line-height:1.25;margin-bottom:2px}
+  .qr-card:has(#qr-titles:not(:empty)) #qr-image{width:min(44dvh,190px)}
+}
