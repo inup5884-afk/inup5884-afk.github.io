@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.28.0</title>
-    <link rel="preload" as="script" href="data/walk-c01c38ad24.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.29.0</title>
+    <link rel="preload" as="script" href="data/walk-6f3673146c.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -2014,6 +2014,7 @@
 #hud #huntReview [data-later] {background:#f3e4c4;color:#5e442d}
 #hud #huntReview [data-rewind] {font-size:14px;padding:5px;background:#235f56}
 #hud #huntReview [data-rewind]:not([data-rewind=""]) {grid-column:auto;background:#f0e9cf;color:#31463d;font-size:13px}
+#hud #huntReview button[data-rewind="turn"]:not([data-rewind=""]){grid-column:1/-1;background:#efe2f6;color:#542969}
 #hud #huntReview .huntHint,#panel .huntMemory .huntHint {color:#79441d;font-weight:bold}
 #hud #huntReview:has([data-rewind]) {max-height:calc(100dvh - 24px);overflow:auto}
 #hud #huntReview:has([data-rewind]) [data-dismiss] {top:2px;right:3px}
@@ -2046,6 +2047,44 @@
 #panel .huntPaths button[data-anchor][aria-pressed=true] {color:white; background:#20685f}
 .huntPaths .trailTime {min-height:2.9em;text-wrap:balance}
 .huntPaths .trailTime em {display:inline-block}
+/* 小さい画面でも現在地と目印は一緒に残し、旗の先だけめくる。 */
+#panel[data-kind=map] #routeBar{display:none}
+#panel[data-kind=map] .chartPane{min-width:0}
+#panel[data-kind=map] .chartBoard{position:relative;width:100%;aspect-ratio:720/550}
+#panel[data-kind=map] .chartBoard #chart{display:block;margin:0}
+#panel[data-kind=map] #mapPins{position:absolute;inset:0;pointer-events:none}
+#panel[data-kind=map] #mapPins button.mapPin:not(#close){
+  position:absolute;translate:-50% -50%;pointer-events:auto;width:44px;height:auto;min-height:0;min-width:0;aspect-ratio:1;padding:0;margin:0;
+  display:flex;justify-content:center;align-items:center;gap:1px;font-size:12px;font-weight:700;background:transparent;box-shadow:none;outline:none;border:0
+}
+#panel[data-kind=map] #mapPins button.mapPin::before{content:"";position:absolute;inset:18% 8%;background:#fff9e9;border:1.8px solid #663e2e;border-radius:13px;box-shadow:0 2px 0 #713c3244}
+#panel[data-kind=map] #mapPins button.mapPin[aria-expanded=true]::before{background:#ffdf83}
+#panel[data-kind=map] #mapPins button.mapPin:focus-visible::before{outline:3px solid #195bb1}
+#panel[data-kind=map] #mapPins span{position:relative;font-variant-numeric:tabular-nums}
+#panel[data-kind=map] #mapPins i{position:relative;display:block;width:9px;height:13px;border-left:2px solid #533c36}
+#panel[data-kind=map] #mapPins i::before{content:"";position:absolute;top:0;left:0;border:4px solid transparent;border-left:9px solid var(--pin)}
+#panel[data-kind=map] .chartList,#panel[data-kind=map] #flagRows:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}
+#panel[data-kind=map] .chartList>*{margin-block:0!important}
+#panel[data-kind=map] #flagRows{background:#f6e6c3;padding:9px;border-radius:16px}
+#panel[data-kind=map] #flagRows .wide{display:block;margin:0;padding:6px 9px}
+#panel[data-kind=map] #flagRows small{display:block;font-size:12px}
+#panel[data-kind=map] .chartList p{grid-row:auto;grid-column:auto}
+@media (max-height:560px) and (min-width:450px){
+  #panel[data-kind=map] #contents:has(.chartPane){
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr);gap:6px 9px;
+    padding:12px 10px 6px;overflow:hidden;height:100%;min-height:0
+  }
+  #panel[data-kind=map] #routeBar:not(#close){
+    grid-column:2;display:flex;align-items:center;justify-content:space-between;
+    min-height:44px;width:100%;padding:3px 10px;gap:5px;font-size:13px;white-space:nowrap;line-height:1.3
+  }
+  #panel[data-kind=map] #routeBar span:first-child,#panel[data-kind=map] #routeBar b{overflow:hidden;text-overflow:ellipsis}
+  #panel[data-kind=map] #routeBar span:last-child{color:#5f4535;flex:none;font-size:12px}
+  #panel[data-kind=map] .chartPane{grid-row:1/3;min-height:0;display:grid;place-items:center;container-type:size}
+  #panel[data-kind=map] .chartBoard{width:min(100%,130.9cqh)}
+  #panel[data-kind=map] .chartList{overflow-y:auto;padding:5px 5px 13px;min-height:0;scroll-padding-block:6px;overscroll-behavior:contain}
+  #panel[data-kind=map] .chartList .hereNow{font-size:11.5px}
+}
 #panel button[data-go="hunt-go"]{display:block;line-height:1.5}
 #panel button[data-go="hunt-go"] small{display:block}
 .huntPaths .huntCoach {display:block;margin:5px 0;padding:6px 9px;border-radius:10px;background:#fae3bb;color:#633e28;font-size:14px;line-height:1.45;font-weight:bold}
@@ -3854,6 +3893,7 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 #finder #kcBar #kcFold {background:transparent; color:#4b352a; padding:2px 5px; font-weight:700}
 #finder #kcBar #kcGoals:not([hidden]) {display:flex; justify-content:center; align-items:center; gap:5px; flex-wrap:wrap}
 #finder #kcBar #kcGoals[hidden] {display:none}
+#finder #cameraAids #kcBar:has(#kcFold:empty) {display:none}
 #proof #critique small {display:block; font-size:inherit; color:#fff7df; margin-top:1px}
 #proof #critique span {display:inline-block; margin-left:.7em;white-space:nowrap}
 #proof .scoreBox > small:first-child {display:block; color:white; font-size:11px;white-space:nowrap}
@@ -3958,6 +3998,32 @@ body.shooting:has(#finder.clearFinder) #hud .bottom {visibility:hidden}
 #finder #frameReason:not([hidden]){display:block;font-size:12px;color:#ffe8b2}
 #finder #breakdown{display:grid;grid-template-columns:repeat(2,max-content);column-gap:10px;row-gap:2px}
 #finder #breakdown span{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#finder #cameraTune{display:none}
+@media(orientation:portrait) and (max-width:500px) {
+  #finder #finderHint {
+    left:var(--pad);transform:none;max-width:calc(100vw - 2 * var(--pad) - 95px);
+    font-size:12px;line-height:1.4;text-align:center;padding:6px 7px
+  }
+}
+@media (orientation:landscape) and (max-height:425px) {
+  #finder:not(.walking) #cameraBase {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    width:min(54vw,380px);padding:4px;gap:3px;border-radius:17px
+  }
+  #finder #cameraTune {display:block;font-size:12px;padding:3px;min-width:45px;min-height:44px;color:#fff0be}
+  #finder #cameraTune:hover {color:#203e40}
+  #finder #dials{gap:2px}
+  #finder #dials button{padding:2px;white-space:nowrap}
+  #finder:not([data-tune="full"]) #light,#finder[data-tune="row"] #range,
+  #finder[data-tune="one"] #dials button[aria-pressed=false] { display:none }
+  #finder[data-tune="full"] #light{grid-row:1;grid-column:1}
+  #finder[data-tune="full"] #cameraTune{grid-row:1;grid-column:2}
+  #finder[data-tune="full"] :is(#dials,#range){grid-column:1/-1}
+  #finder:not(.walking)[data-tune="one"] #cameraBase {grid-template-columns:54px minmax(0,1fr) auto}
+  #finder #range{gap:0}
+  #finder #focusZoom{min-width:30px;max-width:100%}
+  #finder #range button{padding:3px 4px}
+}
 @media(max-width:625px) {
   #finder #cameraTop{gap:3px}
   #finder #cameraTop button{font-size:12px;padding:3px 6px}
@@ -4712,7 +4778,7 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
 #loading .portTitle::before,#panel:not([data-kind=book]):not([data-kind=menu]) h2::before{left:15px;transform:rotate(38deg)}
 #loading .portTitle::after,#panel:not([data-kind=book]):not([data-kind=menu]) h2::after{left:51px;transform:rotate(52deg)}
 #panel:not([data-kind=book]) #close,#panel:not([data-kind=book]) #close:hover{
-  top:11px;right:12px;width:42px;height:42px;border:2.5px solid var(--line);border-radius:50%;
+  top:10px;right:11px;width:44px;height:44px;border:2.5px solid var(--line);border-radius:50%;
   background:var(--coral);color:var(--ink);box-shadow:0 3px 0 var(--line)
 }
 #close svg{width:20px;height:20px;stroke-width:3.2}
@@ -4942,7 +5008,7 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
 @media(max-height:495px) and (min-width:450px){
   #panel:not([data-kind=book]):not([data-kind=menu]){padding:12px 11px 9px}
   #panel:not([data-kind=book]):not([data-kind=menu]) h2{margin:2px 0 -9px 9px;padding:2px 16px 3px;font-size:16px}
-  #panel:not([data-kind=book]) #close{top:4px;width:36px;height:36px}
+  #panel:not([data-kind=book]) #close,#panel:not([data-kind=book]) #close:hover{top:3px;right:10px;width:44px;height:44px}
   #panel[data-kind=menu] #title{background:#dff3fa}
   #panel[data-kind=menu] #contents{padding:14px 14px 10px;gap:10px 12px}
   #panel[data-kind=menu] button.strong:not(#close){margin:0;min-height:40px}
@@ -5308,6 +5374,11 @@ body #nazoBadge span {font-weight:bold}
 }
 .walkNotes .bubble {overflow-wrap:anywhere;text-align:left}
 .walkNotes small {color:#356e68}
+/* 画面の端でも、散歩の操作は指を置ける幅を確保する。 */
+#hud #upper #bookBtn{min-width:44px}
+#hud #ideas{min-height:44px}
+#panel #close{min-width:44px;min-height:44px}
+#panel .transferEntry small{display:inline;color:inherit}
 
 /* 地下のうでくらべ */
 .rpgBattle{position:fixed;inset:0;z-index:3;pointer-events:none;color:var(--ink);font-family:var(--maru)}
@@ -5384,6 +5455,12 @@ body.rpg #interact{display:none!important}
 .rpgBattle .who b .up{margin-left:5px;padding:0 5px;border-radius:7px;color:var(--ink);font-size:10.5px}.rpgBattle .who .up.g{background:#d3ecc3}.rpgBattle .who .up.o{background:#ffe39c}
 .rpgBattle .cmds strong{color:#8e332e;font-weight:800}
 .rpgBattle .cmds .brace{--f:#ffdb73;--g:#e78b56;box-shadow:0 0 0 3px #a1432f,0 5px 0 var(--g)}
+.rpgBattle .cmds .charged{position:relative;box-shadow:0 0 0 3px #a1432f,0 5px 0 var(--g)}
+.rpgBattle .cmds .charged::after{content:"↑";position:absolute;top:-7px;right:-4px;color:white;background:#a1432f;border:2px solid #fff3bd;border-radius:50%;font:bold 16px/18px sans-serif;width:18px;height:18px}
+@media(prefers-reduced-motion:no-preference){
+  .rpgBattle .cmds .charged::after{animation:guardUp .36s ease-out}
+  @keyframes guardUp{from{transform:translateY(32px) scale(.7)}}
+}
 .rpgBattle .cmds .brace small{color:#802918;font-weight:800}
 .rpgBattle .aim{position:absolute;inset:0;padding:0;border:0;background:none;pointer-events:auto;overflow:hidden}.rpgBattle .aim[hidden]{display:none}.rpgBattle .aim:active{transform:none}
 .rpgBattle .aim p,.rpgBattle .aim q{position:absolute;margin:0;width:92px;height:92px;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%)}.rpgBattle .aim q::before,.rpgBattle .aim q::after{content:none}
@@ -5735,6 +5812,9 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #fishWeather{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:center;justify-content:center;font-size:12px;line-height:1.5;padding:0 0 6px}
 #fishWeather>span{display:flex;align-items:center;gap:5px}
 #fishWeather small{width:100%;font-size:12px;color:#265962}
+#angling[data-stage="aim"] #fishWeather .seaHint{display:block;line-height:1.3}
+#panel button.fdTip:not(#close){display:block;background:#e2f2e4;color:#234436;text-align:center}
+#panel .fdTip small{display:block;font-size:13px;color:inherit;line-height:1.5}
 #angling:not([data-stage=aim]) #fishWeather small,#angling:is([data-stage=bite],[data-stage=fight]) #fishWeather{display:none}
 .biteMeter{display:inline-flex;align-items:center;gap:2px}
 .biteMeter i{width:6px;height:10px;background:#c9d9d4;border-radius:4px}
@@ -5920,6 +6000,14 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #hud #fishMarker:not([hidden]){position:absolute;right:var(--pad);top:38%;min-height:44px;padding:5px 11px;pointer-events:auto;z-index:2;border-radius:18px;font-size:13px;background:#15454ad9;color:#fff}
 #hud #fishMarker[aria-pressed="true"]:not([hidden]){background:#ffe78f;color:#452a10}
 body.shooting #hud #fishMarker{display:none!important}
+#hud #fishMarker small{display:block;max-width:min(31vw,165px);font-size:12px;overflow-wrap:anywhere;line-height:1.25;margin-bottom:3px}
+.ikSwap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;text-align:center}
+.ikSwap section{background:#e7f3ec;color:#234840;border-radius:14px;padding:10px 5px;overflow-wrap:anywhere}
+.ikSwap section+section{background:#fff2cf;color:#673c16}
+.ikSwap :is(small,b,span,strong,em){display:block}
+.ikSwap strong{font-size:18px;margin:6px 0}
+.ikSwap :is(small,span,em){font-size:12px;line-height:1.6}
+.ikSwap em{color:#933d22;font-weight:700;font-style:normal}
 .ikCompare img{aspect-ratio:1;max-height:19vh;object-fit:cover;border-radius:6px}
 @media(orientation:landscape) and (max-height:490px){.ikCompare{width:112px;top:108px;font-size:10px}.ikCompare img{max-height:14vh}}
 .ikKeys{display:none}body[data-controls="pad"] .ikKeys{display:block}
@@ -6144,8 +6232,8 @@ body.pad-nav #panel select:focus {outline:3px solid #157978;outline-offset:2px}
 body.pad-nav #panel select[data-pad-picking] {background-color:#fff2cd;outline:3px dashed #a45b33}
 #panel small.padSelectNote {display:block;color:#793d24;padding:3px 4px;font-weight:700;font-size:12px}
 #padKeys .padPairs button.pressed b {background:#197478}
-#padKeys .padPrompt {display:flex;align-items:center;gap:5px;justify-content:space-between;border:1.5px solid #c2d5c7;border-radius:14px;background:#edf8ee;color:#264f45;margin-bottom:9px;padding:9px 12px;position:sticky;top:0;z-index:3}
-#padKeys .padPrompt button {flex:none;min-height:40px}
+#padKeys .padPrompt {display:flex;align-items:center;gap:5px;justify-content:space-between;border:1.5px solid #c2d5c7;border-radius:14px;background:#edf8ee;color:#264f45;margin-bottom:9px;padding:9px 12px}
+#padKeys .padPrompt button {flex:none;min-height:44px}
 #padKeys .padPairs button {scroll-margin:106px 0 8px}
 @media (max-width:440px) {
   #padKeys .padPairs button {flex-direction:column;justify-content:center;text-align:center;font-size:13px;padding:7px 2px;gap:4px}
@@ -6163,6 +6251,16 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 .padLights i{display:block;margin:6px auto 1px;height:8px;width:32%;background:#b6d9df;border-radius:6px}
 .padLights div+div i{width:89%}
 #panel .padRead{display:inline-block;white-space:nowrap;line-height:1.5;background:#215d61;border-radius:10px;padding:1px 6px;color:#fffdf2}
+#padKeys .padGuide {position:sticky;top:0;z-index:3}
+#padKeys .padGuide:has(.padLights[hidden]) {position:static}
+#padKeys .padGuide:has(.padLights:not([hidden])) {background:#fffcf5;border-radius:14px}
+@media (max-height:440px) and (min-width:450px) {
+  #padKeys:has(.padLights:not([hidden])) > p {margin-bottom:22px}
+  #padKeys .padGuide:has(.padLights:not([hidden])) {scroll-margin-top:16px;display:grid;grid-template-columns:1.1fr 1fr;gap:6px;align-items:center;margin-bottom:8px}
+  #padKeys .padPrompt {font-size:13px;padding:5px 7px;margin-bottom:0;line-height:1.32}
+  #padKeys .padLights {gap:5px;margin:0;font-size:13px}
+  #padKeys .padLights div {padding:6px 2px}
+}
 
 .qrMove {text-align:center;font-size:14px}
 .qrMove p {margin:8px 0;line-height:1.6}
@@ -6492,7 +6590,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 8227cea5">v1.28.0</span>
+        <span class="version" title="ビルド f931fc97">v1.29.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7009,6 +7107,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-c01c38ad24.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-6f3673146c.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>
