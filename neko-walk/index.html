@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ja">
-  <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-4UlM6WjguVrvhbYUli24zSwM0wV4UmCeSvvJOv9pUY4='; worker-src 'self' blob:">
+  <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-VxPL7JwT+/bTFnc7TCLSdCbqVqb6++tapZHL9Sl4LF8='; worker-src 'self' blob:">
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.27.1</title>
-    <link rel="preload" as="script" href="data/walk-c793369cf8.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.28.0</title>
+    <link rel="preload" as="script" href="data/walk-c01c38ad24.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -351,6 +351,12 @@
       #loading .boarding div.boardingPass {--a:#78c2ce;--b:#d7f4f1;margin:15px auto}
       #loading .boardingPass svg{height:17px;width:17px;vertical-align:middle;margin:0}
       #loading #track {background:#d9efee;box-shadow:inset 0 0 0 2px #92c7c7}
+      #loading:has(#retryTown){overflow:auto;pointer-events:auto;touch-action:pan-y}
+      #loading:has(#retryTown) .boarding{margin:auto}
+      #retryTown{display:block;min-height:46px;margin:9px auto 4px;padding:6px 16px;
+        border-radius:22px;background:#e1f7ed;color:#244846;border:2px solid #508178;
+        font-size:15px;box-shadow:0 3px 0 #508178;pointer-events:auto;touch-action:manipulation}
+      @media(max-height:390px){#loading:has(#retryTown) :is(.boardingPass,#track){display:none}}
       #loading #status {
         width:fit-content;max-width:100%;margin-top:18px;padding:9px 14px;line-height:1.5;
         border-radius:17px 20px 16px 19px/19px 16px 20px 17px;
@@ -751,10 +757,21 @@
         #loc {
           padding: 0 7px;
         }
-        #upper .circle {
-          width: 36px;
-          min-height: 37px;
-        }
+        #upper .row:first-child {min-width:0}
+        #upper #loc {min-width:0;gap:4px;padding-inline:5px}
+        #upper #place {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #upper #bookBtn {flex-shrink:0}
+      }
+      @media(max-width:400px){
+        #upper .row:last-child{flex-shrink:0;gap:3px}
+        #upper .row:first-child,#upper #loc{min-width:0}
+        #upper #place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        #upper #bookBtn{flex-shrink:0}
+        #upper {gap:5px}
+      }
+      @media (max-width:500px),(max-height:480px) {
+        #upper .circle {width:44px;min-height:44px;flex-shrink:0}
+        #upper #bookBtn,#upper #loc {min-height:44px}
       }
       @media (max-height: 490px) {
         #interact {
@@ -2029,6 +2046,9 @@
 #panel .huntPaths button[data-anchor][aria-pressed=true] {color:white; background:#20685f}
 .huntPaths .trailTime {min-height:2.9em;text-wrap:balance}
 .huntPaths .trailTime em {display:inline-block}
+#panel button[data-go="hunt-go"]{display:block;line-height:1.5}
+#panel button[data-go="hunt-go"] small{display:block}
+.huntPaths .huntCoach {display:block;margin:5px 0;padding:6px 9px;border-radius:10px;background:#fae3bb;color:#633e28;font-size:14px;line-height:1.45;font-weight:bold}
 .huntPaths .trailApproach {display:block; color:#6a3c21; font-size:15px;line-height:1.6}
 .huntPaths .trailApproach i {font-size:19px;display:inline-block;font-style:normal;line-height:1}
 .huntPaths .trailApproach .real {color:#82478b}
@@ -2240,6 +2260,17 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
  #panel #contents .tripLine>button:first-child{display:block;text-align:left;padding:9px 12px}
  #panel #contents .tripLine>button:first-child b,#panel #contents .tripLine>button:first-child small{display:block;max-width:none;width:auto}
  #panel #contents .tripLine>button:first-child small{font-size:12px;margin-top:3px}
+}
+
+@media(max-height:495px) and (min-width:455px){
+  #panel[data-kind=menu] #contents .porch{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:1px 5px}
+  #panel[data-kind=menu] #contents .porch button:not(#close){font-size:13px;letter-spacing:0}
+  #panel[data-kind=menu] #contents button.syncEntry{margin:0;min-height:44px;padding:6px 5px}
+  #panel[data-kind=menu] #contents:has(.porch){padding-block:9px;row-gap:10px}
+}
+
+@media(max-height:495px) and (min-width:455px){
+  #panel[data-kind=menu] #contents>button.syncEntry.wide:not(.strong){grid-column:1/-1}
 }
 
 .scenePic {
@@ -3898,6 +3929,64 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
   white-space: nowrap;
   text-align: center;
 }
+/* レンズや色は上の一列。構図を決める間は右のシャッターと戻る操作だけを残す。 */
+#finder #cameraTop button,#finder #release button,#finder #neutral,
+#finder #range button,#finder #dials button,#finder #followAF,
+#finder #cameraAids :is(#poseActions button,#kcBar #kcFold) {
+  min-width:44px;min-height:44px;line-height:1.2
+}
+#finder #neutral{padding-inline:6px;white-space:nowrap;background:#ffffff13}
+#finder #range,#finder #light{margin:0}
+#finder #focusZoom{height:44px;margin:0}
+#finder #release{gap:6px}
+#finder #clearFinder{font-size:13px;white-space:nowrap}
+#finder #clearFinder[aria-pressed=true]{color:#173538}
+#finder #cameraAids #kcBar{top:calc(var(--top) + 50px)}
+#finder #cameraNotice,#finder #guideToggle{
+  position:absolute;left:var(--pad);top:36%;min-height:44px;
+  font-size:12px;padding:5px 10px;border-radius:18px;background:var(--dark);color:white
+}
+#finder #cameraNotice{left:50%;transform:translateX(-50%);width:min(80%,320px);padding:12px;z-index:3;text-align:center}
+#finder #lastPhoto{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;opacity:.25;object-fit:fill}
+#finder.clearFinder > :is(#cameraAids,#mission,#finderHint,#cameraBase,#followAF,#trail,#af,#guideToggle),
+#finder.clearFinder #cameraTop > :not(#endFinder),
+#finder.clearFinder #release > :is(#drive,#joinClub),
+body.shooting:has(#finder.clearFinder) #hud .bottom {visibility:hidden}
+#finder.clearFinder #cameraTop{left:var(--pad);transform:none}
+#finder.clearFinder #release{bottom:var(--bot)}
+#finder.clearFinder #shutter{grid-row:1}
+#finder #frameReason:not([hidden]){display:block;font-size:12px;color:#ffe8b2}
+#finder #breakdown{display:grid;grid-template-columns:repeat(2,max-content);column-gap:10px;row-gap:2px}
+#finder #breakdown span{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:625px) {
+  #finder #cameraTop{gap:3px}
+  #finder #cameraTop button{font-size:12px;padding:3px 6px}
+  #finder #cameraTop #endFinder{font-size:22px}
+  #finder #cameraBase{padding:6px 8px}
+  #finder:not(.walking) #followAF,#finder:not(.clearFinder) #release,
+  .shooting #hud .bottom{bottom:calc(var(--bot) + 158px)}
+}
+@media(max-width:365px){
+  #finder #cameraTop button{font-size:11px;padding-inline:3px}
+  #finder #dialHint{max-width:30%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #finder #release button:not(#shutter){padding-inline:8px}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  #finder #cameraBase{padding:3px 6px}
+  #finder:not(.clearFinder) #release,.shooting #hud .bottom{bottom:var(--bot)}
+  #finder:not(.walking) #followAF{top:5px;bottom:auto}
+  #finder #release{gap:3px}
+  #finder #release button:not(#shutter){padding-inline:6px}
+  #finder #cameraAids #kcBar{top:52px}
+  #finder #cameraAids #kcBar #kcFold{min-height:44px}
+  #finder #finderHint{display:none}
+  #finder #trail,#finder #mission{top:52px}
+}
+@media (max-width:550px) and (orientation:landscape) and (max-height:480px){
+  #finder #cameraTop button{font-size:11px;padding-inline:3px}
+  #finder #breakdown{column-gap:5px;font-size:10.5px}
+  #finder #reviewMark{gap:4px;padding:4px 5px}
+}
 #changeScore {
   display: block;
   color: var(--gold);
@@ -3957,6 +4046,9 @@ html.touch #signalButtons button::before {
   touch-action: none;
   background: radial-gradient(circle, #103b4359 26%, #13364332 27%, #1336435c 68%, #ffffff99 69%);
   border: 1px solid #fff9;
+}
+.touch #pad.snow {
+  box-shadow:0 0 0 1.5px #2c5263a8,0 2px 5px #173e5370;
 }
 .touch #nub {
   width: 43%;
@@ -5370,6 +5462,9 @@ body.fukai #bookBtn .count{display:none}
 #panel .dreamPair small{font-size:12px}
 #panel .dreamTargets.tactics{grid-template-columns:repeat(2,minmax(0,1fr))}
 #panel .dreamPair span.dreamMove{display:block;padding:5px 3px;line-height:1.35;overflow-wrap:anywhere}
+#panel .dreamPair .dreamMove[data-first]{box-shadow:inset 0 0 0 2px #b46a24;background:#fff4d9}
+#panel .dreamFirst{margin:9px 0;background:#fff4d9}
+#panel .dreamFirst small{display:block;font-size:12px}
 #panel .dreamPair button.strong{margin-top:auto}
 #panel .dreamPair button.lampStep:not(#close){display:block;padding:4px 0;font-size:13px;line-height:1.3;box-shadow:none;border:1px solid #ab9280}
 #panel .dreamTargets.guardTrial{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
@@ -5409,9 +5504,10 @@ body.fukai #bookBtn .count{display:none}
   .rpgBattle .threeStars~.sheet .who b small{margin-left:3px}
   .rpgBattle .threeStars~.sheet .who b .up{padding-inline:2px}
 }
-.rpgBattle .battleModes:not([hidden]){display:grid;width:92px;gap:7px;grid-template-rows:43px 44px}
-.rpgBattle .battleModes button{height:100%;min-height:0;padding:0 2px;border:0;line-height:1.25;font-size:11px;font-weight:700;pointer-events:auto;border-radius:14px}
+.rpgBattle .battleModes:not([hidden]){display:grid;width:92px;gap:7px;grid-template-rows:44px 44px}
+.rpgBattle .battleModes button{display:block;height:100%;min-height:0;padding:0 2px;border:0;line-height:1.25;font-size:11px;font-weight:700;pointer-events:auto;border-radius:14px}
 .rpgBattle .battleModes button b{font-size:13px;margin:0}
+.rpgBattle .battleModes .ringMode{white-space:nowrap}
 #panel .rpgPath{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 3px}
 #panel .rpgPath button[data-element]:not(#close){--f:var(--gem);--g:#8a6851;padding:0;min-height:47px;font-size:18px}
 .rpgBattle .cmds.practice:has(> .d:nth-child(2)){grid-template-columns:1fr 1fr}
@@ -5435,9 +5531,36 @@ body.fukai #bookBtn .count{display:none}
 .rpgBattle .cmds.elements button{padding-inline:1px}
 .rpgBattle .sheet:has(.elements) .say{font-size:13px;line-height:1.35}
 @media (max-width:360px),(max-height:480px){
-  .rpgBattle .battleModes:not([hidden]){width:76px;grid-template-rows:39px 40px}
+  .rpgBattle .battleModes:not([hidden]){width:76px}
   .rpgBattle .sheet:has(.elements) .say{font-size:12px;line-height:1.3}
   .rpgBattle .cmds.elements small{font-size:10px}
+}
+
+/* 短い横画面や縦長の小窓では、名前と残量を横に。ゲージは各数値の下に残す。 */
+@media (max-height:352px) and (orientation:landscape),(max-height:640px) and (orientation:portrait){
+  .rpgBattle .sheet{gap:6px}
+  .rpgBattle .sheet .who>div:first-child{grid-template-columns:minmax(0,1fr) auto auto;padding:3px 5px 5px;gap:0 5px;text-align:center}
+  .rpgBattle .who>div:first-child b{grid-column:1;grid-row:1/3;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+  .rpgBattle .who b small{margin-left:3px;white-space:nowrap}
+  .rpgBattle .who span,.rpgBattle .who b small{font-size:11px;letter-spacing:-.04em}
+  .rpgBattle .who em{font-size:12px}
+  .rpgBattle .who>div:first-child i{grid-row:2}
+  .rpgBattle .who:has(.pal){display:grid;gap:2px}
+  .rpgBattle .sheet .who .pal{grid-template-columns:auto auto 1fr;padding:1px 7px;gap:6px}
+  .rpgBattle .who .pal b{grid-column:auto;font-size:11px}
+  .rpgBattle .cmds.main{min-height:0;row-gap:8px}
+  .rpgBattle .cmds.main button{min-height:44px;line-height:1.24;padding-block:3px}
+}
+@media (max-height:640px) and (orientation:portrait){
+  .rpgBattle .sheet:has(.battleList,.elements) .say{height:61px;min-height:61px;padding:7px 12px;font-size:12px;line-height:1.23;overflow-y:auto}
+  .rpgBattle .cmds:is(.skills,.items,.call){height:clamp(142px,calc(100dvh - 400px),202px)}
+  .rpgBattle .cmds .battleList button,.rpgBattle .cmds.elements button{min-height:44px;padding-block:3px}
+}
+@media (max-height:352px) and (orientation:landscape){
+  .rpgBattle .sheet{bottom:max(6px,env(safe-area-inset-bottom))}
+  .rpgBattle .prompt .say{max-height:94px;overflow-y:auto}
+  .rpgBattle .sheet:has(.pal) .prompt .say{font-size:12px;line-height:1.3}
+  .rpgBattle .sheet:has(.battleList) .cmds{min-height:0}
 }
 
 /* 長い階段の選択画面でも、巻き戻すときに台紙全体を描き直さない。 */
@@ -5777,7 +5900,8 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 
 .ikGoal{background:#e1f4eb;border-radius:13px;padding:9px 14px;margin:8px 0}
 .ikGoal small{display:block}
-#panel .ikGoal button[data-go="target-lock"]{display:block;text-align:center;line-height:1.45}
+#panel .ikGoal button[data-go="target-lock"]:not(#close){display:block;text-align:center;line-height:1.45;padding-inline:5px}
+#panel .ikGoal button[data-go="target-lock"] span{font-size:clamp(13px,3.8vw,15px);text-wrap:balance}
 #inkCard canvas{display:block;max-width:100%;height:auto;border:6px double #72502e;border-radius:6px}
 #fullSave{display:block;text-align:center;padding:12px;border-radius:18px;background:#1f6c64;color:white;text-decoration:none}
 @media(max-height:385px) and (orientation:landscape){
@@ -5793,6 +5917,9 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 .ikMoveNames{display:block;padding:2px 8px 8px;color:#205659;overflow-wrap:anywhere}
 .ikCompare{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(120px,20vh);width:clamp(92px,27vw,170px);background:#fffbef;color:#234b4a;font-size:12px;box-shadow:var(--shade);border-radius:10px;padding:6px;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 .ikCompare img,.ikCompare strong{display:block;width:100%}
+#hud #fishMarker:not([hidden]){position:absolute;right:var(--pad);top:38%;min-height:44px;padding:5px 11px;pointer-events:auto;z-index:2;border-radius:18px;font-size:13px;background:#15454ad9;color:#fff}
+#hud #fishMarker[aria-pressed="true"]:not([hidden]){background:#ffe78f;color:#452a10}
+body.shooting #hud #fishMarker{display:none!important}
 .ikCompare img{aspect-ratio:1;max-height:19vh;object-fit:cover;border-radius:6px}
 @media(orientation:landscape) and (max-height:490px){.ikCompare{width:112px;top:108px;font-size:10px}.ikCompare img{max-height:14vh}}
 .ikKeys{display:none}body[data-controls="pad"] .ikKeys{display:block}
@@ -6030,6 +6157,13 @@ body[data-controls="pad"] #angling[data-stage=aim]:has(#changeSpot:not([hidden])
 body[data-controls="pad"] #angling[data-stage=bite]::after {content:var(--pad-ok) "で引きあげる！"}
 body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-pull=loose])::after {content:var(--pad-ok) "を長押しで巻く"}
 
+#padKeys .padTest{background:#ffe3ad;margin-bottom:10px}
+#padKeys .padLights:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.padLights div{background:#285b67;color:#fffdf1;border-radius:15px;padding:9px;text-align:center}
+.padLights i{display:block;margin:6px auto 1px;height:8px;width:32%;background:#b6d9df;border-radius:6px}
+.padLights div+div i{width:89%}
+#panel .padRead{display:inline-block;white-space:nowrap;line-height:1.5;background:#215d61;border-radius:10px;padding:1px 6px;color:#fffdf2}
+
 .qrMove {text-align:center;font-size:14px}
 .qrMove p {margin:8px 0;line-height:1.6}
 #qrStatus {font-weight:bold;color:#246158;overflow-wrap:anywhere}
@@ -6128,6 +6262,27 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   .syncComparison strong {margin-bottom:2px}
   .syncChoices {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
   #panel .syncChoices button:not(#close) {line-height:1.25; margin:1px 0 4px}
+}
+
+#panel .syncPanel .syncWarn,#panel .syncPanel .syncWarn[role=status]{border-left-color:#ae522e;color:#793b24;background:#fff0dc;padding:8px 10px;border-radius:9px}
+.syncDest{font-size:13px;line-height:1.65;padding:8px 11px;margin:8px 0;border-radius:12px;background:#e9f5ef}
+.syncDest>div{display:flex;align-items:baseline;gap:7px}
+.syncDest>div+div{margin-top:4px}
+.syncDest svg{flex:none;width:17px;height:17px;align-self:flex-start;margin-top:2px;color:#276258}
+.syncDest b,.syncDiff{color:#275754}
+.syncToken small{display:block;font-size:12px;font-weight:normal}
+.syncDiff{font-size:13px;line-height:1.45;margin-top:6px;overflow-wrap:anywhere}
+.syncDiff span{display:block}
+.syncTimes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#panel:has(.sync-compare) #contents{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#panel .sync-compare{display:flex;flex-direction:column;min-height:0}
+#panel .syncBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:4px;touch-action:pan-y}
+#panel .syncChoices{padding:7px 4px 4px;border-top:1px dashed #bdae96;flex:none}
+@media(max-height:580px),(max-width:359px){
+  #panel .syncChoices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+  #panel .syncChoices button:not(#close){font-size:13px;line-height:1.25;padding:6px 3px;margin:2px 0 4px;min-height:44px}
+  #panel:has(.sync-compare) #contents{padding-block:6px}
+  #panel:has(.sync-compare) h2{font-size:16px}
 }
 
 </style>
@@ -6337,7 +6492,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 8a658308">v1.27.1</span>
+        <span class="version" title="ビルド 8227cea5">v1.28.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -6854,6 +7009,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-c793369cf8.js" onerror="document.getElementById('status').textContent='ゲームを読み込めなかったよ。通信を確認して、ページを開き直してね。'"></script>
+</script><script src="data/walk-c01c38ad24.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>
