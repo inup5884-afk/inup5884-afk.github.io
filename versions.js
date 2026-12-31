@@ -94,7 +94,7 @@
   function updateSummary() {
     updates.classList.toggle('has-news', unread.size > 0);
     more.textContent = refreshing() ? '確認中' : unread.size ? '新着' + unread.size + '件' :
-      catalogNotice ? '再確認' : '一覧';
+      catalogNotice || !newerGame.hidden ? '再確認' : '一覧';
   }
   function acknowledge() {
     if (!confirmedOnce || !currentEntries.length) return;
@@ -125,7 +125,25 @@
     if (event.key === seenKey) { seen = readSeen(); updateBadges(); }
   });
   let catalogNotice = '';
+  let played='';
+  const newerGame=document.createElement('p');
+  newerGame.className='game-version-note';
+  newerGame.hidden=true;
+  newerGame.setAttribute('role','status');
+  reload.parentElement.before(newerGame);
+  function checkOpenedVersion(){
+    const listed=currentEntries.find(item=>item.id==='walk')?.version;
+    newerGame.hidden=!(played && validVersion(listed) && newerVersion(played,listed));
+    newerGame.textContent=newerGame.hidden?'':'ねこ散歩は v'+played+' で遊べます。一覧は更新待ちです。「再読み込み」で確認できます。';
+  }
+  document.addEventListener('hidamari:walk-version',event=>{
+    if(!validVersion(event.detail))return;
+    played=event.detail;
+    checkOpenedVersion();
+    updateSummary();
+  });
   document.addEventListener('hidamari:catalog-status', event => {
+    checkOpenedVersion();
     const prior = catalogNotice;
     catalogNotice = event.detail === 'previous' ? '前回の一覧を表示中' :
       event.detail === 'missing' ? '一覧を確認できませんでした' : '';

@@ -216,6 +216,11 @@
         retry.removeAttribute('aria-describedby');
         bar.append(retry);
       } else {
+        // 配信直後の一覧とのずれは実際に開いた文書で検出し、追加の通信は行わない。
+        if(link.dataset.app==="walk"){
+          const version=doc.title.match(/^港町のねこ散歩 v(\d+\.\d+\.\d+)$/)?.[1];
+          if(version)document.dispatchEvent(new CustomEvent("hidamari:walk-version",{detail:version}));
+        }
         onReady();
       }
     }

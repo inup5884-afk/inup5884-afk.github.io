@@ -6,8 +6,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.29.0</title>
-    <link rel="preload" as="script" href="data/walk-6f3673146c.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.30.0</title>
+    <link rel="preload" as="script" href="data/walk-3b3f21ba73.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -2014,7 +2014,7 @@
 #hud #huntReview [data-later] {background:#f3e4c4;color:#5e442d}
 #hud #huntReview [data-rewind] {font-size:14px;padding:5px;background:#235f56}
 #hud #huntReview [data-rewind]:not([data-rewind=""]) {grid-column:auto;background:#f0e9cf;color:#31463d;font-size:13px}
-#hud #huntReview button[data-rewind="turn"]:not([data-rewind=""]){grid-column:1/-1;background:#efe2f6;color:#542969}
+#hud #huntReview button[data-rewind="plain"]:not([data-rewind=""]),#hud #huntReview button[data-rewind="turn"]:not([data-rewind=""]){grid-column:1/-1;background:#efe2f6;color:#542969}
 #hud #huntReview .huntHint,#panel .huntMemory .huntHint {color:#79441d;font-weight:bold}
 #hud #huntReview:has([data-rewind]) {max-height:calc(100dvh - 24px);overflow:auto}
 #hud #huntReview:has([data-rewind]) [data-dismiss] {top:2px;right:3px}
@@ -2065,13 +2065,32 @@
 #panel[data-kind=map] #mapPins i::before{content:"";position:absolute;top:0;left:0;border:4px solid transparent;border-left:9px solid var(--pin)}
 #panel[data-kind=map] .chartList,#panel[data-kind=map] #flagRows:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}
 #panel[data-kind=map] .chartList>*{margin-block:0!important}
-#panel[data-kind=map] #flagRows{background:#f6e6c3;padding:9px;border-radius:16px}
+#panel[data-kind=map] #flagRows{background:#f6e6c3;padding:5px;border-radius:16px}
+@media (min-height:561px),(max-width:449px){
+  #panel[data-kind=map] #flagRows:not([hidden]){max-height:min(41dvh,400px);overflow-y:auto;grid-auto-rows:max-content;scroll-padding-block:6px}
+}
+#panel[data-kind=map] #flagRows [data-selected]{box-shadow:0 0 0 2px #327b91,0 4px 0 #b9a182}
+#panel[data-kind=map] #flagTools:not([hidden]){display:flex;gap:4px;margin-top:6px}
+#panel[data-kind=map] #flagTools button:not(#close){
+  flex:1 1 auto;min-width:44px;min-height:44px;padding:2px;margin:0;font-size:12px;letter-spacing:-.04em;line-height:1.2
+}
+#panel[data-kind=map] #flagTools button:first-child{background:#ffefc5}
+#panel[data-kind=map] #flagTools button[aria-pressed=true]{background:#afebdc}
+#panel[data-kind=map] #flagTools button:disabled{opacity:.55}
+@media(max-height:560px) and (min-width:450px){
+  #panel[data-kind=map] .chartPane:has(#flagTools:not([hidden])){grid-template-rows:minmax(0,1fr) auto}
+  #panel[data-kind=map] .chartPane:has(#flagTools:not([hidden])) .chartBoard{width:min(100%,calc(130.9cqh - 67px))}
+  #panel[data-kind=map] #flagTools{align-self:end;width:100%}
+  #panel[data-kind=map] #flagTools button:not(#close){font-size:11px}
+  #panel[data-kind=map] .chartList:has(#flagRows:not([hidden])){padding-block:0 5px}
+  #panel[data-kind=map] #flagRows button.wide:not(#close){padding:4px 7px;min-height:44px;line-height:1.35}
+}
 #panel[data-kind=map] #flagRows .wide{display:block;margin:0;padding:6px 9px}
 #panel[data-kind=map] #flagRows small{display:block;font-size:12px}
 #panel[data-kind=map] .chartList p{grid-row:auto;grid-column:auto}
 @media (max-height:560px) and (min-width:450px){
   #panel[data-kind=map] #contents:has(.chartPane){
-    grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr);gap:6px 9px;
+    grid-template-columns:minmax(192px,.9fr) minmax(0,1.12fr);grid-template-rows:auto minmax(0,1fr);gap:6px 9px;
     padding:12px 10px 6px;overflow:hidden;height:100%;min-height:0
   }
   #panel[data-kind=map] #routeBar:not(#close){
@@ -3988,6 +4007,9 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 }
 #finder #cameraNotice{left:50%;transform:translateX(-50%);width:min(80%,320px);padding:12px;z-index:3;text-align:center}
 #finder #lastPhoto{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;opacity:.25;object-fit:fill}
+#finder #guideToggle[data-edge]:not([data-edge=""])::after{
+ content:attr(data-edge);display:block;font-size:10px;max-width:78px;line-height:1.2;color:#ffe4a2
+}
 #finder.clearFinder > :is(#cameraAids,#mission,#finderHint,#cameraBase,#followAF,#trail,#af,#guideToggle),
 #finder.clearFinder #cameraTop > :not(#endFinder),
 #finder.clearFinder #release > :is(#drive,#joinClub),
@@ -4039,6 +4061,11 @@ body.shooting:has(#finder.clearFinder) #hud .bottom {visibility:hidden}
 }
 @media (orientation:landscape) and (max-height:480px) {
   #finder #cameraBase{padding:3px 6px}
+  #finder #cameraAids #kcBar:has(#kcFold[aria-expanded=false]){
+    top:5px;left:var(--pad);transform:none;padding:0 5px
+  }
+  #finder #kcBar:has(#kcFold[aria-expanded=false]) ~ #poseActions {top:52px}
+  #finder #guideToggle{top:25%;max-width:18vw;font-size:11px;padding:4px}
   #finder:not(.clearFinder) #release,.shooting #hud .bottom{bottom:var(--bot)}
   #finder:not(.walking) #followAF{top:5px;bottom:auto}
   #finder #release{gap:3px}
@@ -5380,6 +5407,11 @@ body #nazoBadge span {font-weight:bold}
 #panel #close{min-width:44px;min-height:44px}
 #panel .transferEntry small{display:inline;color:inherit}
 
+#panel .saveJump{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:8px 0}
+#panel .saveJump button{min-height:44px;padding:5px;margin:0}
+#panel .saveName{display:block;overflow-wrap:anywhere;padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed currentColor}
+#panel [id^=saveSlot]{scroll-margin-block-start:5px}
+
 /* 地下のうでくらべ */
 .rpgBattle{position:fixed;inset:0;z-index:3;pointer-events:none;color:var(--ink);font-family:var(--maru)}
 .rpgBattle[hidden]{display:none}
@@ -5586,6 +5618,7 @@ body.fukai #bookBtn .count{display:none}
 .rpgBattle .battleModes button b{font-size:13px;margin:0}
 .rpgBattle .battleModes .ringMode{white-space:nowrap}
 #panel .rpgPath{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 3px}
+#panel .rpgPath:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
 #panel .rpgPath button[data-element]:not(#close){--f:var(--gem);--g:#8a6851;padding:0;min-height:47px;font-size:18px}
 .rpgBattle .cmds.practice:has(> .d:nth-child(2)){grid-template-columns:1fr 1fr}
 .rpgBattle .cmds.practice button{padding-inline:1px}
@@ -5983,6 +6016,14 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #panel .ikGoal button[data-go="target-lock"]:not(#close){display:block;text-align:center;line-height:1.45;padding-inline:5px}
 #panel .ikGoal button[data-go="target-lock"] span{font-size:clamp(13px,3.8vw,15px);text-wrap:balance}
 #inkCard canvas{display:block;max-width:100%;height:auto;border:6px double #72502e;border-radius:6px}
+#inkCard canvas+canvas{margin-top:8px}
+#hud #passingFish:not([hidden]){
+  position:absolute;z-index:2;transform:translate(-50%,-115%);
+  max-width:min(38vw,165px);min-height:44px;min-width:56px;padding:4px 10px;pointer-events:auto;
+  font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:#173b41;background:#fff4c9eb;border-radius:16px;box-shadow:0 2px 6px #163a3e40
+}
+body.shooting #hud #passingFish{display:none!important}
 #fullSave{display:block;text-align:center;padding:12px;border-radius:18px;background:#1f6c64;color:white;text-decoration:none}
 @media(max-height:385px) and (orientation:landscape){
   .fd .fdTabs button{min-height:30px;padding:3px;line-height:1.05;font-size:13px}
@@ -6382,6 +6423,10 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   #panel:has(.sync-compare) #contents{padding-block:6px}
   #panel:has(.sync-compare) h2{font-size:16px}
 }
+@media (max-height:360px){
+  #panel .sync-setup .bubble{margin:2px 0 5px;padding:6px 9px}
+  #panel .sync-setup .syncToken{margin-top:4px}
+}
 
 </style>
   </head>
@@ -6590,7 +6635,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド f931fc97">v1.29.0</span>
+        <span class="version" title="ビルド 30c7cf3b">v1.30.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7107,6 +7152,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-6f3673146c.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-3b3f21ba73.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>
