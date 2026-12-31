@@ -2,12 +2,13 @@
 <html lang="ja">
   <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://api.github.com blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-VxPL7JwT+/bTFnc7TCLSdCbqVqb6++tapZHL9Sl4LF8='; worker-src 'self' blob:">
     <meta charset="UTF-8" />
+    <meta name="neko-edition" content="web" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.30.0</title>
-    <link rel="preload" as="script" href="data/walk-3b3f21ba73.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.31.0</title>
+    <link rel="preload" as="script" href="data/walk-24ca55db10.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -2328,7 +2329,15 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
 }
 
 @media(max-height:495px) and (min-width:455px){
-  #panel[data-kind=menu] #contents>button.syncEntry.wide:not(.strong){grid-column:1/-1}
+  #panel[data-kind=menu] #contents:has(.porch)>button.syncEntry.wide:not(.strong),
+  #panel[data-kind=menu] #contents:has(.porch)>.syncEntry+button.menuJump.wide:not(.strong){grid-column:span 3}
+  #panel[data-kind=menu] #contents:has(.porch)>button.menuJump.wide:not(.strong){grid-column:1/-1}
+}
+
+#panel[data-kind=menu] .menuJump{display:none}
+@media(max-height:525px){
+  #panel[data-kind=menu] #contents .menuJump{display:block;grid-column:1/-1;min-height:44px;font-size:14px;margin:0;padding:5px 10px}
+  #panel[data-kind=menu] #contents{scrollbar-width:thin;scrollbar-color:#487775 #efe4d3}
 }
 
 .scenePic {
@@ -4007,6 +4016,17 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 }
 #finder #cameraNotice{left:50%;transform:translateX(-50%);width:min(80%,320px);padding:12px;z-index:3;text-align:center}
 #finder #lastPhoto{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;opacity:.25;object-fit:fill}
+#finder #guideDock {position:absolute;left:var(--pad);top:32%;width:108px;display:grid;gap:3px;color:white;pointer-events:none}
+#finder #guideDock[hidden],#finder.clearFinder #guideDock{display:none}
+#finder #guideDock button{position:static;min-height:44px;padding:4px 5px;font-size:12px;line-height:1.15;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#finder #guideDock #guideToggle{flex-direction:column;width:100%;max-width:none}
+#finder #guideDock #guideHold[aria-pressed=true]{background:#ffe5a4;color:#49310c}
+#finder #guideDelta{background:#153844cf;font-size:11px;border-radius:10px;text-align:center;line-height:1.35;padding:4px 2px;white-space:pre-line}
+@media (max-height:425px) and (orientation:landscape){
+  #finder #guideDock{top:52px;width:min(21vw,118px);grid-template-columns:1fr 1fr}
+  #finder #guideDock button{font-size:11px;padding:3px 2px;white-space:normal;line-height:1.08}
+  #finder #guideDelta{grid-column:1/-1;font-size:10.5px}
+}
 #finder #guideToggle[data-edge]:not([data-edge=""])::after{
  content:attr(data-edge);display:block;font-size:10px;max-width:78px;line-height:1.2;color:#ffe4a2
 }
@@ -5401,6 +5421,14 @@ body #nazoBadge span {font-weight:bold}
 }
 .walkNotes .bubble {overflow-wrap:anywhere;text-align:left}
 .walkNotes small {color:#356e68}
+/* 横画面は足元の操作と猫を空け、上の左右の操作の間に称号を置く。 */
+@media (orientation:landscape) {
+  body #nazoBadge:not([hidden]),
+  body:has(#hud #interact:not([hidden])) #nazoBadge:not([hidden]) {
+    top:calc(60px + env(safe-area-inset-top));bottom:auto;
+    max-width:min(42vw,320px);width:max-content;
+  }
+}
 /* 画面の端でも、散歩の操作は指を置ける幅を確保する。 */
 #hud #upper #bookBtn{min-width:44px}
 #hud #ideas{min-height:44px}
@@ -5411,6 +5439,18 @@ body #nazoBadge span {font-weight:bold}
 #panel .saveJump button{min-height:44px;padding:5px;margin:0}
 #panel .saveName{display:block;overflow-wrap:anywhere;padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed currentColor}
 #panel [id^=saveSlot]{scroll-margin-block-start:5px}
+
+#panel .fileEntry{min-height:44px;margin:5px 0;padding:6px 9px}
+#panel .saveSlot>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+#panel .qrLeft{display:block;margin-top:6px;color:var(--sea);font-weight:bold;line-height:1.6}
+
+@media (max-height:495px) and (min-width:455px) {
+  #panel[data-kind=menu] #contents:has(>.menuJump){padding-block:6px;row-gap:6px}
+  #panel[data-kind=menu] #contents:has(>.menuJump)>.grid.porch{margin-top:1px;row-gap:7px}
+  #panel[data-kind=menu] #contents>.menuJump.wide:not(.strong){min-height:44px;padding:5px 3px}
+  #panel .saveJump{margin:5px 0}
+  #panel[data-kind=menu] [data-go=padKeys]{scroll-margin-block:7px}
+}
 
 /* 地下のうでくらべ */
 .rpgBattle{position:fixed;inset:0;z-index:3;pointer-events:none;color:var(--ink);font-family:var(--maru)}
@@ -5531,6 +5571,13 @@ body.rpg #interact{display:none!important}
 #panel .dreamTrail span{font-size:13px;color:#ffe49a;white-space:nowrap}
 #panel .dreamTrail svg{display:block;width:100%;height:auto}
 #panel[data-kind=rpg] .dreamTrail + button.strong:not(#close){--f:#ffd986;--g:#c59550}
+#kingPaw span{display:block;border:3px solid #3b7180;border-radius:50%;position:relative;width:28px;height:28px;margin:28px auto}
+#kingPaw span:after{content:"";position:absolute;top:44%;left:29%;background:#3b7180;width:42%;height:35%;border-radius:50%;box-shadow:-6px -5px 0 -2px #3b7180,0 -8px 0 -2px #3b7180,6px -5px 0 -2px #3b7180}
+#kingPaw i{position:absolute;inset:-3px;border:2px solid #c15032;border-radius:50%;animation:kingGuard .98s linear both}
+@keyframes kingGuard{from{transform:scale(2.7)}to{transform:scale(.65)}}
+.kingMarks{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;gap:3px;margin-bottom:10px}
+.kingMarks span{border-radius:10px;padding:6px 1px;background:#f4e6cd}
+.kingMarks .now{background:#d7f1db;box-shadow:inset 0 0 0 2px #468072}
 #panel .rpgHead{margin:2px 0 10px;text-align:center;font-size:15px;font-weight:700}
 #panel .rpgTabs{display:flex;gap:7px;margin:0 0 14px}
 #panel .rpgTabs button{flex:1 1 auto;min-width:0;min-height:44px;padding:5px 2px;font-size:13px;white-space:nowrap}
@@ -5618,7 +5665,9 @@ body.fukai #bookBtn .count{display:none}
 .rpgBattle .battleModes button b{font-size:13px;margin:0}
 .rpgBattle .battleModes .ringMode{white-space:nowrap}
 #panel .rpgPath{display:grid;gap:9px;grid-template-columns:repeat(5,minmax(0,1fr));margin:16px 3px}
-#panel .rpgPath:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .hitBoard span{background:var(--gem);border-radius:9px;text-align:center;padding:4px 0}
+#panel .hitBoard b{display:block;font-size:18px}
+#panel .rpgPath.hitBoard,#panel .rpgPath.dreamGoals,#panel .rpgPath:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
 #panel .rpgPath button[data-element]:not(#close){--f:var(--gem);--g:#8a6851;padding:0;min-height:47px;font-size:18px}
 .rpgBattle .cmds.practice:has(> .d:nth-child(2)){grid-template-columns:1fr 1fr}
 .rpgBattle .cmds.practice button{padding-inline:1px}
@@ -5974,6 +6023,16 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
  #contents .fdChart p{margin:3px 0}
  #contents .fdBars{margin-top:4px}
 }
+#panel[data-kind=map] #routeBar .fishRoute{display:grid;line-height:1.25;min-width:0;text-align:left}
+#panel[data-kind=map] #routeBar .fishRoute small{font-size:11px;color:#7c3e2f}
+#panel .shadowPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+#panel .shadowPair section{display:grid;grid-template-rows:auto auto auto auto auto auto auto auto;grid-row:span 8;grid-template-rows:subgrid;gap:5px;padding:7px;border-radius:14px;background:#e1efea}
+#panel .shadowPair strong{align-self:center;overflow-wrap:anywhere;font-size:14px}
+#panel .shadowPair .grid{gap:4px}
+#panel .shadowPair button:not(#close){padding:5px 2px;font-size:13px;margin:0;min-height:44px}
+#panel .shadowPair p{font-size:13px;line-height:1.35;margin:3px auto}
+#panel .shadowPair p b{display:block;color:#21605e}
+#panel .shadowPair small{align-self:center}
 
 /* ふたつの生け簀 */
 .ikWhere{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -6024,6 +6083,13 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
   color:#173b41;background:#fff4c9eb;border-radius:16px;box-shadow:0 2px 6px #163a3e40
 }
 body.shooting #hud #passingFish{display:none!important}
+#hud #fishHeading:not([hidden]){
+  position:absolute;z-index:2;transform:translate(-50%,-100%);display:flex;align-items:center;
+  max-width:min(44vw,192px);padding:4px 10px;gap:3px;border-radius:18px;overflow-wrap:anywhere;
+  color:#fff;background:#113e48e6;font-size:13px;pointer-events:none
+}
+#hud #fishHeading b{font-size:22px;line-height:1;flex:none;color:#ffe58b}
+body.shooting #hud #fishHeading{display:none!important}
 #fullSave{display:block;text-align:center;padding:12px;border-radius:18px;background:#1f6c64;color:white;text-decoration:none}
 @media(max-height:385px) and (orientation:landscape){
   .fd .fdTabs button{min-height:30px;padding:3px;line-height:1.05;font-size:13px}
@@ -6428,6 +6494,11 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   #panel .sync-setup .syncToken{margin-top:4px}
 }
 
+.syncToken .tokenNext{display:none}
+#panel .syncToken:focus-within :is(.tokenName,small){display:none}
+#panel .syncToken:focus-within .tokenNext{display:block;font-size:13px;line-height:18px}
+#panel .syncToken:focus-within input{margin-top:2px}
+
 </style>
   </head>
   <body>
@@ -6635,7 +6706,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 30c7cf3b">v1.30.0</span>
+        <span class="version" title="ビルド 251d12b4">v1.31.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7152,6 +7223,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-3b3f21ba73.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-24ca55db10.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>

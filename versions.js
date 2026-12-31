@@ -134,7 +134,8 @@
   function checkOpenedVersion(){
     const listed=currentEntries.find(item=>item.id==='walk')?.version;
     newerGame.hidden=!(played && validVersion(listed) && newerVersion(played,listed));
-    newerGame.textContent=newerGame.hidden?'':'ねこ散歩は v'+played+' で遊べます。一覧は更新待ちです。「再読み込み」で確認できます。';
+    newerGame.textContent=newerGame.hidden?'':'ねこ散歩は v'+played+' を開きました。一覧は v'+listed+'。'+
+      (refreshing()?'新しい一覧を確認中…':'一覧は更新待ちです。「再読み込み」で確認できます。');
   }
   document.addEventListener('hidamari:walk-version',event=>{
     if(!validVersion(event.detail))return;
@@ -334,6 +335,7 @@
     reconnected = false;
     // Native disabled drops keyboard focus while the requests are pending.
     reload.setAttribute('aria-disabled','true');
+    checkOpenedVersion();
     updateSummary();
     status.textContent = '更新を確認中…';
     const before = rendered;
@@ -353,6 +355,7 @@
       status.textContent = '前回の情報を表示中';
     } finally {
       reload.removeAttribute('aria-disabled');
+      checkOpenedVersion();
       updateSummary();
       resumeRefresh();
     }
