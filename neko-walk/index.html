@@ -7,8 +7,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.31.0</title>
-    <link rel="preload" as="script" href="data/walk-24ca55db10.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.32.0</title>
+    <link rel="preload" as="script" href="data/walk-1d4513a57c.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -2016,6 +2016,11 @@
 #hud #huntReview [data-rewind] {font-size:14px;padding:5px;background:#235f56}
 #hud #huntReview [data-rewind]:not([data-rewind=""]) {grid-column:auto;background:#f0e9cf;color:#31463d;font-size:13px}
 #hud #huntReview button[data-rewind="plain"]:not([data-rewind=""]),#hud #huntReview button[data-rewind="turn"]:not([data-rewind=""]){grid-column:1/-1;background:#efe2f6;color:#542969}
+#hud #huntReview [data-options][aria-expanded="false"]~button:not([data-later]),
+#hud #huntReview:has([data-options][aria-expanded="false"]) :is(.turnDetail,.stepTip){display:none}
+#hud #huntReview button[data-coach][data-rewind]:not([disabled]),#hud #huntReview button[data-coach][data-retry]{grid-column:1/-1;color:#fffaf2;background:#235f56;font-size:15px;padding:7px}
+#hud #huntReview button[data-options]{background:#e7ede6;color:#235f56;font-size:13px}
+#hud #huntReview [data-options][aria-expanded="false"]~[data-later]{grid-column:1/-1}
 #hud #huntReview .huntHint,#panel .huntMemory .huntHint {color:#79441d;font-weight:bold}
 #hud #huntReview:has([data-rewind]) {max-height:calc(100dvh - 24px);overflow:auto}
 #hud #huntReview:has([data-rewind]) [data-dismiss] {top:2px;right:3px}
@@ -3968,6 +3973,16 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 }
 #finder #proof .glassView #proofImage:active {cursor:grabbing}
 .photoGlass .glassKeys {display:flex;align-items:center;justify-content:center;gap:8px}
+.photoGlass:not(.pairMode) :is(.pairCrops,.pairSummary),
+.photoGlass.pairMode :is(.glassView,.glassKeys>:not(:last-child)){display:none}
+.photoGlass.pairMode .pairCrops{flex:1;min-height:0;display:flex;gap:5px;justify-content:center}
+.photoGlass.pairMode .pairCrops canvas{width:48%;height:100%;object-fit:contain;min-height:0}
+.photoGlass.pairMode .pairSummary{font-size:13px;text-align:center;line-height:1.35}
+.photoGlass.pairMode .glassKeys{align-self:center}
+@media(max-aspect-ratio:3/4){
+  .photoGlass.pairMode .pairCrops{flex-direction:column;align-items:center}
+  .photoGlass.pairMode .pairCrops canvas{width:100%;height:48%}
+}
 .photoGlass output {min-width:45px;font-size:14px}
 #finder #proof .glassKeys button {font-size:14px;min-height:36px;min-width:42px}
 #finder #proof .glassKeys button:disabled {opacity:.55}
@@ -4574,6 +4589,44 @@ body:has(#pounce.intro) :is(#pad,#huntPortrait),#pounce.intro #leap{visibility:h
 @media(max-width:650px){#huntPortrait{width:68px;height:68px;left:max(6px,calc(50% - 143px));top:clamp(80px,20vh,145px)}#huntPortrait.tracking{left:9px;top:calc(74px + env(safe-area-inset-top));width:min(18vw,78px)}}
 
 #hud:has(#mouseCall:not([hidden])) #notices{top:clamp(155px,calc(22vh + 62px),235px)}
+#lessonCompass {
+  position:absolute;top:49%;left:max(var(--pad),env(safe-area-inset-left));
+  transform:translateY(-50%);pointer-events:none;
+  display:grid;grid-template-columns:auto auto;align-items:center;
+  background:#23575bf2;color:#fffaf0;border:2px solid #fff5df;
+  box-shadow:0 3px 0 #553e3036;border-radius:17px;padding:5px 10px;
+  text-align:center;font-size:12px;line-height:1.5;
+}
+#lessonCompass span,#lessonCompass b{grid-column:2}
+#lessonCompass span{color:#fff2b4;font-weight:700}
+#lessonCompass i{
+  grid-row:1/3;width:18px;height:21px;margin-right:7px;background:#ffdc7d;
+  clip-path:polygon(50% 0,100% 82%,50% 65%,0 82%);
+}
+#lessonCompass[hidden],body.shooting #lessonCompass,
+body:not(:has(#lessonCompass)) .lessonCancel{display:none}
+#panel .parcel button[data-go^="kk-"]{min-height:44px;font-size:13px;line-height:1.5;padding:5px 8px;white-space:normal}
+@media(max-width:440px){
+  #lessonCompass{padding:4px 6px;font-size:11px;max-width:35vw}
+  #lessonCompass i{width:14px;height:18px;margin-right:4px}
+  #panel .parcel:has([data-go^="kk-"]){grid-column:1/-1}
+}
+/* 寝床の名前は操作が変わる瞬間まで表示。ボタン自体の寸法とタッチ範囲はそのまま。 */
+#hud #interact[data-bed]::after {
+  content:attr(data-bed);position:absolute;left:50%;bottom:calc(100% + 5px);
+  transform:translateX(-50%);pointer-events:none;width:max-content;
+  font-size:12px;line-height:1.65;font-weight:700;color:#fffbec;
+  background:radial-gradient(circle at 15px 8px,#354764 5px,transparent 5.6px),
+    radial-gradient(circle at 12px 10px,#ffdf85 6px,transparent 6.6px),#354764;
+  border-radius:12px;padding:0 10px 0 23px;
+}
+@media (orientation:landscape) and (max-height:490px) and (min-width:760px) {
+  #hud #notices:has(#toast.marketReceipt) {
+    top:calc(var(--top) + 2px);
+    left:calc(max(var(--pad),env(safe-area-inset-left)) + 249px);
+    right:calc(max(var(--pad),env(safe-area-inset-right)) + 209px);
+  }
+}
 @media(max-height:480px){#huntPortrait:not(.tracking){top:86px;width:62px;height:62px;left:calc(50% - 150px)}}
 body:has(#modal:not([hidden])) :is(#huntPortrait,.mouseMark),body:has(#loading:not([hidden])) #huntPortrait{visibility:hidden}
 /* 星空帳・寝床の花・町の音 */
@@ -5894,6 +5947,7 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #fishWeather{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:center;justify-content:center;font-size:12px;line-height:1.5;padding:0 0 6px}
 #fishWeather>span{display:flex;align-items:center;gap:5px}
 #fishWeather small{width:100%;font-size:12px;color:#265962}
+#fishWeather .seaHint strong{border-radius:9px;background:#115e58;color:#fff9d6;padding:1px 5px}
 #angling[data-stage="aim"] #fishWeather .seaHint{display:block;line-height:1.3}
 #panel button.fdTip:not(#close){display:block;background:#e2f2e4;color:#234436;text-align:center}
 #panel .fdTip small{display:block;font-size:13px;color:inherit;line-height:1.5}
@@ -6033,6 +6087,9 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #panel .shadowPair p{font-size:13px;line-height:1.35;margin:3px auto}
 #panel .shadowPair p b{display:block;color:#21605e}
 #panel .shadowPair small{align-self:center}
+#panel .shadowPair p.fishDiff{background:#fff4c9;box-shadow:inset 0 0 0 2px #cc8632;padding:5px;border-radius:12px;width:100%;box-sizing:border-box}
+#panel .shadowPair .fishDiff b::before{content:"◆ ";color:#944a20}
+#panel .shadowPair .finDetail canvas{display:block;border-radius:10px;width:min(75px,95%);margin:4px auto 0}
 
 /* ふたつの生け簀 */
 .ikWhere{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -6090,6 +6147,12 @@ body.shooting #hud #passingFish{display:none!important}
 }
 #hud #fishHeading b{font-size:22px;line-height:1;flex:none;color:#ffe58b}
 body.shooting #hud #fishHeading{display:none!important}
+#hud :is(#penAngle,#penResume):not([hidden]){
+  position:absolute;top:30%;right:var(--pad);max-width:min(43vw,182px);padding:5px 10px;min-height:44px;
+  font-size:13px;border-radius:20px;pointer-events:auto;z-index:2;background:#124c51eb;color:#fff;overflow-wrap:anywhere
+}
+body.shooting #hud :is(#penAngle,#penResume){display:none!important}
+@media(orientation:portrait){#hud #penAngle:not([hidden]){top:20%}}
 #fullSave{display:block;text-align:center;padding:12px;border-radius:18px;background:#1f6c64;color:white;text-decoration:none}
 @media(max-height:385px) and (orientation:landscape){
   .fd .fdTabs button{min-height:30px;padding:3px;line-height:1.05;font-size:13px}
@@ -6369,6 +6432,35 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   #padKeys .padLights div {padding:6px 2px}
 }
 
+.padHead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.padDiamond{display:grid;grid-template:repeat(3,21px)/repeat(3,21px);align-items:center;justify-items:center;padding:4px}
+#panel .padDiamond i{grid-area:3/2;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#215d61;color:white;font:bold 14px/1 sans-serif;box-shadow:0 2px #16383b}
+#panel .padDiamond i:nth-child(2){grid-area:2/3}
+#panel .padDiamond i:nth-child(3){grid-area:2/1}
+#panel .padDiamond i:nth-child(4){grid-area:1/2}
+#padKeys .padGuide:has(.padLights[hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin-bottom:7px}
+#padKeys .padGuide :is(.padTest,.padPrompt){margin:0}
+#padKeys .padTest{padding:3px 8px}
+#padKeys details{margin:14px 0}
+#padKeys summary{padding:10px 0;cursor:pointer}
+@media(max-width:390px){
+  #padKeys .padHead{grid-template-columns:auto minmax(0,1fr);gap:3px}
+  #padKeys .padHead>div{display:contents}
+  #padKeys .padHead .padPresets{grid-column:1/-1;gap:5px}
+  #padKeys .padPresets{gap:3px}
+  #padKeys .padPresets button{font-size:12px}
+  #padKeys .padGuide:has(.padLights[hidden]){grid-template-columns:1fr}
+  #padKeys .padCurrent{font-size:12px}
+}
+@media(max-height:440px) and (min-width:450px){
+  #padKeys .padHead{margin-bottom:4px}
+  #padKeys .padCurrent{font-size:12px;margin:0}
+  #padKeys .padPresets button{min-height:44px;padding:2px 1px}
+  #padKeys .padGuide:has(.padLights[hidden]){margin-bottom:5px}
+  #padKeys .padPrompt{padding:1px 6px}
+  #padKeys .padPairs button{scroll-margin:10px 0 6px}
+}
+
 .qrMove {text-align:center;font-size:14px}
 .qrMove p {margin:8px 0;line-height:1.6}
 #qrStatus {font-weight:bold;color:#246158;overflow-wrap:anywhere}
@@ -6387,6 +6479,11 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   .qrPair button {font-size:13px;margin:0;line-height:1.25;min-width:0;padding:6px 2px}
   .qrPair .qrTurns {grid-template-columns:1fr 1.65fr 1fr}
 }
+
+#panel [id^=saveSlot]:has(.slotDone){scroll-margin-block-start:24px}
+#panel .slotDone{display:block;margin:8px 0 3px;color:#185c4a;font-weight:700}
+#panel .slotDiff{margin:10px 0;overflow-wrap:anywhere}
+#panel .slotDiff p{padding:8px 10px;border-radius:10px;background:#f1f8f4;font-size:.93em;margin:6px 0}
 
     /* 船のきっぷと同じ紙。端末と同期先を左右で見比べる。 */
 #panel button.syncEntry {background:#e3f3ec;color:#174e53;border-color:#68a596;letter-spacing:.04em}
@@ -6706,7 +6803,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 251d12b4">v1.31.0</span>
+        <span class="version" title="ビルド 38768098">v1.32.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7223,6 +7320,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-24ca55db10.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-1d4513a57c.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>

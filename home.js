@@ -216,8 +216,9 @@
         retry.removeAttribute('aria-describedby');
         bar.append(retry);
       } else {
-        // 配信直後の一覧とのずれは実際に開いた文書で検出し、追加の通信は行わない。
+        // ねこ散歩の入力待ちを開始。ユーザーが別の場所へ移っていたら奪わない。
         if(link.dataset.app==="walk"){
+          if(document.activeElement===back && !document.hidden)frame.focus({preventScroll:true});
           const version=doc.title.match(/^港町のねこ散歩 v(\d+\.\d+\.\d+)$/)?.[1];
           if(version)document.dispatchEvent(new CustomEvent("hidamari:walk-version",{detail:version}));
         }

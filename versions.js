@@ -126,6 +126,14 @@
   });
   let catalogNotice = '';
   let played='';
+  const compared = new Set();
+  function previousCheck(){
+    try {
+      const at=JSON.parse(localStorage.getItem('hidamari.square.catalog.v1'))?.checked;
+      if(Number.isSafeInteger(at) && at>0 && at<=Date.now())return '　最終確認 '+japan(at).slice(0,16).replace('T',' ');
+    } catch {}
+    return '';
+  }
   const newerGame=document.createElement('p');
   newerGame.className='game-version-note';
   newerGame.hidden=true;
@@ -134,8 +142,14 @@
   function checkOpenedVersion(){
     const listed=currentEntries.find(item=>item.id==='walk')?.version;
     newerGame.hidden=!(played && validVersion(listed) && newerVersion(played,listed));
+    const offline=navigator.onLine===false;
     newerGame.textContent=newerGame.hidden?'':'ねこ散歩は v'+played+' を開きました。一覧は v'+listed+'。'+
-      (refreshing()?'新しい一覧を確認中…':'一覧は更新待ちです。「再読み込み」で確認できます。');
+      (offline?'オフラインです。'+previousCheck():refreshing()?'新しい一覧を確認中…':'一覧は更新待ちです。「再読み込み」で確認できます。');
+    // 同じ公開版を開き直しても自動再照合は１回。接続復帰時は通常の再確認とまとめる。
+    if(!newerGame.hidden && !offline && !refreshing() && !compared.has(played)){
+      compared.add(played);
+      void refreshAll(false,true);
+    }
   }
   document.addEventListener('hidamari:walk-version',event=>{
     if(!validVersion(event.detail))return;
@@ -328,9 +342,13 @@
     if (reconnected && !document.hidden && !refreshing()) void refreshAll();
   }
   let lastCheck = 0;
-  async function refreshAll(onOpen = false) {
+  async function refreshAll(onOpen = false, compare = false) {
     if (refreshing()) return;
-    const automatic = reconnected || onOpen;
+    if(reconnected && played && !newerGame.hidden && !compared.has(played)){
+      compared.add(played);
+      compare=true;
+    }
+    const automatic = reconnected || onOpen || compare;
     lastCheck = Date.now();
     reconnected = false;
     // Native disabled drops keyboard focus while the requests are pending.
@@ -341,7 +359,7 @@
     const before = rendered;
     try {
       const [catalog, sites] = await Promise.all([
-        window.refreshHidamariCatalog?.(automatic && !onOpen,!automatic),
+        window.refreshHidamariCatalog?.(automatic && !onOpen && !compare,compare || !automatic),
         automatic && pending ? pending.then(check) : check()
       ]);
       if (!catalog || !sites.all) {
@@ -361,6 +379,7 @@
     }
   }
   reload.addEventListener('click', () => void refreshAll());
+  window.addEventListener('offline',checkOpenedVersion);
   window.addEventListener('online', () => {
     reconnected = true;
     resumeRefresh();
