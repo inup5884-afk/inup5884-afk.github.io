@@ -93,7 +93,8 @@
   let confirmedOnce = false, currentEntries = [], unread = new Set();
   function updateSummary() {
     updates.classList.toggle('has-news', unread.size > 0);
-    more.textContent = refreshing() ? '確認中' : unread.size ? '新着' + unread.size + '件' :
+    const comparing=!newerGame.hidden && navigator.onLine!==false && (refreshing() || checkingCatalog || requested);
+    more.textContent = comparing ? '一覧を更新中' : refreshing() ? '確認中' : unread.size ? '新着' + unread.size + '件' :
       catalogNotice || !newerGame.hidden ? '再確認' : '一覧';
   }
   function acknowledge() {
@@ -144,7 +145,7 @@
     newerGame.hidden=!(played && validVersion(listed) && newerVersion(played,listed));
     const offline=navigator.onLine===false;
     newerGame.textContent=newerGame.hidden?'':'ねこ散歩は v'+played+' を開きました。一覧は v'+listed+'。'+
-      (offline?'オフラインです。'+previousCheck():refreshing()?'新しい一覧を確認中…':'一覧は更新待ちです。「再読み込み」で確認できます。');
+      (offline?'オフラインです。'+previousCheck():refreshing() || checkingCatalog || requested?'一覧を更新中…':'一覧は更新待ちです。「再読み込み」で確認できます。');
     // 同じ公開版を開き直しても自動再照合は１回。接続復帰時は通常の再確認とまとめる。
     if(!newerGame.hidden && !offline && !refreshing() && !compared.has(played)){
       compared.add(played);
@@ -342,15 +343,19 @@
   let requested=false,checkingCatalog=false,catalogTimer=0;
   function scheduleCatalog(){
     requested=true;
+    updateSummary();
     if(document.hidden || navigator.onLine===false || refreshing() || checkingCatalog || catalogTimer)return;
     catalogTimer=setTimeout(async()=>{
       catalogTimer=0;
       if(!requested || document.hidden || navigator.onLine===false || refreshing())return;
       requested=false;
       checkingCatalog=true;
+      updateSummary();
       try { await window.refreshHidamariCatalog?.(true); }
       finally {
         checkingCatalog=false;
+        checkOpenedVersion();
+        updateSummary();
         if(requested)scheduleCatalog();
       }
     },200);

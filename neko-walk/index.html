@@ -7,8 +7,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.33.0</title>
-    <link rel="preload" as="script" href="data/walk-4f89ae01b5.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.34.0</title>
+    <link rel="preload" as="script" href="data/walk-474301e32d.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -1999,6 +1999,16 @@
   border-radius:14px; stroke:none; fill:none;
 }
 #hud #huntReview b {display:block; font-size:13px}
+#hud #huntReview .fieldDelta,#panel .huntMemory .fieldDelta{display:block;background:#ffedbf;color:#673822;line-height:1.5;padding:3px;border-radius:8px}
+.huntZoom{min-width:0;align-self:center}
+#hud #huntReview .huntZoom summary,#panel .huntZoom summary{cursor:pointer;display:block;list-style:none;text-align:center;line-height:1.2;color:#14564f;background:#e8e7ce;border-radius:14px;padding-bottom:4px;touch-action:manipulation}
+.huntZoom summary::-webkit-details-marker{display:none}
+#hud #huntReview .huntZoom:not([open]) :is(.closeTrail,.foldTrail),#panel .huntZoom:not([open]) :is(.closeTrail,.foldTrail),
+#hud #huntReview .huntZoom[open] :is(svg:first-child,.expandTrail),#panel .huntZoom[open] :is(svg:first-child,.expandTrail){display:none}
+#hud #huntReview .huntZoom[open],#panel .huntMemory .huntZoom[open],.huntZoom[open]+div{grid-column:1/-1}
+#hud #huntReview .huntZoom[open] svg,#panel .huntMemory .huntZoom[open] svg{max-width:400px;margin:auto}
+#hud #huntReview:has(.huntZoom[open]):not([hidden]){max-height:calc(100dvh - 20px);overflow:auto;top:auto;bottom:10px;padding-top:24px}
+#hud #huntReview:has(.huntZoom[open]) [data-dismiss]{top:2px;right:3px}
 #hud #huntReview small {display:block; font-size:12px}
 #hud #huntReview span:first-child {color:#126861}
 #hud #huntReview span:last-child {color:#99430a}
@@ -2360,10 +2370,32 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
 }
 #panel .kmGuide .pressed b {background:#ab443a;position:relative}
 #panel .kmGuide .pressed b::after {content:"✓";position:absolute;top:-6px;right:-5px;line-height:13px;color:white;background:#ab443a;border-radius:50%;width:13px;text-align:center;font-size:10px;border:1px solid white}
-@media (min-width:620px) and (orientation:landscape){
-  #panel .kmGuide {display:grid;grid-template-columns:43% 1fr;gap:13px}
+#panel .kmGuide .kmMore {display:none}
+#panel .kmGuide .kmHere span {display:block;color:#28635b}
+#panel .kmGuide .kmStops{min-width:0}
+#panel .kmGuide button.wide{display:block;text-align:center;font-size:14px;margin:7px 0}
+#panel .kmGuide [aria-current]{box-shadow:inset 0 0 0 2px #bd722e;background:#fff4c3}
+#panel .kmBook ol {padding-left:1.7em}
+#panel .kmBook li::marker{color:#925029;font-weight:700}
+#panel .kmBook li{padding-bottom:.65em}
+#panel .kmBook li small{display:block;line-height:1.5;margin:.3em 0}
+#panel .kmBook button b{display:inline-block;border-radius:50%;width:1.55em;line-height:1.55;margin-right:.45em;background:#a44535;color:white}
+#panel .kmBook .kmMemory {display:block;margin:.4em auto;width:100%;max-height:40dvh;object-fit:contain;border-radius:12px}
+@media (min-width:490px) and (orientation:landscape){
+  #panel[data-kind=komatsu] {width:min(96vw,850px)}
+  #panel .kmGuide {display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:11px}
+  #panel .kmGuide .kmHere {position:sticky;top:0;align-self:start}
+  #panel .kmGuide .kmHere p {line-height:1.32;text-align:center;font-size:12px}
+  #panel .kmGuide .kmMore {display:block}
+  #panel .kmGuide .kmHere svg {height:min(31vw,calc(100dvh - 173px));min-height:96px}
+  #panel .kmGuide .kmStops button {font-size:12px;padding:5px 4px;gap:.35em;min-height:44px}
   #panel .kmGuide .grid {margin:3px auto;width:100%}
   #panel .kmGuide p {margin:3px 0;font-size:13px}
+}
+@media (min-width:560px) and (max-height:370px) and (orientation:landscape){
+  #panel .kmGuide {grid-template-columns:38% 1fr;gap:7px}
+  #panel .kmGuide .kmStops>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #panel[data-kind=komatsu] .kmGuide .kmStops>.grid button{font-size:12px;gap:3px;padding:4px 2px;line-height:1.18;justify-content:center;min-height:44px;margin:0}
 }
 
 .scenePic {
@@ -4072,9 +4104,21 @@ body[data-controls="pad"] #finder:not(.padExposure) #drive::after {
 #finder.clearFinder #cameraTop > :not(#endFinder),
 #finder.clearFinder #release > :is(#drive,#joinClub),
 body.shooting:has(#finder.clearFinder) #hud .bottom {visibility:hidden}
-#finder.clearFinder #cameraTop{left:var(--pad);transform:none}
-#finder.clearFinder #release{bottom:var(--bot)}
-#finder.clearFinder #shutter{grid-row:1}
+/* 構図に切り替えても閉じる、シャッター、設定の位置を保つ。 */
+#finder #composeValues:not([hidden]){
+  position:absolute;left:50%;bottom:var(--bot);transform:translateX(-50%);
+  max-width:calc(100% - 104px);font-size:12px;line-height:1.35;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  color:#fff9e7;background:#172e35d9;border-radius:24px;
+  padding:7px 12px;pointer-events:none
+}
+#finder #liftPair:not([hidden]){
+  position:absolute;left:var(--pad);top:42%;min-height:44px;padding:6px 10px;
+  font-size:12px;line-height:1.3
+}
+@media(orientation:landscape) and (max-height:425px){
+  #finder #liftPair:not([hidden]){top:49%}
+}
 #finder #frameReason:not([hidden]){display:block;font-size:12px;color:#ffe8b2}
 #finder #breakdown{display:grid;grid-template-columns:repeat(2,max-content);column-gap:10px;row-gap:2px}
 #finder #breakdown span{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -4109,7 +4153,7 @@ body.shooting:has(#finder.clearFinder) #hud .bottom {visibility:hidden}
   #finder #cameraTop button{font-size:12px;padding:3px 6px}
   #finder #cameraTop #endFinder{font-size:22px}
   #finder #cameraBase{padding:6px 8px}
-  #finder:not(.walking) #followAF,#finder:not(.clearFinder) #release,
+  #finder:not(.walking) #followAF,#finder #release,
   .shooting #hud .bottom{bottom:calc(var(--bot) + 158px)}
 }
 @media(max-width:365px){
@@ -4124,7 +4168,7 @@ body.shooting:has(#finder.clearFinder) #hud .bottom {visibility:hidden}
   }
   #finder #kcBar:has(#kcFold[aria-expanded=false]) ~ #poseActions {top:52px}
   #finder #guideToggle{top:25%;max-width:18vw;font-size:11px;padding:4px}
-  #finder:not(.clearFinder) #release,.shooting #hud .bottom{bottom:var(--bot)}
+  #finder #release,.shooting #hud .bottom{bottom:var(--bot)}
   #finder:not(.walking) #followAF{top:5px;bottom:auto}
   #finder #release{gap:3px}
   #finder #release button:not(#shutter){padding-inline:6px}
@@ -4612,7 +4656,7 @@ body:has(#pounce.intro) :is(#pad,#huntPortrait),#pounce.intro #leap{visibility:h
 @media(max-width:650px){#huntPortrait{width:68px;height:68px;left:max(6px,calc(50% - 143px));top:clamp(80px,20vh,145px)}#huntPortrait.tracking{left:9px;top:calc(74px + env(safe-area-inset-top));width:min(18vw,78px)}}
 
 #hud:has(#mouseCall:not([hidden])) #notices{top:clamp(155px,calc(22vh + 62px),235px)}
-:is(#lessonCompass,#fisherCompass) {
+:is(#lessonCompass,#fisherCompass,#innCompass) {
   position:absolute;top:49%;left:max(var(--pad),env(safe-area-inset-left));
   transform:translateY(-50%);pointer-events:none;
   display:grid;grid-template-columns:auto auto;align-items:center;
@@ -4620,13 +4664,15 @@ body:has(#pounce.intro) :is(#pad,#huntPortrait),#pounce.intro #leap{visibility:h
   box-shadow:0 3px 0 #553e3036;border-radius:17px;padding:5px 10px;
   text-align:center;font-size:12px;line-height:1.5;
 }
-:is(#lessonCompass,#fisherCompass) span,:is(#lessonCompass,#fisherCompass) b{grid-column:2}
-:is(#lessonCompass,#fisherCompass) span{color:#fff2b4;font-weight:700}
-:is(#lessonCompass,#fisherCompass) i{
+:is(#lessonCompass,#fisherCompass,#innCompass) span,:is(#lessonCompass,#fisherCompass,#innCompass) b{grid-column:2}
+:is(#lessonCompass,#fisherCompass,#innCompass) span{color:#fff2b4;font-weight:700}
+:is(#lessonCompass,#fisherCompass,#innCompass) i{
   grid-row:1/3;width:18px;height:21px;margin-right:7px;background:#ffdc7d;
   clip-path:polygon(50% 0,100% 82%,50% 65%,0 82%);
 }
-:is(#lessonCompass,#fisherCompass)[hidden],body.shooting :is(#lessonCompass,#fisherCompass),
+#hud:has(#innCompass:not([hidden])) #fisherCompass,
+body.oheya #innCompass,
+:is(#lessonCompass,#fisherCompass,#innCompass)[hidden],body.shooting :is(#lessonCompass,#fisherCompass,#innCompass),
 body:not(:has(#lessonCompass)) .lessonCancel{display:none}
 #hud:has(#lessonCompass:not([hidden])) #fisherCompass,
 #hud:has(#fishHeading:not([hidden])) #fisherCompass {display:none}
@@ -4668,6 +4714,10 @@ body:has(#modal:not([hidden])) :is(#huntPortrait,.mouseMark),body:has(#loading:n
 /* 模様がえできる家の中 */
 body.oheya #hint{visibility:hidden}
 body.kmBath #hud :is(#pad,#jump,#action){display:none!important}
+@media(max-width:365px){
+  body.kmBath #upper #loc .iconbg{display:none}
+  body.kmBath #upper #loc{padding:0 5px;font-size:12px}
+}
 body.oheya #hud #cameraBtn,body.oheya #ideas,body.moyo #pad,body.moyo #hud #jump,body.moyo #hud #action,body.moyo #hud #interact{display:none!important}
 #oheya,#chika{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(78px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;justify-content:center;pointer-events:none}
 #oheya[hidden],#chika[hidden]{display:none}
@@ -4720,6 +4770,9 @@ body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikNam
 #panel .innGuide svg text { stroke:none; }
 #panel .innGuide svg g[paint-order] text { stroke:#fff8e7; stroke-width:4; }
 .innGuide .innList { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr)); gap:6px; }
+.innGuide .innList>div{display:grid;grid-template-columns:minmax(0,1fr) 49px;gap:3px}
+#panel[data-kind=town] #contents .innGuide .innList button.innWalk:not(#close){font-size:13px;white-space:nowrap;padding:4px 0;min-height:44px;margin:0;color:#fffbe7;text-shadow:0 1px 2px #0006}
+@media(max-width:400px){#panel .innGuide .innList{grid-template-columns:1fr}}
 #panel[data-kind=town] #contents .innGuide .innList .wide { display:block; width:100%; line-height:1.45; padding:.48em .15em; margin:0; min-height:52px; text-align:center; }
 #panel .innGuide .innList small { display:block; font-size:12px; margin:0; }
 
@@ -4727,6 +4780,7 @@ body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikNam
   #panel[data-kind=town]:has(.innGuide) { width:min(94vw,804px); max-width:100%; }
   #panel .innGuide { display:grid; grid-template-columns:minmax(190px,1fr) minmax(270px,1.05fr); gap:5px 12px; align-items:center; }
   #panel[data-kind=town] #contents .innGuide svg { grid-row:span 2; width:min(100%,max(210px,70dvh)); }
+  #panel[data-kind=town] #contents .innGuide:has([data-go=yu-stopInn]) svg {grid-row:span 3}
   #panel .innGuide p { margin:0; font-size:13px; line-height:1.52; }
   #panel .innGuide .innList { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   #panel[data-kind=town] #contents .innGuide .innList .wide { font-size:14px; min-height:46px; padding:3px; }
@@ -4864,9 +4918,9 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
-@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-de4e649003.woff2) format("woff2")}
-@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-c30b20cf7d.woff2) format("woff2")}
-@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-5d4d811bd7.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-39b39c0d95.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-cb3f8d5ae3.woff2) format("woff2")}
+@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-bc0a2c302b.woff2) format("woff2")}
 :root{
   --ink:#54392f;--soft:#80604f;--paper:#fffdf7;--teal:#2f7f86;--border:#fff;
   --line:#6b483a;
@@ -5539,7 +5593,22 @@ body #nazoBadge span {font-weight:bold}
 #hud #upper #bookBtn{min-width:44px}
 #hud #ideas{min-height:44px}
 #panel #close{min-width:44px;min-height:44px}
-#panel .transferEntry small{display:inline;color:inherit}
+#panel .saveLinks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:8px}
+#panel .saveLinks>.wide{margin:0;min-height:44px;padding:6px 4px;line-height:1.25;font-size:14px}
+#panel .saveLinks .saveJump{grid-column:1/-1;margin:0;gap:6px}
+#panel .saveLinks .transferEntry{grid-column:1/-1}
+#panel .saveLinks .syncEntry{grid-row:2;grid-column:2}
+#panel .saveLinks:not(:has(.syncEntry)) .fileEntry{grid-column:1/-1}
+@media(min-width:520px) and (max-height:480px){
+  #panel .saveLinks{grid-template-columns:1.4fr 1.25fr .8fr}
+  #panel .saveLinks .transferEntry{grid-column:1}
+  #panel .saveLinks .syncEntry{grid-row:1;grid-column:3}
+  #panel .saveLinks:not(:has(.syncEntry)) .fileEntry{grid-column:2/-1}
+  #panel .saveLinks .wide{font-size:13px}
+}
+#panel .saveLinks .transferEntry{display:block;white-space:nowrap}
+#panel .saveLinks .fileEntry{display:block;word-break:keep-all}
+#panel .transferEntry small{display:block;color:inherit;font-size:12px}
 
 #panel .saveJump{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin:8px 0}
 #panel .saveJump button{min-height:44px;padding:5px;margin:0}
@@ -6146,6 +6215,8 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #panel .shadowPair p.fishDiff{background:#fff4c9;box-shadow:inset 0 0 0 2px #cc8632;padding:5px;border-radius:12px;width:100%;box-sizing:border-box}
 #panel .shadowPair .fishDiff b::before{content:"◆ ";color:#944a20}
 #panel .shadowPair .finDetail canvas{display:block;border-radius:10px;width:min(75px,95%);margin:4px auto 0}
+#panel .fdIcon{display:inline-block;width:1.16em;height:1.16em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;margin-right:.25em;color:#0f6c72}
+#panel .fdMethod{display:block;margin:.25em 0;color:#246265;line-height:1.4}
 
 /* ふたつの生け簀 */
 .ikWhere{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
@@ -6350,6 +6421,13 @@ body.shooting #hud #ringNote{display:none!important}
 #panel .mirror .mirrorTools [hidden] {display:none}
 #panel .mirror .mirrorControls [hidden],#panel .mirrorSamples canvas[hidden] {display:none}
 #panel .mirror .mirrorControls {min-width:0;min-height:0}
+#panel .mirror .mirrorControls .posePairs button:not(#close){flex:auto}
+@media(max-width:365px),(max-height:390px) and (max-width:690px){
+  #panel .tailor .mirror.comparing .mirrorControls .posePairs:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:590px),(max-height:490px){
+  #panel .tailor .mirror .mirrorModes:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #panel .mirror .mirrorControls :is(.mirrorSides,.posePairs) {gap:4px}
 #panel .mirror .mirrorControls :is(.mirrorSides,.posePairs) button:not(#close) {
   padding:5px 2px;min-height:34px;line-height:1.2;font-size:12px;white-space:nowrap;
@@ -6477,9 +6555,9 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 
 #padKeys .padTest{background:#ffe3ad;margin-bottom:10px}
 #padKeys .padLights:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
-.padLights div{background:#285b67;color:#fffdf1;border-radius:15px;padding:9px;text-align:center}
+#padKeys .padLights button{display:block;white-space:nowrap;min-height:44px;margin:0;background:#285b67;color:#fffdf1;border-radius:15px;padding:9px;text-align:center}
 .padLights i{display:block;margin:6px auto 1px;height:8px;width:32%;background:#b6d9df;border-radius:6px}
-.padLights div+div i{width:89%}
+.padLights button+button i{width:89%}
 #panel .padRead{display:inline-block;white-space:nowrap;line-height:1.5;background:#215d61;border-radius:10px;padding:1px 6px;color:#fffdf2}
 #padKeys .padGuide {position:sticky;top:0;z-index:3}
 #padKeys .padGuide:has(.padLights[hidden]) {position:static}
@@ -6489,7 +6567,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
   #padKeys .padGuide:has(.padLights:not([hidden])) {scroll-margin-top:16px;display:grid;grid-template-columns:1.1fr 1fr;gap:6px;align-items:center;margin-bottom:8px}
   #padKeys .padPrompt {font-size:13px;padding:5px 7px;margin-bottom:0;line-height:1.32}
   #padKeys .padLights {gap:5px;margin:0;font-size:13px}
-  #padKeys .padLights div {padding:6px 2px}
+  #padKeys .padLights button {padding:6px 2px;font-size:12px}
 }
 
 .padHead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
@@ -6502,7 +6580,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 #padKeys .padGuide :is(.padTest,.padPrompt){margin:0}
 #padKeys .padTest{padding:3px 8px}
 #padKeys details{margin:14px 0}
-#padKeys summary{padding:10px 0;cursor:pointer}
+#padKeys summary{min-height:44px;padding:13px 0;cursor:pointer}
 @media(max-width:390px){
   #padKeys .padHead{grid-template-columns:auto minmax(0,1fr);gap:3px}
   #padKeys .padHead>div{display:contents}
@@ -6524,6 +6602,9 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 #padKeys .padPairs .padWord{display:inline-block;white-space:nowrap}
 #padKeys .padPairs button>span{min-width:0;text-wrap:balance}
 .slotDiff summary{cursor:pointer;min-height:44px;padding:11px 5px;color:#185555;font-weight:bold}
+
+#padKeys .padLights button b{display:inline-block;min-width:0;padding:1px 4px;font-size:inherit;background:#fff7df;border-color:transparent;color:#285b67}
+#padKeys .padLights button i{margin:4px auto 1px}
 
 .qrMove {text-align:center;font-size:14px}
 .qrMove p {margin:8px 0;line-height:1.6}
@@ -6867,7 +6948,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド a9e4920b">v1.33.0</span>
+        <span class="version" title="ビルド 507c791a">v1.34.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7384,6 +7465,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-4f89ae01b5.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-474301e32d.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>
