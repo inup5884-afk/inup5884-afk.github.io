@@ -7,8 +7,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.35.0</title>
-    <link rel="preload" as="script" href="data/walk-f59ebfbaea.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.36.0</title>
+    <link rel="preload" as="script" href="data/walk-d81df10471.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -4957,9 +4957,9 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
-@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-afa3bb50e1.woff2) format("woff2")}
-@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-55760ad3ba.woff2) format("woff2")}
-@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-7f4c747fb7.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-f715f8f5b0.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-bad04d8331.woff2) format("woff2")}
+@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-f549951a71.woff2) format("woff2")}
 :root{
   --ink:#54392f;--soft:#80604f;--paper:#fffdf7;--teal:#2f7f86;--border:#fff;
   --line:#6b483a;
@@ -6736,6 +6736,1115 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 #qrJump:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;margin-block:4px}
 #qrNumber{font:inherit;font-size:16px;color:inherit;min-height:42px;background:#fffdf5;border:1px solid #ae927c;border-radius:12px;padding:5px}
 
+.riverInvite,#contents .portPage button.strong {background:#236773;color:#fffdf5;border-color:#214d57;box-shadow:0 3px #193b422e}
+#panel[data-kind=newTown],#panel[data-kind=post],#panel[data-kind=port]{width:min(94vw,540px)}
+.portArt,.postArt{display:block;width:100%;height:auto;stroke:none;fill:none;border-radius:16px;border:2px solid #725048;margin:0 auto 9px}
+.portPage{color:#553d37;line-height:1.55}
+.portPage h3{margin:6px 0 1px;color:#904637;text-align:left}
+.portPage button{width:100%;margin:3px 0;padding:8px 6px;min-height:44px;font-size:15px;line-height:1.4}
+.portPage .portList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0 10px}
+.portList h3{grid-column:1/-1}
+.portPage .portList button{padding:8px;text-align:left;margin:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 7px;border:1.5px solid #bc9981;background:#fffaf0;box-shadow:0 2px #c7af99;overflow-wrap:anywhere;min-width:0}
+.portPage .portList button:nth-of-type(4n+2),.portPage .portList button:nth-of-type(4n+3){background:#f2f6e7}
+.portList small{font-size:12px;color:#785348;grid-column:2}
+.portList i{font-size:13px;display:grid;place-items:center;background:#ca6952;border-radius:50%;color:white;width:25px;height:25px;font-style:normal;grid-row:1/3}
+.portPage .portList button:nth-of-type(2n) i{background:#377781}
+.portPage .postPick{display:flex;gap:5px;margin:2px 0 8px}
+.postPick button{font-size:14px;padding:4px}
+#contents .portPage button[aria-pressed=true]{background:#ffdc92;border-color:#97523a}
+.postLetter{margin:6px auto 10px;font-size:16px;padding:14px;border:3px dashed #e69a7a;border-radius:8px;background:#fffdf3}
+.postLetter small{display:block;text-align:right;font-weight:bold}
+.postDial{display:flex;align-items:center;justify-content:space-around;border:4px solid #b67150;border-radius:12px;background:#513f42;color:#fff4d6;padding:9px;margin:0 auto 12px}
+.postDial span{letter-spacing:2px;color:#a8ffe6}.postDial i{font-style:normal;color:#ffc473}
+.starCats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.starCats span{font-size:13px;border-radius:16px;padding:5px 10px;background:var(--pal)}
+.starCats span{background:linear-gradient(0deg,var(--pal),#fff9eb);padding:4px 6px;min-width:59px;text-align:center}
+.starCats svg{width:56px;height:56px;display:block;margin:auto}
+@media(prefers-reduced-motion:no-preference){
+.starCats .vlHop{animation:vlHop 2.6s ease-in-out infinite;transform-origin:bottom}
+.starCats .vlWave{animation:vlBreathe .9s ease-in-out alternate infinite;transform-origin:center}
+}
+.portVessel{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;margin:0 0 8px}
+.portVessel svg{height:78px;width:88px}.postDone{color:#216657}
+@media(max-width:440px){.portPage .portList button{padding:7px 5px;font-size:13px;gap:3px}.portList i{width:21px;height:21px;font-size:12px}.portList small{font-size:11px}.portPage .postPick button{font-size:13px}}
+@media(max-height:480px){.portArt,.postArt{max-height:96px;width:100%;max-width:100%;border:0}.portPage .portList button{min-height:46px}.portPage p{margin:5px 0}.postDial{padding:3px;margin-bottom:4px}}
+
+#panel .portPage .wide {margin-top:10px}
+#panel .portPage svg:not(.postArt):not(.portArt),#panel .portVessel svg {stroke:none;fill:none}
+#panel .portPage svg.at-mill-preview,#panel .portPage>svg:not(.postArt):not(.portArt){width:100%;height:auto;max-height:220px}
+#panel:not([data-kind=book]) .portPage .portList button:not(#close){--g:#d6b59b;box-shadow:0 0 0 1px var(--g),0 2px var(--g);padding:8px;line-height:1.35}
+#panel:not([data-kind=book]) .portPage .portList button:nth-of-type(4n+2):not(#close),#panel:not([data-kind=book]) .portPage .portList button:nth-of-type(4n+3):not(#close){--f:#f2f6e7}
+#panel:not([data-kind=book]) button.riverInvite:not(#close),#panel:not([data-kind=book]) .portPage button.strong:not(#close){--f:#256974;--g:#194e55;color:white}
+#panel .portPage h3{display:block}
+#panel .portPage .portList{gap:10px}
+#panel .portPage .postPick{gap:8px}
+#panel .portPage button[aria-pressed]{margin-bottom:10px}
+@media(max-width:440px){#panel:not([data-kind=book]) .portPage .portList button:not(#close){font-size:13px;padding:7px 4px}#panel .portPage .portList button small{font-size:11px}}
+
+#panel .served svg[aria-label="手づくりの器"]{width:108px;height:100px;stroke:none;fill:none}
+
+/* 島の絵本。狭い横画面では、操作盤を絵の右に置く。 */
+#panel:is([data-kind="gold"],[data-kind="fossil"]) {
+  --reef:#216966;--ink:#583f32;--honey:#ffdf93;
+  width:min(94vw,576px);max-height:94dvh;
+}
+#panel[data-kind="fossil"] {--reef:#805134;--honey:#f5ce9e}
+#panel .gfGame {display:grid; gap:9px;align-items:center;color:var(--ink)}
+#panel .gfGame canvas {display:block;margin:0;width:100%;height:auto;aspect-ratio:12/7;border-radius:17px;box-shadow:0 0 0 1px #81523036,0 3px 5px #814e2430}
+#panel .gfGame canvas.gfTouch {touch-action:none;cursor:pointer}
+#panel .gfGame .gfSide {display:grid;gap:8px;min-width:0}
+#panel .gfGame .gfWords {padding:6px 4px; text-align:center;line-height:1.4}
+#panel .gfGame .gfWords b {font-size:16px;color:var(--reef)}
+#panel .gfGame .gfWords p {font-size:14px;color:var(--ink);margin:4px 0 0;line-height:1.48}
+#panel .gfGame .gfActions {display:flex;gap:7px;flex-wrap:wrap}
+#panel .gfGame .gfActions button:not(#close) {
+  margin:0; flex:1 1 0; min-width:0; min-height:46px; padding:7px 4px;
+  color:var(--ink); background:#fff8e9;border:1.5px solid #dabf9d;box-shadow:0 2px 0 #ccac7d;
+  border-radius:15px;line-height:1.36;font-size:15px;
+}
+#panel .gfGame .gfActions button.strong:not(#close){color:#fffaf0;background:var(--reef);border-color:var(--reef);box-shadow:0 2px 0 #503023}
+#panel .gfGame .gfActions button:active:not(#close){transform:translateY(1px);box-shadow:none}
+#panel .gfGame.gfMenu .gfActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .gfGame.gfMenu .gfActions button:not(#close) {background:linear-gradient(#fff9e9,#ffeac7);border-color:#e1bb83;font-size:15px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0}
+#panel .gfGame.gfMenu .gfActions button.strong:not(#close) {background:var(--reef)}
+#panel .gfGame.gfMenu .gfActions button:last-child:nth-child(odd) {grid-column:1/-1}
+#panel .gfGame.gfMenu small {display:block;line-height:1.4;color:#70503d;font-size:12px;margin:2px 0 0}
+#panel .gfGame.gfMenu button.strong small {color:#ffe497}
+#panel .gfGame .gfReturn:not(#close) {color:var(--reef);background:#fff8e7;border:1px solid #dcc5a7;border-radius:16px;min-height:39px;font-size:13px;line-height:1.4;padding:6px 9px;margin:0}
+#panel .gfGame button:not(#close):focus-visible {outline:3px solid #d1742d;outline-offset:1px}
+@media(max-width:390px){
+  #panel .gfGame .gfActions {gap:6px}
+  #panel .gfGame .gfSide .gfActions button:not(#close){font-size:14px}
+  #panel .gfGame .gfWords b {font-size:15px}
+}
+@media(orientation:landscape) and (max-height:575px) {
+  #panel:is([data-kind="gold"],[data-kind="fossil"]){width:min(98vw,896px);max-height:98dvh;padding:6px 12px 10px}
+  #panel:is([data-kind="gold"],[data-kind="fossil"]) #title {font-size:17px;margin-bottom:7px}
+  #panel .gfGame{grid-template-columns:minmax(0,1.48fr) minmax(210px,1fr);gap:10px}
+  #panel .gfGame canvas {max-width:calc((100dvh - 96px)*1.714);margin:auto}
+  #panel .gfGame .gfSide {gap:6px}
+  #panel .gfGame .gfWords {padding:2px 0}
+  #panel .gfGame .gfWords p {font-size:13px;line-height:1.34}
+  #panel .gfGame .gfWords b {font-size:14px}
+  #panel .gfGame .gfSide .gfActions button:not(#close){padding:4px 2px;font-size:13px;min-height:40px}
+  #panel .gfGame .gfReturn:not(#close){min-height:32px;padding:3px}
+  #panel .gfGame .gfActions {gap:5px}
+}
+@media(max-height:330px) and (orientation:landscape) {
+  #panel .gfGame .gfWords p {font-size:12px}
+  #panel .gfGame.gfMenu .gfActions small {font-size:11.5px}
+  #panel .gfGame.gfMenu .gfWords p {margin:1px auto}
+}
+
+/* 港町の紙芝居。狭い縦画面でも絵と次の選択を一枚に収める。 */
+#panel .vlLife {color:#4c352a;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#panel .vlLife h3 {font-size:15px;margin:15px 0 6px;text-align:left}
+#panel .vlLife p {margin:8px 0}
+#panel .vlLife .vlScene {display:block;width:100%;height:auto;aspect-ratio:324/134;margin:2px auto 8px;border:2px solid #784932;border-radius:18px;box-sizing:border-box;background:#92d1c7}
+#panel .vlLife .vlPaper {background:#fff6df;border:1px solid #e5c687;border-left:5px solid #d67652;padding:10px 13px;border-radius:12px;white-space:pre-line}
+#panel .vlLife button.wide {display:block;min-height:46px;margin:6px 0;width:100%;padding:9px 12px;font-size:14px;line-height:1.45;white-space:normal}
+#panel .vlLife button small {display:block;margin-top:2px;font-size:12px;line-height:1.45;font-weight:500;color:inherit}
+#panel .vlLife button[aria-pressed=true],#panel .vlLife .strong {background:#21625c;color:#fffae8;border-color:#284d44;box-shadow:0 3px 0 #17493e}
+#panel .vlLife button:focus-visible,#panel .vlLife select:focus-visible,#panel .vlLife textarea:focus-visible {outline:3px solid #eb8b27;outline-offset:1px}
+#panel .vlLife .vlGrid {display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0}
+#panel .vlLife .vlGrid>* {margin:0;min-width:0}
+#panel .vlLife .vlGrid button {padding:7px}
+#panel .vlLife .vlBack {background:#f5e7c9;margin-top:17px}
+#panel .vlLife .vlTag {display:inline-block;font-size:12px;padding:3px 9px;margin:0 4px 3px 0;background:#e4f2e3;color:#205754;border-radius:12px;font-weight:bold}
+#panel .vlLife .vlList {text-align:center;background:#f8efdc;border-radius:14px;padding:9px;margin:9px 0}
+#panel .vlLife .vlStamp {height:48px;width:60px;display:block;margin:auto;overflow:visible}
+#panel .vlLife .vlShot {display:block;max-width:100%;max-height:230px;margin:9px auto;border-radius:7px;border:4px solid white;box-shadow:0 2px 6px #67432b40}
+#panel .vlLife select,#panel .vlLife textarea {background:#fffcef;border:1px solid #c48a65;color:#403328;border-radius:11px;box-sizing:border-box;padding:9px 12px;min-height:45px;width:100%;font:inherit;font-size:16px}
+#panel .vlLife textarea {display:block;resize:vertical;line-height:1.6;min-height:90px}
+#panel .vlLife .vlRoute {display:flex;justify-content:space-between;align-items:center;gap:4px}
+#panel .vlLife .vlRoute button {flex:1}
+#panel .vlLife .vlPortrait {width:40px;height:38px;vertical-align:middle}
+#panel .vlLife .vlRing {display:block;width:100%;height:auto;aspect-ratio:1;max-width:330px;margin:auto}
+#panel .vlLife .vlLetter {white-space:pre-line;background:repeating-linear-gradient(#fff7dc 0 25px,#d5d4b9 25px 26px);padding:13px 16px;line-height:26px;box-shadow:0 2px 6px #70442427;transform:rotate(-.35deg)}
+#panel .vlLife .vlMap {display:block;width:100%;height:auto;background:#eedeb9;border-radius:12px}
+#panel .vlLife .vlSmall {font-size:12px}
+#panel .vlLife .vlSway,#panel .vlLife .vlWing,#panel .vlLife .vlTail,#panel .vlLife .vlWave,#panel .vlLife .vlBreathe,#panel .vlLife .vlHop,#panel .vlLife .vlGlow {transform-box:fill-box;transform-origin:center bottom}
+#panel .vlLife .vlSway {animation:vlSway 3s ease-in-out infinite alternate}
+#panel .vlLife .vlWing {animation:vlWing .44s ease-in-out infinite alternate;transform-origin:center}
+#panel .vlLife .vlGlow {animation:vlGlow 1.4s ease-in-out infinite alternate}
+#panel .vlLife .vlTail {animation:vlTail 1.5s ease-in-out infinite alternate;transform-origin:0% 100%}
+#panel .vlLife .vlWave {animation:vlTail .48s ease-in-out infinite alternate}
+#panel .vlLife .vlBreathe {animation:vlBreathe 2s ease-in-out infinite alternate}
+#panel .vlLife .vlHop {animation:vlHop 1.8s ease-in-out infinite}
+@keyframes vlSway {to{transform:translate(20px,-8px) rotate(8deg)}}
+@keyframes vlWing {to{transform:scale(.74,1)}}
+@keyframes vlGlow {to{opacity:.15}}
+@keyframes vlTail {from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes vlBreathe {to{transform:scaleY(.958)}}
+@keyframes vlHop {0%,65%,100%{transform:none}78%{transform:translateY(-8px) rotate(-5deg)}89%{transform:scaleY(.94)}}
+@media(max-height:456px){#panel .vlLife .vlScene {max-width:260px}#panel .vlLife .vlRing{max-width:220px}}
+@media(prefers-reduced-motion:reduce){#panel .vlLife *{animation:none!important}}
+
+/* 港町のねこ散歩 - アトリエ専用スタイル（.at- プレフィックス完結） */
+
+.at-root {
+  box-sizing: border-box;
+  color: #543e34;
+  background: #fffaf0;
+  border-radius: 14px;
+  padding: 8px;
+  font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.at-root *,
+.at-root *::before,
+.at-root *::after {
+  box-sizing: border-box;
+}
+
+.at-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.at-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fae08c;
+  color: #543e34;
+  border: 2px solid #543e34;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 #543e34;
+}
+
+.at-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6f5548;
+}
+
+.at-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.at-tab {
+  flex: 1 1 auto;
+  min-width: 64px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 2px solid #543e34;
+  background: #fdf4e3;
+  color: #543e34;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #543e34;
+}
+
+.at-tab.is-on {
+  background: #4fa3a5;
+  color: #fffaf0;
+}
+
+.at-stage-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.at-svg-stage,
+.at-canvas {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.at-canvas {
+  border: 2.4px solid #543e34;
+  background: #fffdf7;
+  box-shadow: 0 2px 0 #543e34;
+}
+
+.at-panel {
+  background: #fdf4e3;
+  border: 2px solid #543e34;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.at-row-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6e5245;
+}
+
+.at-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.at-note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #543e34;
+  background: #fffaf0;
+  border: 1.8px solid #d8c09d;
+  border-radius: 9px;
+  padding: 5px 8px;
+}
+
+.at-btn,
+.at-chip,
+.at-swatch,
+.at-card-btn,
+.at-hub-card,
+.at-shelf-card {
+  font-family: inherit;
+  color: #543e34;
+  background: #fffaf0;
+  border: 2px solid #543e34;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #543e34;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.12s ease;
+}
+
+.at-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+  min-height: 32px;
+}
+
+.at-wide {
+  flex: 1 1 108px;
+}
+
+.at-primary {
+  background: #e87a68;
+  color: #fffaf0;
+}
+
+.at-accent {
+  background: #fae08c;
+  color: #543e34;
+}
+
+.at-chip {
+  padding: 4px 8px;
+  font-size: 11.5px;
+  min-height: 28px;
+}
+
+.at-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  min-height: 28px;
+}
+
+.at-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.6px solid #543e34;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.at-chip.is-on,
+.at-swatch.is-on,
+.at-shelf-card.is-on {
+  background: #7bc4c2;
+  color: #fffaf0;
+}
+
+.at-btn:active,
+.at-chip:active,
+.at-swatch:active,
+.at-tab:active,
+.at-card-btn:active,
+.at-hub-card:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #543e34;
+}
+
+.at-root button:focus-visible {
+  outline: 3px solid #e87a68;
+  outline-offset: 2px;
+}
+
+.at-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.at-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.at-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.at-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  text-align: left;
+}
+
+.at-card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.at-card-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6e5245;
+}
+
+.at-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.at-hub-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  text-align: left;
+}
+
+.at-hub-ico {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.at-hub-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.at-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.at-shelf-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  gap: 2px;
+}
+
+.at-mini-pot {
+  width: 44px;
+  height: 40px;
+  display: block;
+}
+
+.at-mini-pot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.at-shelf-txt {
+  font-size: 10.5px;
+}
+
+.at-prog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.at-prog-label {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 360px) {
+  .at-root {
+    padding: 6px;
+    gap: 6px;
+  }
+  .at-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .at-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .at-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-height: 440px) {
+  .at-root {
+    padding: 5px;
+    gap: 5px;
+  }
+  .at-svg-stage,
+  .at-canvas {
+    max-width: 280px;
+  }
+  .at-panel {
+    padding: 6px;
+    gap: 4px;
+  }
+  .at-btn {
+    min-height: 28px;
+    padding: 4px 8px;
+  }
+}
+
+/* 共通の手帳の中で使うときは、選択色をフェルトの縁と一緒に切り替える。 */
+#panel[data-kind=atelier]{
+  --a:#9ed6cb;--edge:#548f89;
+  width:min(482px,100%);
+}
+#panel[data-kind=atelier] #contents{padding:16px 12px 13px}
+#panel[data-kind=atelier] .at-root{font-family:var(--maru);background:transparent;padding:2px;gap:8px}
+#panel[data-kind=atelier] .at-badge{display:none}
+#panel[data-kind=atelier] .at-head{justify-content:flex-end}
+#panel[data-kind=atelier] .at-root svg,
+.portVessel svg {stroke:none}
+#panel[data-kind=atelier] .at-stage-wrap>svg,
+#panel[data-kind=atelier] .at-stage-wrap>.at-canvas{width:100%;height:auto;max-width:398px;display:block;margin:0}
+#panel[data-kind=atelier] .at-stage-wrap svg svg>svg{width:100%;height:100%}
+/* 指でなぞる面だけページの縦スクロールから外す。 */
+#panel[data-kind=atelier] :is([data-clay-wheel],[data-clay-paint],[data-mill-board],[data-magic-stage],.at-canvas){touch-action:none}
+#panel[data-kind=atelier] .at-root .at-panel{border-color:#cfb290;gap:8px;padding:8px}
+#panel[data-kind=atelier] .at-root .at-row{gap:8px 7px}
+#panel[data-kind=atelier] .at-root :is(.at-tabs,.at-foot,.at-actions,.at-grid2){gap:8px}
+#panel[data-kind=atelier] .at-root .at-wide{flex:1 1 82px}
+#panel[data-kind=atelier] .at-root .at-note{margin:0;line-height:1.44;font-size:13px;font-weight:700}
+#panel[data-kind=atelier] #contents .at-root button{
+  min-height:39px;min-width:35px;padding:5px 7px;
+  font:700 clamp(12px,3.25vw,14px)/1.34 var(--maru);
+  letter-spacing:0;touch-action:manipulation;
+}
+#panel[data-kind=atelier] #contents button.at-hub-card{padding:11px 8px;min-height:79px}
+#panel[data-kind=atelier] #contents button.at-card-btn{padding:8px 9px}
+#panel[data-kind=atelier] #contents button.at-tab{flex:1 1 auto}
+#panel[data-kind=atelier] #contents .at-root button.is-on{--f:var(--sun);--g:var(--sun2)}
+#panel[data-kind=atelier] #contents .at-root button.at-primary{--f:var(--teal);--g:#21595b;color:#fff}
+#panel[data-kind=atelier] #contents .at-root button.at-accent{--f:#ffddaa;--g:#d39b50}
+#panel[data-kind=atelier] #contents button:is([data-go="at-snow-left"],[data-go="at-snow-right"]){touch-action:none}
+#panel[data-kind=atelier] .at-stage-wrap{min-width:0}
+#panel[data-kind=atelier] #contents .at-root button[data-go^="at-clay-preset-"]{padding-inline:3px;flex:1 0 auto}
+@media (max-width:360px){
+  #panel[data-kind=atelier] #contents .at-root button {padding:5px;min-height:36px}
+  #panel[data-kind=atelier] #contents button.at-hub-card{min-height:65px}
+  #panel[data-kind=atelier] #contents .at-root button.at-tab{flex:1 1 60px}
+  #panel[data-kind=atelier] .at-root .at-panel{padding:6px}
+  #panel[data-kind=atelier] .at-panel .at-row{gap:8px 6px}
+}
+@media (max-width:529px) and (max-height:740px){
+  #panel[data-kind=atelier] .at-root .at-stage-wrap{
+    position:sticky;top:0;z-index:2;align-self:center;
+    background:var(--paper);width:100%;padding-bottom:3px;
+  }
+  #panel[data-kind=atelier] #contents{scroll-padding-top:min(64vw,34dvh)}
+  #panel[data-kind=atelier] .at-stage-wrap>svg,
+  #panel[data-kind=atelier] .at-stage-wrap>.at-canvas{max-width:49dvh}
+}
+/* 横持ちでは絵を残して、右の手順と操作を送る。 */
+@media (min-width:530px) and (max-height:550px){
+  #panel[data-kind=atelier]{width:min(774px,100%);padding:10px}
+  #panel[data-kind=atelier] #contents{padding:12px 10px 11px}
+  #panel[data-kind=atelier] #contents .at-root:has(.at-stage-wrap){
+    display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:start;
+  }
+  #panel[data-kind=atelier] .at-root .at-head{display:none}
+  #panel[data-kind=atelier] .at-stage-wrap{
+    grid-column:1;grid-row:1/span 5;position:sticky;top:0;
+  }
+  #panel[data-kind=atelier] .at-root:has(.at-stage-wrap)>:not(.at-stage-wrap){grid-column:2;min-width:0}
+  #panel[data-kind=atelier] .at-stage-wrap>svg,
+  #panel[data-kind=atelier] .at-stage-wrap>.at-canvas{max-width:79dvh}
+  #panel[data-kind=atelier] #contents .at-root button{font-size:12px;padding:5px 6px;min-height:36px}
+  #panel[data-kind=atelier] .at-panel .at-row{gap:7px 6px}
+  #panel[data-kind=atelier] .at-root .at-panel{padding:6px}
+  #panel[data-kind=atelier] #contents .at-hub-grid button{min-height:60px}
+}
+
+/* 港町のねこ散歩 - ふしぎな物語 (fables) 絵本スタイル CSS */
+
+.fb-root {
+  --fb-cream: #fdf8ee;
+  --fb-cream-2: #f5ebd6;
+  --fb-paper: #fffdf7;
+  --fb-ink: #543e34;
+  --fb-ink-soft: #7b6154;
+  --fb-coral: #e77b65;
+  --fb-coral-soft: #f9d5cb;
+  --fb-teal: #499f98;
+  --fb-teal-soft: #cdebe7;
+  --fb-yellow: #f0c252;
+  --fb-yellow-soft: #fcf0c2;
+  --fb-line: 2px solid #543e34;
+  --fb-shadow: 0 3px 0 #543e34;
+  --fb-shadow-sm: 0 2px 0 #543e34;
+
+  color: var(--fb-ink);
+  background: var(--fb-cream);
+  font-family: inherit;
+  line-height: 1.5;
+  box-sizing: border-box;
+  padding: 3px 2px 6px;
+  border-radius: 14px;
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+.fb-root *,
+.fb-root *::before,
+.fb-root *::after {
+  box-sizing: border-box;
+}
+
+/* 上部ステータスバー */
+.fb-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.fb-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.fb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: var(--fb-paper);
+  border: var(--fb-line);
+  border-radius: 999px;
+  box-shadow: 0 1px 0 #543e34;
+}
+
+.fb-badge-teal {
+  background: var(--fb-teal-soft);
+}
+
+.fb-badge-yellow {
+  background: var(--fb-yellow-soft);
+}
+
+.fb-badge-coral {
+  background: var(--fb-coral-soft);
+}
+
+.fb-ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* 絵本イラスト枠 */
+.fb-stage {
+  position: relative;
+  background: var(--fb-paper);
+  border: 2.5px solid var(--fb-ink);
+  border-radius: 14px;
+  box-shadow: var(--fb-shadow);
+  overflow: hidden;
+  margin-bottom: 9px;
+}
+
+.fb-scene-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 250px;
+}
+#panel .fb-scene-svg,#panel .fb-scene-svg text {stroke:none;font-family:inherit}
+.fb-root.fb-paused [class*="fb-anim-"] {animation-play-state:paused}
+
+.fb-scene-tag {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: rgba(255, 253, 247, 0.92);
+  border: 1.8px solid var(--fb-ink);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+/* ナレーション・メッセージカード */
+.fb-card {
+  background: var(--fb-paper);
+  border: var(--fb-line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 9px;
+  box-shadow: var(--fb-shadow-sm);
+}
+
+#panel .fb-root .fb-story {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.52;
+  color: var(--fb-ink);
+}
+
+#panel .fb-root .fb-story + .fb-story {
+  margin-top: 3px;
+}
+
+.fb-feedback {
+  margin-top: 7px;
+  padding: 6px 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: var(--fb-yellow-soft);
+  border: 1.8px solid var(--fb-ink);
+  border-radius: 9px;
+}
+
+.fb-feedback-ok {
+  background: var(--fb-teal-soft);
+}
+
+.fb-feedback-warn {
+  background: var(--fb-coral-soft);
+}
+
+/* 手がかり・持ち物メモ */
+.fb-clues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1.5px dashed #cbb8a4;
+}
+
+.fb-clue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 8px;
+  border: 1.5px solid var(--fb-ink);
+  background: var(--fb-cream-2);
+}
+
+.fb-clue-done {
+  background: var(--fb-teal-soft);
+}
+
+/* パズル操作盤 */
+.fb-puzzle {
+  background: var(--fb-cream-2);
+  border: var(--fb-line);
+  border-radius: 12px;
+  padding: 8px 9px;
+  margin-bottom: 9px;
+}
+
+#panel .fb-root .fb-puzzle-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fb-ink-soft);
+}
+
+.fb-dial-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#panel .fb-root .fb-dial-btn:not(#close) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 4px;
+  min-height: 54px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: var(--fb-paper);
+  border: var(--fb-line);
+  border-radius: 10px;
+  box-shadow: var(--fb-shadow-sm);
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+#panel .fb-root .fb-dial-btn:not(#close):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+#panel .fb-root .fb-dial-blue:not(#close) {
+  background: var(--fb-teal-soft);
+}
+
+#panel .fb-root .fb-dial-yellow:not(#close) {
+  background: var(--fb-yellow-soft);
+}
+
+#panel .fb-root .fb-dial-coral:not(#close) {
+  background: var(--fb-coral-soft);
+}
+
+.fb-dial-sub {
+  font-size: 11px;
+  color: var(--fb-ink-soft);
+}
+
+/* 部屋移動タブ / マップグリッド */
+.fb-nav-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+#panel .fb-root .fb-nav-btn:not(#close) {
+  padding: 5px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: var(--fb-paper);
+  border: 1.8px solid var(--fb-ink);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 1.5px 0 #543e34;
+}
+
+#panel .fb-root .fb-nav-btn-cur:not(#close) {
+  background: var(--fb-yellow);
+}
+
+#panel .fb-root .fb-nav-btn-lock:not(#close) {
+  opacity: 0.65;
+  background: var(--fb-cream-2);
+}
+
+/* 選択肢ボタングリッド */
+.fb-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+#panel .fb-root .fb-btn:not(#close) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: var(--fb-paper);
+  border: var(--fb-line);
+  border-radius: 11px;
+  box-shadow: var(--fb-shadow-sm);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+#panel .fb-root .fb-btn:not(#close):hover {
+  background: var(--fb-yellow-soft);
+}
+
+#panel .fb-root .fb-btn:not(#close):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+#panel .fb-root .fb-btn-primary:not(#close) {
+  background: var(--fb-yellow);
+}
+
+#panel .fb-root .fb-btn-primary:not(#close):hover {
+  background: #f7d274;
+}
+
+#panel .fb-root .fb-btn-teal:not(#close) {
+  background: var(--fb-teal-soft);
+}
+
+#panel .fb-root .fb-btn-teal:not(#close):hover {
+  background: #b7e2dc;
+}
+
+#panel .fb-root .fb-btn-coral:not(#close) {
+  background: var(--fb-coral-soft);
+}
+
+#panel .fb-root .fb-btn-coral:not(#close):hover {
+  background: #f5c3b6;
+}
+
+/* コントローラ・キーボード向けフォーカス枠 */
+.fb-root button:focus-visible {
+  outline: 3px solid var(--fb-coral);
+  outline-offset: 2px;
+}
+
+/* 下部フッター */
+.fb-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1.5px dashed #cbb8a4;
+}
+
+#panel .fb-root .fb-btn-sub:not(#close) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fb-ink);
+  background: var(--fb-cream-2);
+  border: 1.8px solid var(--fb-ink);
+  border-radius: 999px;
+  box-shadow: 0 1.5px 0 #543e34;
+  cursor: pointer;
+}
+
+#panel .fb-root .fb-btn-sub:not(#close):hover {
+  background: var(--fb-paper);
+}
+
+#panel .fb-root .fb-btn-sub:not(#close):active {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+
+/* 控えめで心地よい絵本アニメーション */
+@keyframes fb-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5px); }
+}
+
+@keyframes fb-wave {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+
+@keyframes fb-float {
+  0%, 100% { transform: translate(0, 0); opacity: 0.92; }
+  50% { transform: translate(0, -6px); opacity: 1; }
+}
+
+@keyframes fb-swing {
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(11deg); }
+}
+
+@keyframes fb-twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes fb-ear {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  93% { transform: rotate(-5deg); }
+  97% { transform: rotate(2deg); }
+}
+
+.fb-anim-bob {
+  animation: fb-bob 3.4s ease-in-out infinite;
+}
+
+.fb-anim-wave {
+  animation: fb-wave 4.6s ease-in-out infinite;
+}
+
+.fb-anim-float {
+  animation: fb-float 3.2s ease-in-out infinite;
+}
+
+.fb-anim-swing {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: fb-swing 2.6s ease-in-out infinite;
+}
+
+.fb-anim-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fb-twinkle 2.8s ease-in-out infinite;
+}
+
+.fb-anim-ear {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: fb-ear 4.8s ease-in-out infinite;
+}
+
+/* 狭い縦画面・低い横画面（スマホ278-680px / 200-830px）対応 */
+@media (max-width: 380px) {
+  .fb-root {
+    padding: 0 0 4px;
+  }
+  #panel .fb-root .fb-story {
+    font-size: 13px;
+  }
+  #panel .fb-root .fb-btn:not(#close) {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 6px 8px;
+  }
+  .fb-clue {padding:2px 4px;gap:2px}
+  .fb-badge {padding:1px 4px;gap:2px}
+}
+
+@media (max-height: 460px) {
+  .fb-root {
+    padding: 0 2px 4px;
+  }
+  .fb-scene-svg {
+    max-height: none;
+  }
+  .fb-card {
+    padding: 6px 9px;
+    margin-bottom: 6px;
+  }
+  #panel .fb-root .fb-story {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  #panel .fb-root .fb-btn:not(#close) {
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .fb-actions {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-anim-bob,
+  .fb-anim-wave,
+  .fb-anim-float,
+  .fb-anim-swing,
+  .fb-anim-twinkle,
+  .fb-anim-ear {
+    animation: none;
+  }
+}
+
+#panel[data-kind="fables"] {width:min(95vw,626px);max-height:96dvh}
+#panel .fb-root .fb-actions button:last-child:nth-child(odd) {grid-column:1/-1}
+#panel .fb-root button:not(#close) {margin:0;line-height:1.36;min-width:0}
+#panel .fb-root .fb-dial-row button:not(#close){padding:5px 1px;font-size:12.5px;min-height:48px}
+#panel .fb-root .fb-nav-strip button:not(#close){padding:5px 6px;min-height:36px;font-size:12px}
+#panel .fb-root .fb-dial-btn:disabled {opacity:1}
+#panel .fb-root .fb-nav-btn-cur:disabled {opacity:1}
+#panel .fb-root .fb-puzzle .fb-actions{margin-bottom:0}
+#panel .fb-root .fb-clues{font-size:12px}
+#panel .fb-root .fb-btn:not(#close) span {text-wrap:balance}
+#panel .fb-root .fb-stage .fb-scene-tag {top:4px;left:4px}
+#panel .fb-root .fb-card p{line-height:1.48}
+#panel .fb-root .fb-puzzle-title{line-height:1.42}
+#panel .fb-root .fb-read,#panel .fb-root .fb-play{min-width:0}
+@media (orientation:landscape) and (min-width:540px) and (max-height:650px) {
+  #panel[data-kind="fables"] {width:min(98vw,1000px);max-height:98dvh;padding:6px 12px}
+  #panel[data-kind="fables"] #title {font-size:17px;margin-bottom:5px}
+  #panel .fb-root {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:11px;max-width:none;align-items:start}
+  #panel .fb-root .fb-stage {max-width:calc(32dvh * 2.28);margin:0 auto 6px}
+  #panel .fb-root .fb-topbar {margin-bottom:4px}
+  #panel .fb-root .fb-clue,#panel .fb-root .fb-badge {padding:1px 4px}
+  #panel .fb-root .fb-feedback {font-size:12px;line-height:1.4;margin-top:4px;padding:3px 6px}
+  #panel .fb-root .fb-clues {margin-top:4px;padding-top:4px}
+  #panel .fb-root .fb-card{padding:6px 8px}
+  #panel .fb-root .fb-actions button:not(#close){font-size:13px;min-height:41px}
+  #panel .fb-root .fb-puzzle {padding:4px 5px}
+  #panel .fb-root .fb-puzzle-title {margin:0 1px 4px}
+  #panel .fb-root .fb-footer {padding-top:4px}
+}
+
     /* 船のきっぷと同じ紙。端末と同期先を左右で見比べる。 */
 #panel button.syncEntry {background:#e3f3ec;color:#174e53;border-color:#68a596;letter-spacing:.04em}
 #panel #syncBadge {color:#28675b;font-size:13px}
@@ -7054,7 +8163,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 72a1b276">v1.35.0</span>
+        <span class="version" title="ビルド 3582d5e3">v1.36.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7571,6 +8680,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-f59ebfbaea.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-d81df10471.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>
