@@ -66,10 +66,25 @@
     } catch { /* Browsing still works without storage. */ }
     return null;
   }
-  function show(data) {
+  function show(data, prior=snapshot) {
     const next = generation(data), current = generation(snapshot);
     if (next < 0 || next < current) throw Error('catalog');
     if (next > 0 && next === current) return;
+    // 一覧の世代が進んでも、各作品の更新日時が古いことがある。
+    // 保存後の再起動でも巻き戻さない。正式な差し戻しには新しい更新日時が付く。
+    if(prior?.releases && data.releases) {
+      const releases={...data.releases};
+      for(const [id,item] of Object.entries(prior.releases)){
+        const incoming=releases[id];
+        if(incoming && Number.isSafeInteger(item?.updated) && item.updated>0 &&
+           item.updated<=8640000000000000-86400000 && item.day===new Date(item.updated+9*3600000).toISOString().slice(0,10) &&
+           (item.version===null || /^\d{1,5}(?:\.\d{1,5}){0,3}$/.test(item.version)) &&
+           (!Number.isSafeInteger(incoming.updated) || item.updated>=incoming.updated)){
+          releases[id]=item;
+        }
+      }
+      data={...data,releases};
+    }
     snapshot = data;
     // A release can change while the set of app cards stays identical.
     if (data.releases && typeof data.releases === 'object') {
@@ -125,7 +140,7 @@
       // Another tab can publish a more recent result while this request is pending.
       const saved = savedCatalog();
       if (saved && generation(saved.data) > generation(data)) throw Error('stale catalog');
-      show(data);
+      show(data,saved && generation(saved.data)>generation(snapshot) ? saved.data : snapshot);
       checked = Date.now();
       try { localStorage.setItem(cache, JSON.stringify({checked,data:snapshot})); } catch {}
       report(true);

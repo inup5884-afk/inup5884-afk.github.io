@@ -157,6 +157,7 @@
       wrap.remove();
       page.hidden = false;
       restore();
+      document.dispatchEvent(new CustomEvent('hidamari:app-closed',{detail:link.dataset.app}));
     }
     function unlisten() {
       window.removeEventListener('popstate', pop);

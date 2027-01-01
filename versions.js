@@ -53,7 +53,7 @@
           !Number.isSafeInteger(item.updated) || item.updated < 1 || item.updated > 8640000000000000 - 86400000 ||
           item.day !== japan(item.updated).slice(0,10)) continue;
       const prior = published.get(id);
-      if (prior && prior.updated > item.updated) continue;
+      if (prior && prior.updated >= item.updated) continue;
       const info = {version:item.version,day:item.day,updated:item.updated};
       const preview = previews.get(id);
       // Do not replay a superseded date-only file after a confirmed rollback.
@@ -337,6 +337,25 @@
       }).finally(() => { clearTimeout(timer); pending = null; });
     return pending;
   }
+  // 戻った直後は広場の一覧だけを照合。プレイ中に届いた古い応答とは分け、
+  // 閉じる操作と画面の復帰が重なっても新しい問い合わせは一度にまとめる。
+  let requested=false,checkingCatalog=false,catalogTimer=0;
+  function scheduleCatalog(){
+    requested=true;
+    if(document.hidden || navigator.onLine===false || refreshing() || checkingCatalog || catalogTimer)return;
+    catalogTimer=setTimeout(async()=>{
+      catalogTimer=0;
+      if(!requested || document.hidden || navigator.onLine===false || refreshing())return;
+      requested=false;
+      checkingCatalog=true;
+      try { await window.refreshHidamariCatalog?.(true); }
+      finally {
+        checkingCatalog=false;
+        if(requested)scheduleCatalog();
+      }
+    },200);
+  }
+  document.addEventListener('hidamari:app-closed',scheduleCatalog);
   let reconnected = false;
   function resumeRefresh() {
     if (reconnected && !document.hidden && !refreshing()) void refreshAll();
@@ -349,6 +368,7 @@
       compare=true;
     }
     const automatic = reconnected || onOpen || compare;
+    requested=false;
     lastCheck = Date.now();
     reconnected = false;
     // Native disabled drops keyboard focus while the requests are pending.
@@ -376,6 +396,7 @@
       checkOpenedVersion();
       updateSummary();
       resumeRefresh();
+      if(requested)scheduleCatalog();
     }
   }
   reload.addEventListener('click', () => void refreshAll());
@@ -384,7 +405,6 @@
     reconnected = true;
     resumeRefresh();
   });
-  document.addEventListener('visibilitychange',resumeRefresh);
   const rollover = () => {
     if (!document.hidden && today !== japan(Date.now()).slice(0,10)) show();
   };
@@ -397,11 +417,21 @@
   setInterval(rollover,60000);
   show();
   window.checkHidamariUpdates = () => void refreshAll(true);
+  let wasHidden=document.hidden;
   window.addEventListener('pageshow', event => {
-    if (event.persisted) window.checkHidamariUpdates();
+    if(!event.persisted)return;
+    wasHidden=false;
+    if(refreshing() || document.hidden || navigator.onLine===false)scheduleCatalog();
+    else window.checkHidamariUpdates();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - lastCheck >= 60000) window.checkHidamariUpdates();
+    if(document.hidden){wasHidden=true;return;}
+    if(!wasHidden && !requested && !reconnected)return;
+    wasHidden=false;
+    if(navigator.onLine===false){requested=true;return;}
+    if(reconnected){resumeRefresh();return;}
+    if(Date.now()-lastCheck>=60000 && !refreshing())window.checkHidamariUpdates();
+    else scheduleCatalog();
   });
   window.addEventListener('load', () => { if (!lastCheck) window.checkHidamariUpdates(); }, {once:true});
 })();
