@@ -7,8 +7,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.34.0</title>
-    <link rel="preload" as="script" href="data/walk-474301e32d.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.35.0</title>
+    <link rel="preload" as="script" href="data/walk-f59ebfbaea.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -2001,6 +2001,10 @@
 #hud #huntReview b {display:block; font-size:13px}
 #hud #huntReview .fieldDelta,#panel .huntMemory .fieldDelta{display:block;background:#ffedbf;color:#673822;line-height:1.5;padding:3px;border-radius:8px}
 .huntZoom{min-width:0;align-self:center}
+.huntZoom .moments output{display:block;font-weight:bold;font-size:13px;margin:5px auto;color:#14564f}
+.huntZoom .moments>div{flex-wrap:wrap}
+#hud #huntReview .huntZoom .moments button,#panel .huntZoom .moments button:is([data-step],[data-anchor]){flex:1 0 auto;min-height:40px;padding:5px 8px;font-size:13px;white-space:nowrap;color:#17534c;background:#f8f3de}
+#hud #huntReview .huntZoom .moments button[aria-pressed=true],#panel .huntZoom .moments button[data-anchor][aria-pressed=true]{color:white;background:#14564f}
 #hud #huntReview .huntZoom summary,#panel .huntZoom summary{cursor:pointer;display:block;list-style:none;text-align:center;line-height:1.2;color:#14564f;background:#e8e7ce;border-radius:14px;padding-bottom:4px;touch-action:manipulation}
 .huntZoom summary::-webkit-details-marker{display:none}
 #hud #huntReview .huntZoom:not([open]) :is(.closeTrail,.foldTrail),#panel .huntZoom:not([open]) :is(.closeTrail,.foldTrail),
@@ -2356,6 +2360,10 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
 }
 
 /* 上小松の絵地図。横持ちでも園路と行き先を並べて読めるようにする。 */
+#kmWalk{position:absolute;z-index:2;left:max(14px,env(safe-area-inset-left));top:min(39%,250px);min-height:44px;pointer-events:auto;border-radius:26px;background:#fffcf3;color:#774331;box-shadow:0 3px 10px #3917113d;font-size:14px;white-space:nowrap;padding:4px 11px}
+#kmWalk b{display:inline-block;color:#fff;background:#2c715f;border-radius:50%;line-height:24px;width:24px;font-size:17px;margin-right:5px}
+.shooting #kmWalk,#kmWalk[hidden]{display:none}
+@media(max-height:460px) and (orientation:landscape){#kmWalk{top:calc(50% - 18px);font-size:12px}}
 #panel .kmGuide svg {
   display:block; width:100%; height:auto; max-width:425px; margin:auto;
   background:#d0e7b2; border-radius:15px; stroke:none; fill:none; stroke-width:0;
@@ -2373,8 +2381,28 @@ body[data-controls="pointer"] { --input-help: "クリックで決定　×で戻�
 #panel .kmGuide .kmMore {display:none}
 #panel .kmGuide .kmHere span {display:block;color:#28635b}
 #panel .kmGuide .kmStops{min-width:0}
+#panel .kmGuide .kmKey{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+#panel .kmKey b::before{content:"";display:inline-block;width:11px;height:11px;border:1px solid #684a38;background:#97f6fa;clip-path:polygon(0 35%,50% 0,100% 35%,100% 100%,0 100%);margin-right:3px}
+#panel .kmKey b:nth-child(2)::before{background:#ffcf71}
+#panel .kmKey b:last-child::before{background:#ab443a;clip-path:none;border-radius:50%}
 #panel .kmGuide button.wide{display:block;text-align:center;font-size:14px;margin:7px 0}
 #panel .kmGuide [aria-current]{box-shadow:inset 0 0 0 2px #bd722e;background:#fff4c3}
+#panel .kmVase{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px}
+#panel .kmVase svg{background:#fff2da;border-radius:9px;width:82px!important;height:57px!important;max-width:35%}
+#panel .kmVase span{min-width:8em}
+#panel .yokoFit .grid button:not(#close){min-height:44px}
+@media(max-height:440px) and (orientation:landscape){
+  #panel .tailor .yokoFit p{font-size:13px;line-height:1.38;margin:3px auto}
+  #panel .tailor .yokoFit .bubble{padding:7px 10px}
+  #panel .yokoFit .grid{margin:6px 0 0}
+}
+#panel .kmFilter{display:flex;gap:5px;align-items:center}
+#panel .kmFilter select,#panel .kmFilter label{font:inherit;font-size:13px;color:#5f3b26;border:1px solid #cdb790;background:#fff8e7;border-radius:9px;min-height:44px;min-width:0;display:flex;align-items:center}
+#panel .kmFilter select{flex:1;padding:5px}
+#panel .kmFilter label{padding:3px 5px}
+#panel .kmFilter input{accent-color:#a4472d}
+#panel .kmPick p{margin:6px 0;font-size:13px}
+#panel .kmPick .albumGrid button[hidden]{display:none}
 #panel .kmBook ol {padding-left:1.7em}
 #panel .kmBook li::marker{color:#925029;font-weight:700}
 #panel .kmBook li{padding-bottom:.65em}
@@ -4776,7 +4804,7 @@ body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikNam
 #panel[data-kind=town] #contents .innGuide .innList .wide { display:block; width:100%; line-height:1.45; padding:.48em .15em; margin:0; min-height:52px; text-align:center; }
 #panel .innGuide .innList small { display:block; font-size:12px; margin:0; }
 
-@media (min-width:620px) and (orientation:landscape) {
+@media (min-width:520px) and (orientation:landscape) {
   #panel[data-kind=town]:has(.innGuide) { width:min(94vw,804px); max-width:100%; }
   #panel .innGuide { display:grid; grid-template-columns:minmax(190px,1fr) minmax(270px,1.05fr); gap:5px 12px; align-items:center; }
   #panel[data-kind=town] #contents .innGuide svg { grid-row:span 2; width:min(100%,max(210px,70dvh)); }
@@ -4784,6 +4812,17 @@ body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikNam
   #panel .innGuide p { margin:0; font-size:13px; line-height:1.52; }
   #panel .innGuide .innList { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   #panel[data-kind=town] #contents .innGuide .innList .wide { font-size:14px; min-height:46px; padding:3px; }
+}
+@media (min-width:520px) and (orientation:landscape) and (max-height:410px) {
+  #panel[data-kind=town]:has(.innGuide) {width:min(98vw,820px);padding-inline:8px}
+  #panel .innGuide { grid-template-columns:minmax(0,1fr) minmax(304px,1.55fr); gap:3px 6px }
+  #panel[data-kind=town] #contents .innGuide svg {width:min(100%,65dvh)}
+  #panel[data-kind=town] #contents .innGuide p { margin:0;font-size:12px;line-height:1.25 }
+  #panel .innGuide .innList {gap:3px 4px}
+  #panel .innGuide .innList>div {grid-template-columns:minmax(0,1fr) 42px}
+  #panel[data-kind=town] #contents .innGuide .innList .wide,
+  #panel[data-kind=town] #contents .innGuide .innList button.innWalk:not(#close) {min-height:40px;margin:0;padding:1px;font-size:13px;line-height:1.18}
+  #panel[data-kind=town] #contents .innGuide [data-go=yu-stopInn] {padding:2px;min-height:29px;margin:0;font-size:13px}
 }
 
 #festaBar{justify-self:center;margin:0 auto 7px;display:grid;justify-items:center;gap:3px;min-width:190px;max-width:min(330px,84vw);padding:9px 17px 10px;border-radius:17px;background:#fffaeaf2;color:#2c4b4d;box-shadow:0 3px 14px #1d3b4030;font-size:13px;line-height:1.5;text-align:center;pointer-events:none}
@@ -4918,9 +4957,9 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
-@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-39b39c0d95.woff2) format("woff2")}
-@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-cb3f8d5ae3.woff2) format("woff2")}
-@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-bc0a2c302b.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-afa3bb50e1.woff2) format("woff2")}
+@font-face{font-family:"Neko Maru";font-weight:700;font-display:swap;src:url(data/maru-700-55760ad3ba.woff2) format("woff2")}
+@font-face{font-family:"Neko Decol";font-weight:700;font-display:swap;src:url(data/decol-700-7f4c747fb7.woff2) format("woff2")}
 :root{
   --ink:#54392f;--soft:#80604f;--paper:#fffdf7;--teal:#2f7f86;--border:#fff;
   --line:#6b483a;
@@ -5082,6 +5121,7 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
   border-radius:5px 15px 15px 5px;filter:drop-shadow(0 2px 0 #6b483a3d)
 }
 #panel .festa-event>:not(button){position:relative}
+body.pad-nav #panel .festa-event:focus-within{outline:3px solid #127065;outline-offset:-3px}
 .festa-event em{color:#46793e}
 /* なぞのレベル。首かざりのメダル。 */
 .nazoCard{padding:18px 16px;color:var(--ink);border:2.5px solid var(--line);border-radius:26px 30px 25px 31px/30px 25px 31px 26px;
@@ -5141,7 +5181,8 @@ html,body{color:var(--ink);font-family:var(--maru);font-weight:700}
 #action,#hud #action:hover{background:var(--sun);border-color:var(--line);color:var(--ink)}
 #hud #cameraBtn,#hud #cameraBtn:hover{background:var(--coral);color:var(--ink);border:2.5px solid var(--line);box-shadow:0 3px 0 #6b483a80}
 #cameraBtn svg{color:var(--ink)}#shotIdea{color:var(--ink);opacity:.9}#cameraBtn kbd{color:var(--ink);border-color:var(--ink)}
-#interact{background:var(--sky);color:var(--ink);border:2.5px solid var(--line);outline:1.6px dashed #fffd;outline-offset:-6px;border-radius:22px 25px 21px 26px;box-shadow:0 4px 0 #6b483a80;font-weight:700}
+/* 内側の白いパイピングは一筆で描き、初回表示で角丸の破線を展開しない。 */
+#interact{background:var(--sky);color:var(--ink);border:2.5px solid var(--line);outline:1.6px solid #fffd;outline-offset:-6px;border-radius:22px 25px 21px 26px;box-shadow:0 4px 0 #6b483a80;font-weight:700}
 #interact::before{color:var(--ink);border-color:var(--ink)}
 #hint{background:#fffdf7e6;color:var(--ink)}kbd{background:var(--milk);color:var(--ink)}#hint span{border-color:var(--milk2)}
 .touch #hud #pad,#pad{background:#fff6;border:3px solid #fffd}.touch #hud #nub,#nub{background:#fffdf7;border:2.5px solid var(--line);color:#c9674f}
@@ -5481,15 +5522,21 @@ body.pad-nav #panel :is(button,a,summary):focus,body.pad-nav .rpgBattle .cmds bu
 @media (max-height:560px) and (orientation:landscape){#kaitou .desk{width:min(980px,calc(100vw - 20px))}#kaitou .pads{grid-template-columns:96px 96px 1fr 118px}#kaitou .pads button{grid-row:1}#kaitou .pads button:nth-child(1){grid-column:1}#kaitou .pads button:nth-child(3){grid-column:2}#kaitou .pads button:nth-child(2){grid-column:4}#kaitou .word{bottom:78px}#kaitou .say{bottom:18px;left:calc(50% + 40px);max-width:42vw}}
 #kaitou .head button{flex:none;white-space:nowrap}
 /* ── 港のねこ電車 ── */
-.ndBoard{display:grid;grid-template-columns:34px minmax(0,auto) 34px;justify-content:center;align-items:start;gap:5px;margin:4px 0 14px}
-.ndBoard>b{display:grid;place-items:center;height:calc(100%/var(--h) - 8px);margin-top:4px;border:2.5px solid var(--line);border-radius:12px;background:#8bcf9a;font-size:14px;color:#fff;-webkit-text-stroke:3px var(--line);paint-order:stroke fill}
-.ndBoard .in{position:relative;top:calc(100%/var(--h)*var(--in))}.ndBoard .out{position:relative;top:calc(100%/var(--h)*var(--out));background:#ff9d8f}
-.ndGrid{display:grid;grid-template-columns:repeat(var(--w),minmax(44px,64px));padding:5px;border:2.5px solid var(--line);border-radius:18px;background:#d9c7a4}
-#panel .ndCell{display:block;width:auto;min-width:0;min-height:0;aspect-ratio:1;margin:0;padding:0;border:1.5px solid #c9b48c;border-radius:9px;background:#f4e8cc;box-shadow:none;overflow:hidden;transition:background .2s}
-#panel .ndCell.rock{display:grid;place-items:center;background:#e6d6b2}
-.ndCell i{display:block;width:100%;height:100%;transition:rotate .16s ease-out}
-.ndCell svg{display:block;width:100%;height:100%}.ndCell.rock svg{width:76%;height:76%}
-#panel .ndCell.on{background:#ffdf7e;border-color:#e5ac3a}
+/* 行番号は判定と同じ盤面から渡す。可変高さの中で top の割合に頼らない。 */
+.ndBoard{max-width:var(--board);width:100%;min-width:0;margin:4px auto 14px}
+#panel .ndEntry{font-size:13px;font-weight:700;text-align:center;text-wrap:balance;line-height:1.5;color:#664431;margin:0 0 10px}
+.ndGrid{display:grid;grid-template-columns:36px repeat(var(--w),minmax(0,1fr)) 36px;align-items:center;position:relative;isolation:isolate}
+.ndGrid:before{content:"";position:absolute;inset:-4px 32px;border-radius:14px;background:#d9c7a4;border:2px solid var(--line);z-index:-1}
+.ndGrid>b{display:grid;place-items:center;position:relative;width:29px;padding:5px 0;line-height:1.25;border:2px solid var(--line);border-radius:10px;background:#a7e0ab;font-size:14px;color:#493930}
+.ndGrid .out{justify-self:end;background:#ffb5a7}
+.ndGrid>b:after{content:"";position:absolute;left:100%;width:10px;height:6px;border-block:2px solid var(--line);top:50%;transform:translateY(-50%);box-sizing:border-box}
+.ndGrid .out:after{left:auto;right:100%}
+#panel .ndBoard .ndGrid .ndCell{display:block;box-sizing:border-box;position:relative;appearance:none;-webkit-appearance:none;width:100%;min-width:0;min-height:0!important;height:auto!important;aspect-ratio:1;margin:0;padding:0!important;border:1px solid #c9b48c;border-radius:8px;background:#fffaf0;box-shadow:none;overflow:hidden;transition:background .2s;line-height:0}
+#panel .ndBoard .ndGrid .ndCell.rock{background:#e6d6b2}
+#panel .ndCell i{position:absolute;inset:0;display:block;transition:transform .16s ease-out;transform-origin:center;pointer-events:none}
+#panel .ndCell svg{position:absolute;inset:0;display:block;margin:0;width:100%;height:100%;pointer-events:none}
+#panel .ndCell.rock svg{inset:12%;width:76%;height:76%}
+#panel .ndBoard .ndGrid .ndCell.on{background:#ffdf7e;border-color:#e5ac3a}
 .ndBoard.done .ndCell.on{animation:ndDone .5s ease-in-out 2}
 @keyframes ndDone{50%{background:#fff6c8}}
 #panel .ndHow{font-size:13.5px;line-height:1.6}
@@ -5516,7 +5563,7 @@ body.pad-nav #panel :is(button,a,summary):focus,body.pad-nav .rpgBattle .cmds bu
 #nekoden .race u{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;box-sizing:border-box;border:2.5px solid var(--line);border-radius:50%;background:#ffd15f}
 #nekoden .tome{position:relative;height:26px;border:2.5px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(90deg,#f7ecd9 0 53.3%,#ffe9b0 53.3% 64.3%,#ffd15f 64.3% 69.4%,#ff9d6b 69.4% 74.6%,#ffd15f 74.6% 80%,#ffe9b0 80% 92.5%,#f7ecd9 92.5%)}
 #nekoden .tome i{position:absolute;top:2px;bottom:2px;width:12px;margin-left:-6px;box-sizing:border-box;border:2.5px solid var(--line);border-radius:8px;background:#fff}
-@media (max-height:560px) and (orientation:landscape){#nekoden .desk{width:min(980px,calc(100vw - 20px))}#nekoden .pads{grid-template-columns:110px 110px 1fr 130px}#nekoden .pads button{grid-row:1}#nekoden .pads button:nth-child(3){grid-column:4}#nekoden .pads button svg{width:26px;height:26px}#nekoden .tome{width:min(420px,50vw);margin:auto}#nekoden .say{bottom:62px;max-width:46vw;left:54%}#nekoden .word{bottom:118px}.ndGrid{grid-template-columns:repeat(var(--w),minmax(44px,46px))}.ndWork{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.ndBoard{margin:0 0 10px}}
+@media (max-height:560px) and (orientation:landscape){#nekoden .desk{width:min(980px,calc(100vw - 20px))}#nekoden .pads{grid-template-columns:110px 110px 1fr 130px}#nekoden .pads button{grid-row:1}#nekoden .pads button:nth-child(3){grid-column:4}#nekoden .pads button svg{width:26px;height:26px}#nekoden .tome{width:min(420px,50vw);margin:auto}#nekoden .say{bottom:62px;max-width:46vw;left:54%}#nekoden .word{bottom:118px}.ndWork{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,62%);gap:10px;align-items:start}.ndBoard{max-width:min(var(--compact),max(205px,var(--short)));margin:0 auto 10px}#panel .ndWork p{font-size:13px;line-height:1.45}#panel .ndWork p.bubble{padding:8px;margin:0 0 6px}}
 
 /* 丘の学校と町の遊び */
 .engi.townStage .desk{width:min(530px,calc(100vw - 22px));gap:9px}
@@ -5625,6 +5672,33 @@ body #nazoBadge span {font-weight:bold}
   #panel[data-kind=menu] #contents>.menuJump.wide:not(.strong){min-height:44px;padding:5px 3px}
   #panel .saveJump{margin:5px 0}
   #panel[data-kind=menu] [data-go=padKeys]{scroll-margin-block:7px}
+}
+
+#hud #tubPicture{position:absolute;pointer-events:auto;bottom:calc(18px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));padding:10px 13px;border-radius:22px;background:#ffcebd;color:#5e3528;border:2px solid #fff7eb;min-height:44px;font-size:15px;font-weight:700;box-shadow:0 2px 5px #412d292e}
+.tubPrint img{display:block;width:100%;border-radius:18px}
+@media(orientation:landscape){.tubPrint{display:grid;grid-template-columns:min(54%, calc(105dvh - 110px)) 1fr;gap:12px;align-items:center}}
+@media(max-height:365px) and (min-width:475px){
+ .nameSheet{grid-template-columns:78px minmax(0,1fr) auto;gap:5px 8px}
+ .nameSheet canvas{grid-row:1/4;width:76px!important}
+ .nameSheet p,.nameSheet .nameIdeas,.nameSheet small{grid-column:2/4}
+ .nameSheet label,.nameSheet button[data-go=nm-ok]{grid-row:2}
+ .nameSheet #catName{min-height:42px;padding:5px;font-size:17px}
+ .nameSheet button[data-go=nm-ok]{grid-column:3;font-size:13px;padding:6px 9px;margin:0}
+ .nameSheet .nameIdeas{gap:5px}
+ .nameSheet .nameIdeas button{margin:0;min-height:41px;padding:5px}
+ .nameSheet [data-go=nm-more]{grid-column:2/4}
+}
+
+@media(max-height:325px) and (orientation:landscape){
+ #panel .ndWork p.ndEntry{font-size:11px;line-height:1.2;margin:0 0 7px}
+ #panel .ndWork p.ndHow{font-size:12px;margin:0}
+ #panel .ndWork p.bubble{font-size:12px;line-height:1.4}
+}
+@media(max-width:370px){
+ #panel #contents:has(.ndBoard){padding-inline:6px}
+ .ndGrid{grid-template-columns:29px repeat(var(--w),minmax(0,1fr)) 29px}
+ .ndGrid:before{inset:-3px 26px}
+ .ndGrid>b{width:24px;font-size:13px}
 }
 
 /* 地下のうでくらべ */
@@ -6067,7 +6141,14 @@ body.engiWalk #hud #pad{visibility:visible;pointer-events:auto!important}
 #loc .whereNow{display:grid;text-align:left;line-height:1.25;min-width:0}
 #dayStamp{font-size:10px;color:#905331;white-space:nowrap}
 #fishWeather{display:flex;flex-wrap:wrap;gap:1px 8px;align-items:center;justify-content:center;font-size:12px;line-height:1.5;padding:0 0 6px}
-#fishWeather>span{display:flex;align-items:center;gap:5px}
+#fishWeather>span{display:flex;align-items:center;gap:4px}
+#fishWeather>span em{font:inherit;font-size:11px}
+#angling #castStudy[aria-pressed=true]{background:#196569;color:white}
+#angling .buttons:has(#castStudy:not([hidden])){gap:7px}
+#angling .buttons:has(#castStudy:not([hidden])) button{padding-inline:7px}
+@media(max-width:365px){
+ #angling .buttons:has(#castStudy:not([hidden])) button{font-size:12px;padding-inline:4px}
+}
 #fishWeather small{width:100%;font-size:12px;color:#265962}
 #fishWeather .seaHint strong{border-radius:9px;background:#115e58;color:#fff9d6;padding:1px 5px}
 #angling[data-stage="aim"] #fishWeather .seaHint{display:block;line-height:1.3}
@@ -6401,6 +6482,10 @@ body.shooting #hud #ringNote{display:none!important}
   padding: 3px;
 }
 #panel .mirror .mirrorTools button:disabled { opacity: .57 }
+#panel .mirror .mirrorClothes {display:flex;gap:4px;flex-wrap:wrap}
+#panel .mirror .mirrorClothes button:not(#close) {flex:1 1 76px;min-height:32px;white-space:nowrap;font-size:13px;margin:0;padding:2px}
+#panel .mirror .mirrorClothes button[aria-pressed=true]:not(#close) {background:#256963;color:#fffdf4}
+#panel .mirror [data-go=lookWest]:not(#close),#panel .mirror [data-go=lookEast]:not(#close) {font-size:13px;padding:2px;min-width:32px}
 #panel .mirror .mirrorSamples, #panel .comparing #fitting { display:none }
 #panel .comparing .mirrorSamples {
   display:flex;
@@ -6605,6 +6690,24 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 
 #padKeys .padLights button b{display:inline-block;min-width:0;padding:1px 4px;font-size:inherit;background:#fff7df;border-color:transparent;color:#285b67}
 #padKeys .padLights button i{margin:4px auto 1px}
+#padKeys .padTiming{white-space:pre-line;font-variant-numeric:tabular-nums}
+#padKeys .padPrompt .padWord{display:inline-block;white-space:nowrap}
+#padKeys .padCheck:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px}
+#padKeys .padCheck button{min-height:44px;padding:4px 2px;background:#fffdf8}
+#padKeys .padCheck b{padding:1px 4px}
+#padKeys .padPairs button.swapped{background:#fff2d6;box-shadow:inset 0 0 0 2px #b65a2f}
+#padKeys .padPairs .swapped b{max-width:none;display:grid;white-space:nowrap;background:#975125}
+#padKeys .padPairs .swapped b s{font-size:11px;color:#fff0cc}
+#padKeys .padPairs button.swapped{background:#fff2cf!important;outline:2px solid #b96031;outline-offset:-3px}
+#padKeys .padPairs .swapped.pressed b{background:#197478}
+#padKeys:has(.padTrial:not([hidden])) .padPrompt [role=status]{min-height:3.1em;line-height:1.45}
+@media(max-height:440px) and (min-width:450px){
+ #padKeys .padGuide:has(.padTrial:not([hidden])){grid-template-columns:1.1fr 1fr}
+ #padKeys .padTrial button{font-size:12px}
+ #padKeys .padGuide .padPrompt{font-size:12px}
+ #padKeys:has(.padTrial:not([hidden])) .padPrompt [role=status]{min-height:4.35em}
+ #padKeys .padGuide:has(.padTrial[hidden]) .padTest{font-size:12px;padding:3px 6px}
+}
 
 .qrMove {text-align:center;font-size:14px}
 .qrMove p {margin:8px 0;line-height:1.6}
@@ -6629,6 +6732,9 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 #panel .slotDone{display:block;margin:8px 0 3px;color:#185c4a;font-weight:700}
 #panel .slotDiff{margin:10px 0;overflow-wrap:anywhere}
 #panel .slotDiff p{padding:8px 10px;border-radius:10px;background:#f1f8f4;font-size:.93em;margin:6px 0}
+
+#qrJump:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;margin-block:4px}
+#qrNumber{font:inherit;font-size:16px;color:inherit;min-height:42px;background:#fffdf5;border:1px solid #ae927c;border-radius:12px;padding:5px}
 
     /* 船のきっぷと同じ紙。端末と同期先を左右で見比べる。 */
 #panel button.syncEntry {background:#e3f3ec;color:#174e53;border-color:#68a596;letter-spacing:.04em}
@@ -6948,7 +7054,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド 507c791a">v1.34.0</span>
+        <span class="version" title="ビルド 72a1b276">v1.35.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -7465,6 +7571,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-474301e32d.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-f59ebfbaea.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>

@@ -128,9 +128,10 @@
   let catalogNotice = '';
   let played='';
   const compared = new Set();
+  let lastResult='', lastFetched=0;
   function previousCheck(){
     try {
-      const at=JSON.parse(localStorage.getItem('hidamari.square.catalog.v1'))?.checked;
+      const at=lastFetched || JSON.parse(localStorage.getItem('hidamari.square.catalog.v1'))?.checked;
       if(Number.isSafeInteger(at) && at>0 && at<=Date.now())return '　最終確認 '+japan(at).slice(0,16).replace('T',' ');
     } catch {}
     return '';
@@ -144,8 +145,10 @@
     const listed=currentEntries.find(item=>item.id==='walk')?.version;
     newerGame.hidden=!(played && validVersion(listed) && newerVersion(played,listed));
     const offline=navigator.onLine===false;
+    const result=lastResult==='current'?'再確認しましたが、一覧は更新待ちです。':
+      lastResult?'再確認できませんでした。前回の一覧を表示中です。':'一覧は更新待ちです。';
     newerGame.textContent=newerGame.hidden?'':'ねこ散歩は v'+played+' を開きました。一覧は v'+listed+'。'+
-      (offline?'オフラインです。'+previousCheck():refreshing() || checkingCatalog || requested?'一覧を更新中…':'一覧は更新待ちです。「再読み込み」で確認できます。');
+      (offline?'オフラインです。'+previousCheck():refreshing() || checkingCatalog || requested?'一覧を更新中…':result+previousCheck()+' 「再読み込み」で確認できます。');
     // 同じ公開版を開き直しても自動再照合は１回。接続復帰時は通常の再確認とまとめる。
     if(!newerGame.hidden && !offline && !refreshing() && !compared.has(played)){
       compared.add(played);
@@ -154,11 +157,14 @@
   }
   document.addEventListener('hidamari:walk-version',event=>{
     if(!validVersion(event.detail))return;
+    if(played!==event.detail)lastResult='';
     played=event.detail;
     checkOpenedVersion();
     updateSummary();
   });
   document.addEventListener('hidamari:catalog-status', event => {
+    lastResult=event.detail;
+    if(event.detail==='current')lastFetched=Date.now();
     checkOpenedVersion();
     const prior = catalogNotice;
     catalogNotice = event.detail === 'previous' ? '前回の一覧を表示中' :
