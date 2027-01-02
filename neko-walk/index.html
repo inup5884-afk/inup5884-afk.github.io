@@ -7,8 +7,8 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
     />
-    <title>港町のねこ散歩 v1.37.0</title>
-    <link rel="preload" as="script" href="data/walk-8babbd8aba.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
+    <title>港町のねこ散歩 v1.38.0</title>
+    <link rel="preload" as="script" href="data/walk-917f5acf91.js" fetchpriority="high"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/town-2aa0c5d269.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/near-c756415a93.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-5ff4e30602.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/sol-cd27bb4d48.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/plants-j-de4df2b0af.bin"><link rel="preload" as="fetch" fetchpriority="low" crossorigin="anonymous" href="data/isles-j-3825e64b97.bin"><style>
       :root {
         --ink: #23434a;
         --paper: #fffaed;
@@ -4782,7 +4782,7 @@ body[data-controls="pad"] #angling[data-stage=bite]::after { content:"右の下�
 body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-pull=loose])::after { content:"右の下を長押しで巻く" }
 body[data-controls="pad"] #angling[data-pull=run][data-stage=fight]:has(#rodL.best:not([hidden]))::after { content:"左スティックを左へ" }
 body[data-controls="pad"] #angling[data-pull=run][data-stage=fight]:has(#rodR.best:not([hidden]))::after { content:"左スティックを右へ" }
-body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikName,#miseName):focus {
+body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#pandaName,#ikName,#miseName,#villageLetter,#memoryWord):focus {
   outline: 3px solid #14655d!important;
   outline-offset: -4px!important;
   box-shadow: inset 0 0 0 5px #fff5bd!important;
@@ -4917,7 +4917,7 @@ body.pad-nav #proof :is(button,a):focus, body.pad-nav #panel :is(#catName,#ikNam
 #panel .fold[open]{padding-bottom:12px}
 #panel .fold summary:focus-visible{outline:2px solid #23696c;outline-offset:2px;border-radius:6px}
 
-#minnaChip{position:absolute;top:calc(env(safe-area-inset-top) + 66px);left:136px;min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap}
+#minnaChip{position:absolute;top:calc(env(safe-area-inset-top) + 66px);left:150px;min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap}
 #minnaChip[hidden]{display:none}
 .minnaWord{font-size:34px;letter-spacing:4px;text-align:center;line-height:1.5}
 .minnaSigns{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin:0 0 10px}
@@ -4955,6 +4955,10 @@ body:has(#modal:not([hidden])) :is(#nazoBadge,#asobiBar){visibility:hidden}
 .saveKeys{display:grid;gap:6px}
 #panel .saveKeys button:not(.strong){background:#fffaf0}
 #panel .saveKeys button{margin:0;padding:0 12px;min-height:44px;white-space:nowrap}
+.minnaBar{height:16px;margin:2px 0 12px;border:2px solid #6e4a3c;border-radius:9px;background:#fffaf1;overflow:hidden}
+.minnaBar i{display:block;height:100%;background:#f08f7a}
+.minnaNews{list-style:none;margin:0;padding:0}
+.minnaNews li{padding:9px 2px;border-top:1px solid #dcd6c4;line-height:1.5}
 
 /* 手づくり文具の見た目。布の枠、縫い目のあるフェルトのボタン、紙の台紙。ほかの見た目より後に読む。 */
 @font-face{font-family:"Neko Maru";font-weight:500;font-display:swap;src:url(data/maru-500-f715f8f5b0.woff2) format("woff2")}
@@ -6738,11 +6742,12 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 .qrTurns button {min-height:44px;padding:6px 3px}
 @media (max-height:470px) and (orientation:landscape){
   .qrPair:has(:is(#qrPicture,#qrVideo):not([hidden])) {
-    display:grid;grid-template-columns:min(42%,max(120px,calc(100dvh - 150px))) minmax(0,1fr);
+    display:grid;grid-template-columns:min(42%,max(120px,calc(100dvh - 150px))) auto minmax(0,1fr);
     gap:6px 12px;align-items:center;align-content:start;
   }
   .qrPair :is(#qrPicture,#qrVideo) {grid-area:1 / 1 / 6;align-self:start;width:100%;margin:0;min-height:0;height:auto}
   .qrPair #qrStatus {margin:0;line-height:1.35}
+  .qrPair>:not(#qrPicture,#qrVideo) {grid-column:2 / -1}
   .qrPair button {font-size:13px;margin:0;line-height:1.25;min-width:0;padding:6px 2px}
   .qrPair .qrTurns {grid-template-columns:1fr 1.65fr 1fr}
 }
@@ -6754,6 +6759,25 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
 
 #qrJump:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;margin-block:4px}
 #qrNumber{font:inherit;font-size:16px;color:inherit;min-height:42px;background:#fffdf5;border:1px solid #ae927c;border-radius:12px;padding:5px}
+/* 低い画面では番号と保存を同じ段に置き、QRの下の操作まで一度に見せる。 */
+@media (max-height:470px) and (orientation:landscape),(max-height:700px) and (orientation:portrait){
+  .qrPair>#qrJump:not([hidden]) {margin:0}
+  #qrJump span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #panel .qrPair>#qrJump:not([hidden])+#qrSave {margin:0;min-width:0;padding-inline:4px;line-height:1.3}
+}
+@media (max-height:470px) and (orientation:landscape){
+  .qrPair>#qrJump:not([hidden]) {grid-column:2}
+  .qrPair>#qrJump:not([hidden])+#qrSave {grid-column:3}
+}
+@media (max-height:700px) and (orientation:portrait){
+  .qrPair:has(>#qrJump:not([hidden])) {display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center}
+  .qrPair:has(>#qrJump:not([hidden]))>* {grid-column:1 / -1}
+  .qrPair:has(>#qrJump:not([hidden]))>#qrStatus {margin:0;line-height:1.45}
+  .qrPair:has(>#qrJump:not([hidden]))>#qrPicture {margin:0 auto;width:min(100%,max(180px,calc(100dvh - 305px)),440px)}
+  .qrPair>#qrJump:not([hidden]) {grid-column:1}
+  .qrPair>#qrJump:not([hidden])+#qrSave {grid-column:2}
+  #panel .qrPair>#qrJump:not([hidden])~#qrSheet {margin:0}
+}
 
 .riverInvite,#contents .portPage button.strong {background:#236773;color:#fffdf5;border-color:#214d57;box-shadow:0 3px #193b422e}
 #panel[data-kind=newTown],#panel[data-kind=post],#panel[data-kind=port]{width:min(94vw,540px)}
@@ -8258,7 +8282,7 @@ body[data-controls="pad"] #angling[data-stage=fight]:is([data-pull=rest],[data-p
       <div class="boarding"><div class="ticket">
         <b class="portTitle">港町のねこ散歩</b>
         <div class="boardingPass"><svg aria-hidden="true"><use href="#paw" /></svg> さんぽきっぷ</div>
-        <span class="version" title="ビルド dbf09071">v1.37.0</span>
+        <span class="version" title="ビルド 06b7809a">v1.38.0</span>
         <div id="track" hidden><i id="bar"></i></div>
         <div id="status" role="status">海辺の町へ、むかっているよ…</div></div>
       </div>
@@ -8775,6 +8799,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-</script><script src="data/walk-8babbd8aba.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
+</script><script src="data/walk-917f5acf91.js" onerror="const s=document.getElementById('status'),b=document.createElement('button');s.textContent='ゲームが届きません。接続を確かめてね。';b.id='retryTown';b.textContent='もう一度読み込む';b.onclick=()=>location.reload();s.append(b)"></script>
   </body>
 </html>
